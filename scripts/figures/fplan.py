@@ -31,7 +31,7 @@ X, W = 330, 330
 b.append(f'<rect x="{X}" y="40" width="{W}" height="78" rx="10" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="2"/>')
 b.append(f'<text class="h" x="{X+16}" y="66">1 · Plan</text>')
 b.append(f'<text class="n" x="{X+16}" y="88">Work out the route, print it, check it.</text>')
-b.append(f'<text class="nb" x="{X+16}" y="106">No robot needed.</text>')
+b.append(f'<text class="nb" x="{X+16}" y="106">No driving needed.</text>')
 
 b.append(f'<line x1="{X+W/2}" y1="120" x2="{X+W/2}" y2="147" stroke="#495057" stroke-width="2.2"/>')
 b.append(f'<line x1="{X+W/2}" y1="169" x2="{X+W/2}" y2="196" stroke="#495057" stroke-width="2.2" marker-end="url(#aG)"/>')
@@ -47,7 +47,7 @@ open(OUTDIR + 'plan-then-drive-points.svg', 'w').write(svg(
     'Plan first, then drive: the plan is a list of (x, y) coordinates',
     'Left: a 4 by 4 grid with (0, 0) at the bottom-left. The robot starts at (0, 0). A blue route goes '
     'right to (1, 0) and (2, 0), then up to (2, 1), (2, 2) and (2, 3), each intersection labeled with '
-    'its coordinates. Right: step 1, Plan: work out the route, print it, check it, no robot needed. An arrow '
+    'its coordinates. Right: step 1, Plan: work out the route, print it, check it, no driving needed. An arrow '
     'carries the points (1, 0), (2, 0), (2, 1), (2, 2), (2, 3), a list of (x, y) coordinates, down to '
     'step 2, Drive: take the list and drive it, one intersection at a time.',
     b, H=330))

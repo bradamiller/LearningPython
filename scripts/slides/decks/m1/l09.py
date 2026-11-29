@@ -29,8 +29,8 @@ DECK = {
          'callout': 'Today: the **value** on the right, and the **place it gets stored** on the left',
          'tone': 'teal',
          'notes': 'That single character is doing something specific, and once students see what, '
-                  'a lot of Python stops being mysterious. No robot today: everything is checked '
-                  'with print() in the terminal.'},
+                  'a lot of Python stops being mysterious. The robot stays on the desk today: it runs '
+                  'the code, and everything is checked with print() in the shell.'},
 
         {'kind': 'bullets', 'title': 'A named place in the robot\'s memory',
          'bullets': [
@@ -255,7 +255,7 @@ DECK = {
                         'midpoint. The parentheses force the addition first: (0.2 + 0.8) / 2 = 0.5.'},
 
         {'kind': 'code', 'title': 'Activity · Predict, then print', 'tag': 'Activity',
-         'lead': 'No robot. Write your prediction next to each line **on paper first**, then type '
+         'lead': 'Robot on the desk. Write your prediction next to each line **on paper first**, then type '
                  'them into XRP Code, run, and compare.',
          'lead_h': 1.2,
          'code': 'print(3 + 4 * 2)\n'

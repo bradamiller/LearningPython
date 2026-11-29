@@ -11,14 +11,14 @@ DECK = {'module': 4,
              'objectives': ['Describe the problem Module 4 solves: drive to a destination on its '
                             'own, then to several in a row',
                             'Split a complex problem into simpler parts: plan the route first, '
-                            'test it with no robot, then drive it',
+                            'test it without driving, then drive it',
                             'Name the **planner** (`compute_manhattan_path`), the **driver** '
                             '(`drive_path`), and the list of (x, y) coordinates between them',
                             'Say what building a program **top-down** means: the main program '
                             'first, with stand-ins for the parts below it'],
              'notes': '20 to 25 minutes, problem decomposition, a class discussion, no coding yet. '
                       'The lesson opens with the whole problem, leads a class discussion to the '
-                      'split this module uses: plan first, test the plan with no robot, then drive '
+                      'split this module uses: plan first, test the plan without driving, then drive '
                       'it. After that it is an advance organizer: the point is the shape, not the '
                       'detail. If students ask how compute_manhattan_path works, the answer is '
                       '"that is exactly Lessons 4-2 and 4-3". Tell them plainly they are not meant '
@@ -91,15 +91,15 @@ DECK = {'module': 4,
              'tag': 'Class discussion',
              'steps': ['Before the robot moves, could you write down every intersection it will '
                        'drive through?',
-                       'How could you check that list is right, **without the robot**?',
+                       'How could you check that list is right, **before the robot moves**?',
                        "Once the list is right, what's left for the robot to do?"],
              'size': 24,
              'notes': '5 to 8 minutes, teacher-led. Ask in order; draw the grid on the board. 1: '
                       'Yes. Expect "two right, then three up"; mark each intersection on the board '
                       'grid. If someone says the robot should decide as it goes, ask "Does it need '
                       'to? Nothing on the grid changes." 2: Trace it on the grid by hand, or have '
-                      'the computer print it and compare. Steer to: no robot needed, so the route '
-                      'can be tested on a laptop. 3: Just drive it: at each intersection, face the '
+                      'the computer print it and compare. Steer to: no driving needed, so the route '
+                      'can be checked on screen with the robot on the desk. 3: Just drive it: at each intersection, face the '
                       'next one and follow the tape there. It does not decide anything. Then name '
                       'the split: plan the route, drive the plan, with the list passed between '
                       'them. Ideas about motors, sensors or turning belong to the driving half.'},
@@ -136,7 +136,7 @@ DECK = {'module': 4,
              'caption': 'The plan is a list of (x, y) coordinates. One function makes it; another '
                         'drives it.',
              'notes': 'That is one way to split the problem, and the one this module uses. The '
-                      'planning function never moves the robot, so it can be tested with no robot: '
+                      'planning function never moves the robot, so it can be tested without driving: '
                       'print the route and check it against the grid. Once the plan is right, a '
                       'second function takes the plan and drives it, then reports where the robot '
                       'ended up. Each intersection is an (x, y) pair, so the plan is a list of '
@@ -155,7 +155,7 @@ DECK = {'module': 4,
              'question': 'Why plan the whole route first, as its own function, before writing the '
                          'code that drives?',
              'options': ['Because the robot can only run one function at a time',
-                         'Because the plan can be checked with no robot, and the driver then '
+                         'Because the plan can be checked without driving, and the driver then '
                          'follows a route you trust',
                          'Because planning makes the robot drive faster',
                          'Because the driving function has to be written last in the file'],
@@ -223,7 +223,7 @@ DECK = {'module': 4,
              'next': 'the main program, with stubs',
              'notes': 'Answers: drive from where it starts to a destination on its own, then to '
                       'several in a row. The planner never moves the robot, so its list of '
-                      'coordinates can be printed and checked with no robot; then the driver only '
+                      'coordinates can be printed and checked without driving; then the driver only '
                       'follows a plan you trust. compute_manhattan_path plans; drive_path drives. '
                       'A stub is a stand-in function that lets the program run before the real one '
                       'is written. Open each lesson with "remember the big picture? Today we build '
