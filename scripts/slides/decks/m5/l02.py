@@ -247,7 +247,8 @@ DECK = {
          'tag': 'The algorithm',
          'bullets': [
              'Write 0 on the destination and put it on a to-visit list',
-             'Until the list is empty, take the intersection at the **front**',
+             'Until the list is empty, take the intersection at the **front** and remove it '
+             'from the list',
              'Each open neighbor **with no number yet** gets one more, and joins the **end**',
              'A neighbor that already has a number is left alone',
          ],

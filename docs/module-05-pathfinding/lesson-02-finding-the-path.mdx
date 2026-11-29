@@ -337,7 +337,8 @@ asked you how it works.
 
 **Number the grid from the destination.** Write 0 on the destination and put it on a
 to-visit list. Then, until the list is empty: take the intersection at the front of the
-list, the one that has waited longest, and look at each of its open neighbors. A neighbor
+list, the one that has waited longest, and remove it from the list. Look at each of its
+open neighbors. A neighbor
 that doesn't have a number yet gets one more than this intersection's number, and joins
 the end of the list. A neighbor that already has a number is left alone. When the list is
 empty, every intersection the wave could reach has its number: its steps to the
