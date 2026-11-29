@@ -790,6 +790,12 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   **Other materials NOT updated yet:** `build_templates.py`'s Module 5 recipe (it still adds
   `remove_blocked()` at 5-2), the generated `_module-5-files.mdx` and `templates.mdx` rows,
   and the printable PDFs. Regenerate all of them once Brad says Module 5 is settled.
+- **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
+  review question about cutting it off as soon as the start is reached").** New last check on 5-1,
+  after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher
+  note on why the animation keeps going (shape only; 5-7 replans from scratch; 5-2's loop is
+  simpler). Same check in `decks/m5/l01.py`; 5-2 Question 3's teacher note and deck notes point
+  back to it.
 - **2026-11-19: guided discussions open 4-2 and 4-4 (Brad: "Add both").** 4-2 "Discuss · Where
   does the path go?" (8 questions on S (0,0), D (2,3): fewest blocks, the list without S,
   one number changes by 1, stop when x matches, Leg 2 and the four directions, edge cases,

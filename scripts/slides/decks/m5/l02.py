@@ -177,8 +177,9 @@ DECK = {
         answer(3, 4, ['**When the to-visit list is empty**',
                       'Every intersection it can reach has its number'],
                figure='dc-a3',
-               notes='On paper you could stop once S had a number; the computer just lets the '
-                     'wave finish, which on a 4×4 grid costs nothing.'),
+               notes='The wave could stop once S had a number (Lesson 5-1\'s last check); the '
+                     'computer just lets the wave finish, which keeps the loop simple and on a '
+                     '4×4 grid costs nothing.'),
 
         ask(4, 4, ['To walk downhill from S, what does the computer need to know about each '
                    'intersection?', 'Does it need anything else?'], 'dc-full'),

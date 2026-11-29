@@ -313,6 +313,25 @@ middle.
 The wave spreads evenly in every direction, even away from S: it never looks at where the
 start is. Here it fills the whole grid. The red line at the end is next lesson's idea.
 
+<KnowledgeCheck
+  question="In the animation, the wave keeps going after S gets its number. Could the wave stop as soon as S has a number?"
+  options={[
+    {text: 'Yes: the numbers written after S are never needed to get from S to D', correct: true},
+    {text: 'No: the wave has to fill the whole grid, or the numbers are wrong'},
+    {text: 'No: an intersection numbered later might give S a smaller number'},
+    {text: 'Only if no intersections are blocked'},
+  ]}
+  explanation="Yes. Every intersection closer to D than S is numbered before S, and the way from S to D only goes through those. Numbers written after S are further from D, so they never get used."
+/>
+
+<TeacherNote title="Why the animation keeps going">
+
+Only to show the wave's whole shape. When the robot finds a new blocked intersection
+(Lesson 5-7), it plans again from scratch, so numbers past S would be out of date anyway.
+Lesson 5-2's program lets the wave finish because the loop is simpler.
+
+</TeacherNote>
+
 ## Real-world connections
 
 <CardGrid>

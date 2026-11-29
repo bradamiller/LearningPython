@@ -266,6 +266,22 @@ DECK = {
                   'is, so here it fills the whole grid. The red line at the end is next lesson\'s '
                   'idea. On the lesson page students can step through it.'},
 
+        {'kind': 'check',
+         'question': 'In the animation, the wave keeps going after S gets its number. Could the '
+                     'wave stop as soon as S has a number?',
+         'options': ['Yes: the numbers written after S are never needed to get from S to D',
+                     'No: the wave has to fill the whole grid, or the numbers are wrong',
+                     'No: an intersection numbered later might give S a smaller number',
+                     'Only if no intersections are blocked'],
+         'answer': 0,
+         'explanation': 'Every intersection closer to D than S is numbered before S, and the way '
+                        'from S to D only goes through those. Numbers written after S never get '
+                        'used.',
+         'notes': 'Answer: A. Why the animation keeps going: only to show the wave\'s whole '
+                  'shape. When the robot finds a new blocked intersection (Lesson 5-7), it plans '
+                  'again from scratch, so numbers past S would be out of date anyway. Lesson '
+                  '5-2\'s program lets the wave finish because the loop is simpler.'},
+
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
              ('Maps', 'GPS routing', 'Rerouting around a closed road is this problem. Route '
