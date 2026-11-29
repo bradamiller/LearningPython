@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 454" width="520" height="454" role="img" aria-labelledby="fT fD">
   <title id="fT">Every intersection numbered</title>
-  <desc id="fD">The 4 by 4 grid numbered from D: each intersection holds its steps to D. S, at (0, 0), is 6.</desc>
+  <desc id="fD">The 4 by 4 grid numbered from D: each intersection holds its steps from D. S, at (0, 0), is 6.</desc>
   <style>
     .ax { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #6C757D; }
     .lb { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 800; fill: #142D50; }

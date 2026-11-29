@@ -51,7 +51,7 @@ STEPS = [
     dict(walk=W[:4], showpath=True, queue=[], head='1 to 0: that is D. Stop.',
          lines=['The spots you stepped onto, in order:']),
     dict(walk=W, showpath=True, queue=[], head='Why is it the shortest path?',
-         lines=['Every 1 was written before any 2,', "every 2 before any 3. So S's 4 is", 'the fewest steps to D.']),
+         lines=['Every 1 was written before any 2,', "every 2 before any 3. So S's 4 is", 'the fewest steps from D.']),
 ]
 FD = 1.8                        # seconds per step when playing
 N = len(STEPS)
@@ -134,7 +134,7 @@ for i, s in enumerate(STEPS):
         els.append(f'<text class="sm" x="{X + 14}" y="243">empty</text>')
     anim.append(at(i, i, ''.join(els)))
 
-b += [f'<circle cx="{X + 8}" cy="318" r="8" fill="#D1182C"/><text class="sm" x="{X + 21}" y="322">steps to D</text>',
+b += [f'<circle cx="{X + 8}" cy="318" r="8" fill="#D1182C"/><text class="sm" x="{X + 21}" y="322">steps from D</text>',
       f'<line x1="{X + 112}" y1="318" x2="{X + 136}" y2="318" stroke="#D1182C" stroke-width="8" stroke-linecap="round" opacity="0.4"/>'
       f'<text class="sm" x="{X + 142}" y="322">walk</text>',
       f'<circle cx="{X + 230}" cy="318" r="9" fill="none" stroke="#C77C02" stroke-width="3" stroke-dasharray="4 3"/>'

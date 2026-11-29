@@ -76,7 +76,7 @@
     </g>
   </defs>
   <rect width="720" height="332" fill="#FFFFFF"/>
-  <text class="h" x="60" y="30">A wave: steps to the destination</text>
+  <text class="h" x="60" y="30">A wave: steps from the destination</text>
   <line x1="110" y1="234" x2="190" y2="234" stroke="#ADB5BD" stroke-width="2"/>
   <line x1="110" y1="234" x2="110" y2="154" stroke="#ADB5BD" stroke-width="2"/>
   <line x1="110" y1="154" x2="110" y2="74" stroke="#ADB5BD" stroke-width="2"/>

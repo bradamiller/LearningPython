@@ -84,7 +84,7 @@ DECK = {
         # --- Discuss · Where does the program keep the numbers? ---
         {'kind': 'bullets', 'title': 'Where do the numbers go?', 'tag': 'Discuss',
          'bullets': [
-             'You wrote a number on every intersection: its steps to D',
+             'You wrote a number on every intersection: its steps from D',
              'The program has to keep those numbers too',
          ],
          'split': 0.55, 'size': 26,
@@ -112,7 +112,7 @@ DECK = {
                figure='/img/lesson-m5-02/word-dictionary.svg'),
 
         {'kind': 'code', 'title': 'Python\'s dictionary',
-         'lead': 'For the numbers, the key is an intersection and the value is its steps to D:',
+         'lead': 'For the numbers, the key is an intersection and the value is its steps from D:',
          'lead_h': 0.9,
          'code': 'distance = {}              # an empty dictionary\n'
                  'distance[(3, 3)] = 0       # store: key (3, 3), value 0\n'

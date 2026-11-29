@@ -172,7 +172,7 @@ draw('d51-twos-q', 'The 2s', S, D, upto=2,
 draw('d51-twos', 'The 2s', S, D, upto=2, new={2},
      desc='The 4 by 4 grid: D is 0, two 1s, and (1, 3), (2, 2) and (3, 1) circled with a 2.')
 draw('d51-full', 'Every intersection numbered', S, D, upto=6, new={6},
-     desc='The 4 by 4 grid numbered from D: each intersection holds its steps to D. S, at (0, 0), is 6.')
+     desc='The 4 by 4 grid numbered from D: each intersection holds its steps from D. S, at (0, 0), is 6.')
 
 # The wall: (1,0) and (1,1) blocked, S (0,0), D (3,0). Used by 5-1 Q5 and all of 5-2's first discussion
 S, D, WALL = (0, 0), (3, 0), {(1, 0), (1, 1)}
@@ -213,7 +213,7 @@ draw('dc-walk', 'Walking downhill needs only the numbers', S, D, upto=6,
      paths=[([(0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)], 'main')],
      desc='The numbered 4 by 4 grid with a walk from S, the 6, always to a neighbor one less: right along the bottom, then up the right side to D.')
 draw('dc-full', 'Every intersection numbered', S, D, upto=6,
-     desc='The 4 by 4 grid numbered from D: each intersection holds its steps to D. S, at (0, 0), is 6.')
+     desc='The 4 by 4 grid numbered from D: each intersection holds its steps from D. S, at (0, 0), is 6.')
 
 # Lesson 5-3: the numbers in a dictionary
 draw('d53-distance', 'The numbers in a dictionary', S, D, upto=1,

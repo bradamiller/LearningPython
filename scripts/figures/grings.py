@@ -2,7 +2,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _paths import OUTDIR, ROBOT_SRC, REPO
 import sys; from common import *
-# numbered FROM THE DESTINATION (2,2): steps to D
+# numbered FROM THE DESTINATION (2,2): steps from D
 rings={(2,2):0,(1,2):1,(2,1):1,(0,2):2,(2,0):2,(0,1):3,(1,0):3,(0,0):4}
 path=[(0,0),(1,0),(2,0),(2,1),(2,2)]
 sp=80
@@ -33,7 +33,7 @@ def panel(gx,gy,title,arrows):
     for n,lab,dx,dy in (((0,0),"S",-22,-20),((2,2),"D",30,5)):
         x,y=P(*n); o.append(f'<text class="nb" x="{x+dx}" y="{y+dy}" text-anchor="middle">{lab}</text>')
     return o
-b=panel(110,74,"A wave: steps to the destination",False)
+b=panel(110,74,"A wave: steps from the destination",False)
 b+=panel(470,74,"Walk downhill from the start",True)
 b+=['<text class="sm" x="60" y="300">Each number is one step further from D. The X never gets one.</text>',
     '<text class="sm" x="420" y="300">From S, always step to a neighbor one less: 4, 3, 2, 1, 0.</text>',
