@@ -22,11 +22,11 @@ THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
 
 def get_left():
     # return the left reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def get_right():
     # return the right reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def is_either_on_line():
     # return True when AT LEAST ONE reading is above THRESHOLD

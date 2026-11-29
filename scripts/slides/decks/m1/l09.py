@@ -13,8 +13,9 @@ DECK = {
              'Predict the value of an arithmetic expression using operator precedence, and use '
              'parentheses to change it',
          ],
-         'notes': '50 to 60 minutes, and no robot needed. Everything runs in the XRP Code '
-                  'terminal with print(), so this is the lesson to use when robots are '
+         'notes': '50 to 60 minutes. The robot stays on the desk: it still runs the code, and '
+                  'students read the results in the shell with print(), so this is the '
+                  'lesson to use when robots are '
                   'unavailable or batteries are flat. It is also the best diagnostic before '
                   'Module 2.'},
 
@@ -206,8 +207,7 @@ DECK = {
                     '**floats**, and `/` always hands back a float, even when it comes out even.',
          'tone': 'teal',
          'notes': 'This almost never matters for driving: drivetrain.turn(60.0) turns exactly as '
-                  'far as drivetrain.turn(60). It matters for reading output, so that when a '
-                  'print() shows 60.0, students know nothing has gone wrong.'},
+                  'far as drivetrain.turn(60). So when print() shows 60.0, that is normal.'},
 
         {'kind': 'code', 'title': 'Precedence: which operator goes first',
          'lead': 'Same rule as math: `*` and `/` happen **before** `+` and `-`. Here\'s a line '

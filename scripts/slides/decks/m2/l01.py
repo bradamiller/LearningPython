@@ -174,11 +174,11 @@ DECK = {
                  '\n'
                  'def get_left():\n'
                  '    # return the left reflectance reading\n'
-                 '    pass\n'
+                 '    pass  # placeholder: delete when you write the body\n'
                  '\n'
                  'def get_right():\n'
                  '    # return the right reflectance reading\n'
-                 '    pass',
+                 '    pass  # placeholder: delete when you write the body',
          'code_size': 17,
          'notes': 'This and the next slide are one skeleton on the lesson page, pasted in one go. '
                   'It is split here so it stays readable from the back of the room.'},
@@ -191,8 +191,8 @@ DECK = {
                  '        print("Left:", get_left(), "  Right:", get_right())\n'
                  '        time.sleep(0.1)',
          'code_size': 20,
-         'callout': '`pass` means "nothing here yet": it holds the place of the body so the file '
-                    'runs. Delete it when the real line goes in.',
+         'callout': 'Every indented block needs at least one line. `pass` is a line that does '
+                    'nothing, so it holds the place until you write the body.',
          'tone': 'teal'},
 
         {'kind': 'bullets', 'title': 'Your first two functions',

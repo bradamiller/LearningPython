@@ -191,11 +191,11 @@ Here is this lesson's skeleton. Paste it above `RUN`.
 
 def get_left():
     # return the left reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def get_right():
     # return the right reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def test_sensors():
     # prints both readings 50 times, a tenth of a second apart
@@ -243,8 +243,11 @@ sensor is fine; the number just never left the function.
 Why wrap one line in a function? Because from now on **every** program you write
 asks for a sensor reading by *this* name, and only this one place knows how the
 hardware is read. In six lessons these two will be the bottom of a toolkit of
-functions, and they will not have changed. `pass` means "nothing here yet" — it holds
-the place of the body so the file runs before you've written one; delete it when the
+functions, and they will not have changed.
+
+**`pass` holds the place.** Every indented block, like a function body or a loop body,
+needs at least one line of code, or Python stops with a syntax error. `pass` is a line
+that does nothing, so the file runs before you've written the body. Delete it when the
 real line goes in.
 
 Write the two bodies, set the run line to `test_sensors()`, and run. Same two

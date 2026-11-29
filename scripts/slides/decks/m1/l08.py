@@ -346,8 +346,8 @@ DECK = {
              'Without that line the robot drives off the moment you upload it: usually off the desk',
              'Put the robot on the floor, press RUN, **then** press the button on the robot',
          ],
-         'callout': 'Watch the shell: your `print()` messages show exactly where the robot is in '
-                    'the program',
+         'callout': 'Your program runs on the robot\'s own board. The shell shows what it prints, '
+                    'so you can see where it is in the program',
          'tone': 'teal',
          'notes': 'Demo it once with the robot on the floor so students see the pause.'},
 

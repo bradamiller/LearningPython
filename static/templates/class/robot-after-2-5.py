@@ -24,11 +24,11 @@ SETPOINT = 0.5           # the reading at the edge of the line
 
 def get_left():
     # return the left reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def get_right():
     # return the right reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def get_error():
     # return SETPOINT minus the left reading

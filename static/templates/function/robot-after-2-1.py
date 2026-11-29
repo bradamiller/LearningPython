@@ -21,11 +21,11 @@ board = Board.get_default_board()
 
 def get_left():
     # return the left reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def get_right():
     # return the right reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def test_sensors():
     # prints both readings 50 times, a tenth of a second apart

@@ -22,11 +22,11 @@ THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
 
 def get_left():
     # return the left reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def get_right():
     # return the right reflectance reading
-    pass
+    pass  # placeholder: delete when you write the body
 
 def test_sensors():
     # prints both readings 50 times, a tenth of a second apart

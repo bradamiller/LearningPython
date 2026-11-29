@@ -2258,7 +2258,12 @@ required text). The pattern as built in 2-9:
   the code block at ~1100px (two short comments beat one long one).
 - **`pass` is taught once, up front**, as "nothing here yet" — so the file runs with
   every body a placeholder, and so the `pass` inside the sensor-wait loop is the same
-  word with the same meaning rather than a new idea.
+  word with the same meaning rather than a new idea. **2026-11-29 (Brad, forum feedback):**
+  2-1 now also states the rule (every indented block needs at least one line, or Python
+  stops with a syntax error), and only 2-1's two skeleton `pass` lines carry the comment
+  `# placeholder: delete when you write the body` (it rides along in every template that
+  keeps `get_left()`/`get_right()`). Later skeletons keep a bare `pass`: one reminder
+  where `pass` is new, not one per function.
 - **The activity builds one function per step and tests it on the robot before the
   next** (track alone on the circle; add drive-past and check the axle is on the
   tape; one turn, with the two symptoms and which way to adjust the blind angle; the
