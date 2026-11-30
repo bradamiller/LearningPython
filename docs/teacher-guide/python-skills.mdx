@@ -1,0 +1,134 @@
+---
+title: Python skills students learn
+sidebar_label: Python skills
+sidebar_position: 2.5
+---
+
+<LessonHeader
+  eyebrow="Teacher guide"
+  title="Python skills students learn"
+  meta={['Every skill in one place', 'With the lesson that teaches it', 'For comparing curricula']}
+/>
+
+Every Python skill the course teaches, with the lesson that first teaches it. Use it
+to compare the course with another intro Python curriculum, or to make the case for
+it. Everything here is required unless marked optional. Module 6 is optional.
+
+Students first meet loops, functions, parameters and arguments in blocks (Lessons
+1-2 to 1-7), then write them in Python from Lesson 1-8.
+
+## Program basics
+
+- Import a class from a library, make an object, call its methods · 1-8
+- `print()` for output and debugging · 1-8
+- The five syntax rules: case, parentheses, quotes, colons, indentation · 1-8, 1-10
+- Comments, and section headers that organize a program · 1-12
+- Docstrings · 1-12
+- `pass` as a placeholder in an empty block · 2-1
+- `time.sleep()` to pause a program · 2-1
+- Import a module, `random.randint()` · 2-4
+
+## Variables and expressions
+
+- Assignment and reassignment, including `x = x + 1` · 1-9
+- Naming: snake_case, case sensitivity · 1-9
+- Arithmetic `+ - * / %` and precedence · 1-9
+- Integers and floats (`/` always gives a float) · 1-9
+- f-strings · 1-10
+- Constants in capitals (`THRESHOLD`, `KP`) · 2-2, 2-5
+- Remainder `%` for "every Nth time" and for wrapping 3 back to 0 · 2-5, 4-5
+- Comparison operators, `True` and `False` · 2-2
+- `and`, `or`, `not` · 2-3
+- `round()` · 2-6
+- `abs()`; joining text with `+` and `str()` · 5-6
+
+## Control flow
+
+- `for` loop with `range(n)`, counting from 0 · 1-10
+- Nested loops · 1-10
+- `while` loop until a condition changes; the infinite-loop trap · 2-2
+- `while True` for continuous behavior · 2-3
+- `if`/`else` · 2-3
+- `for` loop over the items of a list · 4-1
+- Build a result one step per loop pass · 4-2
+- `continue` · 5-4
+- `break` · 5-5
+
+## Functions
+
+- `def`, calling, parameters vs. arguments · 1-11
+- Return values · 1-11
+- Default parameter values · 1-11
+- Local scope · 1-11
+- Global variables and the `global` keyword · 2-7
+- Functions that answer yes or no (return `True`/`False`) · 2-3, 2-7
+- Functions built from other functions · 2-7
+- Return two values and unpack them · 4-1
+- Stubs that stand in for unwritten functions · 4-1
+- Pass a function as an argument · 5-6
+- `raise ValueError` on bad input (optional) · 4-4
+
+## Data structures
+
+- Tuples for (x, y) positions · 4-1
+- Lists: create, `append()`, `len()` · 4-1, 4-2
+- Unpack a tuple; build a new one · 4-2
+- Two names for one list (aliasing) · 4-2
+- Compare tuples and lists with `==` · 4-3
+- Index from 0; loop with `range(len(...))` · 4-4
+- `in` and `not in` on a list · 5-4
+- Loop over a list of tuples, unpacking each (`for dx, dy in ...`) · 5-4
+- Negative index `[-1]` · 5-6
+- Dictionaries: store, look up, test a key with `in` · 5-3
+- A dictionary of lists as a graph · 5-3
+- A list as a queue: `append()` on, `pop(0)` off · 5-5
+- `remove()`, `reverse()`, lists of 3-tuples (optional) · 6-2, 6-3
+
+## Classes (optional track)
+
+Required lessons use library objects only. Classes are optional extensions any
+student can take.
+
+- A class with `__init__`, `self`, attributes and methods · 2-7
+- One object holding another · 2-9
+- Planner and navigator classes · 4-3, 4-6, 5-5
+- Different classes used the same way through one test harness · 5-6, 6-5
+
+## Algorithms
+
+- Threshold decisions from a sensor · 2-1
+- Proportional control: setpoint, error, gain · 2-5, 2-6
+- Manhattan path planning · 4-2, 4-3
+- Breadth-first search on a grid graph · 5-1 to 5-5
+- Shortest path by walking back the distances · 5-2, 5-5
+- Dijkstra's algorithm with weighted edges (optional) · 6-1 to 6-5
+
+## Programming practices
+
+- Build and test a little at a time · 1-2 on
+- Plan before coding: pseudocode and comment outlines · 1-7, 1-12, 2-3
+- Write a function from a comment outline or docstring · 2-2, 3-2
+- One program file that grows section by section · 2-1
+- Decomposition: one job per function, projects that read as a list of calls · 2-7, 2-10
+- Top-down design with stubs · 4-0, 4-1
+- Test the algorithm with prints before the robot drives · 4-1 on
+- Test cases checked against answers worked by hand · 4-3
+- Break the code on purpose to see what the tests catch · 4-2 on
+- A test harness that checks properties, not exact answers · 5-6
+- Swap one implementation for another behind the same interface · 5-6
+- Tell an algorithm bug from a robot problem · 4-6
+- Measure and compare runs with numbers · 5-8, 6-4
+
+## Seen, not taught
+
+- `elif`: in given code (`print_grid()`, 5-5) and one 2-3 challenge; never explained
+- `"{:>3}".format()`: in given code, 5-5
+- Slicing (`path[1:]`): one break-it step, 5-6
+- Unit testing and separation of concerns: named in an optional box, 4-3
+
+## Not in this course
+
+Common intro Python topics the course does not teach: `elif`, string methods and
+slicing, `input()`, reading and writing files, `try`/`except`, list comprehensions,
+sets, sorting, `min`/`max`/`sum`, `enumerate`/`zip`, type conversion with `int()` and
+`float()`, nested lists, recursion, inheritance, `lambda`.

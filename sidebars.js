@@ -115,6 +115,7 @@ const sidebars = {
     'teacher-guide/index',
     'teacher-guide/setting-up',
     'teacher-guide/planning',
+    'teacher-guide/python-skills',
     'teacher-guide/assessment',
     'teacher-guide/differentiation',
     'teacher-guide/course-design',
