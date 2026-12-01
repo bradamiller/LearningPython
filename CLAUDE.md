@@ -787,9 +787,17 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   decks were rebuilt the same day to match their pages (Brad: "Yes, update them"): 5-4 opens
   with the obstacles question and answer, 5-5 follows `bfs_distances()` then the walk downhill,
   with predict/check slides for each stage, the five tests and both break-its.
-  **Other materials NOT updated yet:** `build_templates.py`'s Module 5 recipe (it still adds
-  `remove_blocked()` at 5-2), the generated `_module-5-files.mdx` and `templates.mdx` rows,
-  and the printable PDFs. Regenerate all of them once Brad says Module 5 is settled.
+  **2026-12-01 (Brad: the downloadable files didn't match the rewrite):** `build_templates.py`'s
+  Module 5 recipe now follows the rewrite: robot.py first changes in **5-3** (GRID GRAPH,
+  `build_grid_graph()`, invented `test_grid_graph()`), so the template is
+  `robot-after-5-3.py` and `robot-after-5-2.py` is deleted; no `remove_blocked()` anywhere;
+  5-5 adds `bfs_distances()` above `compute_bfs_path()` and the tests in page order
+  (`test_distances`, `test_bfs_open`, `test_bfs_walls`); class track deletes
+  `bfs_distances()` too, `BFS` gets four methods, and tests call `planner.bfs_distances(`.
+  Templates, `templates.mdx` and `_module-5-files.mdx` (and the cumulative Module 6 files)
+  regenerated and `--verify` passes. The 5-5 teacher copy's tests now print exactly the
+  page's expected output ("=== Test 1: no obstacles, ..." headers, no extra header in
+  `test_distances()`).
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher
@@ -2407,12 +2415,12 @@ goes further):
   - **In-place rewrites are taught as such** (like `get_error()` in 2-6): 4-5 renames
     `compute_path` → `compute_manhattan_path` and has students watch the old tests fail
     with NameError; 5-4 rewrites `build_grid_graph` → `build_graph(rows, cols,
-    blocked)` and deletes `remove_blocked()`; 5-5 adds `add_blocked()`/`clear_blocked()`
+    blocked)` (since the 2026-11 rewrite there is no `remove_blocked()`); 5-5 adds `add_blocked()`/`clear_blocked()`
     to the 4-5 `Manhattan` class rather than defining a second class; on the class track
     `planner = BFS()` replaces `planner = Manhattan()` in 5-5.
   - **Names introduced by the pass** (not renames): `drive_intersections(count)` and
     `SIDE` (M3); `HEADING_NAMES`, `DESTINATIONS` (4-9) vs `CAPSTONE_DESTINATIONS`
-    (5-9); `ROWS`/`COLS`, `BLOCKED`, `bfs_rings()`, `print_grid(rows, cols, blocked,
+    (5-9); `ROWS`/`COLS`, `BLOCKED`, `bfs_distances()`, `print_grid(rows, cols, blocked,
     numbers)`; `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `KNOWN_OBSTACLES`;
     `clear_slow_edges()`, `dijkstra_distances()`, `compare()`, `SLOW_SEGMENT`,
     `PLANNER_NAME`. Rangefinder import/object join the start block in 5-7.

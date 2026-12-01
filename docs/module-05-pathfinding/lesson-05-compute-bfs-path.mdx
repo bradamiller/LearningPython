@@ -379,31 +379,33 @@ def test_distances():
     clear_blocked()
     add_blocked((1, 0))
     add_blocked((1, 1))
-    print("=== Distances to (3,0) with (1,0) and (1,1) blocked ===")
     print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
 
 def test_bfs_open():
     clear_blocked()
-    for (start, dest, expect) in [((0, 0), (3, 3), 6),
-                                  ((0, 0), (0, 3), 3),
-                                  ((2, 2), (2, 2), 0)]:
+    for (name, start, dest, expect) in [
+            ("Test 1: no obstacles, (0,0) to (3,3)", (0, 0), (3, 3), "(expect 6)"),
+            ("Test 2: straight line, (0,0) to (0,3)", (0, 0), (0, 3), "(expect 3)"),
+            ("Test 3: already there, (2,2) to (2,2)", (2, 2), (2, 2), "(expect 0)")]:
         path = compute_bfs_path(start, dest)
-        print("===", start, "to", dest, "===")
+        print("===", name, "===")
         print("Path:", path)
-        print("Steps:", len(path), "(expect", expect, ")")
+        print("Steps:", len(path), expect)
+        print()
 
 def test_bfs_walls():
     clear_blocked()
     add_blocked((1, 0))
     add_blocked((1, 1))
-    print("=== wall across the grid, (0,0) to (3,0) ===")
+    print("=== Test 4: wall across the grid, (0,0) to (3,0) ===")
     print("Blocked:", BLOCKED)
     path = compute_bfs_path((0, 0), (3, 0))
     print("Path:", path)
     print("Steps:", len(path), "(expect 7 -- around the wall)")
+    print()
     add_blocked((1, 2))
     add_blocked((1, 3))
-    print("=== destination walled off ===")
+    print("=== Test 5: destination walled off ===")
     print("Blocked:", BLOCKED)
     path = compute_bfs_path((0, 0), (3, 0))
     print("Path:", path)

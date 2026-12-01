@@ -370,20 +370,14 @@ COLS = 4
 def build_graph(rows, cols, blocked):
     """Return the grid as a dictionary, leaving out every
     intersection in blocked: not a key, not anyone's neighbor."""
-    # 1. graph = {}
-    # 2. for every x, for every y:
-    #       neighbors = []
-    #       left, right, down, up: append each one that is
-    #       still on the grid (a bounds check for each)
-    #       graph[(x, y)] = neighbors
-    # 3. return graph
     pass
 
 
 # ===== BFS PLANNER (class version) =====
 # One BFS object holds the grid size and ITS OWN blocked list
-# and plans around it: compute_path() builds the graph from
-# self.blocked on every call. It holds NO position (Rule 1).
+# and plans around it: bfs_distances() and compute_path()
+# build the graph from self.blocked on every call. It holds
+# NO position (Rule 1).
 # Same names as the function version, with planner. in front.
 
 class BFS:
@@ -401,20 +395,17 @@ class BFS:
         # attribute freely; no global, no pop loop
         pass
 
-    def compute_path(self, start, destination):
-        # your compute_bfs_path(), with
+    def bfs_distances(self, destination):
+        # your function, with
         # build_graph(self.rows, self.cols, self.blocked)
         pass
 
-planner = BFS()
+    def compute_path(self, start, destination):
+        # your compute_bfs_path(), with the same graph line
+        # and self.bfs_distances(destination)
+        pass
 
-def bfs_rings(start):
-    """Ring number of every intersection reachable from
-    start, as a dictionary -- the search with no break."""
-    # the SETUP and SEARCH of planner.compute_path, with two
-    # changes: never stop early, and instead of came-from,
-    # write the ring number: one more than current's
-    pass
+planner = BFS()
 
 def print_grid(rows, cols, blocked, numbers):
     """Draw the grid the way it lies in front of you: the top

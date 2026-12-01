@@ -1,5 +1,5 @@
-# robot.py after Lesson 5-2 (class track): every skeleton
-# through Lesson 5-2 pasted in, nothing written yet.
+# robot.py after Lesson 5-3 (class track): every skeleton
+# through Lesson 5-3 pasted in, nothing written yet.
 
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
@@ -363,22 +363,6 @@ COLS = 4
 def build_grid_graph(rows, cols):
     """Return the open grid as a dictionary: every (x, y)
     maps to the list of its on-grid neighbors."""
-    # 1. graph = {}
-    # 2. for every x, for every y:
-    #       neighbors = []
-    #       left, right, down, up: append each one that is
-    #       still on the grid (a bounds check for each)
-    #       graph[(x, y)] = neighbors
-    # 3. return graph
-    pass
-
-def remove_blocked(graph, blocked_nodes):
-    """Take every node in blocked_nodes out of graph: delete
-    its key AND drop it from every other node's neighbors."""
-    # 1. for each blocked node that is in graph: del its key
-    # 2. for each node still in graph: replace its neighbor
-    #    list with one that leaves the blocked nodes out
-    # 3. return graph
     pass
 
 # ===== RUN =====

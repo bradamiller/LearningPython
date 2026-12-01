@@ -389,13 +389,6 @@ COLS = 4
 def build_graph(rows, cols, blocked):
     """Return the grid as a dictionary, leaving out every
     intersection in blocked: not a key, not anyone's neighbor."""
-    # 1. graph = {}
-    # 2. for every x, for every y:
-    #       neighbors = []
-    #       left, right, down, up: append each one that is
-    #       still on the grid (a bounds check for each)
-    #       graph[(x, y)] = neighbors
-    # 3. return graph
     pass
 
 # --- Lesson 5-4: the blocked list ---
@@ -418,8 +411,8 @@ def clear_blocked():
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it searches the GRID GRAPH ring
-# by ring, so it routes AROUND whatever is in BLOCKED. Pure
+# leaves the start out), but it numbers the GRID GRAPH as a
+# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
 # dictionary work: every test here runs with the robot still.
 
 def compute_bfs_path(start, destination):

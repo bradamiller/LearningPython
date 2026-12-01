@@ -391,13 +391,6 @@ COLS = 4
 def build_graph(rows, cols, blocked):
     """Return the grid as a dictionary, leaving out every
     intersection in blocked: not a key, not anyone's neighbor."""
-    # 1. graph = {}
-    # 2. for every x, for every y:
-    #       neighbors = []
-    #       left, right, down, up: append each one that is
-    #       still on the grid (a bounds check for each)
-    #       graph[(x, y)] = neighbors
-    # 3. return graph
     pass
 
 # --- Lesson 5-4: the blocked list ---
@@ -420,41 +413,42 @@ def clear_blocked():
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it searches the GRID GRAPH ring
-# by ring, so it routes AROUND whatever is in BLOCKED. Pure
+# leaves the start out), but it numbers the GRID GRAPH as a
+# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
 # dictionary work: every test here runs with the robot still.
+
+def bfs_distances(destination):
+    """Steps from every reachable intersection to
+    destination, as a dictionary: the wave of numbers."""
+    # Program only, not a step of the algorithm: build the
+    # graph from BLOCKED; return {} if destination is not in it.
+    #
+    # Number the grid from the destination (Lesson 5-2):
+    #  1. Write 0 on the destination.
+    #  2. Put the destination on the to-visit list.
+    #  3. While the to-visit list is not empty:
+    #  4.     Take the oldest one off the front. Call it current.
+    #  5.     For each open neighbor of current:
+    #  6.         If that neighbor has no number yet:
+    #  7.             Give it one more than current's number.
+    #  8.             Add it to the end of the to-visit list.
+    #  9. Return the numbers.
+    pass
 
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    # SETUP
-    # 1. graph = build_graph(ROWS, COLS, BLOCKED)
-    # 2. guard: if start or destination is not in the
-    #    graph, there is nothing to search -- return []
-    # 3. previous = {start: None}      the came-from table
-    #    to_visit = [start]           the list beside the grid
-    # SEARCH
-    # 4. while to_visit is not empty:
-    #       take the OLDEST one off the FRONT -> current
-    #       if current is the destination: stop looking
-    #       for each neighbor of current in the graph:
-    #           only if it has no number yet (not in previous)
-    #               write where it came from
-    #               add it to the END of to_visit
-    # WALK-BACK
-    # 5. if destination never got an entry: return []
-    # 6. path = [] ; current = destination
-    #    while current is not start:
-    #        append current; current = where it came from
-    # 7. reverse path and return it
-    pass
-
-def bfs_rings(start):
-    """Ring number of every intersection reachable from
-    start, as a dictionary -- the search with no break."""
-    # the SETUP and SEARCH of compute_bfs_path, with two
-    # changes: never stop early, and instead of came-from,
-    # write the ring number: one more than current's
+    # Program only: build the graph from BLOCKED.
+    #
+    # Walk downhill from the start (Lesson 5-2):
+    #  1. Number the grid: call bfs_distances(destination).
+    #  2. If the start has no number, there is no path.
+    #  3. Start with an empty path, standing on the start.
+    #  4. Until you are standing on the destination:
+    #  5.     Find the open neighbor whose number is one less
+    #  6.     and step onto it.
+    #  7.     Add where you are standing to the path.
+    #  8. That path is the answer.
     pass
 
 def print_grid(rows, cols, blocked, numbers):
@@ -562,7 +556,7 @@ def navigate(planner, position, destination):
 # 5-6 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
-SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend boxes, for a dry run
+SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
 
 def simulate_rangefinder(next_pos):
     """Stand-in for rangefinder.distance(): 8.0 if next_pos is
@@ -576,14 +570,14 @@ def test_detect_once():
     #     face it: get_desired_heading(), then turn_to()
     #     NEW: look ahead -- distance = simulate_rangefinder(
     #          next_pos) for now; rangefinder.distance() later
-    #     print position, HEADING_NAMES[heading], the distance
+    #     print current_position, HEADING_NAMES[current_heading], the distance
     #     if distance < OBSTACLE_CM:
     #         tell the planner: add_blocked(next_pos); say so
-    #         new path from HERE: compute_bfs_path(position,
+    #         new path from HERE: compute_bfs_path(current_position,
     #             destination); print it; then break
     #     else:
     #         arrive: track_to_intersection();
-    #         position = next_pos
+    #         current_position = next_pos
     # print the blocked list
     pass
 
@@ -596,14 +590,15 @@ def test_detect_once():
 # last run found, typed in by you: memory between runs.
 KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
 
-def navigate_with_detection(position, heading, destination, rangefinder, obstacle_cm):
-    """Drive from position (facing heading) to destination,
+def navigate_with_detection(current_position, current_heading,
+                            destination, rangefinder, obstacle_cm):
+    """Drive from current_position (facing current_heading) to destination,
     re-planning around every obstacle the rangefinder finds;
-    return (position, heading, step_count, reroute_count)."""
+    return (current_position, current_heading, step_count, reroute_count)."""
     # step_count = 0 ; reroute_count = 0
     # arrived = False
     # while not arrived:
-    #     plan from position; print the path
+    #     plan from current_position; print the path
     #     if the path is empty: say "No path"; return the four
     #     rerouted = False
     #     for each next_pos in path:          -- Lesson 5-7
@@ -613,9 +608,9 @@ def navigate_with_detection(position, heading, destination, rangefinder, obstacl
     #             add_blocked(next_pos); count the reroute
     #             rerouted = True ; break
     #         else:
-    #             arrive; position = next_pos; count the step
+    #             arrive; current_position = next_pos; count the step
     #     if not rerouted: arrived = True
-    # return position, heading, step_count, reroute_count
+    # return current_position, current_heading, step_count, reroute_count
     pass
 
 # --- Lesson 5-9: capstone, the delivery run ---

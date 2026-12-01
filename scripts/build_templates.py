@@ -1196,6 +1196,7 @@ CLASS_RULES = [
     # planner.compute_path(, and where a test or bfs_distances() reads
     # BLOCKED it reads planner.blocked"
     ("5-5", None, NOT_ATTR + r"compute_bfs_path\b", "planner.compute_path"),
+    ("5-5", None, NOT_ATTR + r"bfs_distances\(", "planner.bfs_distances("),
     ("5-5", None, NOT_ATTR + r"add_blocked\(", "planner.add_blocked("),
     ("5-5", None, NOT_ATTR + r"clear_blocked\(\)", "planner.clear_blocked()"),
     ("5-5", None, NOT_ATTR + r"BLOCKED\b", "planner.blocked"),
@@ -1449,19 +1450,16 @@ RECIPE = [
               after="HEADING_NAMES", tracks=C),
         Object("navigator", "4-6", after="Navigator", tracks=C),
     ]),
-    ("5-2", [
-        Banner("GRID GRAPH", "5-2", "===== GRID GRAPH ====="),
-        Setting("ROWS", "5-2"),
-        Setting("COLS", "5-2"),
-        Func("build_grid_graph", "5-2"),
-        Func("remove_blocked", "5-2"),
-        Invent("test_grid_graph", "5-2"),
-        Invent("test_remove_blocked", "5-2"),
+    # 5-1 and 5-2 are pencil-and-paper: robot.py first changes in 5-3.
+    ("5-3", [
+        Banner("GRID GRAPH", "5-3", "===== GRID GRAPH ====="),
+        Setting("ROWS", "5-3"),
+        Setting("COLS", "5-3"),
+        Func("build_grid_graph", "5-3"),
+        Invent("test_grid_graph", "5-3"),
     ]),
     ("5-4", [
         Rename("build_grid_graph", "build_graph", "5-4"),
-        Delete("remove_blocked"),
-        Delete("test_remove_blocked"),
         Banner("L5-4", "5-4", "--- Lesson 5-4:"),
         Setting("BLOCKED", "5-4"),
         Func("add_blocked", "5-4"),
@@ -1472,11 +1470,11 @@ RECIPE = [
     ]),
     ("5-5", [
         Func("compute_bfs_path", "5-5", replace=True),
-        Func("bfs_distances", "5-5"),
+        Func("bfs_distances", "5-5", before="compute_bfs_path"),
         Func("print_grid", "5-5", full=True),
+        Invent("test_distances", "5-5"),
         Invent("test_bfs_open", "5-5"),
         Invent("test_bfs_walls", "5-5"),
-        Invent("test_distances", "5-5"),
         # class track: "Paste it in place of the BFS PLANNER banner
         # and compute_bfs_path(), and delete BLOCKED, add_blocked()
         # and clear_blocked() from the Lesson 5-4 part of GRID
@@ -1484,14 +1482,15 @@ RECIPE = [
         # planner"; the Manhattan no-ops; test_two_planners().
         Delete("banner:L5-4", tracks=C), Delete("BLOCKED", tracks=C),
         Delete("add_blocked", tracks=C), Delete("clear_blocked", tracks=C),
-        Delete("banner:BFS PLANNER", tracks=C), Delete("compute_bfs_path", tracks=C),
+        Delete("banner:BFS PLANNER", tracks=C), Delete("bfs_distances", tracks=C),
+        Delete("compute_bfs_path", tracks=C),
         Delete("planner", tracks=C),
-        Banner("BFS PLANNER", "5-5", "BFS PLANNER (class version)", before="bfs_distances", tracks=C),
-        Class("BFS", "5-5", ["add_blocked", "clear_blocked", "compute_path"],
+        Banner("BFS PLANNER", "5-5", "BFS PLANNER (class version)", before="print_grid", tracks=C),
+        Class("BFS", "5-5", ["add_blocked", "clear_blocked", "bfs_distances", "compute_path"],
               after="banner:BFS PLANNER", tracks=C),
         Object("planner", "5-5", after="BFS", tracks=C),
         AddMethods("Manhattan", "5-5", ["add_blocked", "clear_blocked"], tracks=C),
-        Invent("test_two_planners", "5-5", after="test_distances", tracks=C),
+        Invent("test_two_planners", "5-5", after="test_bfs_walls", tracks=C),
     ]),
     ("5-6", [
         Banner("L5-6", "5-6", "--- Lesson 5-6:"),
