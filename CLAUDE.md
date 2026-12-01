@@ -762,7 +762,10 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   **2026-11-19 (Brad): lead students to each Python tool from the problem they're solving.**
   5-3 now runs: Discuss "Where does the program keep the numbers?" (a list finds by position;
   real-life lookup by name -> a dictionary) -> "Python's dictionary" -> practice
-  `try_distance()` in three printed steps (store/look up/`len`, one more than a neighbor,
+  `try_distance()` in three printed steps (Step 1's reveal notes that the robot's MicroPython
+  may print dictionary keys in a different order; add the same note wherever expected output
+  prints a whole dictionary;
+  store/look up/`len`, one more than a neighbor,
   `in` + a deliberate `KeyError`; deleted at the end, 5-5 writes the real `distance`) ->
   Discuss "Where does the program keep the neighbors?" on a 3x3 with (1,1) blocked (try four
   directions with two checks -> do them once before the search, so the search never checks

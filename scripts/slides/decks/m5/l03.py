@@ -147,7 +147,10 @@ DECK = {
              lead='Add to the end of `try_distance()`:', size=22),
         check('Step 1 · Check your output',
               '1\n3\n{(3, 3): 0, (2, 3): 1, (3, 2): 1}',
-              '`len()` counts the keys, as it counts the items in a list', size=22),
+              '`len()` counts the keys. On the robot, the keys may print in a different order',
+              notes='The robot runs MicroPython, which may not keep keys in the order they were '
+                    'stored. That\'s fine: a dictionary is for looking up by key, not by position.',
+              size=22),
 
         step('Step 2 · One more than a neighbor',
              '    distance[(2, 2)] = distance[(2, 3)] + 1\n'
