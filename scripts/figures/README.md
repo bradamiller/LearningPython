@@ -88,7 +88,7 @@ they match the generator byte for byte. **Known stale:** the deployed
 | ftrace2.py | drive-path-loop.svg | /img/lesson-m4-06/drive-path-loop-xy.svg |
 | g50.py | blocked-route.svg | /img/lesson-m5-00/blocked-route-xy-v2.svg |
 | g51.py | detour.svg | /img/lesson-m5-01/detour-xy.svg |
-| g51.py | graph-3x3.svg | /img/lesson-m5-01/graph-3x3-xy.svg |
+| g51.py | graph-3x3.svg | /img/lesson-m5-01/graph-3x3-sides-xy.svg |
 | g51.py | graph-blocked.svg | /img/lesson-m5-01/graph-blocked-xy.svg |
 | g52.py | bounds-checks.svg | /img/lesson-m5-02/bounds-checks-xy.svg |
 | g52.py | graph-dict.svg | /img/lesson-m5-02/graph-dict-xy.svg |

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 336" width="350" height="336" role="img" aria-labelledby="fT fD">
   <title id="fT">The 3x3 grid as a graph</title>
-  <desc id="fD">The 3 by 3 grid drawn as a graph: nine nodes labeled (x, y) with (0, 0) at the bottom-left, joined by edges to their neighbors above, below, left and right. The four corner nodes have 2 neighbors, the four edge nodes 3, and the center node 4.</desc>
+  <desc id="fD">The 3 by 3 grid drawn as a graph: nine nodes labeled (x, y) with (0, 0) at the bottom-left, joined by edges to their neighbors above, below, left and right. The four corner nodes have 2 neighbors, the four side nodes 3, and the center node 4.</desc>
   <style>
     .h   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #22527B; }
     .n   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #343A40; }
@@ -108,6 +108,6 @@
   <circle cx="270" cy="80" r="18" fill="#FFFFFF" stroke="#22527B" stroke-width="2.4"/>
   <text class="ms" x="270" y="84" text-anchor="middle" style="font-size:10.5px">2,2</text>
   <circle cx="28" cy="318" r="9" fill="#FFFFFF" stroke="#22527B" stroke-width="2"/><text class="sm" x="42" y="322">corner: 2</text>
-  <circle cx="118" cy="318" r="9" fill="#DCE8F3" stroke="#22527B" stroke-width="2"/><text class="sm" x="132" y="322">edge: 3</text>
+  <circle cx="118" cy="318" r="9" fill="#DCE8F3" stroke="#22527B" stroke-width="2"/><text class="sm" x="132" y="322">side: 3</text>
   <circle cx="196" cy="318" r="9" fill="#9EC1E6" stroke="#142D50" stroke-width="2"/><text class="sm" x="210" y="322">interior: 4</text>
 </svg>

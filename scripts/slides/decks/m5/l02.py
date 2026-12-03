@@ -167,9 +167,10 @@ DECK = {
         answer(2, 4, ['**A list: the to-visit list**',
                       'A newly numbered intersection goes on the **end**',
                       'The next one to visit comes off the **front**'],
-               rule='**Add to the end, take from the front.**',
+               rule='**Add to the end, take from the front: a queue.**',
                figure='dc-a2', split=0.38,
-               notes='Visiting (3,2) takes it off the front and puts (3,1) on the end. Act it out '
+               notes='A list used this way is called a queue: first in, first out, like a line at a '
+                     'store. Visiting (3,2) takes it off the front and puts (3,1) on the end. Act it out '
                      'if the room is flat: students in a line, the one at the front sits down and '
                      'sends any unnumbered neighbors to the back.'),
 

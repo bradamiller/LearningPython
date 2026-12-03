@@ -42,7 +42,7 @@ DECK = {
          'code': 'from XRPLib.rangefinder import Rangefinder\n'
                  '\n'
                  'rangefinder = Rangefinder.get_default_rangefinder()\n'
-                 'distance = rangefinder.distance()      # float, in cm',
+                 'ahead_cm = rangefinder.distance()      # float, in cm',
          'code_size': 24,
          'callout': 'The first two lines go in the **start block**: the import under the other '
                     '`XRPLib` imports, the object under `board = ...`',
@@ -68,7 +68,7 @@ DECK = {
              'Pick a cutoff **between** them',
          ],
          'split': 0.52,
-         'code': 'if distance < OBSTACLE_CM:\n'
+         'code': 'if ahead_cm < OBSTACLE_CM:\n'
                  '    print("OBSTACLE DETECTED")\n'
                  'else:\n'
                  '    print("Path is clear")',
@@ -155,10 +155,10 @@ DECK = {
                  '    # plan the path, print it, wait for the button\n'
                  '    # for each next_pos in path:\n'
                  '    #     face it: get_desired_heading(), then turn_to()\n'
-                 '    #     NEW: look ahead -- distance = simulate_rangefinder(\n'
+                 '    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(\n'
                  '    #          next_pos) for now; rangefinder.distance() later\n'
                  '    #     print current_position, HEADING_NAMES[current_heading], the distance\n'
-                 '    #     if distance < OBSTACLE_CM:\n'
+                 '    #     if ahead_cm < OBSTACLE_CM:\n'
                  '    #         tell the planner: add_blocked(next_pos); say so\n'
                  '    #         new path from HERE: compute_bfs_path(current_position,\n'
                  '    #             destination); print it; then break\n'
@@ -174,7 +174,7 @@ DECK = {
         {'kind': 'code', 'title': 'The new branch',
          'lead': 'The one piece that isn\'t Module 4\'s `drive_path()`:',
          'lead_h': 0.65,
-         'code': '        if distance < OBSTACLE_CM:\n'
+         'code': '        if ahead_cm < OBSTACLE_CM:\n'
                  '            add_blocked(next_pos)\n'
                  '            print("Obstacle at", next_pos, "! Rerouting...")\n'
                  '            path = compute_bfs_path(current_position, destination)\n'

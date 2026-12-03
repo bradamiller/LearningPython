@@ -69,14 +69,17 @@ def build_graph(rows, cols, blocked):
     graph = {}
     for x in range(cols):
         for y in range(rows):
-            if (x, y) in blocked:
-                continue
-            neighbors = []
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:   # left, right, down, up
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
-                    neighbors.append((nx, ny))
-            graph[(x, y)] = neighbors
+            if (x, y) not in blocked:
+                neighbors = []
+                if x > 0 and (x - 1, y) not in blocked:
+                    neighbors.append((x - 1, y))          # left
+                if x < cols - 1 and (x + 1, y) not in blocked:
+                    neighbors.append((x + 1, y))          # right
+                if y > 0 and (x, y - 1) not in blocked:
+                    neighbors.append((x, y - 1))          # down
+                if y < rows - 1 and (x, y + 1) not in blocked:
+                    neighbors.append((x, y + 1))          # up
+                graph[(x, y)] = neighbors
     return graph
 
 def print_grid(rows, cols, blocked, numbers):

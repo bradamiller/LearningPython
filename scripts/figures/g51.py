@@ -32,10 +32,10 @@ def graph(x0,y0,sp,n,blocked=(),lost=(),deg=True,label=True,dashed_edges=(),mark
 b=['<text class="h" x="20" y="26">The 3×3 grid as a graph</text>']
 b+=graph(70,80,100,3)
 b+=[f'<circle cx="28" cy="318" r="9" fill="#FFFFFF" stroke="#22527B" stroke-width="2"/><text class="sm" x="42" y="322">corner: 2</text>',
-    f'<circle cx="118" cy="318" r="9" fill="#DCE8F3" stroke="#22527B" stroke-width="2"/><text class="sm" x="132" y="322">edge: 3</text>',
+    f'<circle cx="118" cy="318" r="9" fill="#DCE8F3" stroke="#22527B" stroke-width="2"/><text class="sm" x="132" y="322">side: 3</text>',
     f'<circle cx="196" cy="318" r="9" fill="#9EC1E6" stroke="#142D50" stroke-width="2"/><text class="sm" x="210" y="322">interior: 4</text>']
 open(OUTDIR+'graph-3x3.svg','w').write(svg('The 3x3 grid as a graph',
- 'The 3 by 3 grid drawn as a graph: nine nodes labeled (x, y) with (0, 0) at the bottom-left, joined by edges to their neighbors above, below, left and right. The four corner nodes have 2 neighbors, the four edge nodes 3, and the center node 4.',b,W=350,H=336))
+ 'The 3 by 3 grid drawn as a graph: nine nodes labeled (x, y) with (0, 0) at the bottom-left, joined by edges to their neighbors above, below, left and right. The four corner nodes have 2 neighbors, the four side nodes 3, and the center node 4.',b,W=350,H=336))
 b=['<text class="h" x="20" y="26">Block (1, 1)</text>']
 b+=graph(70,80,100,3,blocked=[(1,1)],lost=[(0,1),(1,0),(1,2),(2,1)],deg=False,dashed_edges=[(1,1)])
 b+=['<circle cx="28" cy="318" r="9" fill="#FFF0D1" stroke="#C77C02" stroke-width="2"/><text class="sm" x="42" y="322">lost a neighbor</text>',

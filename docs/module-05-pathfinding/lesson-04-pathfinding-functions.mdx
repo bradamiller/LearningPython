@@ -181,13 +181,15 @@ def build_graph(rows, cols, blocked):
 
 and make two changes to the body:
 
-1. If `(x, y)` is in `blocked`, skip it. It never becomes a key.
-2. Each of the four neighbor checks also needs the neighbor *not* in `blocked`. This
-   keeps a blocked intersection out of every *other* intersection's neighbor list. Miss
-   it and the graph still has edges into the wall.
+1. Put the rest of the inner loop under `if (x, y) not in blocked:`, so a blocked
+   intersection never becomes a key.
+2. Each of the four neighbor checks also needs the neighbor *not* in `blocked`: add
+   `and` and a second test to each `if`. This keeps a blocked intersection out of every
+   *other* intersection's neighbor list. Miss it and the graph still has edges into the
+   wall.
 
-Keep the directions in the order left, right, down, up: the order Lesson 5-1's trace
-checked neighbors, which is why its printed path matched the table.
+Keep the directions in the order left, right, down, up: the order Lesson 5-2's trace
+checked neighbors, which is why its path matched the table.
 
 The old name is gone, the way `SETPOINT` disappeared in Lesson 2-6, so fix
 `test_grid_graph()` to build with `build_graph(ROWS, COLS, BLOCKED)` and set the run
@@ -252,14 +254,17 @@ def build_graph(rows, cols, blocked):
     graph = {}
     for x in range(cols):
         for y in range(rows):
-            if (x, y) in blocked:
-                continue
-            neighbors = []
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
-                    neighbors.append((nx, ny))
-            graph[(x, y)] = neighbors
+            if (x, y) not in blocked:
+                neighbors = []
+                if x > 0 and (x - 1, y) not in blocked:
+                    neighbors.append((x - 1, y))          # left
+                if x < cols - 1 and (x + 1, y) not in blocked:
+                    neighbors.append((x + 1, y))          # right
+                if y > 0 and (x, y - 1) not in blocked:
+                    neighbors.append((x, y - 1))          # down
+                if y < rows - 1 and (x, y + 1) not in blocked:
+                    neighbors.append((x, y + 1))          # up
+                graph[(x, y)] = neighbors
     return graph
 
 def add_blocked(intersection):
@@ -273,15 +278,27 @@ def clear_blocked():
         BLOCKED.pop()
 ```
 
-This version differs from Lesson 5-3's: one loop over a list of `(dx, dy)` changes
-does the four checks, and `continue` skips a blocked intersection. The `for dx, dy
-in` line unpacks as it loops: each item in the list is a two-number tuple,
-and every pass splits it into `dx` and `dy`. The line under it assigns two at once the
-same way: the right side makes a tuple, and `nx, ny` unpacks it. Keeping four `if`
-lines, each with its own `not in blocked` check added, is the same function. Compare
-the output.
+Each neighbor check now asks two things: is it on the grid, *and* is it open?
 
 </Reveal>
+
+<OptionalExtension title="A shorter way to write the four checks" gate="Optional: open it if you have time. Nothing later depends on it.">
+
+The four `if` lines differ only in which way they step. A loop over the four steps can
+replace them:
+
+```python
+for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:   # left, right, down, up
+    nx, ny = x + dx, y + dy
+    if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
+        neighbors.append((nx, ny))
+```
+
+Each item in the list is a two-number tuple, and `for dx, dy in` splits it into `dx` and
+`dy` on every pass. The next line assigns two names at once the same way. `0 <= nx < cols`
+is two comparisons in one: `0 <= nx and nx < cols`. Try it: the output should not change.
+
+</OptionalExtension>
 
 <TeacherNote title="Solution (teacher copy)">
 
@@ -306,14 +323,17 @@ def build_graph(rows, cols, blocked):
     graph = {}
     for x in range(cols):
         for y in range(rows):
-            if (x, y) in blocked:
-                continue
-            neighbors = []
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
-                    neighbors.append((nx, ny))
-            graph[(x, y)] = neighbors
+            if (x, y) not in blocked:
+                neighbors = []
+                if x > 0 and (x - 1, y) not in blocked:
+                    neighbors.append((x - 1, y))          # left
+                if x < cols - 1 and (x + 1, y) not in blocked:
+                    neighbors.append((x + 1, y))          # right
+                if y > 0 and (x, y - 1) not in blocked:
+                    neighbors.append((x, y - 1))          # down
+                if y < rows - 1 and (x, y + 1) not in blocked:
+                    neighbors.append((x, y + 1))          # up
+                graph[(x, y)] = neighbors
     return graph
 
 def test_grid_graph():

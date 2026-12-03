@@ -584,10 +584,10 @@ def test_detect_once():
     # for each next_pos in path:
     #     face it: navigator.get_desired_heading(), then
     #         navigator.turn_to()
-    #     NEW: look ahead -- distance = simulate_rangefinder(
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
     #          next_pos) for now; rangefinder.distance() later
     #     print navigator.position, its heading, the distance
-    #     if distance < OBSTACLE_CM:
+    #     if ahead_cm < OBSTACLE_CM:
     #         tell the planner: planner.add_blocked(next_pos)
     #         new path from HERE: planner.compute_path(
     #             navigator.position, destination); print it;

@@ -49,7 +49,7 @@ def check(title, output, says, notes=None, size=20):
     return s
 
 
-GRAPH_3X3 = '/img/lesson-m5-01/graph-3x3-xy.svg'
+GRAPH_3X3 = '/img/lesson-m5-01/graph-3x3-sides-xy.svg'
 BLOCKED_3X3 = '/img/lesson-m5-01/graph-blocked-xy.svg'
 
 DECK = {
@@ -116,10 +116,14 @@ DECK = {
          'lead_h': 0.9,
          'code': 'distance = {}              # an empty dictionary\n'
                  'distance[(3, 3)] = 0       # store: key (3, 3), value 0\n'
-                 'print(distance[(3, 3)])    # look up: 0',
+                 'print(distance[(3, 3)])    # look up: 0\n'
+                 '\n'
+                 'distance = {(3, 3): 0, (2, 3): 1}   # entries already in it',
          'code_size': 22,
          'callout': 'A key can\'t change, like a number or a tuple, so an `(x, y)` tuple works',
-         'tone': 'teal'},
+         'tone': 'teal',
+         'notes': 'The last line writes a dictionary with its entries already in it: each key, a '
+                  'colon, its value. That\'s also how Python prints one.'},
 
         {'kind': 'figure', 'title': 'The numbers in a dictionary',
          'figure': FIG + 'd53-distance.svg',
@@ -164,15 +168,17 @@ DECK = {
         step('Step 3 · Does it have a number yet?',
              '    print((2, 2) in distance)\n'
              '    print((0, 0) in distance)\n'
+             '    print(1 in distance)\n'
              '    print(distance[(0, 0)])',
              'each line',
              lead='`in` asks whether a key is there. Add:', size=22,
              notes='The KeyError is meant to happen.'),
         check('Step 3 · Check your output',
-              'True\nFalse\nKeyError: (0, 0)',
-              '(0,0) has no number yet. Check with `in` before you look up a key that might be '
-              'missing',
-              notes='Delete the third line once they\'ve seen the error. "Does this neighbor have '
+              'True\nFalse\nFalse\nKeyError: (0, 0)',
+              '`in` checks only the **keys**, so `1 in distance` is False. Check with `in` before '
+              'you look up a key that might be missing',
+              notes='1 is a value, not a key. On a list, in checks every item. Delete the last '
+                    'line once they\'ve seen the error. "Does this neighbor have '
                     'a number yet?" is one in. When done, delete try_distance(); Lesson 5-5 writes '
                     'the real distance, and the to-visit list beside it, a plain list called '
                     'to_visit.', size=22),
@@ -242,7 +248,7 @@ DECK = {
          'figure': GRAPH_3X3,
          'notes': 'A road map is a graph (intersections and streets), so is a social network '
                   '(people and friendships). In computer science, "graph" never means a bar '
-                  'chart. A corner has 2 neighbors, an edge node 3, an interior node 4.'},
+                  'chart. A corner has 2 neighbors, a side node 3, an interior node 4.'},
 
         {'kind': 'check',
          'question': 'On a 3×3 grid, how many neighbors does the interior node (1,1) have?',
@@ -329,7 +335,7 @@ DECK = {
              'Each direction gets its own test; each test compares **one number**',
          ],
          'size': 26,
-         'callout': '**Predict:** how many neighbors for a corner, an edge, the middle?',
+         'callout': '**Predict:** how many neighbors for a corner, a side, the middle?',
          'tone': 'orange',
          'notes': 'Let them write the four tests before anyone sees the answer.'},
         check('Step 3 · Check your output',
@@ -339,7 +345,7 @@ DECK = {
               '(1, 0) [(0, 0), (2, 0), (1, 1)]\n'
               '(1, 1) [(0, 1), (2, 1), (1, 0), (1, 2)]\n'
               '...',
-              'Corners 2, edges 3, the middle 4. These tests are **bounds checks**', size=18),
+              'Corners 2, sides 3, the middle 4. These tests are **bounds checks**', size=18),
         {'kind': 'figure', 'title': 'Step 3 · Bounds checks', 'tag': 'Activity',
          'figure': '/img/lesson-m5-02/bounds-checks-xy.svg',
          'caption': 'A failed check is a neighbor that would be off the grid, so it is never '
@@ -398,9 +404,11 @@ DECK = {
               '(0, 1) [(1, 1), (0, 0), (0, 2)]\n'
               '...\n'
               '(3, 3) [(2, 3), (3, 2)]',
-              'Only the count changes. Four corners with 2, eight edges with 3, four in the '
-              'middle with 4',
-              notes='The finished build_grid_graph() is behind the Step 5 reveal on the lesson '
+              'On the robot the order may differ: a dictionary isn\'t sorted. Corners 2, sides 3, '
+              'middle 4',
+              notes='16 lines in all: four corners with 2, eight side intersections with 3, four in '
+                    'the middle with 4. A dictionary doesn\'t keep its keys sorted, or even in the '
+                    'order they were stored. The finished build_grid_graph() is behind the Step 5 reveal on the lesson '
                     'page. Every student needs a working copy: Lesson 5-4 rewrites it as '
                     'build_graph() with the blocked check folded in.', size=18),
 

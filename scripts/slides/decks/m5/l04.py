@@ -198,15 +198,15 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'Step 2 · Two `in blocked` checks',
          'bullets': [
-             '**1.** `(x, y)` in `blocked`? Skip it: never a key',
-             '**2.** Each neighbor check also needs the neighbor **not** in `blocked`',
-             'Keep the order **left, right, down, up** (Lesson 5-1\'s trace)',
+             '**1.** Put the rest of the inner loop under `if (x, y) not in blocked:`',
+             '**2.** Each neighbor `if` gets `and` the neighbor **not** in `blocked`',
+             'Keep the order **left, right, down, up** (Lesson 5-2\'s trace)',
          ],
          'size': 24,
          'callout': 'Miss check 2 and the graph has **edges into the wall**',
          'tone': 'orange',
          'notes': 'Both checks are needed: the second keeps a blocked intersection out of every other '
-                  'intersection\'s neighbor list. The order matters because it is why the Lesson 5-1 '
+                  'intersection\'s neighbor list. The order matters because it is why the Lesson 5-2 '
                   'trace\'s printed path matched the table. A build_graph that drops blocked keys but '
                   'still lists them as neighbors is the single most common bug in the module, and it '
                   'only shows up in Lesson 5-5 as a search that walks into a wall. Catch it today.'},

@@ -102,6 +102,13 @@ distance[(3, 3)] = 0       # store: key (3, 3), value 0
 print(distance[(3, 3)])    # look up: 0
 ```
 
+You can also write a dictionary with its entries already in it. That's how Python prints
+one too: each key, a colon, its value.
+
+```python
+distance = {(3, 3): 0, (2, 3): 1}
+```
+
 A key must be something that can't change, like a number or a tuple, so an `(x, y)`
 tuple works.
 
@@ -180,6 +187,7 @@ there. Add these and predict each line:
 ```python
     print((2, 2) in distance)
     print((0, 0) in distance)
+    print(1 in distance)
     print(distance[(0, 0)])
 ```
 
@@ -188,11 +196,15 @@ there. Add these and predict each line:
 ```text
 True
 False
+False
 ```
 
 and then the program stops with a `KeyError`: (0,0) has no number yet, so there is no
 key to look up. `in` asks without crashing, so check with `in` before you look up a key
-that might be missing. Delete the third line once you've seen the error.
+that might be missing. Delete the last line once you've seen the error.
+
+`1 in distance` is `False` even though 1 is a value: on a dictionary, `in` checks only the
+keys. On a list, `in` checks every item.
 
 </Reveal>
 
@@ -307,12 +319,12 @@ Our grid is a graph. Every intersection is a **node**, named by its coordinate l
 **neighbors** are the nodes its edges lead to.
 
 <Figure
-  src="/img/lesson-m5-01/graph-3x3-xy.svg"
-  alt="The 3 by 3 grid drawn as a graph: nine nodes labeled (x, y) with (0, 0) at the bottom-left, joined by edges to their neighbors left, right, below and above. The four corner nodes have 2 neighbors, the four edge nodes 3, and the center node 4."
+  src="/img/lesson-m5-01/graph-3x3-sides-xy.svg"
+  alt="The 3 by 3 grid drawn as a graph: nine nodes labeled (x, y) with (0, 0) at the bottom-left, joined by edges to their neighbors left, right, below and above. The four corner nodes have 2 neighbors, the four side nodes 3, and the center node 4."
   caption="Every intersection is a node; every line between neighbors is an edge. The shading counts neighbors."
 />
 
-A **corner** has 2 neighbors, an **edge** node 3, an **interior** node 4.
+A **corner** has 2 neighbors, a **side** node 3, an **interior** node 4.
 
 <KnowledgeCheck
   question="On a 3×3 grid, how many neighbors does the interior node (1,1) have?"
@@ -411,7 +423,7 @@ Nine lines. The inner loop runs all the way through for each pass of the outer o
 
 Inside the inner loop, make an empty list called `neighbors` and append the four
 intersections next to `(x, y)`: left, right, down, up, in that order (the order Lesson
-5-1's trace used, so your program's paths will match the paper ones). Then print the
+5-2's trace used, so your program's paths will match the paper ones). Then print the
 intersection followed by its list.
 
 Before you run it: what will `(0, 0)` print?
@@ -442,7 +454,7 @@ A neighbor is off the grid when one of its numbers is below 0 or past the last r
 column. Put an `if` in front of each `append`, so each neighbor is added only when it is
 on the grid. Each direction needs its own test, and each test compares just one number.
 
-Before you run it: how many neighbors should a corner, an edge and the middle have?
+Before you run it: how many neighbors should a corner, a side and the middle have?
 
 <Reveal title="Check your output" hint="run it first">
 
@@ -458,7 +470,7 @@ Before you run it: how many neighbors should a corner, an edge and the middle ha
 (2, 2) [(1, 2), (2, 1)]
 ```
 
-Corners 2, edges 3, the middle 4. These tests are called **bounds checks**:
+Corners 2, sides 3, the middle 4. These tests are called **bounds checks**:
 
 <Figure
   src="/img/lesson-m5-02/bounds-checks-xy.svg"
@@ -554,9 +566,10 @@ the loop print, and how many of them should have exactly 2 neighbors?
 ```
 
 Of the first three lines, only the count changes: `(1, 1)` and `(0, 0)` have the same
-neighbors on any grid at least 3×3. The loop prints 16 lines in the order they were
-added, the order of your two loops. The four corners have 2 neighbors, the eight edge
-intersections 3, and the four in the middle 4.
+neighbors on any grid at least 3×3. The loop prints 16 lines. On the robot they may come
+out in a different order: a dictionary doesn't keep its keys sorted, or even in the
+order you stored them. Check that each intersection is there once. The four corners have 2 neighbors, the eight side intersections 3, and the
+four in the middle 4.
 
 ```python
 def build_grid_graph(rows, cols):

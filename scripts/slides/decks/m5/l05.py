@@ -30,6 +30,7 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
+             'Use `append()` and `pop(0)` to add to the end of a list and take from the front',
              'Match each line of `bfs_distances()` and `compute_bfs_path()` to a step of the '
              'paper method',
              'Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do',
@@ -37,7 +38,7 @@ DECK = {
              'Write the walk downhill so the path leaves the start out, and return `[]` when the '
              'start can\'t be reached',
          ],
-         'notes': '50 to 60 minutes. The heart of Module 5: the algorithm reviewed at the end of '
+         'notes': '55 to 65 minutes. The heart of Module 5: the algorithm reviewed at the end of '
                   'Lesson 5-2 becomes about twenty lines of Python, each a step students have done '
                   'with a pencil. Have their Lesson 5-1 and 5-2 traces on the desk.'},
 
@@ -51,6 +52,47 @@ DECK = {
          'size': 28,
          'callout': 'Every test prints. The robot stays on the desk.',
          'tone': 'teal'},
+
+        # --- Activity · The to-visit list in Python ---
+        {'kind': 'code', 'title': 'Try it: try_to_visit()', 'tag': 'Activity',
+         'lead': 'Lesson 5-2\'s list: add to the end, take from the front. Above `RUN`; set the '
+                 'run line to `try_to_visit()`.',
+         'lead_h': 1.0,
+         'code': 'def try_to_visit():\n'
+                 '    to_visit = [(3, 3)]\n'
+                 '    to_visit.append((2, 3))\n'
+                 '    to_visit.append((3, 2))\n'
+                 '    print(to_visit)',
+         'code_size': 22,
+         'callout': '**Predict:** what prints?',
+         'tone': 'orange',
+         'notes': 'Practice only: students delete it when done. The robot stays on the desk.'},
+        check('Step 1 · Check your output', '[(3, 3), (2, 3), (3, 2)]',
+              '`append()` puts each new one on the **end**', size=24),
+        {'kind': 'code', 'title': 'Step 2 · Take from the front', 'tag': 'Activity',
+         'lead': 'Add to the end of `try_to_visit()`:',
+         'lead_h': 0.7,
+         'code': '    current = to_visit.pop(0)\n'
+                 '    print(current)\n'
+                 '    print(to_visit)',
+         'code_size': 22,
+         'callout': '**Predict:** the two lines it prints',
+         'tone': 'orange'},
+        check('Step 2 · Check your output', '(3, 3)\n[(2, 3), (3, 2)]',
+              '`pop(0)` takes the item at index 0, the **front**, out and hands it back',
+              size=24),
+        {'kind': 'code', 'title': 'Step 3 · And with no index?', 'tag': 'Activity',
+         'lead': 'Add one more line:',
+         'lead_h': 0.7,
+         'code': '    print(to_visit.pop())',
+         'code_size': 22,
+         'callout': '**Predict:** what prints?',
+         'tone': 'orange'},
+        check('Step 3 · Check your output', '(3, 2)',
+              '`pop()` takes from the **end**: the newest one',
+              notes='Add to the end with append(), take from the front with pop(0): Lesson 5-2\'s '
+                    'rule in two lines. When done, delete try_to_visit(). Break it 1 at the end of the lesson comes '
+                    'back to pop().', size=24),
 
         {'kind': 'code', 'title': 'Skeleton, part 1: the numbers',
          'lead': 'In BFS PLANNER, replace the placeholder with two outlines. The first:',
@@ -125,7 +167,7 @@ DECK = {
         {'kind': 'bullets', 'title': 'Every line is a pencil step',
          'bullets': [
              'Under each numbered comment, write the Python for that step: usually one line',
-             'Names from Lesson 5-3: `distance` for the numbers, `to_visit` for the list',
+             'Names you\'ve practiced: `distance` for the numbers, `to_visit` for the list',
              'Step 1 makes `distance` with one entry: the destination, numbered 0',
          ],
          'size': 26},
@@ -180,8 +222,32 @@ DECK = {
               'A wrong number? The bug is in `bfs_distances()`: there\'s no walk yet to blame',
               size=24),
 
+        # --- Watch the to-visit list ---
+        {'kind': 'code', 'title': 'Step 2 · Watch the to-visit list', 'tag': 'Activity',
+         'lead': 'Last line **inside** the `while` loop (after the `for`). For one run, `ROWS` and '
+                 '`COLS` are 3; `test_trace()` clears blocked, blocks `(1, 1)`, calls '
+                 '`bfs_distances((2, 2))`.',
+         'lead_h': 1.3,
+         'code': '        print(current, to_visit)',
+         'code_size': 24,
+         'callout': '**Predict:** the first three lines, from your Lesson 5-2 table',
+         'tone': 'orange',
+         'notes': 'This is Lesson 5-2\'s 3x3 trace. Have the paper tables out.'},
+        check('Step 2 · Check your output',
+              '(2, 2) [(1, 2), (2, 1)]\n'
+              '(1, 2) [(2, 1), (0, 2)]\n'
+              '(2, 1) [(0, 2), (2, 0)]\n'
+              '(0, 2) [(2, 0), (0, 1)]\n'
+              '(2, 0) [(0, 1), (1, 0)]\n'
+              '(0, 1) [(1, 0), (0, 0)]\n'
+              '(1, 0) [(0, 0)]\n'
+              '(0, 0) []',
+              'Each line is a row of your table. Then delete the print and `test_trace()`, and set '
+              '`ROWS` and `COLS` back to 4',
+              size=20),
+
         # --- Stage 2: the walk downhill ---
-        {'kind': 'bullets', 'title': 'Step 2 · The walk downhill', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Step 3 · The walk downhill', 'tag': 'Activity',
          'bullets': [
              'Write `compute_bfs_path()`',
              'Start has no number? The wave never reached it: **no path**',
@@ -192,7 +258,7 @@ DECK = {
          'callout': 'So the start never goes in, and already there is `[]` for free',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'Step 2 · A loop inside a loop', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Step 3 · A loop inside a loop', 'tag': 'Activity',
          'bullets': [
              'The outer `while`: keep walking until you\'re on the destination',
              'The inner `for`: look through the neighbors for one with a number **one less**',
@@ -270,7 +336,9 @@ DECK = {
                     'walk is only as good as its numbers.',
          'notes': 'Have them run test_distances() too and compare the grid with theirs. On Test 1\'s '
                   'open grid, pop() happens to give 6 steps too: a test can pass by luck, which is '
-                  'why you keep more than one case. Put pop(0) back before the next break.'},
+                  'why you keep more than one case. Taking the newest makes the list a stack (last '
+                  'in, first out), and a search done that way dives deep before it goes wide: '
+                  'depth-first. Put pop(0) back before the next break.'},
 
         {'kind': 'check',
          'question': 'You change `pop(0)` to `pop()` and Test 4 prints Steps: 9 instead of 7. What '
@@ -290,15 +358,16 @@ DECK = {
               'Keep the two lines under it, one indent level out',
               'Run Test 1'],
              'what happens?'),
-        {'kind': 'bullets', 'title': 'Break it 2 · Check: it hangs', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Break it 2 · Check: it never finishes', 'tag': 'Activity',
          'bullets': [
              'Every neighbor goes back on the list **every time**',
-             'So the list never empties. Press **Ctrl-C**',
+             'The list never empties: the program hangs, or stops with a `MemoryError`',
+             'Still running? Press **Ctrl-C** or Stop',
          ],
          'size': 28,
          'callout': 'That one line is the numbered-once rule',
          'tone': 'green',
-         'notes': 'Seeing the program hang is what makes "numbered once" stick. Put the line back. '
+         'notes': 'Seeing the program hang (or run out of memory) is what makes "numbered once" stick. Put the line back. '
                   'Keep 999999 and "closest first" out of the room; a student who asks about roads '
                   'that take longer gets "Module 6."'},
 

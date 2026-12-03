@@ -457,14 +457,17 @@ def build_graph(rows, cols, blocked):
     graph = {}
     for x in range(cols):
         for y in range(rows):
-            if (x, y) in blocked:
-                continue
-            neighbors = []
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
-                    neighbors.append((nx, ny))
-            graph[(x, y)] = neighbors
+            if (x, y) not in blocked:
+                neighbors = []
+                if x > 0 and (x - 1, y) not in blocked:
+                    neighbors.append((x - 1, y))          # left
+                if x < cols - 1 and (x + 1, y) not in blocked:
+                    neighbors.append((x + 1, y))          # right
+                if y > 0 and (x, y - 1) not in blocked:
+                    neighbors.append((x, y - 1))          # down
+                if y < rows - 1 and (x, y + 1) not in blocked:
+                    neighbors.append((x, y + 1))          # up
+                graph[(x, y)] = neighbors
     return graph
 
 def test_grid_graph():
@@ -744,10 +747,10 @@ def test_detect_once():
         desired_heading = get_desired_heading(current_position, next_pos)
         current_heading = turn_to(current_heading, desired_heading)
 
-        distance = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
-        print("At", current_position, "facing", HEADING_NAMES[current_heading], "- ahead:", distance, "cm")
+        ahead_cm = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
+        print("At", current_position, "facing", HEADING_NAMES[current_heading], "- ahead:", ahead_cm, "cm")
 
-        if distance < OBSTACLE_CM:
+        if ahead_cm < OBSTACLE_CM:
             add_blocked(next_pos)
             print("Obstacle at", next_pos, "! Rerouting...")
             path = compute_bfs_path(current_position, destination)
@@ -790,8 +793,8 @@ def navigate_with_detection(current_position, current_heading,
             desired_heading = get_desired_heading(current_position, next_pos)
             current_heading = turn_to(current_heading, desired_heading)
 
-            distance = rangefinder.distance()          # look before driving
-            if distance < obstacle_cm:
+            ahead_cm = rangefinder.distance()          # look before driving
+            if ahead_cm < obstacle_cm:
                 add_blocked(next_pos)
                 print("  OBSTACLE at", next_pos, "! Rerouting...")
                 reroute_count = reroute_count + 1
@@ -1319,8 +1322,8 @@ class Navigator:
                 desired_heading = self.get_desired_heading(next_pos)
                 self.turn_to(desired_heading)
 
-                distance = rangefinder.distance()          # look before driving
-                if distance < obstacle_cm:
+                ahead_cm = rangefinder.distance()          # look before driving
+                if ahead_cm < obstacle_cm:
                     planner.add_blocked(next_pos)
                     print("  OBSTACLE at", next_pos, "! Rerouting...")
                     reroute_count = reroute_count + 1
@@ -1381,14 +1384,17 @@ def build_graph(rows, cols, blocked):
     graph = {}
     for x in range(cols):
         for y in range(rows):
-            if (x, y) in blocked:
-                continue
-            neighbors = []
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
-                    neighbors.append((nx, ny))
-            graph[(x, y)] = neighbors
+            if (x, y) not in blocked:
+                neighbors = []
+                if x > 0 and (x - 1, y) not in blocked:
+                    neighbors.append((x - 1, y))          # left
+                if x < cols - 1 and (x + 1, y) not in blocked:
+                    neighbors.append((x + 1, y))          # right
+                if y > 0 and (x, y - 1) not in blocked:
+                    neighbors.append((x, y - 1))          # down
+                if y < rows - 1 and (x, y + 1) not in blocked:
+                    neighbors.append((x, y + 1))          # up
+                graph[(x, y)] = neighbors
     return graph
 
 def test_grid_graph():
@@ -1682,11 +1688,11 @@ def test_detect_once():
         desired_heading = navigator.get_desired_heading(next_pos)
         navigator.turn_to(desired_heading)
 
-        distance = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
+        ahead_cm = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
         print("At", navigator.position, "facing", HEADING_NAMES[navigator.heading],
-              "- ahead:", distance, "cm")
+              "- ahead:", ahead_cm, "cm")
 
-        if distance < OBSTACLE_CM:
+        if ahead_cm < OBSTACLE_CM:
             planner.add_blocked(next_pos)
             print("Obstacle at", next_pos, "! Rerouting...")
             path = planner.compute_path(navigator.position, destination)

@@ -934,10 +934,10 @@ def test_detect_once():
     # for each next_pos in path:
     #     face it: navigator.get_desired_heading(), then
     #         navigator.turn_to()
-    #     NEW: look ahead -- distance = simulate_rangefinder(
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
     #          next_pos) for now; rangefinder.distance() later
     #     print navigator.position, its heading, the distance
-    #     if distance < OBSTACLE_CM:
+    #     if ahead_cm < OBSTACLE_CM:
     #         tell the planner: planner.add_blocked(next_pos)
     #         new path from HERE: planner.compute_path(
     #             navigator.position, destination); print it;
@@ -960,11 +960,11 @@ def test_detect_once():
         desired_heading = navigator.get_desired_heading(next_pos)
         navigator.turn_to(desired_heading)
 
-        distance = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
+        ahead_cm = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
         print("At", navigator.position, "facing", HEADING_NAMES[navigator.heading],
-              "- ahead:", distance, "cm")
+              "- ahead:", ahead_cm, "cm")
 
-        if distance < OBSTACLE_CM:
+        if ahead_cm < OBSTACLE_CM:
             planner.add_blocked(next_pos)
             print("Obstacle at", next_pos, "! Rerouting...")
             path = planner.compute_path(navigator.position, destination)
@@ -1140,8 +1140,8 @@ def navigate_with_detection(self, destination, rangefinder, obstacle_cm):
             desired_heading = self.get_desired_heading(next_pos)
             self.turn_to(desired_heading)
 
-            distance = rangefinder.distance()          # look before driving
-            if distance < obstacle_cm:
+            ahead_cm = rangefinder.distance()          # look before driving
+            if ahead_cm < obstacle_cm:
                 planner.add_blocked(next_pos)
                 print("  OBSTACLE at", next_pos, "! Rerouting...")
                 reroute_count = reroute_count + 1

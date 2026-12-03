@@ -574,10 +574,10 @@ def test_detect_once():
     # plan the path, print it, wait for the button
     # for each next_pos in path:
     #     face it: get_desired_heading(), then turn_to()
-    #     NEW: look ahead -- distance = simulate_rangefinder(
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
     #          next_pos) for now; rangefinder.distance() later
     #     print current_position, HEADING_NAMES[current_heading], the distance
-    #     if distance < OBSTACLE_CM:
+    #     if ahead_cm < OBSTACLE_CM:
     #         tell the planner: add_blocked(next_pos); say so
     #         new path from HERE: compute_bfs_path(current_position,
     #             destination); print it; then break

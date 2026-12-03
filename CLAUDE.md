@@ -801,6 +801,25 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   regenerated and `--verify` passes. The 5-5 teacher copy's tests now print exactly the
   page's expected output ("=== Test 1: no obstacles, ..." headers, no extra header in
   `test_distances()`).
+  **2026-12-03 (a reviewer's Module 5 comments; Brad: "do the worth doing list, except the
+  sorted graph part. Instead have a quick explanation about dictionaries not coming out in
+  sorted order"):** 5-3 Step 5 keeps `for node in graph` (no `sorted()`) and its reveal says
+  the order can differ because a dictionary doesn't keep keys sorted or in stored order.
+  5-3 shows the `{key: value}` literal ("that's also how Python prints one") and Step 3 adds
+  `print(1 in distance)`: `in` on a dict checks keys only. Nodes with 3 neighbors are **side**
+  nodes, never "edge" nodes (edge = the line between nodes); figure renamed
+  `graph-3x3-sides-xy.svg`. 5-4's build_graph reveal, teacher copy and sample programs use
+  the **four-if version** (`if (x, y) not in blocked:` around the body, `and (nx...) not in
+  blocked` on each neighbor `if`, no `continue`); the `for dx, dy in [...]` loop is an
+  OptionalExtension only. 5-5 opens with "Activity · The to-visit list in Python"
+  (`try_to_visit()`: append, `pop(0)`, `pop()`), then Step 2 "Watch the to-visit list"
+  (`print(current, to_visit)` on 5-2's 3x3 trace, ROWS/COLS 3 for one run), Step 3 is the
+  walk; 55-65 min. 5-2 Answer 2 names the **queue**; 5-5 Break-it 1 names stack/depth-first,
+  Break-it 2 may end in `MemoryError`. Trace references say "Lesson 5-2's trace". The
+  rangefinder reading in 5-7/5-8 is `ahead_cm`, not `distance` (clashes with BFS's dict).
+  Decks l02-l05 and l07 were rebuilt with a stub `cairosvg` (no figures) and their old
+  figure pictures copied back in, since cairosvg and the fonts aren't installed; the 5-3
+  "grid as a graph" slide picture still says "edge: 3" until a real rebuild.
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher
