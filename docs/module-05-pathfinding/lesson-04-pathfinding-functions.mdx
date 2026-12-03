@@ -169,9 +169,37 @@ Write both bodies. Step 2 gives you the test.
 
 ### Step 2 · `build_graph()` — the graph learns about blocked intersections
 
-In Lesson 5-3, `build_grid_graph()` built the open grid. Now it has to leave the
-blocked intersections out, both halves of blocking a node: not a key, and not anyone's
-neighbor. In GRID GRAPH, change the `def` line to
+In Lesson 5-3, `build_grid_graph()` built the open grid. A blocked intersection is
+**removed** from the graph: the node *and* all its edges. Block (1,1) on a 3×3 grid, and
+(0,1), (1,0), (1,2) and (2,1) each lose a neighbor.
+
+<Figure
+  src="/img/lesson-m5-01/graph-blocked-xy.svg"
+  alt="The 3 by 3 grid with (1, 1) blocked: the intersection is crossed out and its four lines are removed, so (0, 1), (1, 0), (1, 2) and (2, 1) each have one neighbor fewer."
+  caption="A 3×3 grid with (1,1) blocked."
+/>
+
+<KnowledgeCheck
+  question="After (1,1) is blocked, how many neighbors does (0,1) have?"
+  options={[
+    {text: '3 — nothing changed'},
+    {text: '2 — it lost its connection to the right, to (1,1)', correct: true},
+    {text: '4'},
+    {text: '0'},
+  ]}
+  explanation="(0,1) used to connect to (0,0), (0,2), and (1,1). With (1,1) removed, only two neighbors remain."
+/>
+
+<TeacherNote title="Blocking a node">
+
+Spend the time on the two halves: the node goes, and so do the edges into it. A graph
+that still has an edge into (1,1) lets the search step into the wall. Forgetting the
+edges is the #1 bug in Lessons 5-4 and 5-5.
+
+</TeacherNote>
+
+So `build_grid_graph()` has to leave the blocked intersections out, both halves: not a
+key, and not anyone's neighbor. In GRID GRAPH, change the `def` line to
 
 ```python
 def build_graph(rows, cols, blocked):
@@ -281,24 +309,6 @@ def clear_blocked():
 Each neighbor check now asks two things: is it on the grid, *and* is it open?
 
 </Reveal>
-
-<OptionalExtension title="A shorter way to write the four checks" gate="Optional: open it if you have time. Nothing later depends on it.">
-
-The four `if` lines differ only in which way they step. A loop over the four steps can
-replace them:
-
-```python
-for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:   # left, right, down, up
-    nx, ny = x + dx, y + dy
-    if 0 <= nx < cols and 0 <= ny < rows and (nx, ny) not in blocked:
-        neighbors.append((nx, ny))
-```
-
-Each item in the list is a two-number tuple, and `for dx, dy in` splits it into `dx` and
-`dy` on every pass. The next line assigns two names at once the same way. `0 <= nx < cols`
-is two comparisons in one: `0 <= nx and nx < cols`. Try it: the output should not change.
-
-</OptionalExtension>
 
 <TeacherNote title="Solution (teacher copy)">
 
@@ -434,6 +444,7 @@ early, which is fine.
 
 ## Wrap-up
 
+- What does blocking a node remove? (The node and all its edges, so it is nobody's neighbor.)
 - What are the two planner rules? (Told the position; path excludes the start.)
 - Who calls `add_blocked()`? (A paper test in 5-6, the rangefinder in 5-7, and you in 5-8, typing in what the last run found.)
 - Why is the graph rebuilt on every call? (So a just-found obstacle is already missing from it.)

@@ -184,8 +184,28 @@ DECK = {
          'explanation': '`global` is needed only to reassign a module-level name. Appending to a list changes '
                         'the list that BLOCKED already names; the name itself is untouched.'},
 
+        {'kind': 'bullets', 'title': 'Step 2 · Blocking removes a node', 'tag': 'Activity',
+         'bullets': [
+             'Lesson 5-3 built the open grid',
+             'A blocked intersection is **removed**: the node and all its edges',
+             '(0,1), (1,0), (1,2) and (2,1) each lose a neighbor',
+         ],
+         'split': 0.55, 'size': 24,
+         'figure': '/img/lesson-m5-01/graph-blocked-xy.svg',
+         'callout': 'An edge left into (1,1) lets the search step into the wall',
+         'tone': 'orange',
+         'notes': 'Spend the time on the two halves: the node goes, and so do the edges into it. '
+                  'Forgetting the edges is the #1 bug in Lessons 5-4 and 5-5.'},
+
+        {'kind': 'check',
+         'question': 'After (1,1) is blocked, how many neighbors does (0,1) have?',
+         'options': ['3: nothing changed', '2: it lost (1,1)', '4', '0'],
+         'answer': 1,
+         'explanation': '(0,1) used to connect to (0,0), (0,2) and (1,1). With (1,1) removed, two '
+                        'remain.'},
+
         {'kind': 'code', 'title': 'Step 2 · build_graph()', 'tag': 'Activity',
-         'lead': 'Lesson 5-3 built the open grid. Now it leaves out the blocked intersections. '
+         'lead': 'Now the graph leaves out the blocked intersections. '
                  'In GRID GRAPH, change the `def` line to:',
          'lead_h': 1.2,
          'code': 'def build_graph(rows, cols, blocked):\n'
@@ -309,13 +329,15 @@ DECK = {
 
         {'kind': 'wrapup',
          'questions': [
+             'What does blocking a node remove?',
              'What are the two planner rules?',
              'Who calls `add_blocked()`?',
              'Why is the graph rebuilt on every call?',
              'Why no `global` in `add_blocked()`?',
          ],
          'next': 'the placeholder becomes real: compute_bfs_path()',
-         'notes': 'Answers: told the position, and the path excludes the start. A paper test in 5-6, the '
+         'notes': 'Answers: the node and all its edges, so it is nobody\'s neighbor. Told the '
+                  'position, and the path excludes the start. A paper test in 5-6, the '
                   'rangefinder in 5-7, and you in 5-8, typing in what the last run found. So a '
                   'just-found obstacle is already missing from it. Appending changes the list; it does '
                   'not reassign the name. Formative: the two rules from memory, the second in-blocked bug '

@@ -820,6 +820,18 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   Decks l02-l05 and l07 were rebuilt with a stub `cairosvg` (no figures) and their old
   figure pictures copied back in, since cairosvg and the fonts aren't installed; the 5-3
   "grid as a graph" slide picture still says "edge: 3" until a real rebuild.
+  **2026-12-03 (Brad: "Do it", 5-3 order):** 5-3 opens with ONE discussion, "What does the
+  program have to remember?" (4 Qs: visiting (2,3) needs its number and its neighbors; so a
+  number and the neighbors for every intersection; kept by intersection, not position; a
+  dictionary). Python's dictionary is introduced once for both (`distance` and a one-line
+  `graph[(2, 3)] = [...]`); numbers first only because a number is the simpler value. The old
+  "Where does the program keep the neighbors?" discussion (blocked 3x3, "do the checks once")
+  is gone; "The neighbors: the grid as a graph" follows the distance activity and builds the
+  open grid only. Blocking (figure `graph-blocked-xy.svg`, "(0,1) after (1,1) is blocked"
+  check, teacher note on the two halves, wrap-up question) moved to 5-4 Step 2. 5-4's
+  OptionalExtension with `for dx, dy in` and `0 <= nx < cols` is cut (and its python-skills
+  line). 5-3 meta 60-70 min. Decks l03/l04 rebuilt with a strict stub cairosvg after filling
+  `.figcache` from the pictures already inside the committed decks (so no figure is lost).
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher

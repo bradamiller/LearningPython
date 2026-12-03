@@ -1,8 +1,8 @@
 """Module 5, Lesson 5-3 · From Pencil to Program.
 
-Same order as the lesson page. Both discussions ("Where does the program keep the
-numbers?" and "Where does the program keep the neighbors?") run one question per slide,
-then its answer; the slide notes hold that step of the lesson's teacher note. Each
+Same order as the lesson page. The discussion ("What does the program have to
+remember?") runs one question per slide, then its answer; the slide notes hold that step
+of the lesson's teacher note. Each
 activity step is a slide to predict on, then a slide to check against. Grids:
 fig/make_discuss_grids.py.
 """
@@ -50,7 +50,6 @@ def check(title, output, says, notes=None, size=20):
 
 
 GRAPH_3X3 = '/img/lesson-m5-01/graph-3x3-sides-xy.svg'
-BLOCKED_3X3 = '/img/lesson-m5-01/graph-blocked-xy.svg'
 
 DECK = {
     'module': 5, 'lesson': 3,
@@ -59,71 +58,98 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Explain why the program keeps the numbers in a **dictionary**, not a list',
+             'Name the two things the program must remember: each intersection\'s **number** '
+             'and its **neighbors**',
+             'Explain why it keeps them in **dictionaries**, not lists',
              'Create a dictionary, store and look up a value by key, and check for a key with '
              '`in`',
-             'Explain why the program works out every intersection\'s neighbors **once**, before '
-             'the search',
              'Describe the grid as a graph: nodes, edges and neighbors',
              'Build `build_grid_graph(rows, cols)` one printed step at a time',
          ],
-         'notes': '65 to 75 minutes, robot on the desk. Two discussions, each ending in a '
-                  'dictionary: first for the numbers, then for the neighbors. Nothing arrives '
-                  'unasked for. The second dictionary is quick because they already know the '
-                  'tool.'},
+         'notes': '60 to 70 minutes, robot on the desk. One discussion names what the program '
+                  'must remember, a number and the neighbors of every intersection, and the '
+                  'dictionary is the answer to both. Numbers first, because a number is the '
+                  'simpler value; the graph is the same tool with a list as the value.'},
 
         {'kind': 'bullets', 'title': 'From paper to program',
          'bullets': [
              'Lesson 5-2 ended with the algorithm in plain words',
-             'The program has to keep what you kept on paper:',
-             ['the **number** on every intersection',
-              'which intersections are **next to each other**'],
+             'On paper you wrote a number on every intersection',
+             'and you could **see** which intersections were next to each other',
+             'The program has no paper',
          ],
          'size': 28},
 
-        # --- Discuss · Where does the program keep the numbers? ---
-        {'kind': 'bullets', 'title': 'Where do the numbers go?', 'tag': 'Discuss',
+        # --- Discuss · What does the program have to remember? ---
+        {'kind': 'bullets', 'title': 'What must the program remember?', 'tag': 'Discuss',
          'bullets': [
-             'You wrote a number on every intersection: its steps from D',
-             'The program has to keep those numbers too',
+             'The open 4×4 grid, numbered from D',
+             'The algorithm from Lesson 5-2: visit, number the neighbors, walk downhill',
          ],
          'split': 0.55, 'size': 26,
          'figure': FIG + 'dc-full.svg',
-         'notes': 'Leading the discussion, 10 minutes. Put Lesson 5-2\'s open 4×4 grid, numbered '
-                  'from D, back on the board. The dictionary should arrive as the answer to a '
-                  'problem they can see, not as a new topic.'},
+         'notes': 'Leading the discussion, 10 to 15 minutes. Put Lesson 5-2\'s open 4×4 grid, '
+                  'numbered from D, and its algorithm review back on the board. The class should '
+                  'end with a short list of what the program must keep, and then one tool that '
+                  'keeps all of it.'},
 
-        ask(1, 2, ['The program is visiting (2,3) and needs its number',
-                   'Where could it keep the numbers so it can find the one for (2,3)?'],
+        ask(1, 4, ['The computer is visiting (2,3)',
+                   'What does it need to know about (2,3) to do that?'],
             FIG + 'dc-full.svg',
+            notes='Write both on the board and leave them up for the rest of the lesson. If the '
+                  'class names only the number, ask: "Which intersections get a 2?" On paper you '
+                  'could see the neighbors. The program can\'t see the grid, so it has to keep '
+                  'them too.'),
+        answer(1, 4, ['**Two things**',
+                      'Its **number**, 1: each neighbor with no number gets one more',
+                      'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at'],
+               figure=FIG + 'dc-full.svg'),
+
+        ask(2, 4, ['Every visit, and every step of the walk downhill, needs those two things for '
+                   'a different intersection',
+                   'So what does the program have to remember?'],
+            notes='The order of the two doesn\'t matter: the program needs both. This lesson does '
+                  'the numbers first only because a number is the simpler thing to store.'),
+        answer(2, 4, ['A **number** for every intersection',
+                      'The **neighbors** of every intersection',
+                      'With the to-visit list from Lesson 5-2, that\'s everything'],
+               rule='**Two things to remember about every intersection.**'),
+
+        ask(3, 4, ['Where could the program keep the numbers and the neighbors, so it can find '
+                   'the ones for (2,3)?'],
             notes='Someone will suggest a list. Ask: "Which position in the list is (2,3)\'s '
                   'number?" There isn\'t a good answer; that\'s the problem.'),
-        answer(1, 2, ['**In something it can look up by intersection**',
-                      'Give it (2,3), get back 1',
+        answer(3, 4, ['**In something it can look up by intersection**',
+                      'Give it (2,3), get back its number, or its neighbors',
                       'A list finds things by **position**, like `path[0]`, so it would search '
                       'the whole list every time']),
 
-        ask(2, 2, ['Where in real life do you look something up by **name**, and read what\'s '
+        ask(4, 4, ['Where in real life do you look something up by **name**, and read what\'s '
                    'written beside it?'],
             notes='A phone\'s contacts work too: a name gets you a number.'),
-        answer(2, 2, ['**A dictionary**: look up a word, read its definition',
+        answer(4, 4, ['**A dictionary**: look up a word, read its definition',
                       'Python has one too, also called a **dictionary**',
                       'Look up a **key**, get its **value**'],
                figure='/img/lesson-m5-02/word-dictionary.svg'),
 
         {'kind': 'code', 'title': 'Python\'s dictionary',
-         'lead': 'For the numbers, the key is an intersection and the value is its steps from D:',
+         'lead': 'Two dictionaries, one for each thing to remember. In both, the key is an '
+                 'intersection:',
          'lead_h': 0.9,
          'code': 'distance = {}              # an empty dictionary\n'
                  'distance[(3, 3)] = 0       # store: key (3, 3), value 0\n'
                  'print(distance[(3, 3)])    # look up: 0\n'
                  '\n'
-                 'distance = {(3, 3): 0, (2, 3): 1}   # entries already in it',
-         'code_size': 22,
+                 'distance = {(3, 3): 0, (2, 3): 1}   # entries already in it\n'
+                 '\n'
+                 'graph = {}\n'
+                 'graph[(2, 3)] = [(1, 3), (3, 3), (2, 2)]   # value: a list',
+         'code_size': 20,
          'callout': 'A key can\'t change, like a number or a tuple, so an `(x, y)` tuple works',
          'tone': 'teal',
-         'notes': 'The last line writes a dictionary with its entries already in it: each key, a '
-                  'colon, its value. That\'s also how Python prints one.'},
+         'notes': 'distance = {(3, 3): 0, ...} writes a dictionary with its entries already in '
+                  'it: each key, a colon, its value. That\'s also how Python prints one. The '
+                  'numbers come first; the graph, whose values are lists, is built after them.'},
 
         {'kind': 'figure', 'title': 'The numbers in a dictionary',
          'figure': FIG + 'd53-distance.svg',
@@ -194,51 +220,10 @@ DECK = {
          'explanation': 'in checks whether a key exists. (1,2) is a key, so it returns True: it '
                         'already has a number, and must not get another.'},
 
-        # --- Discuss · Where does the program keep the neighbors? ---
-        {'kind': 'bullets', 'title': 'Where do the neighbors go?', 'tag': 'Discuss',
-         'bullets': [
-             'To visit an intersection, the program needs its **open neighbors**',
-             'On paper you just looked',
-             'A 3×3 grid with the middle, (1,1), blocked',
-         ],
-         'split': 0.55, 'size': 26,
-         'figure': BLOCKED_3X3,
-         'notes': 'Leading the discussion, 10 minutes. The goal is the second dictionary, and the '
-                  'reason to build it before the search. Make the case with blocked '
-                  'intersections, not speed: on a 4×4 grid nobody can feel the time.'},
-
-        ask(1, 3, ['The program is visiting (0,1)',
-                   'How could it work out (0,1)\'s open neighbors?'], BLOCKED_3X3,
-            notes='Let them say the two checks out loud: on the grid, and not blocked. Both have '
-                  'to be right every time the search visits anything.'),
-        answer(1, 3, ['**Try all four directions**: left, right, down, up',
-                      'Keep each one on the grid and **not blocked**',
-                      'Left is off the grid, (1,1) is blocked: (0,0) and (0,2)'],
-               figure=BLOCKED_3X3),
-
-        ask(2, 3, ['The search visits every intersection, and does those checks every time',
-                   'Could the program do them **once** instead, before the search starts?']),
-        answer(2, 3, ['**Yes: work out every intersection\'s open neighbors once**',
-                      'Leave out anything off the grid **and anything blocked**',
-                      'The search just reads the list'],
-               rule='**The search never checks for a blocked intersection again.**',
-               notes='The win is one place for the blocked check instead of one inside the '
-                     'search. A search that forgets it steps into the wall; a list that never had '
-                     'the wall in it can\'t. Lesson 5-4 builds the blocked intersections into the '
-                     'list.'),
-
-        ask(3, 3, ['How should the program save each intersection\'s neighbors, so the search '
-                   'can look up (0,1)\'s later?'],
-            notes='This time they should get there fast: same tool, and the value is a list '
-                  'instead of a number.'),
-        answer(3, 3, ['**Another dictionary**',
-                      'The key is the intersection',
-                      'The value is its list of open neighbors'],
-               rule='`graph[(0, 1)] = [(0, 0), (0, 2)]`'),
-
         # --- The grid as a graph ---
-        {'kind': 'bullets', 'title': 'The grid as a graph',
+        {'kind': 'bullets', 'title': 'The neighbors: a graph',
          'bullets': [
+             'Now the second dictionary: every intersection\'s neighbors',
              'Every point and the points it\'s joined to: a **graph**',
              'Every intersection is a **node**, named like `(1, 2)`',
              'Every line between neighbors is an **edge**',
@@ -256,23 +241,12 @@ DECK = {
          'answer': 2,
          'explanation': '(1,1) connects left, right, down and up. No diagonals, so four.'},
 
-        {'kind': 'bullets', 'title': 'Blocking removes a node',
+        {'kind': 'bullets', 'title': 'Today: the open grid',
          'bullets': [
-             'A blocked intersection is **removed**: the node and all its edges',
-             '(0,1), (1,0), (1,2) and (2,1) each lose a neighbor',
-             'An edge left into (1,1) lets the search step into the wall',
+             'This lesson builds the open grid, with nothing blocked',
+             'Lesson 5-4 takes the blocked intersections out',
          ],
-         'split': 0.55, 'size': 24,
-         'figure': BLOCKED_3X3,
-         'callout': 'Today: the open grid. Lesson 5-4 takes the blocked ones out.',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'After (1,1) is blocked, how many neighbors does (0,1) have?',
-         'options': ['3: nothing changed', '2: it lost (1,1)', '4', '0'],
-         'answer': 1,
-         'explanation': '(0,1) used to connect to (0,0), (0,2) and (1,1). With (1,1) removed, two '
-                        'remain.'},
+         'size': 28},
 
         # --- Skeleton and the graph activity ---
         {'kind': 'code', 'title': 'Add to robot.py: GRID GRAPH',
@@ -424,15 +398,15 @@ DECK = {
 
         {'kind': 'wrapup',
          'questions': [
-             'Why does the program keep the numbers in a dictionary, not a list?',
+             'What two things does the program have to remember about every intersection?',
+             'Why does the program keep them in dictionaries, not lists?',
              'What does `(2, 2) in distance` ask?',
-             'Why work out every intersection\'s neighbors before the search?',
-             'What does blocking a node remove?',
+             'In the graph dictionary, what are the keys and the values?',
          ],
          'next': 'the blocked list, and the BFS PLANNER opens',
-         'notes': 'Answers: it looks them up by intersection, not by position. Does (2,2) have a '
-                  'number yet? Blocked intersections are left out once, so the search never has '
-                  'to check for them. The node and all its edges. Exit ticket: write a dictionary '
+         'notes': 'Answers: its number and its neighbors. It looks them up by intersection, not '
+                  'by position. Does (2,2) have a number yet? The keys are intersections; each '
+                  'value is that intersection\'s list of neighbors. Exit ticket: write a dictionary '
                   'with two entries: (3, 3) is 0 steps from the destination, and (3, 2) is 1 '
                   'step.'},
     ],
