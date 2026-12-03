@@ -3,7 +3,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _paths import OUTDIR, ROBOT_SRC, REPO
 # Module 5 / 6: how the search fans out, on a grid bigger than the floor grid so the shape shows.
 #   fanout-bfs.svg            (Lesson 5-1)  a StepFigure, one step per distance: BFS around a wall
-#   fanout-bfs-vs-dijkstra.svg (Lesson 6-3) two buttons: same grid plus a slow road
+#   fanout-bfs-vs-dijkstra-3.svg (Lesson 6-3) two buttons: same grid plus a slow road; both
+#                             waves start at D and stop when S comes off the list
 # Both searches follow the course code exactly: neighbors in the order left, right, down, up;
 # BFS numbers a neighbor when it is first reached and stops when the destination is taken off
 # the list; Dijkstra takes closest() (first of the cheapest, in list order) and stops the same way.
@@ -45,6 +46,33 @@ def bfs_from_dest():
             if dist.get(n)==dist[c]-1: c=n; break
         p.append(c)
     return p,order
+def wave_from_dest(slow):
+    # the wave from D as bfs_distances() (slow=False) or dijkstra_distances() (slow=True)
+    # write it, stopping when S comes off the list; then the walk downhill from S: each
+    # step to the first neighbor (left, right, down, up) whose number is its own minus
+    # the weight of the block between them. BFS events: numbered when reached.
+    # Dijkstra events: finished when taken off the list.
+    g=graph(); dist={DEST:0}; q=[DEST]; order=[] if slow else [(DEST,0)]
+    while q:
+        if slow:
+            c=q[0]
+            for n in q:
+                if dist[n]<dist[c]: c=n
+            q.remove(c); order.append((c,dist[c]))
+        else: c=q.pop(0)
+        if c==START: break
+        for n in g[c]:
+            nd=dist[c]+weight(c,n,slow)
+            if n not in dist or nd<dist[n]:
+                dist[n]=nd
+                if not slow: order.append((n,nd))
+                if n not in q: q.append(n)
+    p=[START]; c=START
+    while c!=DEST:
+        for n in g[c]:
+            if n in dist and dist[n]==dist[c]-weight(c,n,slow): c=n; break
+        p.append(c)
+    return p,order
 def dijkstra():
     g=graph(); prev={START:None}; dist={START:0}; q=[START]; done=[]
     while q:
@@ -70,6 +98,7 @@ def build(out,modes_spec,slow,title,desc,panel):
     segs=[]; t=0.4
     for (label,kind) in modes_spec:
         if kind=='bfsd': pth,order=bfs_from_dest()
+        elif kind in ('bfsds','dijd'): pth,order=wave_from_dest(kind=='dijd')
         else:
             prev,order=bfs() if kind=='bfs' else dijkstra(); pth=path(prev)
         s0=t; ev=[(s0+0.3+v*UNIT,n,v) for (n,v) in order]
@@ -119,7 +148,7 @@ def build(out,modes_spec,slow,title,desc,panel):
             # the moment it is reached: an orange ring for one beat
             anim.append(f'<g opacity="0">{vis(te,te+0.6)}<circle cx="{x}" cy="{y}" r="15" fill="none" stroke="#F2A900" stroke-width="3"/></g>')
         pts=[P(n) for n in sg['path']]; Lp=sum(((a[0]-c[0])**2+(a[1]-c[1])**2)**.5 for a,c in zip(pts,pts[1:]))
-        pp=" ".join(f"{x},{y}" for x,y in (pts if sg['kind']=='bfsd' else pts[::-1]))
+        pp=" ".join(f"{x},{y}" for x,y in (pts if sg['kind'] in ('bfsd','bfsds','dijd') else pts[::-1]))
         anim.append(f'<g opacity="0">{vis(sg["tf"],end)}<polyline points="{pp}" fill="none" stroke="#D1182C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85" stroke-dasharray="{Lp:.0f} {Lp+20:.0f}">'
                     f'<animate attributeName="stroke-dashoffset" values="{Lp:.0f};{Lp:.0f};0;0" keyTimes="0;{sg["tf"]/T:.5f};{sg["te"]/T:.5f};1" {DUR}/></polyline></g>')
     for n,lab in [(START,"S"),(DEST,"D")]:
@@ -132,7 +161,9 @@ def build(out,modes_spec,slow,title,desc,panel):
         anim.append(f'<g opacity="0">{vis(sg["s0"]+0.3,sg["stop"]+0.2)}{body}</g>')
         res=(f'<text class="nb" x="{X}" y="262" style="fill:#D1182C">Path: {sg["steps"]} steps, cost {sg["cost"]}</text>' if slow else
              f'<text class="nb" x="{X}" y="262" style="fill:#D1182C">Path: {sg["steps"]} steps</text>')
-        if sg['kind']=='bfsd':
+        if sg['kind'] in ('bfsds','dijd'):
+            res+=f'<text class="sm" x="{X}" y="280">numbered {sg["seen"]} of {len(g)} before S</text><text class="sm" x="{X}" y="296">came off the list</text>'
+        elif sg['kind']=='bfsd':
             res+=f'<text class="sm" x="{X}" y="280">walking downhill from S:</text><text class="sm" x="{X}" y="296">always to a neighbor one less</text>'
         else:
             res+=f'<text class="sm" x="{X}" y="280">numbered {sg["seen"]} of {len(g)} intersections</text><text class="sm" x="{X}" y="296">before it could stop</text>'
@@ -172,6 +203,11 @@ build('fanout-bfs-from-d.svg',[("Run BFS",'bfsd')],False,'How breadth-first sear
 build('fanout-bfs.svg',[("Run BFS",'bfs')],False,'How breadth-first search spreads',
  'An animation of breadth-first search on a grid of 8 by 6 intersections, bigger than the floor grid so the shape shows, with (0, 0) at the bottom-left. A wall of four blocked intersections stands at x = 3 from y = 1 to y = 4, leaving gaps at the top and bottom. The search starts at S, (0, 4), and the destination D is (7, 4), on the other side of the wall. Each intersection lights up with its step count from S the moment the search first reaches it: 1 for the neighbors of S, then 2, then 3, so the numbers spread out from S like a wave. The wave flows through the gap at the top of the wall and bends around it, and also around the bottom. When D is taken off the list the search stops, and the walk-back from D to S is drawn in red: up, along the top through the gap, and back down to D, 9 steps.',
  dict(intro=['Press Run BFS. The search starts at','S and has to find its way around','the wall to D.'],bfs=bfs_panel))
-build('fanout-bfs-vs-dijkstra.svg',[("BFS: counts steps",'bfs'),("Dijkstra: counts cost",'dij')],True,'Steps or cost: how the two searches spread',
- 'An animation on a grid of 8 by 6 intersections with (0, 0) at the bottom-left, bigger than the floor grid so the shape shows. A wall of four blocked intersections stands at x = 3 from y = 1 to y = 4, so the only ways past it are the gap along the top row, where the two blocks either side of x = 3 are a slow road costing 5 each, and the gap along the bottom row. S is (0, 4) and D is (7, 4). Two buttons. BFS: each intersection lights up with its step count, the wave spreads evenly and crosses the slow road as if it were normal, and the path goes over the top: 9 steps, cost 17. Dijkstra: each intersection lights up with its cheapest cost when it is finished; the wave races along the bottom but crawls through the slow road, and reaches D first from below, so the path goes around the bottom: 15 steps, cost 15.',
- dict(intro=['Same grid, plus a slow road through','the top gap. Press each button and','watch how differently they spread.'],bfs=bfs_panel[:1]+[('n',84,'Numbers = steps from S.'),('sm',108,'BFS counts every block as one'),('sm',124,'step, so the slow road looks'),('sm',140,'like any other street. The'),('sm',156,'wave spreads evenly and goes'),('sm',172,'straight over the top.')],dij=dij_panel))
+dijd_panel=[('h',60,"Dijkstra's algorithm"),('n',84,'Numbers = cost to D.'),
+           ('sm',108,'It always takes the cheapest'),('sm',124,'intersection next, so the wave'),
+           ('sm',140,'spreads by cost, not by steps.'),('sm',156,'On the slow road each block'),
+           ('sm',172,'costs 5, and the wave crawls'),('sm',188,'there while it races along'),
+           ('sm',204,'the bottom.'),('sm',230,'Orange: just finished. Red: the'),('sm',246,'walk downhill from S.')]
+build('fanout-bfs-vs-dijkstra-3.svg',[("BFS: counts steps",'bfsds'),("Dijkstra: counts cost",'dijd')],True,'Steps or cost: how the two waves spread',
+ 'An animation on a grid of 8 by 6 intersections with (0, 0) at the bottom-left, bigger than the floor grid so the shape shows. A wall of four blocked intersections stands at x = 3 from y = 1 to y = 4, so the only ways past it are the gap along the top row, where the two blocks either side of x = 3 are a slow road costing 5 each, and the gap along the bottom row. S is (0, 4) and D is (7, 4). Two buttons. BFS: the wave starts at D and each intersection lights up with its steps to D; the wave spreads evenly and crosses the slow road as if it were normal, and when S comes off the list the walk downhill from S goes over the top: 9 steps, cost 17. Dijkstra: the wave starts at D and each intersection lights up with its cheapest cost to D when it is finished; the wave races along the bottom but crawls through the slow road, and the walk downhill from S goes around the bottom: 15 steps, cost 15.',
+ dict(intro=['Same grid, plus a slow road through','the top gap. Press each button and','watch how differently they spread.'],bfsds=bfs_panel[:1]+[('n',84,'Numbers = steps to D.'),('sm',108,'BFS counts every block as one'),('sm',124,'step, so the slow road looks'),('sm',140,'like any other street. The'),('sm',156,'wave spreads evenly and the'),('sm',172,'walk goes over the top.'),('sm',214,'Orange: just reached. Red: the'),('sm',230,'walk downhill from S.')],dijd=dijd_panel))

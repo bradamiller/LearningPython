@@ -6,20 +6,23 @@ DECK = {
         {'kind': 'title',
          'objectives': [
              'Write `add_blocked(intersection)`: recorded **once**, even if told twice',
-             'Rewrite `build_grid_graph()` as `build_graph(rows, cols, blocked)`',
+             'Add a blocked check to each of `get_neighbors()`\'s four `if`s, so a blocked '
+             'intersection is **nobody\'s neighbor**',
              'State the **two planner rules**: the position is passed in; the path leaves the start out',
-             'Explain why the blocked list is shared, and why the graph is rebuilt on every call',
+             'Explain why the blocked list is shared, and why `get_neighbors()` reads it on every call',
          ],
-         'notes': '45 minutes. The concept from Lesson 5-3 turns into code, in stages. Today the GRID '
-                  'GRAPH section becomes a toolkit like Module 2\'s sensor code: a shared blocked list, '
-                  'a function that adds to it, and build_graph() built around it. A new BFS PLANNER '
-                  'section opens with a placeholder that Lesson 5-5 fills in.'},
+         'notes': '45 minutes. The concept turns into code, in stages. Today the GRID GRAPH '
+                  'section becomes a toolkit like Module 2\'s sensor code: a shared blocked list, '
+                  'a function that adds to it, and one more check in each of get_neighbors()\'s '
+                  'four ifs. A new BFS PLANNER section opens with a placeholder that Lesson 5-5 '
+                  'fills in.'},
 
         {'kind': 'bullets', 'title': 'Where do obstacles go?', 'tag': 'Discuss',
          'bullets': [
-             'Lesson 5-7: the robot sees a box **while driving**',
+             'Three lessons from now: the robot sees an obstacle with its rangefinder '
+             '**while driving**',
              'It has to plan around it',
-             'Where does it write down that the box is there?',
+             'Where does it write down that the obstacle is there?',
          ],
          'size': 28,
          'notes': 'Most students say "pass the list to the function". Agree that it is half right, then '
@@ -49,11 +52,11 @@ DECK = {
                   'in the middle of a calculation.'},
 
         {'kind': 'figure', 'title': 'One list, three ways in, one way out',
-         'figure': '/img/lesson-m5-04/blocked-list.svg',
-         'caption': 'Every plan builds its graph from BLOCKED as it stands right now.',
+         'figure': '/img/lesson-m5-04/blocked-list-2.svg',
+         'caption': 'Every plan reads BLOCKED as it stands right now.',
          'notes': 'Point at the three sources: a paper test in Lesson 5-6, the rangefinder in Lesson 5-7, '
                   'and the student typing in a list in Lesson 5-8. All three call add_blocked(), and '
-                  'compute_bfs_path() reads the list fresh on every call.'},
+                  'get_neighbors() reads BLOCKED on every call.'},
 
         {'kind': 'bullets', 'title': 'Two rules we will never break',
          'bullets': [
@@ -63,8 +66,8 @@ DECK = {
              ['No start: `len(path)` is the steps; "already there" is `[]`'],
          ],
          'size': 24,
-         'callout': 'Module 4\'s planner follows both: from `(0, 0)` to `(0, 2)` it returns '
-                    '`[(0, 1), (0, 2)]`',
+         'callout': 'Module 4\'s planner follows both: `compute_manhattan_path((0, 0), (0, 2))` '
+                    'returns `[(0, 1), (0, 2)]`',
          'tone': 'teal',
          'notes': 'Every planner looks like compute_something_path(start, destination). One owner. '
                   'Rule 1: the driving code already knows where the robot is. If the planner kept its '
@@ -88,8 +91,8 @@ DECK = {
          'code': '# --- Lesson 5-4: the blocked list ---\n'
                  '# BLOCKED is the one record of where the robot must not go.\n'
                  '# add_blocked() is the one way in: tests, the rangefinder and\n'
-                 '# you all use it. build_graph() builds AROUND the list, so a\n'
-                 '# blocked intersection is never a key and never a neighbor.\n'
+                 '# you all use it. get_neighbors() reads it on every call, so a\n'
+                 '# blocked intersection is never anyone\'s neighbor.\n'
                  'BLOCKED = []             # intersections the robot must not drive through\n'
                  '\n'
                  'def add_blocked(intersection):\n'
@@ -100,7 +103,7 @@ DECK = {
                  '    """Empty BLOCKED in place, so a test can start fresh."""\n'
                  '    pass',
          'code_size': 18,
-         'notes': 'Two pastes today and one rewrite. This is the first paste. Both bodies are written '
+         'notes': 'Two pastes today and one change. This is the first paste. Both bodies are written '
                   'in Step 1.'},
 
         {'kind': 'code', 'title': 'Add to robot.py: BFS PLANNER',
@@ -110,37 +113,36 @@ DECK = {
                  '# The second planner. compute_bfs_path(start, destination)\n'
                  '# has the same shape as the MANHATTAN PLANNER\'s function and\n'
                  '# keeps the same two promises (told the position; the path\n'
-                 '# leaves the start out), but it numbers the GRID GRAPH as a\n'
-                 '# wave from the destination, so it routes AROUND whatever\n'
-                 '# is in BLOCKED. Pure\n'
-                 '# dictionary work: every test here runs with the robot still.\n'
+                 '# leaves the start out), but it numbers the grid as a wave\n'
+                 '# from the destination, so it routes AROUND whatever is in\n'
+                 '# BLOCKED. Pure dictionary work: every test here runs with\n'
+                 '# the robot still.\n'
                  '\n'
                  'def compute_bfs_path(start, destination):\n'
                  '    """Shortest path from start to destination around\n'
                  '    BLOCKED, as the list of intersections to drive to."""\n'
-                 '    graph = build_graph(ROWS, COLS, BLOCKED)      # rebuilt every call\n'
                  '    print("compute_bfs_path is not written yet!")\n'
                  '    return []',
-         'code_size': 18,
+         'code_size': 17,
          'notes': 'A planner is a different kind of work from a graph, so it gets its own section. The '
-                  'placeholder is given because it is not the function yet.'},
+                  'placeholder is given because it is not the function yet. The change to '
+                  'get_neighbors() is Step 2.'},
 
         {'kind': 'bullets', 'title': 'Activity · Build the toolkit',
          'bullets': [
              '**Step 1:** write `add_blocked()` and `clear_blocked()`',
-             '**Step 2:** rewrite `build_grid_graph()` as `build_graph(rows, cols, blocked)`',
-             ['Change **every call** as well as the definition'],
+             '**Step 2:** add a blocked check to each of `get_neighbors()`\'s four `if`s',
              '**Step 3:** read the placeholder; test with a wall',
          ],
          'callout': 'All paper tests: the robot stays on the desk',
          'tone': 'teal',
-         'notes': 'The rewrite is the step most likely to go wrong. Budget the most time for Step 2.'},
+         'notes': 'The thing to listen for during the activity is a blocked check missing from one '
+                  'of the four ifs. Budget time for Step 2.'},
 
         {'kind': 'steps', 'title': 'Step 1 · add_blocked()',
          'notes': 'Why the if: the robot may see the same wall twice. (2, 0) in the list twice is '
-                  'harmless but untidy, and it makes the printed grid confusing. Students write both '
-                  'bodies now and test them in Step 2. If anyone asks why there is no global, hold it '
-                  'for the next slide.',
+                  'harmless but untidy. Students write both bodies now and test them in Step 3. If '
+                  'anyone asks why there is no global, hold it for the next slide.',
          'lead': 'The one way to tell the planner about an obstacle.',
          'lead_h': 0.65,
          'steps': [
@@ -148,7 +150,7 @@ DECK = {
              'The robot may see the same wall twice',
              '`clear_blocked()`: `pop()` until empty, **in place**',
          ],
-         'callout': 'Write both bodies. Step 2 tests them.',
+         'callout': 'Write both bodies. Step 3 gives you the test.',
          'tone': 'orange'},
 
         {'kind': 'code', 'title': 'Does it need `global`?',
@@ -184,121 +186,110 @@ DECK = {
          'explanation': '`global` is needed only to reassign a module-level name. Appending to a list changes '
                         'the list that BLOCKED already names; the name itself is untouched.'},
 
+        # --- Step 2 · get_neighbors(): blocked intersections are nobody's neighbor ---
         {'kind': 'bullets', 'title': 'Step 2 · Blocking removes a node', 'tag': 'Activity',
          'bullets': [
-             'Lesson 5-3 built the open grid',
              'A blocked intersection is **removed**: the node and all its edges',
+             'Block (1,1) on a 3×3 grid',
              '(0,1), (1,0), (1,2) and (2,1) each lose a neighbor',
          ],
          'split': 0.55, 'size': 24,
          'figure': '/img/lesson-m5-01/graph-blocked-xy.svg',
-         'callout': 'An edge left into (1,1) lets the search step into the wall',
-         'tone': 'orange',
-         'notes': 'Spend the time on the two halves: the node goes, and so do the edges into it. '
-                  'Forgetting the edges is the #1 bug in Lessons 5-4 and 5-5.'},
+         'notes': 'The node goes, and so do the edges into it. In code both are the one check: a '
+                  'blocked intersection is never anyone\'s neighbor, and the search only ever '
+                  'reaches an intersection as somebody\'s neighbor. The one way in that is left, '
+                  'starting the search on a blocked destination, is a single if in Lesson 5-5.'},
 
         {'kind': 'check',
          'question': 'After (1,1) is blocked, how many neighbors does (0,1) have?',
-         'options': ['3: nothing changed', '2: it lost (1,1)', '4', '0'],
+         'options': ['3: nothing changed', '2: it lost its connection to the right, to (1,1)',
+                     '4', '0'],
          'answer': 1,
          'explanation': '(0,1) used to connect to (0,0), (0,2) and (1,1). With (1,1) removed, two '
                         'remain.'},
 
-        {'kind': 'code', 'title': 'Step 2 · build_graph()', 'tag': 'Activity',
-         'lead': 'Now the graph leaves out the blocked intersections. '
-                 'In GRID GRAPH, change the `def` line to:',
-         'lead_h': 1.2,
-         'code': 'def build_graph(rows, cols, blocked):\n'
-                 '    """Return the grid as a dictionary, leaving out every\n'
-                 '    intersection in blocked: not a key, not anyone\'s neighbor."""',
-         'code_size': 22,
-         'callout': 'Then two changes to the body you already have',
-         'tone': 'teal',
-         'notes': 'This rewrite is in place, in the GRID GRAPH section, where build_grid_graph() was.'},
-
-        {'kind': 'bullets', 'title': 'Step 2 · Two `in blocked` checks',
+        {'kind': 'bullets', 'title': 'Step 2 · One more test in each `if`', 'tag': 'Activity',
          'bullets': [
-             '**1.** Put the rest of the inner loop under `if (x, y) not in blocked:`',
-             '**2.** Each neighbor `if` gets `and` the neighbor **not** in `blocked`',
+             'Each `if` already asks: is it **on the grid**?',
+             'Now it also asks: is it **open**?',
+             'Add `and` and a second test: the neighbor is **not in** `BLOCKED`',
              'Keep the order **left, right, down, up** (Lesson 5-2\'s trace)',
          ],
-         'size': 24,
-         'callout': 'Miss check 2 and the graph has **edges into the wall**',
-         'tone': 'orange',
-         'notes': 'Both checks are needed: the second keeps a blocked intersection out of every other '
-                  'intersection\'s neighbor list. The order matters because it is why the Lesson 5-2 '
-                  'trace\'s printed path matched the table. A build_graph that drops blocked keys but '
-                  'still lists them as neighbors is the single most common bug in the module, and it '
-                  'only shows up in Lesson 5-5 as a search that walks into a wall. Catch it today.'},
+         'size': 26,
+         'callout': 'Then `get_neighbors()` never hands back a blocked intersection',
+         'tone': 'teal',
+         'notes': 'The change is in place, in GRID GRAPH: no new function. The order matters '
+                  'because it is why the Lesson 5-2 trace\'s path matched the table. A check '
+                  'missing from one of the four ifs only shows up in Lesson 5-5, as a search that '
+                  'walks into a wall in that one direction. Catch it today.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · Tidy up, then test',
-         'notes': 'The old name is gone, the way SETPOINT disappeared in Lesson 2-6. Every call to '
-                  'build_grid_graph() has to change, not only the definition. A NameError at this '
-                  'point usually means a call was missed.',
+        {'kind': 'steps', 'title': 'Step 2 · Test it again', 'tag': 'Activity',
+         'notes': 'Nothing is blocked yet, so the new tests change nothing: the output must be '
+                  'exactly Lesson 5-3\'s.',
          'steps': [
-             'The old name is gone, the way `SETPOINT` went in Lesson 2-6',
-             'Fix `test_grid_graph()` to build with `build_graph(ROWS, COLS, BLOCKED)`',
-             'Run it. Nothing blocked: **16**, four neighbors, two neighbors, then the whole graph',
+             'Run `test_neighbors()` again',
+             'Nothing blocked: the four lines match **Lesson 5-3**',
          ],
-         'callout': 'Don\'t go on until it matches Lesson 5-3',
+         'callout': 'Don\'t go on until they do',
          'tone': 'orange'},
 
         {'kind': 'check',
-         'question': '(1,1) is blocked. Someone wrote `build_graph` with the first `in blocked` check but '
-                     'forgot the second. What is wrong with the result?',
-         'options': ['(1,1) is not a key, but it is still in its neighbors\' lists: edges into the wall',
-                     '(1,1) is a key with an empty neighbor list',
-                     'Nothing: the first check is enough',
-                     'The graph has 16 keys instead of 15'],
+         'question': '(1,1) is blocked on the 4×4 grid. What does `get_neighbors((1, 2))` return?',
+         'options': ['[(0, 2), (2, 2), (1, 3)]: down is (1, 1), which is blocked',
+                     '[(0, 2), (2, 2), (1, 1), (1, 3)]',
+                     '[(0, 2), (2, 2)]',
+                     '[]: (1, 2) touches a blocked intersection'],
          'answer': 0,
-         'explanation': 'The first check removes (1,1) as a key. Only the second check removes it from the '
-                        'lists of (0,1), (1,0), (1,2) and (2,1). Without it, a search could step into the wall.'},
+         'explanation': 'Left (0, 2), right (2, 2) and up (1, 3) are on the grid and open. Down is '
+                        '(1, 1): on the grid, but in BLOCKED, so its if fails and it is never '
+                        'appended.'},
 
-        {'kind': 'bullets', 'title': 'Step 3 · Why rebuild every call?',
-         'notes': 'The placeholder compute_bfs_path() builds the graph itself, from BLOCKED, every time '
-                  'it is called, rather than once at the top of the file. Rebuilding every call means '
-                  'there is no "forgot to rebuild" bug to have, and on a 4x4 grid it visits sixteen '
-                  'intersections: no time worth measuring. This is the third wrap-up question. Point '
-                  'back at the blocked-list figure: one way in, and every plan reads the list fresh.',
-         'lead': 'Why rebuild from `BLOCKED` on **every** call, not once?',
+        # --- Step 3 · The placeholder, and a test with a wall in it ---
+        {'kind': 'bullets', 'title': 'Step 3 · Why read BLOCKED every call?', 'tag': 'Activity',
+         'notes': 'This is the fourth wrap-up question. Point back at the blocked-list figure: one '
+                  'way in, and every plan reads the list fresh. On a 4×4 grid, working out four '
+                  'neighbors costs nothing worth measuring.',
+         'lead': 'Why not work out every intersection\'s neighbors **once**, at the top of the '
+                 'file, and keep them?',
          'lead_h': 1.0,
          'bullets': [
-             'A wall found at step 3 must be **gone** when planning step 4',
-             'Automatic: no "forgot to rebuild" bug',
-             'On a 4×4 grid it costs nothing',
+             'A wall found on the third move must be out of the plan for the fourth',
+             '`get_neighbors()` reads `BLOCKED` every time it is called',
+             'A new wall counts at once: no "forgot to update" bug',
          ],
          'callout': 'Every plan uses the list **as it stands right now**',
          'tone': 'teal'},
 
-        {'kind': 'steps', 'title': 'Step 3 · test_blocked_graph()',
+        {'kind': 'steps', 'title': 'Step 3 · test_blocked_neighbors()',
          'notes': 'The lesson page describes the test in words; students write it. It exercises all '
                   'three functions. The expected output is on the next slide.',
          'lead': 'Write it, and set the run line to it.',
          'lead_h': 0.65,
          'steps': [
-             'Block `(1, 1)`; build the graph',
-             'Print the blocked list, intersection count, `(1, 1) in graph`, and `(0, 1)`\'s neighbors',
-             'Block `(1, 1)` again; print the list',
-             'Print `compute_bfs_path((0, 0), (3, 3))`',
+             'Block `(1, 1)` with `add_blocked()`',
+             'Print the blocked list, then the neighbors of `(0, 1)` and of `(1, 0)`',
+             'Call `add_blocked((1, 1))` again and print the list',
+             'Print what `compute_bfs_path((0, 0), (3, 3))` returns',
          ]},
 
         {'kind': 'code', 'title': 'Step 3 · Check your output', 'tag': 'Activity',
          'code': 'Blocked: [(1, 1)]\n'
-                 'Number of intersections: 15\n'
-                 '(1,1) in graph? False\n'
                  'Neighbors of (0,1): [(0, 0), (0, 2)]\n'
+                 'Neighbors of (1,0): [(0, 0), (2, 0)]\n'
                  'Blocked after adding (1,1) again: [(1, 1)]\n'
                  'compute_bfs_path is not written yet!\n'
                  'Path: []',
          'code_size': 22, 'width': 9,
-         'callout': 'Check: **15** keys, `(1, 1)` neither a key nor `(0, 1)`\'s neighbor, list still '
+         'callout': 'Check: `(1, 1)` gone from both lists of neighbors, and the blocked list still '
                     '**one** entry long',
          'tone': 'green',
-         'notes': 'The neighbors-of-(0,1) line is the one that catches the missing second in-blocked '
-                  'check. The empty path is the placeholder: for now, the right answer to nothing.'},
+         'notes': 'The two neighbor lines each check a different direction: (0,1) loses its right '
+                  'neighbor, (1,0) its up neighbor. A missing check shows here. The empty path is '
+                  'the placeholder\'s: for now, the right answer to nothing.'},
 
         {'kind': 'bullets', 'title': 'Before you leave',
-         'lead': 'What should these return once Lesson 5-5 is done, with nothing blocked?',
+         'lead': 'Write down (don\'t run) what these should return once Lesson 5-5 is done, with '
+                 'nothing blocked:',
          'lead_h': 1.5,
          'bullets': [
              '`compute_bfs_path((0, 0), (0, 2))`',
@@ -308,18 +299,19 @@ DECK = {
          'callout': 'Use the two rules: what is in the path, and what is left out?',
          'tone': 'teal',
          'notes': 'Answers: [(0, 1), (0, 2)] and [], Rule 2 both times. Challenge for early finishers: '
-                  'block (1, 0) and (1, 1), rebuild, and print the whole graph. Which intersections in '
-                  'the left column (x = 0) can still reach the column at x = 2, and through what? Then: '
-                  'using only build_graph and the wave idea, write is_reachable(a, b). They will '
-                  'write most of Lesson 5-5 a day early, which is fine.'},
+                  'add_blocked((1, 0)), add_blocked((1, 1)), and print the neighbors of every '
+                  'intersection in the left column (x = 0). Which of them can still reach the column '
+                  'at x = 2, and through what? Then: using only get_neighbors() and the wave idea, '
+                  'write is_reachable(a, b). They will write most of Lesson 5-5 a day early, which '
+                  'is fine.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'notes': 'Rule 1 and the shared list are the same idea at any scale: one owner for each fact. '
-                  'A navigation app keeps one shared list of closed roads and rebuilds its routing '
-                  'graph from it: this toolkit at city scale.',
+                  'A navigation app keeps one shared list of closed roads and routes around it: '
+                  'this toolkit at city scale.',
          'cards': [
-             ('Maps', 'Closures', 'One shared list of closed roads; the routing graph is '
-                                       'rebuilt from it.'),
+             ('Maps', 'Closures', 'One shared list of closed roads; every route goes around '
+                                  'it.'),
              ('Software', 'One owner', 'Keep one copy of each fact and tell everything '
                                                 'else. Copies drift apart.'),
              ('Robotics', 'Vacuums', 'A robot vacuum\'s map fills in as it bumps walls: '
@@ -332,17 +324,17 @@ DECK = {
              'What does blocking a node remove?',
              'What are the two planner rules?',
              'Who calls `add_blocked()`?',
-             'Why is the graph rebuilt on every call?',
+             'Why does `get_neighbors()` read `BLOCKED` on every call?',
              'Why no `global` in `add_blocked()`?',
          ],
          'next': 'the placeholder becomes real: compute_bfs_path()',
          'notes': 'Answers: the node and all its edges, so it is nobody\'s neighbor. Told the '
                   'position, and the path excludes the start. A paper test in 5-6, the '
                   'rangefinder in 5-7, and you in 5-8, typing in what the last run found. So a '
-                  'just-found obstacle is already missing from it. Appending changes the list; it does '
-                  'not reassign the name. Formative: the two rules from memory, the second in-blocked bug '
-                  'caught, the global explanation. Exit ticket: "Why doesn\'t add_blocked() need global?" '
-                  'Next lesson: the wave of numbers from the destination and the walk downhill from Lesson '
-                  '5-2, in about twenty lines.'},
+                  'just-found obstacle is already nobody\'s neighbor. Appending changes the list; '
+                  'it does not reassign the name. Formative: the two rules from memory, a missed '
+                  'blocked check caught, the global explanation. Exit ticket: "Why doesn\'t '
+                  'add_blocked() need global?" Next lesson: the wave of numbers from the '
+                  'destination and the walk downhill from Lesson 5-2, in about twenty lines.'},
     ],
 }

@@ -2,8 +2,8 @@
 
 Same order as the lesson page: the two outlines, every line a pencil step, then the two
 stages (the numbers, then the walk downhill), each a slide to predict on and a slide to
-check against, the five paper tests, and the break-it activity. Teacher notes from the
-page are in the slide notes.
+check against, the five paper tests, the break-it activity, and stopping the wave at the
+start. Teacher notes from the page are in the slide notes.
 """
 
 
@@ -33,10 +33,12 @@ DECK = {
              'Use `append()` and `pop(0)` to add to the end of a list and take from the front',
              'Match each line of `bfs_distances()` and `compute_bfs_path()` to a step of the '
              'paper method',
-             'Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do',
+             'Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do '
+             'instead',
              'Explain why `if neighbor not in distance` is the whole "numbered once" rule',
              'Write the walk downhill so the path leaves the start out, and return `[]` when the '
              'start can\'t be reached',
+             'Stop the wave once the start comes off the to-visit list',
          ],
          'notes': '55 to 65 minutes. The heart of Module 5: the algorithm reviewed at the end of '
                   'Lesson 5-2 becomes about twenty lines of Python, each a step students have done '
@@ -100,8 +102,8 @@ DECK = {
          'code': 'def bfs_distances(destination):\n'
                  '    """Steps from every reachable intersection to\n'
                  '    destination, as a dictionary: the wave of numbers."""\n'
-                 '    # Program only, not a step of the algorithm: build the\n'
-                 '    # graph from BLOCKED; return {} if destination is not in it.\n'
+                 '    # Program only, not a step of the algorithm: return {}\n'
+                 '    # if destination is blocked.\n'
                  '    #\n'
                  '    # Number the grid from the destination (Lesson 5-2):\n'
                  '    #  1. Write 0 on the destination.\n'
@@ -124,8 +126,6 @@ DECK = {
          'code': 'def compute_bfs_path(start, destination):\n'
                  '    """Shortest path from start to destination around\n'
                  '    BLOCKED, as the list of intersections to drive to."""\n'
-                 '    # Program only: build the graph from BLOCKED.\n'
-                 '    #\n'
                  '    # Walk downhill from the start (Lesson 5-2):\n'
                  '    #  1. Number the grid: call bfs_distances(destination).\n'
                  '    #  2. If the start has no number, there is no path.\n'
@@ -169,6 +169,7 @@ DECK = {
              'Under each numbered comment, write the Python for that step: usually one line',
              'Names you\'ve practiced: `distance` for the numbers, `to_visit` for the list',
              'Step 1 makes `distance` with one entry: the destination, numbered 0',
+             'The open neighbors of `current` are `get_neighbors(current)`',
          ],
          'size': 26},
 
@@ -199,7 +200,7 @@ DECK = {
          'answer': 0,
          'explanation': 'An intersection gets an entry in distance the first time the wave reaches '
                         'it, so not-in-distance means not-yet-numbered. Blocked intersections never '
-                        'come up at all: they aren\'t in the graph.'},
+                        'come up at all: `get_neighbors()` never returns them.'},
 
         # --- Stage 1: the numbers ---
         step('Step 1 · The numbers',
@@ -371,6 +372,67 @@ DECK = {
                   'Keep 999999 and "closest first" out of the room; a student who asks about roads '
                   'that take longer gets "Module 6."'},
 
+        # --- Activity · Stop the wave at the start ---
+        {'kind': 'bullets', 'title': 'Could the wave stop early?', 'tag': 'Discuss',
+         'bullets': [
+             'Lesson 5-1 asked: could the wave stop as soon as S has a number?',
+             'Which numbers does the walk downhill from S use?',
+             'When have they all been written?',
+         ],
+         'size': 28,
+         'notes': 'Let the class answer from their Lesson 5-1 grids before the next slide. The '
+                  'walk only steps to a number one less, so it never needs a number bigger than '
+                  'S\'s.'},
+        {'kind': 'bullets', 'title': 'Yes: stop when S comes off the list', 'tag': 'Discuss',
+         'bullets': [
+             'The walk from S only uses numbers **smaller** than S\'s',
+             'The wave writes all of those **before** S comes off the front of the list',
+         ],
+         'size': 28,
+         'callout': 'So that is where the program stops',
+         'tone': 'green',
+         'notes': 'Why stop when the start comes off the list: stopping when S gets its number '
+                  'would work too, for BFS. Stopping when it comes off the list is one if, right '
+                  'after the pop(0), and it is the version Module 6 keeps: there a cheaper route '
+                  'can still lower a number after it is written, but never after it comes off '
+                  'the list.'},
+        {'kind': 'bullets', 'title': 'Stop the wave · Steps 1 and 2', 'tag': 'Activity',
+         'bullets': [
+             'Give `bfs_distances()` a `start` parameter: `def bfs_distances(start, destination):`',
+             'In `compute_bfs_path()`, call `bfs_distances(start, destination)`',
+             'Right after `current = to_visit.pop(0)`, add the `if` on the right',
+             '`break` ends the `while`, as it ended the `for` in the walk',
+         ],
+         'size': 22,
+         'split': 0.55,
+         'code': '        if current == start:\n'
+                 '            break',
+         'code_size': 20},
+        step('Stop the wave · Step 3',
+             ['In `test_distances()`, change the call to `bfs_distances((0, 0), (3, 0))`',
+              'Add a second `print_grid()` line with `bfs_distances((3, 2), (3, 0))`'],
+             'both grids.'),
+        check('Stop the wave · Check your second grid',
+              ' 3 |   .  .  .  .\n'
+              ' 2 |   .  .  3  2\n'
+              ' 1 |   .  X  2  1\n'
+              ' 0 |   .  X  1  0\n'
+              '    -------------\n'
+              '       0  1  2  3',
+              '(3,2) came off the list with a 3 still waiting behind it: the walk has all it needs',
+              notes='Everything the walk from (3,2) needs is there: 2, 1 and 0 were all written '
+                    'before (3,2) came off the front.',
+              size=24),
+        {'kind': 'bullets', 'title': 'Stop the wave · Last checks', 'tag': 'Activity',
+         'bullets': [
+             'The first grid is the same as before: (0,0) is the farthest, so it comes off the '
+             'list **last**',
+             'Run the five paper tests again',
+         ],
+         'size': 28,
+         'callout': 'The **same five paths**',
+         'tone': 'green'},
+
         # --- Optional extension ---
         {'kind': 'bullets', 'title': 'Optional: the BFS class',
          'tag': 'Optional extension',
@@ -386,7 +448,7 @@ DECK = {
          'tone': 'teal',
          'notes': 'Optional extension. In code: planner = BFS(), then planner.add_blocked((1, 1)), '
                   'then path = planner.compute_path((0, 0), (3, 3)). The same four changes as every '
-                  'extension so far: functions move inside class BFS and gain self; shared variables '
+                  'extension so far: functions, get_neighbors() too, move inside class BFS and gain self; shared variables '
                   'move into __init__ as self.rows, self.cols, self.blocked; inside methods they gain '
                   'self.; outside, calls go through the object. Manhattan also gets add_blocked() '
                   'and clear_blocked() methods that deliberately do nothing, so next lesson\'s '
@@ -394,7 +456,7 @@ DECK = {
                   'and change Lesson 4-3\'s run_test() to call Manhattan().compute_path(...). Then '
                   'test_two_planners(): BFS goes around the wall, Manhattan drives straight through.'},
 
-        {'kind': 'code', 'title': 'Optional: the class-track skeleton',
+        {'kind': 'code', 'title': 'Optional: the class-track skeleton (1 of 2)',
          'tag': 'Optional extension',
          'code': 'class BFS:\n'
                  '    def __init__(self, rows=4, cols=4):\n'
@@ -402,32 +464,44 @@ DECK = {
                  '        self.cols = cols\n'
                  '        self.blocked = []\n'
                  '\n'
+                 '    def get_neighbors(self, position):\n'
+                 '        # your function, with self.cols, self.rows and\n'
+                 '        # self.blocked for COLS, ROWS and BLOCKED\n'
+                 '        pass\n'
+                 '\n'
                  '    def add_blocked(self, intersection):\n'
                  '        # your function, with self.blocked for BLOCKED\n'
+                 '        pass',
+         'code_size': 16,
+         'notes': 'Paste it in place of the BFS PLANNER banner, bfs_distances() and '
+                  'compute_bfs_path(), and delete get_neighbors(), BLOCKED, add_blocked() and '
+                  'clear_blocked() from GRID GRAPH: they live inside the object now. ROWS, COLS, '
+                  'print_grid() and your tests stay.'},
+
+        {'kind': 'code', 'title': 'Optional: the class-track skeleton (2 of 2)',
+         'tag': 'Optional extension',
+         'code': '    def clear_blocked(self):\n'
+                 '        # self.blocked = []  -- a method assigns to an\n'
+                 '        # attribute freely; no global, no pop loop\n'
                  '        pass\n'
                  '\n'
-                 '    def clear_blocked(self):\n'
-                 '        # self.blocked = []  -- no global, no pop loop\n'
-                 '        pass\n'
-                 '\n'
-                 '    def bfs_distances(self, destination):\n'
-                 '        # your function, with\n'
-                 '        # build_graph(self.rows, self.cols, self.blocked)\n'
+                 '    def bfs_distances(self, start, destination):\n'
+                 '        # your function, with self.blocked for BLOCKED and\n'
+                 '        # self.get_neighbors(current)\n'
                  '        pass\n'
                  '\n'
                  '    def compute_path(self, start, destination):\n'
-                 '        # your compute_bfs_path(), with the same graph line\n'
-                 '        # and self.bfs_distances(destination)\n'
+                 '        # your compute_bfs_path(), with\n'
+                 '        # self.bfs_distances(start, destination) and\n'
+                 '        # self.get_neighbors(current)\n'
                  '        pass\n'
                  '\n'
                  'planner = BFS()',
-         'code_size': 12,
-         'notes': 'Paste it in place of the BFS PLANNER banner, bfs_distances() and '
-                  'compute_bfs_path(), and delete BLOCKED, add_blocked() and clear_blocked() from '
-                  'GRID GRAPH: they live inside the object now. Tests change the usual way: '
-                  'planner.add_blocked(, planner.clear_blocked(), planner.compute_path(, '
-                  'planner.bfs_distances(, and planner.blocked where they read BLOCKED. The finished '
-                  'methods are in a reveal on the lesson page.'},
+         'code_size': 15,
+         'notes': 'Tests change the usual way: planner.get_neighbors(, planner.add_blocked(, '
+                  'planner.clear_blocked(), planner.compute_path(, planner.bfs_distances(, and '
+                  'planner.blocked where they read BLOCKED. Run all three tests again: same five '
+                  'paths, same grid. The finished methods are in a reveal on the lesson page.'},
 
         {'kind': 'wrapup',
          'questions': [
@@ -435,11 +509,13 @@ DECK = {
              'Which line is "numbered once"?',
              'Why add an intersection only after stepping onto it?',
              'Two cases return `[]`. What are they?',
+             'When can the wave stop?',
          ],
          'next': 'test it properly, and swap in Manhattan',
          'notes': 'Answers: to_visit.pop(0); pop() is newest first, not shortest. if neighbor not in '
                   'distance. So the start is never in the path: Rule 2. Already there, and the start '
-                  'never got a number. Formative: the line-to-pencil mapping, the grid and five '
+                  'never got a number. When the start comes off the front of the list: every number the '
+                  'walk needs is written by then. Formative: the line-to-pencil mapping, the grid and five '
                   'tests passing in order, the two breakages explained, not just observed. Next '
                   'lesson: on an open grid there are many shortest paths, so the harness checks what '
                   'must be true of any correct answer, then runs against Manhattan, which fails the '

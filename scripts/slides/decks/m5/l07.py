@@ -191,13 +191,13 @@ DECK = {
              '`add_blocked(next_pos)` is **the same call** as the Lesson 5-6 harness',
              ['Pass those tests, and it re-plans correctly'],
              'Re-planning is **one line**, from where the robot is',
-             ['The planner rebuilds its graph from `BLOCKED` every call'],
+             ['`get_neighbors()` reads `BLOCKED` every call'],
              'The robot is **parked** when it re-plans',
          ],
          'size': 24,
          'notes': 'The planner can\'t tell a test script from a sensor. The re-plan is '
-                  'compute_bfs_path(current_position, destination), Rule 1 from Lesson 5-4, and there is no '
-                  '"rebuild the graph" step to forget. Every track ends with the robot\'s center on '
+                  'compute_bfs_path(current_position, destination), Rule 1 from Lesson 5-4. get_neighbors() reads '
+                  'BLOCKED every time it is called, so there is no "update the planner" step to forget. Every track ends with the robot\'s center on '
                   'the cross, so the robot is still on the intersection it re-planned from. '
                   'Nothing moves the robot during a re-plan. Class track: if students built the '
                   'LineTrack or Navigator class, the driving calls are tracker. or '
@@ -213,18 +213,19 @@ DECK = {
          'answer': 1,
          'explanation': 'Detecting an obstacle means reroute, not stop. `add_blocked` tells the '
                         'planner; `compute_bfs_path` from the current position returns a path around '
-                        'it, because the planner rebuilds its graph from `BLOCKED` on every call.'},
+                        'it, because `get_neighbors()` reads `BLOCKED` on every call.'},
 
         {'kind': 'check',
-         'question': 'Why does the robot not need a separate "rebuild the graph" step after '
+         'question': 'Why does the robot not need a separate "update the planner" step after '
                      '`add_blocked()`?',
-         'options': ['Because `compute_bfs_path` builds the graph from `BLOCKED` every time it is called',
-                     'Because the graph is never rebuilt: obstacles are checked while driving',
-                     'Because `add_blocked` rebuilds the graph itself',
+         'options': ['Because `get_neighbors()` reads `BLOCKED` every time it is called',
+                     'Because obstacles are checked while driving, not while planning',
+                     'Because `add_blocked()` re-plans the path itself',
                      'It does need one: the code above is missing it'],
          'answer': 0,
-         'explanation': 'Lesson 5-4 put `build_graph()` inside the planner precisely so that a wall '
-                        'found at step 3 is already missing from the graph used at step 4.'},
+         'explanation': 'Lesson 5-4 had `get_neighbors()` read `BLOCKED` on every call, so a wall '
+                        'found on the third move is already nobody\'s neighbor when the robot '
+                        'plans for the fourth.'},
 
         {'kind': 'code', 'title': 'Print the plan before the button',
          'lead': 'A new habit: plan and **print** the path, then wait for the button before the '
@@ -312,12 +313,12 @@ DECK = {
              'What three lines read the rangefinder?',
              'Which intersection does an obstacle reading refer to?',
              'What is the one line that tells the planner?',
-             'Why is there no "rebuild the graph" step?',
+             'Why is there no "update the planner" step?',
          ],
          'next': 'keep going until you arrive, and remember what you found',
          'notes': 'Answers: the import, get_default_rangefinder(), .distance(). next_pos: the robot '
                   'just turned to face it. add_blocked(next_pos), the same call the tests used. '
-                  'The planner rebuilds from BLOCKED on every call. Exit ticket: "Why can the '
+                  'get_neighbors() reads BLOCKED on every call. Exit ticket: "Why can the '
                   'planner not tell a sensor from a test script?" (Both call add_blocked().) '
                   'Preview: the break becomes a while loop that keeps re-planning until the robot '
                   'arrives, and the robot prints what it found so the next run starts out knowing it.'},

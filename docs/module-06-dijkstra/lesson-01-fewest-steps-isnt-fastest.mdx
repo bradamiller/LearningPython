@@ -43,7 +43,7 @@ still works on it; the sensors don't care that the tape wiggles. But the robot h
 drive the whole length of the wiggle.
 
 To the Module 5 graph, that segment is still one edge: `(0, 1)` is a neighbor of
-`(0, 2)`, full stop. `build_graph()` has no way to say "this neighbor is far." And
+`(0, 2)`, full stop. `get_neighbors()` has no way to say "this neighbor is far." And
 `compute_bfs_path()` counts edges. So from (0, 0) to (0, 3) it will pick the straight
 run up the left edge — three steps — and send the robot along the slow road, every time.
 

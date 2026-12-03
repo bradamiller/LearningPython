@@ -23,7 +23,7 @@ templates](/templates) page.
 <TeacherNote title="Checking a robot against this file">
 
 The planner work runs with the robot sitting still. These tests only print:
-`test_grid_graph()` (16 intersections), `test_blocked_graph()` (15),
+`test_neighbors()`, `test_blocked_neighbors()`,
 `test_bfs_open()`, `test_bfs_walls()`, `test_distances()`, `test_swap()`,
 `test_capstone_paper()` and the harness, `test_harness()`, which should end with
 `Manhattan: 4 of 6 passed` and `BFS: 6 of 6 passed`. On the class track
@@ -63,24 +63,20 @@ Lesson 5-1's answers) and the blocked column (no path).
 # Plain Python: no robot, no XRPLib. Project it; don't hand it
 # out (students write bfs_distances() and the walk in 5-5).
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def get_neighbors(position, rows, cols, blocked):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0 and (x - 1, y) not in blocked:
+        neighbors.append((x - 1, y))     # left
+    if x < cols - 1 and (x + 1, y) not in blocked:
+        neighbors.append((x + 1, y))     # right
+    if y > 0 and (x, y - 1) not in blocked:
+        neighbors.append((x, y - 1))     # down
+    if y < rows - 1 and (x, y + 1) not in blocked:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
 
 def print_grid(rows, cols, blocked, numbers):
     """Draw the grid the way it lies in front of you: the top
@@ -107,7 +103,6 @@ def trace(rows, cols, blocked, start, destination):
     """Run BFS out loud: number the grid from the destination,
     printing every number and the to-visit list after every
     step, then walk downhill from the start."""
-    graph = build_graph(rows, cols, blocked)
     distance = {destination: 0}  # the number written on each one
     to_visit = [destination]
     print("Start:", destination, "gets 0.  To visit:", to_visit)
@@ -118,7 +113,7 @@ def trace(rows, cols, blocked, start, destination):
         step = step + 1
         print("Step", step, "- looking around", current)
         written = []
-        for neighbor in graph[current]:
+        for neighbor in get_neighbors(current, rows, cols, blocked):
             if neighbor not in distance:       # no number yet
                 distance[neighbor] = distance[current] + 1
                 to_visit.append(neighbor)
@@ -133,7 +128,7 @@ def trace(rows, cols, blocked, start, destination):
         path = []
         current = start
         while current != destination:          # walk downhill
-            for neighbor in graph[current]:
+            for neighbor in get_neighbors(current, rows, cols, blocked):
                 if neighbor in distance and distance[neighbor] == distance[current] - 1:
                     current = neighbor
                     break
@@ -161,8 +156,10 @@ trace(3, 3, [(1, 1)], (0, 0), (2, 2))
 <TeacherNote title="Lessons 5-1 and 5-3">
 
 Lesson 5-1 is paper only, and its route is in the student reveal. Lesson 5-3's
-`build_grid_graph()` is in its own teacher copy; Lesson 5-4 rewrites it as
-`build_graph()`, which is what the files below hold.
+`get_neighbors()` is in its own teacher copy; Lesson 5-4 adds the blocked check
+to each `if`, which is what the files below hold. The 5-2 demonstration above
+numbers the whole grid, as the lesson's trace table does; Lesson 5-5 adds the
+stop when the start comes off the list.
 
 </TeacherNote>
 

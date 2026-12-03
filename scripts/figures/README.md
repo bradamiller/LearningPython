@@ -90,13 +90,13 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g51.py | detour.svg | /img/lesson-m5-01/detour-xy.svg |
 | g51.py | graph-3x3.svg | /img/lesson-m5-01/graph-3x3-sides-xy.svg |
 | g51.py | graph-blocked.svg | /img/lesson-m5-01/graph-blocked-xy.svg |
-| g52.py | bounds-checks.svg | /img/lesson-m5-02/bounds-checks-xy.svg |
+| g52.py | bounds-checks-caps.svg | /img/lesson-m5-02/bounds-checks-caps-xy.svg |
 | g52.py | graph-dict.svg | /img/lesson-m5-02/graph-dict-xy.svg |
 | g53.py | bfs-ripple.svg | /img/lesson-m5-03/bfs-ripple-xy.svg |
 | g53steps.py | bfs-steps.svg | /img/lesson-m5-03/bfs-steps-xy.svg (StepFigure, one sentence per step; the deck still uses bfs-ripple) |
 | g53.py | wall-problem.svg | /img/lesson-m5-03/wall-problem-xy.svg |
 | g54.py | append-vs-assign.svg | — |
-| g54.py | blocked-list.svg | — |
+| g54.py | blocked-list-2.svg | /img/lesson-m5-04/blocked-list-2.svg |
 | g55.py | bfs-vs-dfs-downhill.svg | /img/lesson-m5-05/bfs-vs-dfs-downhill-xy.svg |
 | g55.py | code-pencil.svg | — |
 | g56.py | path-properties.svg | /img/lesson-m5-06/path-properties-xy.svg |
@@ -106,8 +106,8 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g58.py | until-arrive.svg | — |
 | g59.py | capstone-thread.svg | /img/lesson-m5-09/capstone-thread-xy-v2.svg |
 | g6.py | break-even.svg | /img/lesson-m6-01/break-even-xy.svg |
-| g6.py | closest-vs-oldest.svg | /img/lesson-m6-03/closest-vs-oldest-xy.svg |
-| g6.py | cost-grid.svg | /img/lesson-m6-03/cost-grid-xy-v2.svg |
+| g6.py | closest-vs-oldest.svg | /img/lesson-m6-03/closest-vs-oldest-2.svg |
+| g6.py | cost-grid.svg | /img/lesson-m6-03/cost-grid-3.svg |
 | g6.py | cost-to-seconds.svg | /img/lesson-m6-04/cost-to-seconds.svg |
 | g6.py | floor-vs-graph.svg | /img/lesson-m6-01/floor-vs-graph-xy.svg |
 | g6.py | path-cost.svg | /img/lesson-m6-02/path-cost.svg |
@@ -152,6 +152,6 @@ they match the generator byte for byte. **Known stale:** the deployed
 | m17map.py | course-map.svg | /img/lesson-07/course-map.svg |
 | m13copy.py | copy-paste-vs-function.svg | /img/lesson-03/copy-paste-vs-function.svg |
 | fanout.py | fanout-bfs.svg | /img/lesson-m5-03/fanout-bfs-wave.svg |
-| fanout.py | fanout-bfs-vs-dijkstra.svg | /img/lesson-m6-03/fanout-bfs-vs-dijkstra-v2.svg |
+| fanout.py | fanout-bfs-vs-dijkstra-3.svg | /img/lesson-m6-03/fanout-bfs-vs-dijkstra-3.svg |
 | g52downhill.py | bfs-downhill-steps.svg | /img/lesson-m5-03/bfs-downhill-visit-xy.svg (StepFigure, wave from D then the walk downhill) |
 | g55.py | code-pencil-downhill.svg | /img/lesson-m5-05/code-pencil-downhill.svg |

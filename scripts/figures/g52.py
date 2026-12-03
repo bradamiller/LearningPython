@@ -30,8 +30,8 @@ def checks(cx,cy,title,res,node):
         o.append(f'<text class="ms" x="{tx}" y="{ty}" text-anchor="{anc}" style="fill:{col}">{lab} {"✓" if ok else "✗"}</text>')
     return o
 b=[]
-b+=checks(170,170,"Corner (0, 0): 2 neighbors",[(0,-1,"y &lt; rows - 1",True),(0,1,"y &gt; 0",False),(-1,0,"x &gt; 0",False),(1,0,"x &lt; cols - 1",True)],"0,0")
-b+=checks(510,170,"Interior (1, 1): 4 neighbors",[(0,-1,"y &lt; rows - 1",True),(0,1,"y &gt; 0",True),(-1,0,"x &gt; 0",True),(1,0,"x &lt; cols - 1",True)],"1,1")
+b+=checks(170,170,"Corner (0, 0): 2 neighbors",[(0,-1,"y &lt; ROWS - 1",True),(0,1,"y &gt; 0",False),(-1,0,"x &gt; 0",False),(1,0,"x &lt; COLS - 1",True)],"0,0")
+b+=checks(510,170,"Interior (1, 1): 4 neighbors",[(0,-1,"y &lt; ROWS - 1",True),(0,1,"y &gt; 0",True),(-1,0,"x &gt; 0",True),(1,0,"x &lt; COLS - 1",True)],"1,1")
 b.append('<text class="n" x="340" y="316" text-anchor="middle">Each check guards one direction. A failed check means that neighbor would be off the grid.</text>')
-open(OUTDIR+'bounds-checks.svg','w').write(svg('The four bounds checks',
- 'Two nodes with an arrow for each direction. The bottom-left corner (0, 0): left, x &gt; 0, fails; down, y &gt; 0, fails; right, x &lt; cols - 1, passes; up, y &lt; rows - 1, passes; so it gets 2 neighbors. The interior node (1, 1): all four checks pass, so it gets 4 neighbors. A failed check means that neighbor would be off the grid.',b,H=330))
+open(OUTDIR+'bounds-checks-caps.svg','w').write(svg('The four bounds checks',
+ 'Two nodes with an arrow for each direction. The bottom-left corner (0, 0): left, x &gt; 0, fails; down, y &gt; 0, fails; right, x &lt; COLS - 1, passes; up, y &lt; ROWS - 1, passes; so it gets 2 neighbors. The interior node (1, 1): all four checks pass, so it gets 4 neighbors. A failed check means that neighbor would be off the grid.',b,H=330))

@@ -30,6 +30,7 @@ By the end of this lesson you will be able to:
 - Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do instead
 - Explain why `if neighbor not in distance` is the whole "numbered once" rule
 - Write the walk downhill so the path leaves the start out, and return `[]` when the start can't be reached
+- Stop the wave once the start comes off the to-visit list
 
 </Objectives>
 
@@ -117,8 +118,8 @@ outlines: the algorithm from Lesson 5-2's review, one numbered step per comment.
 def bfs_distances(destination):
     """Steps from every reachable intersection to
     destination, as a dictionary: the wave of numbers."""
-    # Program only, not a step of the algorithm: build the
-    # graph from BLOCKED; return {} if destination is not in it.
+    # Program only, not a step of the algorithm: return {}
+    # if destination is blocked.
     #
     # Number the grid from the destination (Lesson 5-2):
     #  1. Write 0 on the destination.
@@ -135,8 +136,6 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    # Program only: build the graph from BLOCKED.
-    #
     # Walk downhill from the start (Lesson 5-2):
     #  1. Number the grid: call bfs_distances(destination).
     #  2. If the start has no number, there is no path.
@@ -181,7 +180,7 @@ front of you. `"{:>3}".format(cell)` is "this value, right-aligned in three spac
 Under each numbered comment you write the Python that does what the step says, usually
 one line. Use the names you've practiced: `distance` for the numbers, a dictionary, and
 `to_visit` for the list. Step 1 of `bfs_distances()` makes `distance` with one entry: the
-destination, numbered 0.
+destination, numbered 0. The open neighbors of `current` are `get_neighbors(current)`.
 
 <Figure
   src="/img/lesson-m5-05/code-pencil-downhill.svg"
@@ -204,7 +203,7 @@ front, so the wave front moves out one step at a time.
     {text: '"Only if this intersection is the destination"'},
     {text: '"Only if we have not visited the current intersection"'},
   ]}
-  explanation="An intersection gets an entry in distance the first time the wave reaches it, so not-in-distance means not-yet-numbered. Blocked intersections never come up at all — they aren't in the graph."
+  explanation="An intersection gets an entry in distance the first time the wave reaches it, so not-in-distance means not-yet-numbered. Blocked intersections never come up at all: get_neighbors() never returns them."
 />
 
 ## Activity · Build it in two stages
@@ -337,14 +336,13 @@ other because the start never got a number. Next lesson's harness tells them apa
 def bfs_distances(destination):
     """Steps from every reachable intersection to
     destination, as a dictionary: the wave of numbers."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    if destination not in graph:
+    if destination in BLOCKED:
         return {}
     distance = {destination: 0}
     to_visit = [destination]
     while len(to_visit) > 0:
         current = to_visit.pop(0)
-        for neighbor in graph[current]:
+        for neighbor in get_neighbors(current):
             if neighbor not in distance:
                 distance[neighbor] = distance[current] + 1
                 to_visit.append(neighbor)
@@ -353,14 +351,13 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
     distance = bfs_distances(destination)
     if start not in distance:
         return []
     path = []
     current = start
     while current != destination:
-        for neighbor in graph[current]:
+        for neighbor in get_neighbors(current):
             if neighbor in distance and distance[neighbor] == distance[current] - 1:
                 current = neighbor
                 break
@@ -412,6 +409,55 @@ is why you keep more than one case.
 
 </Reveal>
 
+## Activity · Stop the wave at the start
+
+Lesson 5-1 asked: could the wave stop as soon as S has a number? Yes. The walk downhill
+from S only uses numbers smaller than S's, and the wave writes all of those before S
+comes off the front of the list. So that is where the program stops.
+
+1. Give `bfs_distances()` a `start` parameter: `def bfs_distances(start, destination):`.
+   In `compute_bfs_path()`, call `bfs_distances(start, destination)`.
+2. Right after `current = to_visit.pop(0)`, add
+
+   ```python
+           if current == start:
+               break
+   ```
+
+   `break` ends the `while`, as it ended the `for` in the walk.
+3. In `test_distances()`, change the call to `bfs_distances((0, 0), (3, 0))`, and add a
+   second `print_grid()` line with `bfs_distances((3, 2), (3, 0))`. Predict both grids.
+
+<Reveal title="Check your grids" hint="predict first">
+
+The first grid is the same as before: (0,0) is the farthest intersection, so it comes off
+the list last. The second stops early:
+
+```text
+ 3 |   .  .  .  .
+ 2 |   .  .  3  2
+ 1 |   .  X  2  1
+ 0 |   .  X  1  0
+    -------------
+       0  1  2  3
+```
+
+(3,2) came off the list with a 3 still waiting behind it. Everything the walk from (3,2)
+needs is there.
+
+</Reveal>
+
+Run the five paper tests again: the same five paths.
+
+<TeacherNote title="Why stop when the start comes off the list">
+
+Stopping when S *gets* its number would work too, for BFS. Stopping when it comes off the
+list is one `if`, right after the `pop(0)`, and it is the version Module 6 keeps: there a
+cheaper route can still lower a number after it is written, but never after it comes off
+the list.
+
+</TeacherNote>
+
 <TeacherNote title="Solution (teacher copy)">
 
 The BFS PLANNER section of `robot.py` as this lesson leaves it, plus the run block;
@@ -424,21 +470,23 @@ the end of the module is in the [Module 5 sample programs](/teacher-guide/sample
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
 # leaves the start out). bfs_distances() numbers the GRID GRAPH
-# as a wave from the destination; the path walks downhill from
-# the start, so it routes AROUND whatever is in BLOCKED. Pure
-# dictionary work: every test here runs with the robot still.
+# as a wave from the destination, until the start comes off
+# the list; the path walks downhill from the start, so it
+# routes AROUND whatever is in BLOCKED. Pure dictionary work:
+# every test here runs with the robot still.
 
-def bfs_distances(destination):
-    """Steps from every reachable intersection to
-    destination, as a dictionary: the wave of numbers."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    if destination not in graph:
+def bfs_distances(start, destination):
+    """Steps to destination from every intersection the wave
+    numbers before start comes off the list: the wave of numbers."""
+    if destination in BLOCKED:
         return {}
     distance = {destination: 0}
     to_visit = [destination]
     while len(to_visit) > 0:
         current = to_visit.pop(0)
-        for neighbor in graph[current]:
+        if current == start:
+            break
+        for neighbor in get_neighbors(current):
             if neighbor not in distance:
                 distance[neighbor] = distance[current] + 1
                 to_visit.append(neighbor)
@@ -447,14 +495,13 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    distance = bfs_distances(destination)
+    distance = bfs_distances(start, destination)
     if start not in distance:
         return []
     path = []
     current = start
     while current != destination:
-        for neighbor in graph[current]:
+        for neighbor in get_neighbors(current):
             if neighbor in distance and distance[neighbor] == distance[current] - 1:
                 current = neighbor
                 break
@@ -488,7 +535,8 @@ def test_distances():
     clear_blocked()
     add_blocked((1, 0))
     add_blocked((1, 1))
-    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((0, 0), (3, 0)))
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 2), (3, 0)))
 
 def test_bfs_open():
     clear_blocked()
@@ -526,9 +574,8 @@ test_bfs_walls()
 ```
 
 `test_bfs_open()` loops over three tuples; three separate print blocks are just as
-good and are what most students will write. `compute_bfs_path()` builds the graph itself
-as well as calling `bfs_distances()`, because the walk needs each intersection's open
-neighbors.
+good and are what most students will write. `compute_bfs_path()` calls `get_neighbors()`
+too: the walk needs each intersection's open neighbors.
 
 </TeacherNote>
 
@@ -569,19 +616,23 @@ Neither class remembers where the robot is: Rule 1 holds for classes too.
 ```python
 BLOCKED = []
 
+
+
+
+
+def get_neighbors(position):
+    ...   # four ifs: COLS, ROWS, BLOCKED
+
 def add_blocked(intersection):
     if intersection not in BLOCKED:
         BLOCKED.append(intersection)
 
-def bfs_distances(destination):
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    ...   # the function body
+def bfs_distances(start, destination):
+    ...   # the wave, with get_neighbors()
 
 def compute_bfs_path(start, destination):
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    distance = bfs_distances(destination)
+    distance = bfs_distances(start, destination)
     ...   # the walk downhill
-
 
 
 add_blocked((1, 1))
@@ -595,17 +646,18 @@ class BFS:
         self.cols = cols
         self.blocked = []
 
+    def get_neighbors(self, position):
+        ...   # four ifs: self.cols, self.rows, self.blocked
+
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
 
-    def bfs_distances(self, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        ...   # the function body, unchanged
+    def bfs_distances(self, start, destination):
+        ...   # the wave, with self.get_neighbors()
 
     def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        distance = self.bfs_distances(destination)
+        distance = self.bfs_distances(start, destination)
         ...   # the walk downhill, unchanged
 
 planner = BFS()
@@ -621,22 +673,26 @@ The same four changes as every extension so far: the functions move inside
 from outside, calls go through the object.
 
 Paste this class-track skeleton **in place of** the BFS PLANNER banner,
-`bfs_distances()` and `compute_bfs_path()`. Delete `BLOCKED`, `add_blocked()` and
-`clear_blocked()` from the Lesson 5-4 part of GRID GRAPH: they live in the object now.
-`ROWS`, `COLS`, `build_graph()`, `print_grid()` and your tests stay.
+`bfs_distances()` and `compute_bfs_path()`. Delete `get_neighbors()`, `BLOCKED`,
+`add_blocked()` and `clear_blocked()` from GRID GRAPH: they live in the object now.
+`ROWS`, `COLS`, `print_grid()` and your tests stay.
 
 ```python
 # ===== BFS PLANNER (class version) =====
 # One BFS object holds the grid size and ITS OWN blocked list
-# and plans around it: bfs_distances() and compute_path()
-# build the graph from self.blocked on every call. It holds
-# NO position (Rule 1).
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
 # Same names as the function version, with planner. in front.
 class BFS:
     def __init__(self, rows=4, cols=4):
         self.rows = rows
         self.cols = cols
         self.blocked = []
+
+    def get_neighbors(self, position):
+        # your function, with self.cols, self.rows and
+        # self.blocked for COLS, ROWS and BLOCKED
+        pass
 
     def add_blocked(self, intersection):
         # your function, with self.blocked for BLOCKED
@@ -647,14 +703,15 @@ class BFS:
         # attribute freely; no global, no pop loop
         pass
 
-    def bfs_distances(self, destination):
-        # your function, with
-        # build_graph(self.rows, self.cols, self.blocked)
+    def bfs_distances(self, start, destination):
+        # your function, with self.blocked for BLOCKED and
+        # self.get_neighbors(current)
         pass
 
     def compute_path(self, start, destination):
-        # your compute_bfs_path(), with the same graph line
-        # and self.bfs_distances(destination)
+        # your compute_bfs_path(), with
+        # self.bfs_distances(start, destination) and
+        # self.get_neighbors(current)
         pass
 
 planner = BFS()
@@ -682,7 +739,8 @@ BFS. Delete the Manhattan line — one object called `planner` — and in Lesson
 so that Module 4's exact-match suite keeps testing the planner it was written for.
 (Exact match is right for Manhattan and wrong for BFS: next lesson starts there.)
 
-Your tests change the usual way: `add_blocked(` becomes `planner.add_blocked(`,
+Your tests change the usual way: `get_neighbors(` becomes `planner.get_neighbors(`,
+`add_blocked(` becomes `planner.add_blocked(`,
 `clear_blocked()` becomes `planner.clear_blocked()`, `compute_bfs_path(` becomes
 `planner.compute_path(`, `bfs_distances(` becomes `planner.bfs_distances(`, and where a
 test reads `BLOCKED` it reads `planner.blocked`. Run all three tests again — same five
@@ -697,9 +755,22 @@ Then write `test_two_planners()`: create a `Manhattan()` and a `BFS()`, tell eac
 `compute_path((0, 0), (3, 0))`. `BFS` goes around; `Manhattan` drives straight
 through. Same calls, different objects.
 
-<Reveal title="Check your BFS" hint="translate all four methods and run the tests first">
+<Reveal title="Check your BFS" hint="translate all five methods and run the tests first">
 
 ```python
+    def get_neighbors(self, position):
+        x, y = position
+        neighbors = []
+        if x > 0 and (x - 1, y) not in self.blocked:
+            neighbors.append((x - 1, y))     # left
+        if x < self.cols - 1 and (x + 1, y) not in self.blocked:
+            neighbors.append((x + 1, y))     # right
+        if y > 0 and (x, y - 1) not in self.blocked:
+            neighbors.append((x, y - 1))     # down
+        if y < self.rows - 1 and (x, y + 1) not in self.blocked:
+            neighbors.append((x, y + 1))     # up
+        return neighbors
+
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
@@ -707,29 +778,29 @@ through. Same calls, different objects.
     def clear_blocked(self):
         self.blocked = []
 
-    def bfs_distances(self, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        if destination not in graph:
+    def bfs_distances(self, start, destination):
+        if destination in self.blocked:
             return {}
         distance = {destination: 0}
         to_visit = [destination]
         while len(to_visit) > 0:
             current = to_visit.pop(0)
-            for neighbor in graph[current]:
+            if current == start:
+                break
+            for neighbor in self.get_neighbors(current):
                 if neighbor not in distance:
                     distance[neighbor] = distance[current] + 1
                     to_visit.append(neighbor)
         return distance
 
     def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        distance = self.bfs_distances(destination)
+        distance = self.bfs_distances(start, destination)
         if start not in distance:
             return []
         path = []
         current = start
         while current != destination:
-            for neighbor in graph[current]:
+            for neighbor in self.get_neighbors(current):
                 if neighbor in distance and distance[neighbor] == distance[current] - 1:
                     current = neighbor
                     break
@@ -737,8 +808,8 @@ through. Same calls, different objects.
         return path
 ```
 
-Each method body is the function body with the graph line changed to read the object's
-own size and list, and `compute_path()` asks its own object for the numbers.
+Each method body is the function body reading the object's own size and list, and
+asking its own object for neighbors and numbers.
 
 </Reveal>
 
@@ -767,6 +838,7 @@ it says `compute_bfs_path(position, destination)`, write
 - Which line is "numbered once"? (`if neighbor not in distance`.)
 - Why does the walk add an intersection only after stepping onto it? (So the start is never in the path — Rule 2.)
 - Two cases return `[]`. What are they? (Already there; the start never got a number.)
+- When can the wave stop? (When the start comes off the front of the list: every number the walk needs is written by then.)
 
 <TeacherNote title="Assessment & next lesson">
 

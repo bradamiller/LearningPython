@@ -387,25 +387,19 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
-
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    pass
 
 
 # ===== BFS PLANNER (class version) =====
 # One BFS object holds the grid size and ITS OWN blocked list
-# and plans around it: bfs_distances() and compute_path()
-# build the graph from self.blocked on every call. It holds
-# NO position (Rule 1).
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
 # Same names as the function version, with planner. in front.
 
 class BFS:
@@ -413,6 +407,11 @@ class BFS:
         self.rows = rows
         self.cols = cols
         self.blocked = []
+
+    def get_neighbors(self, position):
+        # your function, with self.cols, self.rows and
+        # self.blocked for COLS, ROWS and BLOCKED
+        pass
 
     def add_blocked(self, intersection):
         # your function, with self.blocked for BLOCKED
@@ -423,14 +422,15 @@ class BFS:
         # attribute freely; no global, no pop loop
         pass
 
-    def bfs_distances(self, destination):
-        # your function, with
-        # build_graph(self.rows, self.cols, self.blocked)
+    def bfs_distances(self, start, destination):
+        # your function, with self.blocked for BLOCKED and
+        # self.get_neighbors(current)
         pass
 
     def compute_path(self, start, destination):
-        # your compute_bfs_path(), with the same graph line
-        # and self.bfs_distances(destination)
+        # your compute_bfs_path(), with
+        # self.bfs_distances(start, destination) and
+        # self.get_neighbors(current)
         pass
 
 planner = BFS()
@@ -657,11 +657,11 @@ def check_cost(test_name, start, destination, path, expected_cost):
 
 
 # ===== DIJKSTRA PLANNER =====
-# The third planner, made by copying the BFS PLANNER's
-# function and changing two things in the middle: take the
-# CLOSEST waiting intersection, not the oldest, and add the
-# WEIGHTED GRAPH's weight() instead of counting a step,
-# keeping the cheaper total when a place is reached twice.
+# The third planner, made by copying the BFS PLANNER's two
+# functions and changing two things: take the CLOSEST waiting
+# intersection, not the oldest, and count the WEIGHTED GRAPH's
+# weight() instead of one step, keeping the cheaper total
+# when an intersection is reached twice.
 # Same shape, same promises; the 5-6 harness tests all three.
 
 def closest(intersections, distance):
@@ -669,27 +669,24 @@ def closest(intersections, distance):
     value in distance: a plain find-the-minimum loop."""
     pass
 
+def dijkstra_distances(start, destination):
+    """Cheapest cost to destination from every intersection
+    the wave reaches before start comes off the list."""
+    # As planner.bfs_distances(), with two changes:
+    #    CHANGE 1: current = the closest() one; remove it
+    #    CHANGE 2: this way costs current's cost
+    #                  + weight(current, neighbor)
+    #              if neighbor has no cost yet, or this is less:
+    #                  record the new cost
+    #                  add it to to_visit if it is not already on
+    pass
+
 def compute_dijkstra_path(start, destination):
     """Cheapest path from start to destination around
     planner.blocked, by weight(), as the intersections to drive to."""
-    # SETUP: as planner.compute_path(), plus
-    #    distance = {start: 0}      cheapest cost so far
-    # SEARCH
-    #    while to_visit is not empty:
-    #       CHANGE 1: current = the closest() one; remove it
-    #       if current is the destination: stop looking
-    #       for each neighbor of current in the graph:
-    #          CHANGE 2: new cost = distance to current
-    #                    + weight(current, neighbor)
-    #          if neighbor has no cost yet, or this is less:
-    #              record the new cost and where it came from
-    #              add it to to_visit if it is not already on
-    # WALK-BACK: unchanged from planner.compute_path()
-    pass
-
-def dijkstra_distances(start):
-    """Cheapest cost to every reachable intersection, as a
-    dictionary -- the search with no break, like planner.bfs_distances()."""
+    # As planner.compute_path(), with dijkstra_distances(), and
+    #    CHANGE 2: step to the neighbor whose cost is
+    #              current's cost - weight(current, neighbor)
     pass
 
 def compare(start, destination):

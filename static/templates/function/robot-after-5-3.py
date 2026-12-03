@@ -378,17 +378,17 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_grid_graph(rows, cols):
-    """Return the open grid as a dictionary: every (x, y)
-    maps to the list of its on-grid neighbors."""
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid, in the order left, right, down, up."""
     pass
 
 # ===== RUN =====

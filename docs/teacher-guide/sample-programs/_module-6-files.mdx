@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 6-1 · When Fewest Steps Isn't Fastest | No change to `robot.py` | | |
 | 6-2 · Weights in the Graph | `SLOW_EDGES`, `add_slow_edge()`, `clear_slow_edges()`, `weight()`, `path_cost()`, `check_cost()` |  | `test_weights()`, `test_cost_check()` |
-| 6-3 · From BFS to Dijkstra | `closest()`, `compute_dijkstra_path()`, `dijkstra_distances()`, `compare()` | `run_all_tests()` changed | `test_three_planners()`, `test_cost_grid()` |
+| 6-3 · From BFS to Dijkstra | `closest()`, `dijkstra_distances()`, `compute_dijkstra_path()`, `compare()` | `run_all_tests()` changed | `test_three_planners()`, `test_cost_grid()` |
 | 6-4 · Drive It | `SLOW_SEGMENT`, `PLANNER_NAME` |  | `test_drive_slow_grid()` |
 | 6-5 · Three Planners, One Harness | No change to `robot.py` | | |
 
@@ -437,46 +437,40 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0 and (x - 1, y) not in BLOCKED:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1 and (x + 1, y) not in BLOCKED:
+        neighbors.append((x + 1, y))     # right
+    if y > 0 and (x, y - 1) not in BLOCKED:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1 and (x, y + 1) not in BLOCKED:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
 
-def test_grid_graph():
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    print("Intersections:", len(graph))          # 16
-    print("Neighbors of (1, 1):", graph[(1, 1)])  # 4 of them
-    print("Neighbors of (0, 0):", graph[(0, 0)])  # 2: a corner
-    for node in graph:                            # the whole graph,
-        print(node, graph[node])                  # one line per node
+def test_neighbors():
+    print(get_neighbors((0, 0)))     # a corner: 2
+    print(get_neighbors((0, 1)))     # a side: 3
+    print(get_neighbors((1, 1)))     # the middle: 4
+    print(get_neighbors((3, 3)))     # the far corner: 2
 
 # --- Lesson 5-4: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. build_graph() builds AROUND the list, so a
-# blocked intersection is never a key and never a neighbor.
+# you all use it. get_neighbors() reads it on every call, so a
+# blocked intersection is never anyone's neighbor.
 BLOCKED = []             # intersections the robot must not drive through
 
 def add_blocked(intersection):
@@ -489,13 +483,11 @@ def clear_blocked():
     while len(BLOCKED) > 0:
         BLOCKED.pop()
 
-def test_blocked_graph():
+def test_blocked_neighbors():
     add_blocked((1, 1))
-    graph = build_graph(ROWS, COLS, BLOCKED)
     print("Blocked:", BLOCKED)
-    print("Number of intersections:", len(graph))     # 15
-    print("(1,1) in graph?", (1, 1) in graph)          # False
-    print("Neighbors of (0,1):", graph[(0, 1)])        # (1,1) gone
+    print("Neighbors of (0,1):", get_neighbors((0, 1)))   # (1,1) gone
+    print("Neighbors of (1,0):", get_neighbors((1, 0)))   # (1,1) gone
     add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", BLOCKED)
     print("Path:", compute_bfs_path((0, 0), (3, 3)))
@@ -505,21 +497,23 @@ def test_blocked_graph():
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it numbers the GRID GRAPH as a
-# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
-# dictionary work: every test here runs with the robot still.
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
 
-def bfs_distances(destination):
-    """Steps from every reachable intersection to
-    destination, as a dictionary: the wave of numbers."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    if destination not in graph:
+def bfs_distances(start, destination):
+    """Steps to destination from every intersection the wave
+    numbers before start comes off the list: the wave of numbers."""
+    if destination in BLOCKED:
         return {}
     distance = {destination: 0}
     to_visit = [destination]
     while len(to_visit) > 0:
         current = to_visit.pop(0)
-        for neighbor in graph[current]:
+        if current == start:
+            break
+        for neighbor in get_neighbors(current):
             if neighbor not in distance:
                 distance[neighbor] = distance[current] + 1
                 to_visit.append(neighbor)
@@ -528,14 +522,13 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    distance = bfs_distances(destination)
+    distance = bfs_distances(start, destination)
     if start not in distance:
         return []
     path = []
     current = start
     while current != destination:
-        for neighbor in graph[current]:
+        for neighbor in get_neighbors(current):
             if neighbor in distance and distance[neighbor] == distance[current] - 1:
                 current = neighbor
                 break
@@ -569,7 +562,8 @@ def test_distances():
     clear_blocked()
     add_blocked((1, 0))
     add_blocked((1, 1))
-    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((0, 0), (3, 0)))
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 2), (3, 0)))
 
 def test_bfs_open():
     clear_blocked()
@@ -943,11 +937,11 @@ def test_cost_check():
 
 
 # ===== DIJKSTRA PLANNER =====
-# The third planner, made by copying the BFS PLANNER's
-# function and changing two things in the middle: take the
-# CLOSEST waiting intersection, not the oldest, and add the
-# WEIGHTED GRAPH's weight() instead of counting a step,
-# keeping the cheaper total when a place is reached twice.
+# The third planner, made by copying the BFS PLANNER's two
+# functions and changing two things: take the CLOSEST waiting
+# intersection, not the oldest, and count the WEIGHTED GRAPH's
+# weight() instead of one step, keeping the cheaper total
+# when an intersection is reached twice.
 # Same shape, same promises; the 5-6 harness tests all three.
 
 def closest(intersections, distance):
@@ -959,57 +953,41 @@ def closest(intersections, distance):
             best = node
     return best
 
-def compute_dijkstra_path(start, destination):
-    """Cheapest path from start to destination around
-    BLOCKED, by weight(), as the intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    if start not in graph or destination not in graph:
-        return []
-    previous = {start: None}
-    distance = {start: 0}
-    to_visit = [start]
-
-    while len(to_visit) > 0:
-        current = closest(to_visit, distance)
-        to_visit.remove(current)
-        if current == destination:
-            break
-        for neighbor in graph[current]:
-            new_distance = distance[current] + weight(current, neighbor)
-            if neighbor not in distance or new_distance < distance[neighbor]:
-                distance[neighbor] = new_distance
-                previous[neighbor] = current
-                if neighbor not in to_visit:
-                    to_visit.append(neighbor)
-
-    if destination not in previous:
-        return []
-    path = []
-    current = destination
-    while current != start:
-        path.append(current)
-        current = previous[current]
-    path.reverse()
-    return path
-
-def dijkstra_distances(start):
-    """Cheapest cost to every reachable intersection, as a
-    dictionary -- the search with no break, like bfs_distances()."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    if start not in graph:
+def dijkstra_distances(start, destination):
+    """Cheapest cost to destination from every intersection
+    the wave reaches before start comes off the list."""
+    if destination in BLOCKED:
         return {}
-    distance = {start: 0}
-    to_visit = [start]
+    distance = {destination: 0}
+    to_visit = [destination]
     while len(to_visit) > 0:
         current = closest(to_visit, distance)
         to_visit.remove(current)
-        for neighbor in graph[current]:
+        if current == start:
+            break
+        for neighbor in get_neighbors(current):
             new_distance = distance[current] + weight(current, neighbor)
             if neighbor not in distance or new_distance < distance[neighbor]:
                 distance[neighbor] = new_distance
                 if neighbor not in to_visit:
                     to_visit.append(neighbor)
     return distance
+
+def compute_dijkstra_path(start, destination):
+    """Cheapest path from start to destination around
+    BLOCKED, by weight(), as the intersections to drive to."""
+    distance = dijkstra_distances(start, destination)
+    if start not in distance:
+        return []
+    path = []
+    current = start
+    while current != destination:
+        for neighbor in get_neighbors(current):
+            if neighbor in distance and distance[neighbor] == distance[current] - weight(current, neighbor):
+                current = neighbor
+                break
+        path.append(current)
+    return path
 
 def compare(start, destination):
     """Print BFS's and Dijkstra's answers for one trip:
@@ -1031,8 +1009,8 @@ def test_cost_grid():
     add_slow_edge((0, 1), (0, 2), 5)
     print("=== (0,0) to (0,3), slow edge (0,1)-(0,2) weight 5 ===")
     compare((0, 0), (0, 3))
-    print("=== cost of every intersection from (0,0) ===")
-    print_grid(ROWS, COLS, BLOCKED, dijkstra_distances((0, 0)))
+    print("=== cost to (0,3), until (0,0) comes off the list ===")
+    print_grid(ROWS, COLS, BLOCKED, dijkstra_distances((0, 0), (0, 3)))
 
 # --- Lesson 6-4: drive it ---
 # The slow grid on the floor. One test, run twice:
@@ -1079,9 +1057,9 @@ board.wait_for_button()
 |---|---|---|---|
 | 6-1 · When Fewest Steps Isn't Fastest | No change to `robot.py` | | |
 | 6-2 · Weights in the Graph | `SLOW_EDGES`, `add_slow_edge()`, `clear_slow_edges()`, `weight()`, `path_cost()`, `check_cost()` |  | `test_weights()`, `test_cost_check()` |
-| 6-3 · From BFS to Dijkstra | `closest()`, `compute_dijkstra_path()`, `dijkstra_distances()`, `compare()` | `run_all_tests()` changed | `test_three_planners()`, `test_cost_grid()` |
+| 6-3 · From BFS to Dijkstra | `closest()`, `dijkstra_distances()`, `compute_dijkstra_path()`, `compare()` | `run_all_tests()` changed | `test_three_planners()`, `test_cost_grid()` |
 | 6-4 · Drive It | `SLOW_SEGMENT`, `PLANNER_NAME` |  | `test_drive_slow_grid()` |
-| 6-5 · Three Planners, One Harness | `slow()`, `Dijkstra` class | `Manhattan` class changed, `BFS` class changed, `clear()` changed, `run_all_tests()` changed, `dijkstra_distances()` changed, `compare()` changed, `test_three_planners()` changed, `test_cost_grid()` changed, `test_drive_slow_grid()` changed, `compute_dijkstra_path()` removed |  |
+| 6-5 · Three Planners, One Harness | `slow()`, `Dijkstra` class | `Manhattan` class changed, `BFS` class changed, `clear()` changed, `run_all_tests()` changed, `compare()` changed, `test_three_planners()` changed, `test_cost_grid()` changed, `test_drive_slow_grid()` changed, `dijkstra_distances()` removed, `compute_dijkstra_path()` removed |  |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
 them: set the call in the `RUN` block to the test you want. A driving test that
@@ -1563,48 +1541,25 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def test_neighbors():
+    print(planner.get_neighbors((0, 0)))     # a corner: 2
+    print(planner.get_neighbors((0, 1)))     # a side: 3
+    print(planner.get_neighbors((1, 1)))     # the middle: 4
+    print(planner.get_neighbors((3, 3)))     # the far corner: 2
 
-def test_grid_graph():
-    graph = build_graph(ROWS, COLS, planner.blocked)
-    print("Intersections:", len(graph))          # 16
-    print("Neighbors of (1, 1):", graph[(1, 1)])  # 4 of them
-    print("Neighbors of (0, 0):", graph[(0, 0)])  # 2: a corner
-    for node in graph:                            # the whole graph,
-        print(node, graph[node])                  # one line per node
-
-def test_blocked_graph():
+def test_blocked_neighbors():
     planner.add_blocked((1, 1))
-    graph = build_graph(ROWS, COLS, planner.blocked)
     print("Blocked:", planner.blocked)
-    print("Number of intersections:", len(graph))     # 15
-    print("(1,1) in graph?", (1, 1) in graph)          # False
-    print("Neighbors of (0,1):", graph[(0, 1)])        # (1,1) gone
+    print("Neighbors of (0,1):", planner.get_neighbors((0, 1)))   # (1,1) gone
+    print("Neighbors of (1,0):", planner.get_neighbors((1, 0)))   # (1,1) gone
     planner.add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", planner.blocked)
     print("Path:", planner.compute_path((0, 0), (3, 3)))
@@ -1612,9 +1567,8 @@ def test_blocked_graph():
 
 # ===== BFS PLANNER (class version) =====
 # One BFS object holds the grid size and ITS OWN blocked list
-# and plans around it: bfs_distances() and compute_path()
-# build the graph from self.blocked on every call. It holds
-# NO position (Rule 1).
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
 # Same names as the function version, with planner. in front.
 
 class BFS:
@@ -1623,6 +1577,19 @@ class BFS:
         self.cols = cols
         self.blocked = []
 
+    def get_neighbors(self, position):
+        x, y = position
+        neighbors = []
+        if x > 0 and (x - 1, y) not in self.blocked:
+            neighbors.append((x - 1, y))     # left
+        if x < self.cols - 1 and (x + 1, y) not in self.blocked:
+            neighbors.append((x + 1, y))     # right
+        if y > 0 and (x, y - 1) not in self.blocked:
+            neighbors.append((x, y - 1))     # down
+        if y < self.rows - 1 and (x, y + 1) not in self.blocked:
+            neighbors.append((x, y + 1))     # up
+        return neighbors
+
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
@@ -1630,29 +1597,29 @@ class BFS:
     def clear_blocked(self):
         self.blocked = []
 
-    def bfs_distances(self, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        if destination not in graph:
+    def bfs_distances(self, start, destination):
+        if destination in self.blocked:
             return {}
         distance = {destination: 0}
         to_visit = [destination]
         while len(to_visit) > 0:
             current = to_visit.pop(0)
-            for neighbor in graph[current]:
+            if current == start:
+                break
+            for neighbor in self.get_neighbors(current):
                 if neighbor not in distance:
                     distance[neighbor] = distance[current] + 1
                     to_visit.append(neighbor)
         return distance
 
     def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        distance = self.bfs_distances(destination)
+        distance = self.bfs_distances(start, destination)
         if start not in distance:
             return []
         path = []
         current = start
         while current != destination:
-            for neighbor in graph[current]:
+            for neighbor in self.get_neighbors(current):
                 if neighbor in distance and distance[neighbor] == distance[current] - 1:
                     current = neighbor
                     break
@@ -1692,7 +1659,8 @@ def test_distances():
     planner.clear_blocked()
     planner.add_blocked((1, 0))
     planner.add_blocked((1, 1))
-    print_grid(ROWS, COLS, planner.blocked, planner.bfs_distances((3, 0)))
+    print_grid(ROWS, COLS, planner.blocked, planner.bfs_distances((0, 0), (3, 0)))
+    print_grid(ROWS, COLS, planner.blocked, planner.bfs_distances((3, 2), (3, 0)))
 
 def test_bfs_open():
     planner.clear_blocked()
@@ -2056,8 +2024,8 @@ def test_cost_check():
 # One Dijkstra object holds the grid size, ITS OWN blocked
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
-# Lesson 6-3 changes inside compute_path(). Same names as the
-# function version, with planner. in front; the 5-6 class
+# Lesson 6-3 changes inside its two planning methods. Same
+# names as the function version, with planner. in front; the 5-6 class
 # harness tests all three planners without naming one.
 
 def closest(intersections, distance):
@@ -2075,6 +2043,19 @@ class Dijkstra:
         self.cols = cols
         self.blocked = []
         self.slow_edges = []       # NEW: lives inside the planner
+
+    def get_neighbors(self, position):
+        x, y = position
+        neighbors = []
+        if x > 0 and (x - 1, y) not in self.blocked:
+            neighbors.append((x - 1, y))     # left
+        if x < self.cols - 1 and (x + 1, y) not in self.blocked:
+            neighbors.append((x + 1, y))     # right
+        if y > 0 and (x, y - 1) not in self.blocked:
+            neighbors.append((x, y - 1))     # down
+        if y < self.rows - 1 and (x, y + 1) not in self.blocked:
+            neighbors.append((x, y + 1))     # up
+        return neighbors
 
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
@@ -2095,57 +2076,39 @@ class Dijkstra:
                 return cost
         return 1
 
-    def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        if start not in graph or destination not in graph:
-            return []
-        previous = {start: None}
-        distance = {start: 0}
-        to_visit = [start]
-
+    def dijkstra_distances(self, start, destination):
+        if destination in self.blocked:
+            return {}
+        distance = {destination: 0}
+        to_visit = [destination]
         while len(to_visit) > 0:
             current = closest(to_visit, distance)
             to_visit.remove(current)
-            if current == destination:
+            if current == start:
                 break
-            for neighbor in graph[current]:
+            for neighbor in self.get_neighbors(current):
                 new_distance = distance[current] + self.weight(current, neighbor)
                 if neighbor not in distance or new_distance < distance[neighbor]:
                     distance[neighbor] = new_distance
-                    previous[neighbor] = current
                     if neighbor not in to_visit:
                         to_visit.append(neighbor)
+        return distance
 
-        if destination not in previous:
+    def compute_path(self, start, destination):
+        distance = self.dijkstra_distances(start, destination)
+        if start not in distance:
             return []
         path = []
-        current = destination
-        while current != start:
+        current = start
+        while current != destination:
+            for neighbor in self.get_neighbors(current):
+                if neighbor in distance and distance[neighbor] == distance[current] - self.weight(current, neighbor):
+                    current = neighbor
+                    break
             path.append(current)
-            current = previous[current]
-        path.reverse()
         return path
 
 planner = Dijkstra()
-
-def dijkstra_distances(start):
-    """Cheapest cost to every reachable intersection, as a
-    dictionary -- the search with no break, like planner.bfs_distances()."""
-    graph = build_graph(ROWS, COLS, planner.blocked)
-    if start not in graph:
-        return {}
-    distance = {start: 0}
-    to_visit = [start]
-    while len(to_visit) > 0:
-        current = closest(to_visit, distance)
-        to_visit.remove(current)
-        for neighbor in graph[current]:
-            new_distance = distance[current] + planner.weight(current, neighbor)
-            if neighbor not in distance or new_distance < distance[neighbor]:
-                distance[neighbor] = new_distance
-                if neighbor not in to_visit:
-                    to_visit.append(neighbor)
-    return distance
 
 def compare(start, destination):
     """Print BFS's and Dijkstra's answers for one trip:
@@ -2167,8 +2130,8 @@ def test_cost_grid():
     slow(planner, (0, 1), (0, 2), 5)
     print("=== (0,0) to (0,3), slow edge (0,1)-(0,2) weight 5 ===")
     compare((0, 0), (0, 3))
-    print("=== cost of every intersection from (0,0) ===")
-    print_grid(ROWS, COLS, planner.blocked, dijkstra_distances((0, 0)))
+    print("=== cost to (0,3), until (0,0) comes off the list ===")
+    print_grid(ROWS, COLS, planner.blocked, planner.dijkstra_distances((0, 0), (0, 3)))
 
 # --- Lesson 6-4: drive it ---
 # The slow grid on the floor. One test, run twice:

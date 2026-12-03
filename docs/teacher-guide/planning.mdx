@@ -85,8 +85,8 @@ is short of one of these, slow down there; every module after it builds on it.
 **Module 5 · Pathfinding Around Obstacles**
 
 - Breadth-first search traced by hand: a wave of distances from the destination, then the walk downhill from the start (5-1, 5-2)
-- From pencil steps to the data a program needs: the grid as a graph, in a
-  dictionary (5-3)
+- From pencil steps to the data a program needs: `get_neighbors()` for the
+  grid, a dictionary for the numbers (5-3)
 - The blocked list, then `compute_bfs_path()` line by line (5-4, 5-5)
 - A test harness that checks what must be true of a path, run against both
   planners (5-6)

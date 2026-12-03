@@ -45,15 +45,15 @@ By the end of this module you will be able to:
 
 ## What this module is not
 
-It is not a new kind of programming. There is no new Python syntax in it. The graph,
-`add_blocked()`, the `previous` dictionary, the walk-back and the harness are all
-the ones you built in Module 5, in the same `robot.py` — the harness gains one case,
-and the file gains two sections above `RUN`: WEIGHTED GRAPH and DIJKSTRA PLANNER. The
-two changes are in the middle of one function:
+It is not a new kind of programming. There is no new Python syntax in it.
+`get_neighbors()`, `add_blocked()`, the wave from the destination, the walk downhill and
+the harness are all the ones you built in Module 5, in the same `robot.py` — the harness
+gains one case, and the file gains two sections above `RUN`: WEIGHTED GRAPH and DIJKSTRA
+PLANNER. The two changes are made to a copy of your BFS:
 
 1. Take the **closest** intersection off the to-visit list instead of the oldest one.
-2. Add the segment's **weight** instead of counting one step, and keep the cheaper
-   total if you reach the same place a second time.
+2. Count the segment's **weight** instead of one step, in the wave and in the walk, and
+   keep the cheaper total if the wave reaches the same place a second time.
 
 That's it. The rest of the module is about seeing *why* those two changes matter.
 

@@ -387,25 +387,19 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
-
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    pass
 
 
 # ===== BFS PLANNER (class version) =====
 # One BFS object holds the grid size and ITS OWN blocked list
-# and plans around it: bfs_distances() and compute_path()
-# build the graph from self.blocked on every call. It holds
-# NO position (Rule 1).
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
 # Same names as the function version, with planner. in front.
 
 class BFS:
@@ -413,6 +407,11 @@ class BFS:
         self.rows = rows
         self.cols = cols
         self.blocked = []
+
+    def get_neighbors(self, position):
+        # your function, with self.cols, self.rows and
+        # self.blocked for COLS, ROWS and BLOCKED
+        pass
 
     def add_blocked(self, intersection):
         # your function, with self.blocked for BLOCKED
@@ -423,14 +422,15 @@ class BFS:
         # attribute freely; no global, no pop loop
         pass
 
-    def bfs_distances(self, destination):
-        # your function, with
-        # build_graph(self.rows, self.cols, self.blocked)
+    def bfs_distances(self, start, destination):
+        # your function, with self.blocked for BLOCKED and
+        # self.get_neighbors(current)
         pass
 
     def compute_path(self, start, destination):
-        # your compute_bfs_path(), with the same graph line
-        # and self.bfs_distances(destination)
+        # your compute_bfs_path(), with
+        # self.bfs_distances(start, destination) and
+        # self.get_neighbors(current)
         pass
 
 planner = BFS()

@@ -352,24 +352,24 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
     pass
 
 # --- Lesson 5-4: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. build_graph() builds AROUND the list, so a
-# blocked intersection is never a key and never a neighbor.
+# you all use it. get_neighbors() reads it on every call, so a
+# blocked intersection is never anyone's neighbor.
 BLOCKED = []             # intersections the robot must not drive through
 
 def add_blocked(intersection):
@@ -385,14 +385,14 @@ def clear_blocked():
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it numbers the GRID GRAPH as a
-# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
-# dictionary work: every test here runs with the robot still.
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
 
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)      # rebuilt every call
     print("compute_bfs_path is not written yet!")
     return []
 

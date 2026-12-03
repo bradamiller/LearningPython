@@ -189,8 +189,8 @@ Three things to notice.
   planner can't tell a sensor from a test script, so passing those tests means the robot
   will re-plan correctly.
 - **Re-planning is one line, from where the robot is:** `compute_bfs_path(current_position,
-  destination)`, Rule 1 from Lesson 5-4. The planner rebuilds its graph from `BLOCKED`
-  every call, so there is no "rebuild the graph" step to forget.
+  destination)`, Rule 1 from Lesson 5-4. `get_neighbors()` reads `BLOCKED` every time
+  it is called, so there is no "update the planner" step to forget.
 - **The robot is parked when it re-plans.** Every track ends with its center on the
   cross, so it is still on the intersection it re-planned from.
 
@@ -209,18 +209,18 @@ calls are `planner.add_blocked()` and `planner.compute_path()`.
     {text: 'Reverses back to the start'},
     {text: 'Ignores it and drives through'},
   ]}
-  explanation="Detecting an obstacle means reroute, not stop. add_blocked tells the planner; compute_bfs_path from the current position returns a path around it, because the planner rebuilds its graph from BLOCKED on every call."
+  explanation="Detecting an obstacle means reroute, not stop. add_blocked tells the planner; compute_bfs_path from the current position returns a path around it, because get_neighbors() reads BLOCKED on every call."
 />
 
 <KnowledgeCheck
-  question="Why does the robot not need a separate 'rebuild the graph' step after add_blocked()?"
+  question="Why does the robot not need a separate 'update the planner' step after add_blocked()?"
   options={[
-    {text: 'Because compute_bfs_path builds the graph from BLOCKED every time it is called', correct: true},
-    {text: 'Because the graph is never rebuilt — obstacles are checked while driving'},
-    {text: 'Because add_blocked rebuilds the graph itself'},
+    {text: 'Because get_neighbors() reads BLOCKED every time it is called', correct: true},
+    {text: 'Because obstacles are checked while driving, not while planning'},
+    {text: 'Because add_blocked() re-plans the path itself'},
     {text: 'It does need one — the code above is missing it'},
   ]}
-  explanation="Lesson 5-4 put build_graph() inside the planner precisely so that a wall found at step 3 is already missing from the graph used at step 4."
+  explanation="Lesson 5-4 had get_neighbors() read BLOCKED on every call, so a wall found on the third move is already nobody's neighbor when the robot plans for the fourth."
 />
 
 ## Print the plan before the button
@@ -411,7 +411,7 @@ Sense → decide → act is the loop behind every autonomous machine:
 - What three lines read the rangefinder? (Import, `get_default_rangefinder()`, `.distance()`.)
 - Which intersection does an obstacle reading refer to? (`next_pos`: the robot just turned to face it.)
 - What is the one line that tells the planner? (`add_blocked(next_pos)`, the same one the tests used.)
-- Why no "rebuild the graph" step? (The planner rebuilds from `BLOCKED` on every call.)
+- Why no "update the planner" step? (`get_neighbors()` reads `BLOCKED` on every call.)
 
 <TeacherNote title="Calibrate the threshold ahead of class; simulate before hardware">
 

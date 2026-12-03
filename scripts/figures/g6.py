@@ -139,9 +139,9 @@ open(O+'path-cost.svg','w').write(svg('Adding up a route',
 # ---------- 6-3 closest vs oldest ----------
 sp=72; gx,gy=70,92
 P=lambda a,b:(gx+a*sp,gy+(3-b)*sp)
-done={(0,0):0,(1,0):1,(0,1):1,(2,0):2,(1,1):2}
-wait=[((0,2),6),((3,0),3),((2,1),3),((1,2),3)]
-b=['<text class="h" x="20" y="26">Halfway through the search</text>']
+done={(0,3):0,(1,3):1,(0,2):1,(2,3):2,(1,2):2}
+wait=[((0,1),6),((3,3),3),((2,2),3),((1,1),3)]
+b=['<text class="h" x="20" y="26">Halfway through the wave from D</text>']
 for r in range(4):
     for c in range(4):
         for dr,dc in ((0,1),(1,0)):
@@ -167,7 +167,7 @@ b+=[f'<circle cx="34" cy="{ly}" r="8" fill="{BLU}"/><text class="sm" x="48" y="{
 X=362
 b.append(f'<text class="h" x="{X}" y="64">to_visit, oldest first</text>')
 for i,((r,c),d) in enumerate(wait):
-    y=82+i*42; hl=(r,c)==(3,0); old=i==0
+    y=82+i*42; hl=(r,c)==(3,3); old=i==0
     st=GRN if hl else (RED if old else AMB)
     b.append(f'<rect x="{X}" y="{y}" width="150" height="34" rx="7" fill="#FFFFFF" stroke="{st}" stroke-width="{2.6 if (hl or old) else 1.6}"/>')
     b.append(f'<text class="m" x="{X+14}" y="{y+22}">({r}, {c})</text><text class="ms" x="{X+138}" y="{y+22}" text-anchor="end">cost {d}</text>')
@@ -175,17 +175,17 @@ b.append(f'<path d="M {X+156} 99 L {X+180} 99" stroke="{RED}" stroke-width="2.4"
 b+=[f'<text class="nb" x="{X+186}" y="96" style="fill:{RED}">pop(0): the oldest</text>',f'<text class="sm" x="{X+186}" y="112">cost 6, by the slow road</text>']
 b.append(f'<path d="M {X+156} 141 L {X+180} 141" stroke="{GRN}" stroke-width="2.4" marker-start="url(#aGr)"/>')
 b+=[f'<text class="nb" x="{X+186}" y="138" style="fill:{GRN}">closest(): cheapest</text>',f'<text class="sm" x="{X+186}" y="154">first of the cost-3 entries</text>']
-b+=[f'<text class="n" x="{X}" y="276">(0, 2) waits. Before its turn comes,</text>',
-    f'<text class="n" x="{X}" y="295">(1, 2) reaches it for 3 + 1 = <tspan class="m">4</tspan>, and</text>',
+b+=[f'<text class="n" x="{X}" y="276">(0, 1) waits. Before its turn comes,</text>',
+    f'<text class="n" x="{X}" y="295">(1, 1) reaches it for 3 + 1 = <tspan class="m">4</tspan>, and</text>',
     f'<text class="n" x="{X}" y="314">change 2 replaces the 6.</text>']
 open(O+'closest-vs-oldest.svg','w').write(svg('Closest first, not oldest first',
- 'Dijkstra from (0, 0), the bottom-left, on the 4 by 4 grid with the slow edge between (0, 1) and (0, 2) at weight 5, partway through. Five intersections are done, with costs 0, 1, 1, 2 and 2. Four are waiting on to_visit, oldest first: (0, 2) at cost 6, reached by the slow road, then (3, 0), (2, 1) and (1, 2) at cost 3. pop(0) would take (0, 2), the oldest; closest() takes (3, 0), the first of the cheapest. (0, 2) waits, and before its turn (1, 2) reaches it for 4, which replaces the 6.',b,H=372))
+ 'Dijkstra\'s wave from D at (0, 3), the top-left, on the 4 by 4 grid with the slow edge between (0, 1) and (0, 2) at weight 5, partway through. Five intersections are done, with costs 0, 1, 1, 2 and 2. Four are waiting on to_visit, oldest first: (0, 1) at cost 6, reached by the slow road, then (3, 3), (2, 2) and (1, 1) at cost 3. pop(0) would take (0, 1), the oldest; closest() takes (3, 3), the first of the cheapest. (0, 1) waits, and before its turn (1, 1) reaches it for 4, which replaces the 6.',b,H=372))
 
 # ---------- 6-3 cost grid ----------
-cost=[[0,1,4,5],[1,2,3,4],[2,3,4,5],[3,4,5,6]]
+cost=[[5,4,1,0],[4,3,2,1],[5,4,3,2],[None,5,4,3]]
 sp=74; gx,gy=70,80
 P=lambda a,b:(gx+a*sp,gy+(3-b)*sp)
-b=['<text class="h" x="20" y="26">dijkstra_distances((0, 0))</text>']
+b=['<text class="h" x="20" y="26">dijkstra_distances((0, 0), (0, 3))</text>']
 for r in range(4):
     for c in range(4):
         for dr,dc in ((0,1),(1,0)):
@@ -195,22 +195,23 @@ for r in range(4):
             if {(r,c),(r2,c2)}=={(0,1),(0,2)}:
                 b.append(f'<path d="{poly(wigseg((x1,y1),(x2,y2),amp=12,waves=3))}" fill="none" stroke="{RED}" stroke-width="3.5" opacity="0.8"/>')
             else: b.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#CED4DA" stroke-width="3"/>')
-pts=[P(*q) for q in [(0,0),(1,0),(1,1),(1,2),(0,2)]]
+pts=[P(*q) for q in [(0,1),(1,1),(1,2),(1,3),(0,3)]]
 b.append(f'<path d="{poly(pts)}" fill="none" stroke="{GRN}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>')
 for r in range(4):
     for c in range(4):
-        x,y=P(r,c); hl=(r,c)==(0,2)
+        x,y=P(r,c); hl=(r,c)==(0,1)
         b.append(f'<circle cx="{x}" cy="{y}" r="{19 if hl else 17}" fill="{"#E8F5E9" if hl else "#FFFFFF"}" stroke="{GRN if hl else BLU}" stroke-width="{3 if hl else 2.2}"/>')
-        b.append(f'<text class="m" x="{x}" y="{y+5}" text-anchor="middle" style="font-size:14px">{cost[r][c]}</text>')
+        b.append(f'<text class="m" x="{x}" y="{y+5}" text-anchor="middle" style="font-size:14px">{"." if cost[r][c] is None else cost[r][c]}</text>')
 X=380
-b.append(f'<text class="h" x="{X}" y="64">Why (0, 2) is 4, not 2</text>')
-b+=card(X,82,280,60,RED,[("nb","By the slow road"),("m","1 + 5 = 6")])
-b+=card(X,160,280,60,GRN,[("nb","Right, up, back left"),("m","1 + 1 + 1 + 1 = 4")])
+b.append(f'<text class="h" x="{X}" y="64">Why (0, 1) is 4, not 2</text>')
+b+=card(X,82,280,60,RED,[("nb","Through the slow road to D"),("m","5 + 1 = 6")])
+b+=card(X,160,280,60,GRN,[("nb","Right, up, back left to D"),("m","1 + 1 + 1 + 1 = 4")])
 b+=[f'<text class="n" x="{X}" y="250">4 is cheaper, so 4 is kept.</text>',
-    f'<text class="sm" x="{X}" y="276">Every other number is the step count:</text>',
-    f'<text class="sm" x="{X}" y="292">Module 5\'s BFS distances.</text>']
+    f'<text class="sm" x="{X}" y="276">(0, 0) is one more. The rest are</text>',
+    f'<text class="sm" x="{X}" y="292">Module 5\'s BFS numbers; (3, 0) has</text>',
+    f'<text class="sm" x="{X}" y="308">none: the wave stopped at (0, 0).</text>']
 open(O+'cost-grid.svg','w').write(svg('Reading the cost grid',
- 'The 4 by 4 grid with (0, 0) at the bottom-left, each intersection labeled by its cheapest cost from (0, 0). Read row by row from the far side: y = 3 is 5, 4, 5, 6; y = 2 is 4, 3, 4, 5; y = 1 is 1, 2, 3, 4; y = 0 is 0, 1, 2, 3. The slow edge between (0, 1) and (0, 2), on the left edge, is drawn as a red wiggle. (0, 2) is highlighted: by the slow road it would cost 1 + 5 = 6, but right to x = 1, up and back left costs 1 + 1 + 1 + 1 = 4, so 4 is kept. Every other number equals the step count, the Module 5 BFS distances.',b,H=340))
+ 'The 4 by 4 grid with (0, 0) at the bottom-left, each intersection labeled by its cheapest cost to D at (0, 3), the top-left. Read row by row from the far side: y = 3 is 0, 1, 2, 3; y = 2 is 1, 2, 3, 4; y = 1 is 4, 3, 4, 5; y = 0 is 5, 4, 5 and a dot. The slow edge between (0, 1) and (0, 2), on the left edge, is drawn as a red wiggle. (0, 1) is highlighted: through the slow road to D it would cost 5 + 1 = 6, but right to x = 1, up and back left costs 1 + 1 + 1 + 1 = 4, so 4 is kept. (0, 0) is one more, 5. Every other number equals the step count, the Module 5 BFS numbers, and (3, 0) has no number because the wave stopped when (0, 0) came off the list.',b,H=340))
 
 # ---------- 6-4 cost predicts seconds ----------
 b=['<text class="h" x="20" y="26">Predict the stopwatch from the cost</text>']

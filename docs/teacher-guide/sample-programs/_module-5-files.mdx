@@ -11,8 +11,8 @@
 |---|---|---|---|
 | 5-1 · Finding a Way Around | No change to `robot.py` | | |
 | 5-2 · Finding the Path | No change to `robot.py` | | |
-| 5-3 · From Pencil to Program | `ROWS`, `COLS`, `build_grid_graph()` |  | `test_grid_graph()` |
-| 5-4 · The Pathfinding Functions | `build_graph()`, `BLOCKED`, `add_blocked()`, `clear_blocked()`, `compute_bfs_path()` | `test_grid_graph()` changed, `build_grid_graph()` removed | `test_blocked_graph()` |
+| 5-3 · From Pencil to Program | `ROWS`, `COLS`, `get_neighbors()` |  | `test_neighbors()` |
+| 5-4 · The Pathfinding Functions | `BLOCKED`, `add_blocked()`, `clear_blocked()`, `compute_bfs_path()` | `get_neighbors()` changed | `test_blocked_neighbors()` |
 | 5-5 · Implementing compute_bfs_path() | `bfs_distances()`, `print_grid()` | `compute_bfs_path()` changed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()` |
 | 5-6 · Testing and Swapping | `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
 | 5-7 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
@@ -22,8 +22,6 @@
 A lesson's tests stay in the file after the lesson, so this one file runs any of
 them: set the call in the `RUN` block to the test you want. A driving test that
 plans first prints the plan, then waits for a second button press.
-
-Where the table says something was removed, that lesson replaced or renamed it, and the tests that used it moved to the new version.
 
 </TeacherNote>
 
@@ -443,46 +441,40 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0 and (x - 1, y) not in BLOCKED:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1 and (x + 1, y) not in BLOCKED:
+        neighbors.append((x + 1, y))     # right
+    if y > 0 and (x, y - 1) not in BLOCKED:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1 and (x, y + 1) not in BLOCKED:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
 
-def test_grid_graph():
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    print("Intersections:", len(graph))          # 16
-    print("Neighbors of (1, 1):", graph[(1, 1)])  # 4 of them
-    print("Neighbors of (0, 0):", graph[(0, 0)])  # 2: a corner
-    for node in graph:                            # the whole graph,
-        print(node, graph[node])                  # one line per node
+def test_neighbors():
+    print(get_neighbors((0, 0)))     # a corner: 2
+    print(get_neighbors((0, 1)))     # a side: 3
+    print(get_neighbors((1, 1)))     # the middle: 4
+    print(get_neighbors((3, 3)))     # the far corner: 2
 
 # --- Lesson 5-4: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. build_graph() builds AROUND the list, so a
-# blocked intersection is never a key and never a neighbor.
+# you all use it. get_neighbors() reads it on every call, so a
+# blocked intersection is never anyone's neighbor.
 BLOCKED = []             # intersections the robot must not drive through
 
 def add_blocked(intersection):
@@ -495,13 +487,11 @@ def clear_blocked():
     while len(BLOCKED) > 0:
         BLOCKED.pop()
 
-def test_blocked_graph():
+def test_blocked_neighbors():
     add_blocked((1, 1))
-    graph = build_graph(ROWS, COLS, BLOCKED)
     print("Blocked:", BLOCKED)
-    print("Number of intersections:", len(graph))     # 15
-    print("(1,1) in graph?", (1, 1) in graph)          # False
-    print("Neighbors of (0,1):", graph[(0, 1)])        # (1,1) gone
+    print("Neighbors of (0,1):", get_neighbors((0, 1)))   # (1,1) gone
+    print("Neighbors of (1,0):", get_neighbors((1, 0)))   # (1,1) gone
     add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", BLOCKED)
     print("Path:", compute_bfs_path((0, 0), (3, 3)))
@@ -511,21 +501,23 @@ def test_blocked_graph():
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it numbers the GRID GRAPH as a
-# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
-# dictionary work: every test here runs with the robot still.
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
 
-def bfs_distances(destination):
-    """Steps from every reachable intersection to
-    destination, as a dictionary: the wave of numbers."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    if destination not in graph:
+def bfs_distances(start, destination):
+    """Steps to destination from every intersection the wave
+    numbers before start comes off the list: the wave of numbers."""
+    if destination in BLOCKED:
         return {}
     distance = {destination: 0}
     to_visit = [destination]
     while len(to_visit) > 0:
         current = to_visit.pop(0)
-        for neighbor in graph[current]:
+        if current == start:
+            break
+        for neighbor in get_neighbors(current):
             if neighbor not in distance:
                 distance[neighbor] = distance[current] + 1
                 to_visit.append(neighbor)
@@ -534,14 +526,13 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    distance = bfs_distances(destination)
+    distance = bfs_distances(start, destination)
     if start not in distance:
         return []
     path = []
     current = start
     while current != destination:
-        for neighbor in graph[current]:
+        for neighbor in get_neighbors(current):
             if neighbor in distance and distance[neighbor] == distance[current] - 1:
                 current = neighbor
                 break
@@ -575,7 +566,8 @@ def test_distances():
     clear_blocked()
     add_blocked((1, 0))
     add_blocked((1, 1))
-    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((0, 0), (3, 0)))
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 2), (3, 0)))
 
 def test_bfs_open():
     clear_blocked()
@@ -888,9 +880,9 @@ board.wait_for_button()
 |---|---|---|---|
 | 5-1 · Finding a Way Around | No change to `robot.py` | | |
 | 5-2 · Finding the Path | No change to `robot.py` | | |
-| 5-3 · From Pencil to Program | `ROWS`, `COLS`, `build_grid_graph()` |  | `test_grid_graph()` |
-| 5-4 · The Pathfinding Functions | `build_graph()`, `BLOCKED`, `add_blocked()`, `clear_blocked()`, `compute_bfs_path()` | `test_grid_graph()` changed, `build_grid_graph()` removed | `test_blocked_graph()` |
-| 5-5 · Implementing compute_bfs_path() | `BFS` class, `print_grid()` | `Manhattan` class changed, `run_test()` changed, `test_grid_graph()` changed, `test_blocked_graph()` changed, `BLOCKED` removed, `add_blocked()` removed, `clear_blocked()` removed, `compute_bfs_path()` removed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()`, `test_two_planners()` |
+| 5-3 · From Pencil to Program | `ROWS`, `COLS`, `get_neighbors()` |  | `test_neighbors()` |
+| 5-4 · The Pathfinding Functions | `BLOCKED`, `add_blocked()`, `clear_blocked()`, `compute_bfs_path()` | `get_neighbors()` changed | `test_blocked_neighbors()` |
+| 5-5 · Implementing compute_bfs_path() | `BFS` class, `print_grid()` | `Manhattan` class changed, `run_test()` changed, `test_neighbors()` changed, `test_blocked_neighbors()` changed, `get_neighbors()` removed, `BLOCKED` removed, `add_blocked()` removed, `clear_blocked()` removed, `compute_bfs_path()` removed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()`, `test_two_planners()` |
 | 5-6 · Testing and Swapping | `HARNESS_BLOCKED`, `block()`, `clear()`, `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
 | 5-7 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
 | 5-8 · Building Experience | `KNOWN_OBSTACLES` | `Navigator` class changed | `test_navigate()` |
@@ -1370,48 +1362,25 @@ def test_delivery():
 
 
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def test_neighbors():
+    print(planner.get_neighbors((0, 0)))     # a corner: 2
+    print(planner.get_neighbors((0, 1)))     # a side: 3
+    print(planner.get_neighbors((1, 1)))     # the middle: 4
+    print(planner.get_neighbors((3, 3)))     # the far corner: 2
 
-def test_grid_graph():
-    graph = build_graph(ROWS, COLS, planner.blocked)
-    print("Intersections:", len(graph))          # 16
-    print("Neighbors of (1, 1):", graph[(1, 1)])  # 4 of them
-    print("Neighbors of (0, 0):", graph[(0, 0)])  # 2: a corner
-    for node in graph:                            # the whole graph,
-        print(node, graph[node])                  # one line per node
-
-def test_blocked_graph():
+def test_blocked_neighbors():
     planner.add_blocked((1, 1))
-    graph = build_graph(ROWS, COLS, planner.blocked)
     print("Blocked:", planner.blocked)
-    print("Number of intersections:", len(graph))     # 15
-    print("(1,1) in graph?", (1, 1) in graph)          # False
-    print("Neighbors of (0,1):", graph[(0, 1)])        # (1,1) gone
+    print("Neighbors of (0,1):", planner.get_neighbors((0, 1)))   # (1,1) gone
+    print("Neighbors of (1,0):", planner.get_neighbors((1, 0)))   # (1,1) gone
     planner.add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", planner.blocked)
     print("Path:", planner.compute_path((0, 0), (3, 3)))
@@ -1419,9 +1388,8 @@ def test_blocked_graph():
 
 # ===== BFS PLANNER (class version) =====
 # One BFS object holds the grid size and ITS OWN blocked list
-# and plans around it: bfs_distances() and compute_path()
-# build the graph from self.blocked on every call. It holds
-# NO position (Rule 1).
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
 # Same names as the function version, with planner. in front.
 
 class BFS:
@@ -1430,6 +1398,19 @@ class BFS:
         self.cols = cols
         self.blocked = []
 
+    def get_neighbors(self, position):
+        x, y = position
+        neighbors = []
+        if x > 0 and (x - 1, y) not in self.blocked:
+            neighbors.append((x - 1, y))     # left
+        if x < self.cols - 1 and (x + 1, y) not in self.blocked:
+            neighbors.append((x + 1, y))     # right
+        if y > 0 and (x, y - 1) not in self.blocked:
+            neighbors.append((x, y - 1))     # down
+        if y < self.rows - 1 and (x, y + 1) not in self.blocked:
+            neighbors.append((x, y + 1))     # up
+        return neighbors
+
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
@@ -1437,29 +1418,29 @@ class BFS:
     def clear_blocked(self):
         self.blocked = []
 
-    def bfs_distances(self, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        if destination not in graph:
+    def bfs_distances(self, start, destination):
+        if destination in self.blocked:
             return {}
         distance = {destination: 0}
         to_visit = [destination]
         while len(to_visit) > 0:
             current = to_visit.pop(0)
-            for neighbor in graph[current]:
+            if current == start:
+                break
+            for neighbor in self.get_neighbors(current):
                 if neighbor not in distance:
                     distance[neighbor] = distance[current] + 1
                     to_visit.append(neighbor)
         return distance
 
     def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        distance = self.bfs_distances(destination)
+        distance = self.bfs_distances(start, destination)
         if start not in distance:
             return []
         path = []
         current = start
         while current != destination:
-            for neighbor in graph[current]:
+            for neighbor in self.get_neighbors(current):
                 if neighbor in distance and distance[neighbor] == distance[current] - 1:
                     current = neighbor
                     break
@@ -1495,7 +1476,8 @@ def test_distances():
     planner.clear_blocked()
     planner.add_blocked((1, 0))
     planner.add_blocked((1, 1))
-    print_grid(ROWS, COLS, planner.blocked, planner.bfs_distances((3, 0)))
+    print_grid(ROWS, COLS, planner.blocked, planner.bfs_distances((0, 0), (3, 0)))
+    print_grid(ROWS, COLS, planner.blocked, planner.bfs_distances((3, 2), (3, 0)))
 
 def test_bfs_open():
     planner.clear_blocked()

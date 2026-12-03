@@ -125,9 +125,9 @@ planner.add_blocked(intersection)
 3. **`add_blocked(intersection)` is the basic operation**, one intersection at a
    time, because that is what the robot does: see an obstacle, record it, re-plan,
    drive on. Blocked intersections live in one list (`BLOCKED` in the function
-   track, `self.blocked` in a class), and **the graph is rebuilt from that list
-   every time a path is computed**, so the planner can never route through an
-   intersection it was just told about. On a 4 × 4 grid the rebuild costs nothing.
+   track, `self.blocked` in a class), and **`get_neighbors()` reads that list every
+   time it is called**, so the planner can never route through an intersection it
+   was just told about. Nothing about the grid is stored, so nothing goes stale.
    It also means `add_blocked()` needs no `global`: adding to a list changes it, it
    doesn't reassign the name.
 4. **Manhattan accepts obstacles and ignores them**, with a comment saying why: so

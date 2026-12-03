@@ -17,12 +17,12 @@ b.append('<rect x="424" y="88" width="244" height="64" rx="10" fill="#FFF8E8" st
 b.append('<text class="m" x="436" y="112">BLOCKED</text><text class="ms" x="436" y="134">[(2, 0), (2, 2)]</text>')
 b.append('<text class="sm" x="546" y="80" text-anchor="middle">one list, top of GRID GRAPH</text>')
 b.append('<path d="M 546 154 L 546 196" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#aG)"/>')
-b+=box(424,200,244,52,"compute_bfs_path()","builds the graph from BLOCKED every call","#2E7D32","#F2F8F2")
+b+=box(424,200,244,52,"get_neighbors()","reads BLOCKED on every call","#2E7D32","#F2F8F2")
 b.append('<text class="n" x="12" y="262">Every way of learning about a wall goes through the</text>')
 b.append('<text class="n" x="12" y="279">same call, and every plan reads the list fresh, so a</text>')
-b.append('<text class="n" x="12" y="296">wall found a moment ago is already out of the graph.</text>')
-open(OUTDIR+'blocked-list.svg','w').write(svg('One blocked list, three ways in',
- 'Three sources, a paper test in Lesson 5-6, the rangefinder in Lesson 5-7 and you typing in a list in Lesson 5-8, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. compute_bfs_path() builds the graph from BLOCKED on every call, so a wall found a moment ago is already out of the graph.',b,H=310))
+b.append('<text class="n" x="12" y="296">wall found a moment ago is already out of every plan.</text>')
+open(OUTDIR+'blocked-list-2.svg','w').write(svg('One blocked list, three ways in',
+ 'Three sources, a paper test in Lesson 5-6, the rangefinder in Lesson 5-7 and you typing in a list in Lesson 5-8, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call, so a wall found a moment ago is already out of every plan.',b,H=310))
 # append vs assign
 b=[]
 def panel(x0,title,code,ok):

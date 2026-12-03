@@ -28,22 +28,23 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'Where the skeleton goes',
          'bullets': [
-             'Paste it **in place of** the DIJKSTRA PLANNER banner and `compute_dijkstra_path()`',
+             'Paste it **in place of** the DIJKSTRA PLANNER banner, `dijkstra_distances()` and '
+             '`compute_dijkstra_path()`',
              '`closest()` sits under the new banner',
-             '`dijkstra_distances()`, `compare()`, the Lesson 6-4 part and your tests stay where they are',
-             'Move your Lesson 6-3 body into `compute_path()`',
+             '`compare()`, the Lesson 6-4 part and your tests stay where they are',
+             'Move your Lesson 6-3 bodies into the two methods of the same job',
          ],
          'callout': 'WEIGHTED GRAPH stays too. From today it is the **harness\'s** record of the slow '
                     'edges, the way `HARNESS_BLOCKED` is its record of the blocks.',
          'tone': 'orange'},
 
-        {'kind': 'code', 'title': 'Skeleton (1 of 3): the banner and `__init__`',
+        {'kind': 'code', 'title': 'Skeleton (1 of 4): the banner and `__init__`',
          'code': '# ===== DIJKSTRA PLANNER (class version) =====\n'
                  '# One Dijkstra object holds the grid size, ITS OWN blocked\n'
                  '# list and ITS OWN slow list, and plans by cost around both:\n'
                  '# the BFS class with the slow-list methods added and the two\n'
-                 '# Lesson 6-3 changes inside compute_path(). Same names as the\n'
-                 '# function version, with planner. in front; the 5-6 class\n'
+                 '# Lesson 6-3 changes inside its two planning methods. Same\n'
+                 '# names as the function version, with planner. in front; the 5-6 class\n'
                  '# harness tests all three planners without naming one.\n'
                  'class Dijkstra:\n'
                  '    def __init__(self, rows=4, cols=4):\n'
@@ -53,31 +54,42 @@ DECK = {
                  '        self.slow_edges = []       # NEW: lives inside the planner',
          'code_size': 18},
 
-        {'kind': 'code', 'title': 'Skeleton (2 of 3): blocked and slow methods',
-         'code': '    def add_blocked(self, intersection):\n'
+        {'kind': 'code', 'title': 'Skeleton (2 of 4): neighbors and blocked',
+         'code': '    def get_neighbors(self, position):\n'
+                 '        # as in BFS\n'
+                 '        pass\n'
+                 '\n'
+                 '    def add_blocked(self, intersection):\n'
                  '        # as in BFS\n'
                  '        pass\n'
                  '\n'
                  '    def clear_blocked(self):\n'
-                 '        pass\n'
-                 '\n'
-                 '    def add_slow_edge(self, a, b, cost):\n'
+                 '        pass',
+         'code_size': 20},
+
+        {'kind': 'code', 'title': 'Skeleton (3 of 4): the slow-list methods',
+         'code': '    def add_slow_edge(self, a, b, cost):\n'
                  '        # your function, with self.slow_edges for SLOW_EDGES\n'
                  '        pass\n'
                  '\n'
                  '    def clear_slow_edges(self):\n'
-                 '        pass',
-         'code_size': 18},
-
-        {'kind': 'code', 'title': 'Skeleton (3 of 3): the last two methods',
-         'code': '    def weight(self, a, b):\n'
+                 '        pass\n'
+                 '\n'
+                 '    def weight(self, a, b):\n'
                  '        # your function, reading self.slow_edges\n'
+                 '        pass',
+         'code_size': 20},
+
+        {'kind': 'code', 'title': 'Skeleton (4 of 4): the two planning methods',
+         'code': '    def dijkstra_distances(self, start, destination):\n'
+                 '        # your function, with self.blocked, self.get_neighbors()\n'
+                 '        # and self.weight(); closest() stays a function\n'
                  '        pass\n'
                  '\n'
                  '    def compute_path(self, start, destination):\n'
                  '        # your compute_dijkstra_path(), with\n'
-                 '        # build_graph(self.rows, self.cols, self.blocked)\n'
-                 '        # and self.weight(); closest() stays a function\n'
+                 '        # self.dijkstra_distances(start, destination),\n'
+                 '        # self.get_neighbors() and self.weight()\n'
                  '        pass\n'
                  '\n'
                  'planner = Dijkstra()',
@@ -88,8 +100,8 @@ DECK = {
              '`BFS` holds its blocked list in `self.blocked` and has `add_blocked()`, '
              '`clear_blocked()` and `compute_path(start, destination)`',
              '`Dijkstra` is a copy of it with **one more list** and the **two changes**',
-             'Same shape as the other two: told the position every call, returning a path that '
-             'excludes the start',
+             'Same shape as the other two: `compute_path(start, destination)`, told the start every '
+             'call, returning a path that excludes the start',
              'The slow list is the planner\'s own data, as the blocked list already was: nothing '
              'outside the object reaches in to change it',
          ]},
@@ -220,17 +232,19 @@ DECK = {
 
         {'kind': 'steps', 'title': 'Activity · Build it, test it, read the results',
          'steps': [
-             'Fill in the `Dijkstra` methods: the two blocked ones as in `BFS`, the three slow ones from '
-             'WEIGHTED GRAPH with `self.slow_edges` for `SLOW_EDGES`, and `compute_path()` from your '
-             '6-3 body. Delete `planner = BFS()`.',
+             'Fill in the `Dijkstra` methods: `get_neighbors()` and the two blocked ones as in `BFS`, '
+             'the three slow ones from WEIGHTED GRAPH with `self.slow_edges` for `SLOW_EDGES`, and '
+             '`dijkstra_distances()` and `compute_path()` from your 6-3 bodies. Delete '
+             '`planner = BFS()`.',
              'Give `Manhattan` and `BFS` the two methods that do nothing.',
              'Write `slow()` and make the three harness edits. `test_three_planners()` hands in '
              '`Manhattan()`, `BFS()` and `Dijkstra()`; `test_cost_grid()` says `slow(planner, ...)` '
-             'and draws `planner.blocked`. Run `test_three_planners()`.',
+             'and draws `planner.dijkstra_distances((0, 0), (0, 3))` with `planner.blocked`. Run '
+             '`test_three_planners()`.',
          ],
          'size': 19,
-         'notes': 'In step 3, dijkstra_distances() also changes: it reads planner.blocked and '
-                  'planner.weight().'},
+         'notes': 'Step 1: fill in each method with the self. changes its comment names. Step 3: set '
+                  'the run line to test_three_planners().'},
 
         {'kind': 'code', 'title': 'Expected, on the slow grid',
          'tag': 'Activity',

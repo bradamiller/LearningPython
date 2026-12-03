@@ -37,9 +37,10 @@ By the end of this lesson you will be able to:
 ## This lesson's skeleton
 
 This is the class-track skeleton for the DIJKSTRA PLANNER section. Paste it **in place
-of** the section's banner and `compute_dijkstra_path()` — `closest()` sits under the
-new banner, and `dijkstra_distances()`, `compare()`, the Lesson 6-4 part and your
-tests stay where they are — and move your Lesson 6-3 body into `compute_path()`. The WEIGHTED GRAPH section stays as it is too: from today it is
+of** the section's banner, `dijkstra_distances()` and `compute_dijkstra_path()` —
+`closest()` sits under the new banner, and `compare()`, the Lesson 6-4 part and your
+tests stay where they are — and move your Lesson 6-3 bodies into the two methods of the
+same job. The WEIGHTED GRAPH section stays as it is too: from today it is
 the *harness's* record of the slow edges, the way `HARNESS_BLOCKED` is its record of
 the blocks.
 
@@ -48,8 +49,8 @@ the blocks.
 # One Dijkstra object holds the grid size, ITS OWN blocked
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
-# Lesson 6-3 changes inside compute_path(). Same names as the
-# function version, with planner. in front; the 5-6 class
+# Lesson 6-3 changes inside its two planning methods. Same
+# names as the function version, with planner. in front; the 5-6 class
 # harness tests all three planners without naming one.
 class Dijkstra:
     def __init__(self, rows=4, cols=4):
@@ -57,6 +58,10 @@ class Dijkstra:
         self.cols = cols
         self.blocked = []
         self.slow_edges = []       # NEW: lives inside the planner
+
+    def get_neighbors(self, position):
+        # as in BFS
+        pass
 
     def add_blocked(self, intersection):
         # as in BFS
@@ -76,10 +81,15 @@ class Dijkstra:
         # your function, reading self.slow_edges
         pass
 
+    def dijkstra_distances(self, start, destination):
+        # your function, with self.blocked, self.get_neighbors()
+        # and self.weight(); closest() stays a function
+        pass
+
     def compute_path(self, start, destination):
         # your compute_dijkstra_path(), with
-        # build_graph(self.rows, self.cols, self.blocked)
-        # and self.weight(); closest() stays a function
+        # self.dijkstra_distances(start, destination),
+        # self.get_neighbors() and self.weight()
         pass
 
 planner = Dijkstra()
@@ -203,15 +213,16 @@ methods.
 
 ## Activity · Build it, test it, read the results
 
-1. Fill in the `Dijkstra` methods: the two blocked methods as in `BFS`, the three slow
-   ones from your WEIGHTED GRAPH functions with `self.slow_edges` in place of
-   `SLOW_EDGES`, and `compute_path()` from your Lesson 6-3 body with the two `self.`
-   changes in its comment. Delete `planner = BFS()`.
+1. Fill in the `Dijkstra` methods: `get_neighbors()` and the two blocked methods as in
+   `BFS`, the three slow ones from your WEIGHTED GRAPH functions with `self.slow_edges`
+   in place of `SLOW_EDGES`, and `dijkstra_distances()` and `compute_path()` from your
+   Lesson 6-3 bodies with the `self.` changes in their comments. Delete
+   `planner = BFS()`.
 2. Give `Manhattan` and `BFS` the two methods that do nothing.
 3. Write `slow()` and make the three harness edits. Then the tests, the usual way:
    `test_three_planners()` hands in `Manhattan()`, `BFS()` and `Dijkstra()`;
-   `test_cost_grid()` says `slow(planner, ...)` and draws `planner.blocked`;
-   `dijkstra_distances()` reads `planner.blocked` and `planner.weight()`. Set the run
+   `test_cost_grid()` says `slow(planner, ...)` and draws
+   `planner.dijkstra_distances((0, 0), (0, 3))` with `planner.blocked`. Set the run
    line to `test_three_planners()`.
 
 Expected, on the slow grid:
@@ -235,6 +246,19 @@ that showed you that is the one you wrote in Lesson 5-6, with one case added.
 <Reveal title="Check your Dijkstra and the harness" hint="7 of 7 with objects first">
 
 ```python
+    def get_neighbors(self, position):
+        x, y = position
+        neighbors = []
+        if x > 0 and (x - 1, y) not in self.blocked:
+            neighbors.append((x - 1, y))     # left
+        if x < self.cols - 1 and (x + 1, y) not in self.blocked:
+            neighbors.append((x + 1, y))     # right
+        if y > 0 and (x, y - 1) not in self.blocked:
+            neighbors.append((x, y - 1))     # down
+        if y < self.rows - 1 and (x, y + 1) not in self.blocked:
+            neighbors.append((x, y + 1))     # up
+        return neighbors
+
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
@@ -254,35 +278,36 @@ that showed you that is the one you wrote in Lesson 5-6, with one case added.
                 return cost
         return 1
 
-    def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        if start not in graph or destination not in graph:
-            return []
-        previous = {start: None}
-        distance = {start: 0}
-        to_visit = [start]
-
+    def dijkstra_distances(self, start, destination):
+        if destination in self.blocked:
+            return {}
+        distance = {destination: 0}
+        to_visit = [destination]
         while len(to_visit) > 0:
             current = closest(to_visit, distance)
             to_visit.remove(current)
-            if current == destination:
+            if current == start:
                 break
-            for neighbor in graph[current]:
+            for neighbor in self.get_neighbors(current):
                 new_distance = distance[current] + self.weight(current, neighbor)
                 if neighbor not in distance or new_distance < distance[neighbor]:
                     distance[neighbor] = new_distance
-                    previous[neighbor] = current
                     if neighbor not in to_visit:
                         to_visit.append(neighbor)
+        return distance
 
-        if destination not in previous:
+    def compute_path(self, start, destination):
+        distance = self.dijkstra_distances(start, destination)
+        if start not in distance:
             return []
         path = []
-        current = destination
-        while current != start:
+        current = start
+        while current != destination:
+            for neighbor in self.get_neighbors(current):
+                if neighbor in distance and distance[neighbor] == distance[current] - self.weight(current, neighbor):
+                    current = neighbor
+                    break
             path.append(current)
-            current = previous[current]
-        path.reverse()
         return path
 ```
 
@@ -375,8 +400,8 @@ def run_all_tests(name, planner):
 # One Dijkstra object holds the grid size, ITS OWN blocked
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
-# Lesson 6-3 changes inside compute_path(). Same names as the
-# function version, with planner. in front; the 5-6 class
+# Lesson 6-3 changes inside its two planning methods. Same
+# names as the function version, with planner. in front; the 5-6 class
 # harness tests all three planners without naming one.
 
 def closest(intersections, distance):
@@ -394,6 +419,19 @@ class Dijkstra:
         self.cols = cols
         self.blocked = []
         self.slow_edges = []
+
+    def get_neighbors(self, position):
+        x, y = position
+        neighbors = []
+        if x > 0 and (x - 1, y) not in self.blocked:
+            neighbors.append((x - 1, y))     # left
+        if x < self.cols - 1 and (x + 1, y) not in self.blocked:
+            neighbors.append((x + 1, y))     # right
+        if y > 0 and (x, y - 1) not in self.blocked:
+            neighbors.append((x, y - 1))     # down
+        if y < self.rows - 1 and (x, y + 1) not in self.blocked:
+            neighbors.append((x, y + 1))     # up
+        return neighbors
 
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
@@ -414,57 +452,39 @@ class Dijkstra:
                 return cost
         return 1
 
-    def compute_path(self, start, destination):
-        graph = build_graph(self.rows, self.cols, self.blocked)
-        if start not in graph or destination not in graph:
-            return []
-        previous = {start: None}
-        distance = {start: 0}
-        to_visit = [start]
-
+    def dijkstra_distances(self, start, destination):
+        if destination in self.blocked:
+            return {}
+        distance = {destination: 0}
+        to_visit = [destination]
         while len(to_visit) > 0:
             current = closest(to_visit, distance)
             to_visit.remove(current)
-            if current == destination:
+            if current == start:
                 break
-            for neighbor in graph[current]:
+            for neighbor in self.get_neighbors(current):
                 new_distance = distance[current] + self.weight(current, neighbor)
                 if neighbor not in distance or new_distance < distance[neighbor]:
                     distance[neighbor] = new_distance
-                    previous[neighbor] = current
                     if neighbor not in to_visit:
                         to_visit.append(neighbor)
+        return distance
 
-        if destination not in previous:
+    def compute_path(self, start, destination):
+        distance = self.dijkstra_distances(start, destination)
+        if start not in distance:
             return []
         path = []
-        current = destination
-        while current != start:
+        current = start
+        while current != destination:
+            for neighbor in self.get_neighbors(current):
+                if neighbor in distance and distance[neighbor] == distance[current] - self.weight(current, neighbor):
+                    current = neighbor
+                    break
             path.append(current)
-            current = previous[current]
-        path.reverse()
         return path
 
 planner = Dijkstra()
-
-def dijkstra_distances(start):
-    """Cheapest cost to every reachable intersection, as a
-    dictionary -- the search with no break, like bfs_distances()."""
-    graph = build_graph(ROWS, COLS, planner.blocked)
-    if start not in graph:
-        return {}
-    distance = {start: 0}
-    to_visit = [start]
-    while len(to_visit) > 0:
-        current = closest(to_visit, distance)
-        to_visit.remove(current)
-        for neighbor in graph[current]:
-            new_distance = distance[current] + planner.weight(current, neighbor)
-            if neighbor not in distance or new_distance < distance[neighbor]:
-                distance[neighbor] = new_distance
-                if neighbor not in to_visit:
-                    to_visit.append(neighbor)
-    return distance
 
 def compare(start, destination):
     """Print BFS's and Dijkstra's answers for one trip:
@@ -486,8 +506,8 @@ def test_cost_grid():
     slow(planner, (0, 1), (0, 2), 5)
     print("=== (0,0) to (0,3), slow edge (0,1)-(0,2) weight 5 ===")
     compare((0, 0), (0, 3))
-    print("=== cost of every intersection from (0,0) ===")
-    print_grid(ROWS, COLS, planner.blocked, dijkstra_distances((0, 0)))
+    print("=== cost to (0,3), until (0,0) comes off the list ===")
+    print_grid(ROWS, COLS, planner.blocked, planner.dijkstra_distances((0, 0), (0, 3)))
 
 # --- Lesson 6-4: drive it ---
 # The slow grid on the floor. One test, run twice:

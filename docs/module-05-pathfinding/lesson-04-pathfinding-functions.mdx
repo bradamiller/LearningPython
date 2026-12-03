@@ -16,18 +16,18 @@ to preview the student view.
 </TeacherBanner>
 
 Now the concept becomes code, in stages. GRID GRAPH becomes a toolkit like Module 2's
-sensor code: a shared blocked list, a function that adds to it, and a rewrite of
-`build_grid_graph()` that builds *around* the list. A new BFS PLANNER section opens with
-a placeholder `compute_bfs_path()`, which Lesson 5-5 fills in.
+sensor code: a shared blocked list, a function that adds to it, and one more check in
+each of `get_neighbors()`'s four `if`s. A new BFS PLANNER section opens with a
+placeholder `compute_bfs_path()`, which Lesson 5-5 fills in.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
 - Write `add_blocked(intersection)` so an intersection is recorded once, even if told twice
-- Rewrite `build_grid_graph()` as `build_graph(rows, cols, blocked)`: blocked intersections are neither keys nor neighbors
+- Add a blocked check to each of `get_neighbors()`'s four `if`s, so a blocked intersection is nobody's neighbor
 - State the two planner rules: the position is passed in; the path leaves the start out
-- Explain why the blocked list is shared at the top of the section, and why the graph is rebuilt from it on every call
+- Explain why the blocked list is shared at the top of the section, and why `get_neighbors()` reads it on every call
 
 </Objectives>
 
@@ -51,9 +51,9 @@ Capitals, like `THRESHOLD`, because it is a setting. It grows only through one
 function.
 
 <Figure
-  src="/img/lesson-m5-04/blocked-list.svg"
-  alt="Three sources, a paper test in Lesson 5-6, the rangefinder in Lesson 5-7 and you typing in a list in Lesson 5-8, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. compute_bfs_path() builds the graph from BLOCKED on every call."
-  caption="One list, three ways in, one way out: every plan builds its graph from BLOCKED as it stands right now."
+  src="/img/lesson-m5-04/blocked-list-2.svg"
+  alt="Three sources, a paper test in Lesson 5-6, the rangefinder in Lesson 5-7 and you typing in a list in Lesson 5-8, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call."
+  caption="One list, three ways in, one way out: every plan reads BLOCKED as it stands right now."
 />
 
 ## Two rules we will never break
@@ -84,15 +84,15 @@ returns `[(0, 1), (0, 2)]`, two steps, no start.
 
 ## This lesson's skeleton
 
-Two pastes and one rewrite. Paste the first at the end of GRID GRAPH, under your
+Two pastes and one change. Paste the first at the end of GRID GRAPH, under your
 Lesson 5-3 test:
 
 ```python
 # --- Lesson 5-4: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. build_graph() builds AROUND the list, so a
-# blocked intersection is never a key and never a neighbor.
+# you all use it. get_neighbors() reads it on every call, so a
+# blocked intersection is never anyone's neighbor.
 BLOCKED = []             # intersections the robot must not drive through
 
 def add_blocked(intersection):
@@ -113,19 +113,19 @@ replaces it.
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it numbers the GRID GRAPH as a
-# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
-# dictionary work: every test here runs with the robot still.
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
 
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)      # rebuilt every call
     print("compute_bfs_path is not written yet!")
     return []
 ```
 
-The rewrite of `build_grid_graph()` is Step 2.
+The change to `get_neighbors()` is Step 2.
 
 ## Activity · Build the toolkit
 
@@ -154,7 +154,7 @@ reassign the name and need `global`.
   caption="append changes the list the name points at. = points a name at something else, and inside a function that name is a new local."
 />
 
-Write both bodies. Step 2 gives you the test.
+Write both bodies. Step 3 gives you the test.
 
 <KnowledgeCheck
   question="Why does add_blocked() not need `global BLOCKED`, when set_threshold() in Lesson 2-7 needed `global THRESHOLD`?"
@@ -167,11 +167,10 @@ Write both bodies. Step 2 gives you the test.
   explanation="`global` is needed only to reassign a module-level name. Appending to a list changes the list that BLOCKED already names; the name itself is untouched."
 />
 
-### Step 2 · `build_graph()` — the graph learns about blocked intersections
+### Step 2 · `get_neighbors()` — blocked intersections are nobody's neighbor
 
-In Lesson 5-3, `build_grid_graph()` built the open grid. A blocked intersection is
-**removed** from the graph: the node *and* all its edges. Block (1,1) on a 3×3 grid, and
-(0,1), (1,0), (1,2) and (2,1) each lose a neighbor.
+A blocked intersection is **removed** from the graph: the node *and* all its edges.
+Block (1,1) on a 3×3 grid, and (0,1), (1,0), (1,2) and (2,1) each lose a neighbor.
 
 <Figure
   src="/img/lesson-m5-01/graph-blocked-xy.svg"
@@ -190,64 +189,49 @@ In Lesson 5-3, `build_grid_graph()` built the open grid. A blocked intersection 
   explanation="(0,1) used to connect to (0,0), (0,2), and (1,1). With (1,1) removed, only two neighbors remain."
 />
 
-<TeacherNote title="Blocking a node">
-
-Spend the time on the two halves: the node goes, and so do the edges into it. A graph
-that still has an edge into (1,1) lets the search step into the wall. Forgetting the
-edges is the #1 bug in Lessons 5-4 and 5-5.
-
-</TeacherNote>
-
-So `build_grid_graph()` has to leave the blocked intersections out, both halves: not a
-key, and not anyone's neighbor. In GRID GRAPH, change the `def` line to
-
-```python
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-```
-
-and make two changes to the body:
-
-1. Put the rest of the inner loop under `if (x, y) not in blocked:`, so a blocked
-   intersection never becomes a key.
-2. Each of the four neighbor checks also needs the neighbor *not* in `blocked`: add
-   `and` and a second test to each `if`. This keeps a blocked intersection out of every
-   *other* intersection's neighbor list. Miss it and the graph still has edges into the
-   wall.
+In code, that is one more test in each direction. `get_neighbors()` already asks "is it
+on the grid?" before each `append`. Now each `if` also asks "is it open?": add `and`
+and a second test, that the neighbor is not in `BLOCKED`. Then `get_neighbors()` never
+hands back a blocked intersection, so the search can never step onto one.
 
 Keep the directions in the order left, right, down, up: the order Lesson 5-2's trace
 checked neighbors, which is why its path matched the table.
 
-The old name is gone, the way `SETPOINT` disappeared in Lesson 2-6, so fix
-`test_grid_graph()` to build with `build_graph(ROWS, COLS, BLOCKED)` and set the run
-line to it. With nothing blocked, the output matches Lesson 5-3: 16, four neighbors,
-two neighbors, then the whole graph. Don't go on until it does.
+Run `test_neighbors()` again. With nothing blocked, the four lines match Lesson 5-3.
+Don't go on until they do.
+
+<TeacherNote title="Blocking a node">
+
+The node goes, and so do the edges into it. In code both are the one check: a blocked
+intersection is never anyone's neighbor, and the search only ever reaches an
+intersection as somebody's neighbor. The one way in that is left, starting the search
+on a blocked destination, is a single `if` in Lesson 5-5.
+
+</TeacherNote>
 
 <KnowledgeCheck
-  question="(1,1) is blocked. Someone wrote build_graph with the first `in blocked` check but forgot the second. What is wrong with the result?"
+  question="(1,1) is blocked on the 4×4 grid. What does get_neighbors((1, 2)) return?"
   options={[
-    {text: '(1,1) is not a key, but it still appears in its neighbors’ lists — there are edges into the wall', correct: true},
-    {text: '(1,1) is a key with an empty neighbor list'},
-    {text: 'Nothing — the first check is enough'},
-    {text: 'The graph has 16 keys instead of 15'},
+    {text: '[(0, 2), (2, 2), (1, 3)]: down is (1, 1), which is blocked', correct: true},
+    {text: '[(0, 2), (2, 2), (1, 1), (1, 3)]'},
+    {text: '[(0, 2), (2, 2)]'},
+    {text: '[]: (1, 2) touches a blocked intersection'},
   ]}
-  explanation="The first check removes (1,1) as a key. Only the second check removes it from the lists of (0,1), (1,0), (1,2) and (2,1). Without it, a search could step into the wall."
+  explanation="Left (0, 2), right (2, 2) and up (1, 3) are on the grid and open. Down is (1, 1): on the grid, but in BLOCKED, so its if fails and it is never appended."
 />
 
 ### Step 3 · The placeholder, and a test with a wall in it
 
-The placeholder `compute_bfs_path()` builds the graph *itself*, from `BLOCKED`, on
-every call. Why not once at the top of the file? Because a wall found at step 3 must be
-gone from the graph that plans step 4. Rebuilding every call makes that automatic: no
-"forgot to rebuild" bug. On a 4×4 grid it takes no time worth measuring.
+Why not work out every intersection's neighbors once, at the top of the file, and keep
+them? Because a wall found on the third move must be out of the plan for the fourth.
+`get_neighbors()` reads `BLOCKED` every time it is called, so a new wall counts at once:
+no "forgot to update" bug.
 
-Now write `test_blocked_graph()` to exercise all three functions, and set the run line
-to it:
+Now write `test_blocked_neighbors()` to exercise all three functions, and set the run
+line to it:
 
-1. Block `(1, 1)` with `add_blocked()` and build the graph.
-2. Print the blocked list, the number of intersections, whether `(1, 1)` is in the
-   graph, and the neighbors of `(0, 1)`.
+1. Block `(1, 1)` with `add_blocked()`.
+2. Print the blocked list, then the neighbors of `(0, 1)` and of `(1, 0)`.
 3. Call `add_blocked((1, 1))` again and print the list.
 4. Print what `compute_bfs_path((0, 0), (3, 3))` returns.
 
@@ -255,17 +239,15 @@ It should show:
 
 ```text
 Blocked: [(1, 1)]
-Number of intersections: 15
-(1,1) in graph? False
 Neighbors of (0,1): [(0, 0), (0, 2)]
+Neighbors of (1,0): [(0, 0), (2, 0)]
 Blocked after adding (1,1) again: [(1, 1)]
 compute_bfs_path is not written yet!
 Path: []
 ```
 
-Check: fifteen keys, `(1, 1)` not one of them and gone from `(0, 1)`'s neighbors,
-and the list still one entry long after the second `add_blocked()`. The empty path is
-the placeholder's.
+Check: `(1, 1)` gone from both lists of neighbors, and the blocked list still one entry
+long after the second `add_blocked()`. The empty path is the placeholder's.
 
 Before you leave, write down (don't run) what these should return once Lesson 5-5
 is done, with nothing blocked:
@@ -273,27 +255,23 @@ is done, with nothing blocked:
 - `compute_bfs_path((0, 0), (0, 2))`
 - `compute_bfs_path((2, 2), (2, 2))`
 
-<Reveal title="Check your three functions" hint="run test_blocked_graph() first">
+<Reveal title="Check your three functions" hint="run test_blocked_neighbors() first">
 
 ```python
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0 and (x - 1, y) not in BLOCKED:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1 and (x + 1, y) not in BLOCKED:
+        neighbors.append((x + 1, y))     # right
+    if y > 0 and (x, y - 1) not in BLOCKED:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1 and (x, y + 1) not in BLOCKED:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
 
 def add_blocked(intersection):
     """Record intersection in BLOCKED, once, even if told twice."""
@@ -312,53 +290,47 @@ Each neighbor check now asks two things: is it on the grid, *and* is it open?
 
 <TeacherNote title="Solution (teacher copy)">
 
-The GRID GRAPH section as this lesson leaves it (rewritten in place: `build_graph()`
-where `build_grid_graph()` was), the new BFS PLANNER section, and the run block. The
-rest of the file is as the Lesson 5-3 teacher copy left it. The whole file at the end of the module is in the
+The GRID GRAPH section as this lesson leaves it (`get_neighbors()` changed in place),
+the new BFS PLANNER section, and the run block. The rest of the file is as the Lesson
+5-3 teacher copy left it. The whole file at the end of the module is in the
 [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
 
 ```python
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_graph(rows, cols, blocked):
-    """Return the grid as a dictionary, leaving out every
-    intersection in blocked: not a key, not anyone's neighbor."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            if (x, y) not in blocked:
-                neighbors = []
-                if x > 0 and (x - 1, y) not in blocked:
-                    neighbors.append((x - 1, y))          # left
-                if x < cols - 1 and (x + 1, y) not in blocked:
-                    neighbors.append((x + 1, y))          # right
-                if y > 0 and (x, y - 1) not in blocked:
-                    neighbors.append((x, y - 1))          # down
-                if y < rows - 1 and (x, y + 1) not in blocked:
-                    neighbors.append((x, y + 1))          # up
-                graph[(x, y)] = neighbors
-    return graph
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0 and (x - 1, y) not in BLOCKED:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1 and (x + 1, y) not in BLOCKED:
+        neighbors.append((x + 1, y))     # right
+    if y > 0 and (x, y - 1) not in BLOCKED:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1 and (x, y + 1) not in BLOCKED:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
 
-def test_grid_graph():
-    graph = build_graph(ROWS, COLS, BLOCKED)
-    print("Intersections:", len(graph))          # 16
-    print("Neighbors of (1, 1):", graph[(1, 1)])  # 4 of them
-    print("Neighbors of (0, 0):", graph[(0, 0)])  # 2: a corner
-    for node in graph:                            # the whole graph,
-        print(node, graph[node])                  # one line per node
+def test_neighbors():
+    print(get_neighbors((0, 0)))     # a corner: 2
+    print(get_neighbors((0, 1)))     # a side: 3
+    print(get_neighbors((1, 1)))     # the middle: 4
+    print(get_neighbors((3, 3)))     # the far corner: 2
 
 # --- Lesson 5-4: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. build_graph() builds AROUND the list, so a
-# blocked intersection is never a key and never a neighbor.
+# you all use it. get_neighbors() reads it on every call, so a
+# blocked intersection is never anyone's neighbor.
 BLOCKED = []             # intersections the robot must not drive through
 
 def add_blocked(intersection):
@@ -371,13 +343,11 @@ def clear_blocked():
     while len(BLOCKED) > 0:
         BLOCKED.pop()
 
-def test_blocked_graph():
+def test_blocked_neighbors():
     add_blocked((1, 1))
-    graph = build_graph(ROWS, COLS, BLOCKED)
     print("Blocked:", BLOCKED)
-    print("Number of intersections:", len(graph))     # 15
-    print("(1,1) in graph?", (1, 1) in graph)          # False
-    print("Neighbors of (0,1):", graph[(0, 1)])        # (1,1) gone
+    print("Neighbors of (0,1):", get_neighbors((0, 1)))   # (1,1) gone
+    print("Neighbors of (1,0):", get_neighbors((1, 0)))   # (1,1) gone
     add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", BLOCKED)
     print("Path:", compute_bfs_path((0, 0), (3, 3)))
@@ -387,26 +357,24 @@ def test_blocked_graph():
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
 # keeps the same two promises (told the position; the path
-# leaves the start out), but it numbers the GRID GRAPH as a
-# wave from the destination, so it routes AROUND whatever is in BLOCKED. Pure
-# dictionary work: every test here runs with the robot still.
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
 
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    graph = build_graph(ROWS, COLS, BLOCKED)      # rebuilt every call
     print("compute_bfs_path is not written yet!")
     return []
 
 # ===== RUN =====
 board.wait_for_button()
-test_blocked_graph()
+test_blocked_neighbors()
 ```
 
-Note that `BLOCKED` is defined *below* `build_graph()` and above the test that uses
-it; that is fine, because `build_graph()` takes the list as a parameter and never
-reads the global. Python only needs a name to exist by the time a line *runs*, and
-the run block is last.
+Note that `BLOCKED` is defined *below* `get_neighbors()`, which reads it. That is fine:
+Python only needs a name to exist by the time a line *runs*, and the run block is last.
 
 </TeacherNote>
 
@@ -414,17 +382,16 @@ the run block is last.
 
 `[(0, 1), (0, 2)]` and `[]` — Rule 2 both times. The exit ticket is the `global`
 question above; students who can explain reassign-vs-change-in-place have the whole
-idea. The other thing to listen for during the activity is the second `in blocked`
-check: a `build_graph` that drops blocked keys but still lists them as neighbors is
-the single most common bug, and it only shows up as a search that walks into a wall
-in Lesson 5-5. Catch it here — `test_blocked_graph()`'s neighbors-of-(0,1) line is
-the one that shows it.
+idea. The other thing to listen for during the activity is a blocked check missing
+from one of the four `if`s: the search then walks into a wall in that one direction,
+and only in Lesson 5-5. Catch it here: `test_blocked_neighbors()`'s two neighbor lines
+each check a different direction.
 
 **Challenge for students who finish early:** `add_blocked((1, 0))`,
-`add_blocked((1, 1))`, rebuild, and print the whole graph. Which intersections in the
-left column (x = 0) can still reach the column at x = 2, and through what? Then: "Using only `build_graph` and the
-wave idea, write `is_reachable(a, b)`." They'll write most of Lesson 5-5 a day
-early, which is fine.
+`add_blocked((1, 1))`, and print the neighbors of every intersection in the left column
+(x = 0). Which of them can still reach the column at x = 2, and through what? Then:
+"Using only `get_neighbors()` and the wave idea, write `is_reachable(a, b)`." They'll
+write most of Lesson 5-5 a day early, which is fine.
 
 </TeacherNote>
 
@@ -432,7 +399,7 @@ early, which is fine.
 
 <CardGrid>
   <InfoCard tag="Maps" title="Road closures">
-    A navigation app keeps one shared list of closed roads and rebuilds its routing graph from it — exactly this toolkit, at city scale.
+    A navigation app keeps one shared list of closed roads and routes around it — exactly this toolkit, at city scale.
   </InfoCard>
   <InfoCard tag="Software" title="One owner per fact">
     Rule 1 is a general principle: keep one copy of each piece of state, and tell everything else. Copies drift apart.
@@ -447,12 +414,12 @@ early, which is fine.
 - What does blocking a node remove? (The node and all its edges, so it is nobody's neighbor.)
 - What are the two planner rules? (Told the position; path excludes the start.)
 - Who calls `add_blocked()`? (A paper test in 5-6, the rangefinder in 5-7, and you in 5-8, typing in what the last run found.)
-- Why is the graph rebuilt on every call? (So a just-found obstacle is already missing from it.)
+- Why does `get_neighbors()` read `BLOCKED` on every call? (So a just-found obstacle is already nobody's neighbor.)
 - Why no `global` in `add_blocked()`? (Appending changes the list; it doesn't reassign the name.)
 
 <TeacherNote title="Assessment & next lesson">
 
-**Formative:** the two rules from memory; the second-`in blocked` bug caught; the
+**Formative:** the two rules from memory; a missed blocked check caught; the
 `global` explanation. **Exit ticket:** "Why doesn't `add_blocked()` need `global`?"
 **Preview:** next lesson the placeholder becomes real — the wave of numbers from the
 destination and the walk downhill from Lesson 5-2, in about twenty lines.

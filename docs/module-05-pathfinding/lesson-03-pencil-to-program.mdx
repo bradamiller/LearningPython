@@ -7,7 +7,7 @@ sidebar_position: 3
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
   title="Lesson 5-3 · From Pencil to Program"
-  meta={['60–70 min', 'Dictionaries and graphs', 'The grid in code']}
+  meta={['55–65 min', 'Dictionaries and graphs', 'The grid in code']}
 />
 
 <TeacherBanner>
@@ -16,18 +16,18 @@ to preview the student view.
 </TeacherBanner>
 
 Lesson 5-2 ended with the algorithm in plain words. To turn it into Python, the program
-has to keep what you kept on paper. This lesson works out what that is, finds one Python
-tool that keeps all of it, the **dictionary**, and puts the grid into `robot.py`.
+has to keep what you kept on paper. This lesson works out what that is: the numbers go in
+a **dictionary**, and the neighbors come from a function you write, `get_neighbors()`.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
 - Name the two things the program must remember about every intersection: its number and its neighbors
-- Explain why the program keeps them in dictionaries, not lists
-- Create a dictionary, store and look up a value by key, and check for a key with `in`
+- Explain why the program writes down the numbers but works out the neighbors
+- Create a dictionary, store and look up a value by key, check for a key with `in`, and loop over its keys
 - Describe the grid as a graph: nodes, edges and neighbors
-- Build `build_grid_graph(rows, cols)` in a new GRID GRAPH section of `robot.py`, one printed step at a time
+- Write `get_neighbors(position)` in a new GRID GRAPH section of `robot.py`, one printed step at a time
 
 </Objectives>
 
@@ -47,8 +47,8 @@ you could see which intersections were next to each other. The program has no pa
 
 Put Lesson 5-2's open 4×4 grid, numbered from D, and its algorithm review back on the
 board. Ask each question and wait for the class's answer before opening the next. The
-class should end with a short list of what the program must keep, and then one tool
-that keeps all of it.
+class should end with the two things the program needs, and how it gets each: the
+numbers written down in a dictionary, the neighbors worked out by a function.
 
 </TeacherNote>
 
@@ -83,33 +83,54 @@ to-visit list from Lesson 5-2, that's everything the algorithm uses.
 
 <TeacherNote title="Question 2">
 
-The order of the two doesn't matter: the program needs both. This lesson does the
-numbers first only because a number is the simpler thing to store.
+The order of the two doesn't matter: the program needs both. The next question decides
+how it gets each one.
 
 </TeacherNote>
 
-**Question 3.** Where could the program keep the numbers and the neighbors, so it can find
-the ones for (2,3)?
+**Question 3.** Which of the two could the program work out again, any time, from the
+intersection's x and y alone? Which must it write down?
 
 <Reveal title="Answer 3" hint="discuss first">
 
-**In something it can look up by intersection:** give it (2,3), get back its number, 1,
-or its neighbors. A list can't do that. It finds things by position, like `path[0]`, so
-the program would have to search the whole list every time.
+**The neighbors can be worked out; the numbers must be written down.** The neighbors of
+(2,3) are always the intersections left, right, below and above it that are on the grid.
+Its number, 1, came from the wave: nothing about (2,3) by itself says 1. So the program
+writes down the numbers, and works out the neighbors with a function whenever it needs
+them.
 
 </Reveal>
 
 <TeacherNote title="Question 3">
+
+If the class says "write both down," ask: "On paper, how did you find (2,3)'s
+neighbors?" You looked left, right, down and up. That's a rule, and a rule is a
+function. A number has no rule; it has to be kept.
+
+</TeacherNote>
+
+**Question 4.** Where could the program keep the numbers, so it can find the one for
+(2,3)?
+
+<Reveal title="Answer 4" hint="discuss first">
+
+**In something it can look up by intersection:** give it (2,3), get back 1. A list
+can't do that. It finds things by position, like `path[0]`, so the program would have
+to search the whole list every time.
+
+</Reveal>
+
+<TeacherNote title="Question 4">
 
 Someone will suggest a list. Ask: "Which position in the list is (2,3)'s number?" There
 isn't a good answer; that's the problem.
 
 </TeacherNote>
 
-**Question 4.** Where in real life do you look something up by name, and read what's
+**Question 5.** Where in real life do you look something up by name, and read what's
 written beside it?
 
-<Reveal title="Answer 4" hint="discuss first">
+<Reveal title="Answer 5" hint="discuss first">
 
 **A dictionary.** You look up a word and read its definition. Python has one too, also
 called a **dictionary**: you look up a **key** and get its **value**.
@@ -122,7 +143,7 @@ called a **dictionary**: you look up a **key** and get its **value**.
 
 </Reveal>
 
-<TeacherNote title="Question 4">
+<TeacherNote title="Question 5">
 
 A phone's contacts work too: a name gets you a number.
 
@@ -130,8 +151,8 @@ A phone's contacts work too: a name gets you a number.
 
 ## Python's dictionary
 
-The program keeps two dictionaries, one for each thing it must remember. In both, the
-key is an intersection. For the numbers, the value is its steps from D:
+The program keeps the numbers in a dictionary called `distance`. The key is an
+intersection, and the value is its steps from D:
 
 ```python
 distance = {}              # an empty dictionary
@@ -148,15 +169,6 @@ distance = {(3, 3): 0, (2, 3): 1}
 
 A key must be something that can't change, like a number or a tuple, so an `(x, y)`
 tuple works.
-
-For the neighbors, the value is a list of intersections:
-
-```python
-graph = {}
-graph[(2, 3)] = [(1, 3), (3, 3), (2, 2)]
-```
-
-You'll build that one after the numbers.
 
 <Figure
   src="/img/lesson-m5-03/distance-dict-xy.svg"
@@ -254,6 +266,31 @@ keys. On a list, `in` checks every item.
 
 </Reveal>
 
+### Step 4 · Every entry
+
+A `for` loop over a dictionary hands you each **key** in turn, and the key looks up its
+value. Add:
+
+```python
+    for node in distance:
+        print(node, distance[node])
+```
+
+Before you run it: how many lines will the loop print?
+
+<Reveal title="Check your output" hint="predict first">
+
+```text
+(3, 3) 0
+(2, 3) 1
+(3, 2) 1
+(2, 2) 2
+```
+
+One line per key: four. On the robot they may come out in another order.
+
+</Reveal>
+
 "Does this neighbor have a number yet?" is one `in`. When you're done, delete
 `try_distance()`; Lesson 5-5 writes the real `distance`, and the to-visit list beside it,
 a plain list called `to_visit`.
@@ -283,8 +320,8 @@ with four, and why a key can't change: a changed key would send Python to the wr
 
 ## The neighbors: the grid as a graph
 
-Now the second dictionary: every intersection's neighbors. What it holds, every point and
-the points it's joined to, is what computer scientists call a **graph**: a set of **nodes** (points) connected by **edges** (links). A
+Now the neighbors. The grid, every point and the points it's joined to, is what computer
+scientists call a **graph**: a set of **nodes** (points) connected by **edges** (links). A
 road map is one (intersections and streets), so is a social network (people and
 friendships). (In computer science, "graph" never means a bar chart.)
 
@@ -311,7 +348,7 @@ A **corner** has 2 neighbors, a **side** node 3, an **interior** node 4.
   explanation="(1,1) connects left, right, down, and up — (0,1), (2,1), (1,0), (1,2). No diagonals, so four neighbors."
 />
 
-This lesson builds the open grid, with nothing blocked. Lesson 5-4 takes the blocked
+This lesson works on the open grid, with nothing blocked. Lesson 5-4 takes the blocked
 intersections out.
 
 ## This lesson's skeleton
@@ -321,278 +358,172 @@ NAVIGATOR section. Like the MANHATTAN PLANNER, nothing in it drives.
 
 ```python
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_grid_graph(rows, cols):
-    """Return the open grid as a dictionary: every (x, y)
-    maps to the list of its on-grid neighbors."""
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid, in the order left, right, down, up."""
     pass
 ```
 
-`ROWS` and `COLS` are the size of your taped grid. The function takes the size as
-parameters, so you can build a small 3×3 while the settings say 4×4.
+`ROWS` and `COLS` are the size of your taped grid.
 
-## Activity · Build the graph, one piece at a time
+## Activity · Find the neighbors, one piece at a time
 
-You will grow `build_grid_graph()` in five small steps. Each one prints something, so
-before every run **write down what you expect to see**, then run it and compare. While you
-work, set the run line to
+You will grow `get_neighbors()` in three small steps. Each one prints something, so
+before every run **write down what you expect to see**, then run it and compare. While
+you work, set the run line to
 
 ```python
-build_grid_graph(3, 3)
+print(get_neighbors((0, 0)))
 ```
 
-so it builds a 3×3 grid, small enough to check by eye. The robot stays on the desk.
+The robot stays on the desk.
 
-### Step 1 · Visit every intersection
+### Step 1 · List all four
 
-Replace `pass` with two `for` loops, one inside the other: the outer one over every `x`
-(`range(cols)`), the inner one over every `y` (`range(rows)`). Inside, print the
-intersection `(x, y)`.
-
-Before you run it: how many lines will print, and which number changes fastest, `x` or
-`y`?
-
-<Reveal title="Check your output" hint="predict first">
-
-```text
-(0, 0)
-(0, 1)
-(0, 2)
-(1, 0)
-(1, 1)
-(1, 2)
-(2, 0)
-(2, 1)
-(2, 2)
-```
-
-Nine lines. The inner loop runs all the way through for each pass of the outer one, so
-`y` changes fastest: the program walks up the first column, then the next.
-
-</Reveal>
-
-### Step 2 · List every neighbor
-
-Inside the inner loop, make an empty list called `neighbors` and append the four
-intersections next to `(x, y)`: left, right, down, up, in that order (the order Lesson
-5-2's trace used, so your program's paths will match the paper ones). Then print the
-intersection followed by its list.
+Replace `pass`. Unpack `position` into `x, y`, as in Module 4. Make an empty list called
+`neighbors`, append the four intersections next to `(x, y)`: left, right, down, up, in
+that order (the order Lesson 5-2's trace used, so your program's paths will match the
+paper ones). Then return the list.
 
 Before you run it: what will `(0, 0)` print?
 
 <Reveal title="Check your output" hint="predict first">
 
 ```text
-(0, 0) [(-1, 0), (1, 0), (0, -1), (0, 1)]
-(0, 1) [(-1, 1), (1, 1), (0, 0), (0, 2)]
-(0, 2) [(-1, 2), (1, 2), (0, 1), (0, 3)]
-(1, 0) [(0, 0), (2, 0), (1, -1), (1, 1)]
-(1, 1) [(0, 1), (2, 1), (1, 0), (1, 2)]
-(1, 2) [(0, 2), (2, 2), (1, 1), (1, 3)]
-(2, 0) [(1, 0), (3, 0), (2, -1), (2, 1)]
-(2, 1) [(1, 1), (3, 1), (2, 0), (2, 2)]
-(2, 2) [(1, 2), (3, 2), (2, 1), (2, 3)]
+[(-1, 0), (1, 0), (0, -1), (0, 1)]
 ```
 
 </Reveal>
 
-Look at your output. Every intersection got four neighbors, but the graph figure above
-says a corner has only 2. Circle every neighbor in your output that isn't really there.
-What do they have in common?
+The graph figure above says a corner has only 2 neighbors. Circle every neighbor in your
+output that isn't really there. What do they have in common?
 
-### Step 3 · Throw out the ones off the grid
+### Step 2 · Throw out the ones off the grid
 
 A neighbor is off the grid when one of its numbers is below 0 or past the last row or
 column. Put an `if` in front of each `append`, so each neighbor is added only when it is
-on the grid. Each direction needs its own test, and each test compares just one number.
+on the grid. Each direction needs its own test, and each test compares just one number,
+with 0 or with `COLS` or `ROWS`.
 
-Before you run it: how many neighbors should a corner, a side and the middle have?
+Before you run it: what will `(0, 0)` print now?
 
 <Reveal title="Check your output" hint="run it first">
 
 ```text
-(0, 0) [(1, 0), (0, 1)]
-(0, 1) [(1, 1), (0, 0), (0, 2)]
-(0, 2) [(1, 2), (0, 1)]
-(1, 0) [(0, 0), (2, 0), (1, 1)]
-(1, 1) [(0, 1), (2, 1), (1, 0), (1, 2)]
-(1, 2) [(0, 2), (2, 2), (1, 1)]
-(2, 0) [(1, 0), (2, 1)]
-(2, 1) [(1, 1), (2, 0), (2, 2)]
-(2, 2) [(1, 2), (2, 1)]
+[(1, 0), (0, 1)]
 ```
 
-Corners 2, sides 3, the middle 4. These tests are called **bounds checks**:
+These tests are called **bounds checks**:
 
 <Figure
-  src="/img/lesson-m5-02/bounds-checks-xy.svg"
-  alt="Two nodes with an arrow for each direction. The bottom-left corner (0, 0): left, x > 0, fails; down, y > 0, fails; right, x < cols - 1, passes; up, y < rows - 1, passes; so it gets 2 neighbors. The interior node (1, 1): all four checks pass, so it gets 4 neighbors."
+  src="/img/lesson-m5-02/bounds-checks-caps-xy.svg"
+  alt="Two nodes with an arrow for each direction. The bottom-left corner (0, 0): left, x > 0, fails; down, y > 0, fails; right, x < COLS - 1, passes; up, y < ROWS - 1, passes; so it gets 2 neighbors. The interior node (1, 1): all four checks pass, so it gets 4 neighbors. A failed check means that neighbor would be off the grid."
   caption="A failed check is a neighbor that would be off the grid, so it is never appended."
 />
 
 </Reveal>
 
-### Step 4 · Keep them in a dictionary
+### Step 3 · A corner, a side and the middle
 
-Printing the neighbors is how you check them. The search needs to **keep** them, looked
-up by intersection: the dictionary from the discussion, with each intersection as a key
-and its list of neighbors as the value.
+Write `test_neighbors()`: print the neighbors of (0, 0), (0, 1), (1, 1) and (3, 3), one
+line each. Set the run line to `test_neighbors()`.
 
-Now change your function:
+Before you run it: how many neighbors should each one have?
 
-- make `graph = {}` before the loops
-- replace the print inside the loop with a line that stores `neighbors` under the key `(x, y)`
-- after the loops (not inside them), print `len(graph)`, then the neighbors of `(1, 1)`, then the neighbors of `(0, 0)`
-
-Before you run it: what three lines will print?
-
-<Reveal title="Check your output" hint="predict first">
+<Reveal title="Check your output" hint="run test_neighbors() first">
 
 ```text
-9
-[(0, 1), (2, 1), (1, 0), (1, 2)]
 [(1, 0), (0, 1)]
+[(1, 1), (0, 0), (0, 2)]
+[(0, 1), (2, 1), (1, 0), (1, 2)]
+[(2, 3), (3, 2)]
 ```
 
-If you get 1 instead of 9, your `graph = {}` is inside a loop, so it starts over each pass.
+Corners 2, sides 3, the middle 4. (3, 3) is the far corner: its right and up neighbors
+fail the checks against `COLS` and `ROWS`.
+
+```python
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1:
+        neighbors.append((x + 1, y))     # right
+    if y > 0:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
+```
+
+If yours differs but prints the same four lines, keep yours.
 
 </Reveal>
-
-<Figure
-  src="/img/lesson-m5-02/graph-dict-xy.svg"
-  alt="Left: the 3 by 3 graph with (1, 1) highlighted and its four neighbors shaded. Right: the dictionary as key and value rows. Key (0, 0) maps to [(1, 0), (0, 1)]; key (0, 1) maps to [(1, 1), (0, 0), (0, 2)]; key (1, 1) maps to [(0, 1), (2, 1), (1, 0), (1, 2)]. graph[(1, 1)] jumps straight to that list."
-  caption="What you just built: one entry per node, the node is the key and its neighbor list is the value."
-/>
 
 <KnowledgeCheck
-  question="In our graph dictionary, what are the keys and what are the values?"
+  question="On the 4×4 grid, what does get_neighbors((3, 1)) return?"
   options={[
-    {text: 'Keys are numbers; values are strings'},
-    {text: 'Keys are (x, y) node tuples; values are lists of neighbor tuples', correct: true},
-    {text: 'Keys are lists; values are tuples'},
-    {text: 'Both are single integers'},
+    {text: '[(2, 1), (3, 0), (3, 2)]: x = 3 is the last column, so there is no right neighbor', correct: true},
+    {text: '[(2, 1), (4, 1), (3, 0), (3, 2)]'},
+    {text: '[(2, 1), (3, 2)]'},
+    {text: '[(3, 0), (3, 2), (2, 1)]'},
   ]}
-  explanation="Each node is a tuple key, and its value is the list of nodes it connects to — the Python version of the paper graph."
+  explanation="(3, 1) is on the right edge. The right check, x < COLS - 1, fails, so (4, 1) is never appended. The other three are added in the order left, down, up."
 />
-
-### Step 5 · Hand the graph back, and test it
-
-A function that only prints is no use to BFS; it needs the graph itself. Delete the three
-prints, end the function with `return graph`, and write `test_grid_graph()`: build the
-4×4 graph from `ROWS` and `COLS` and print the same three things. Set the run line to
-`test_grid_graph()`.
-
-Then end the test by printing the whole graph, one intersection per line. A `for` loop
-over a dictionary hands you each **key** in turn, and the key looks up its value:
-
-```python
-for node in graph:
-    print(node, graph[node])
-```
-
-Before you run it: which of the first three lines change on a 4×4? How many lines does
-the loop print, and how many of them should have exactly 2 neighbors?
-
-<Reveal title="Check your graph" hint="run test_grid_graph() first">
-
-```text
-16
-[(0, 1), (2, 1), (1, 0), (1, 2)]
-[(1, 0), (0, 1)]
-(0, 0) [(1, 0), (0, 1)]
-(0, 1) [(1, 1), (0, 0), (0, 2)]
-(0, 2) [(1, 2), (0, 1), (0, 3)]
-(0, 3) [(1, 3), (0, 2)]
-(1, 0) [(0, 0), (2, 0), (1, 1)]
-(1, 1) [(0, 1), (2, 1), (1, 0), (1, 2)]
-(1, 2) [(0, 2), (2, 2), (1, 1), (1, 3)]
-(1, 3) [(0, 3), (2, 3), (1, 2)]
-(2, 0) [(1, 0), (3, 0), (2, 1)]
-(2, 1) [(1, 1), (3, 1), (2, 0), (2, 2)]
-(2, 2) [(1, 2), (3, 2), (2, 1), (2, 3)]
-(2, 3) [(1, 3), (3, 3), (2, 2)]
-(3, 0) [(2, 0), (3, 1)]
-(3, 1) [(2, 1), (3, 0), (3, 2)]
-(3, 2) [(2, 2), (3, 1), (3, 3)]
-(3, 3) [(2, 3), (3, 2)]
-```
-
-Of the first three lines, only the count changes: `(1, 1)` and `(0, 0)` have the same
-neighbors on any grid at least 3×3. The loop prints 16 lines. On the robot they may come
-out in a different order: a dictionary doesn't keep its keys sorted, or even in the
-order you stored them. Check that each intersection is there once. The four corners have 2 neighbors, the eight side intersections 3, and the
-four in the middle 4.
-
-```python
-def build_grid_graph(rows, cols):
-    """Return the open grid as a dictionary: every (x, y)
-    maps to the list of its on-grid neighbors."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            neighbors = []
-            if x > 0:              neighbors.append((x - 1, y))  # left
-            if x < cols - 1:       neighbors.append((x + 1, y))  # right
-            if y > 0:              neighbors.append((x, y - 1))  # down
-            if y < rows - 1:       neighbors.append((x, y + 1))  # up
-            graph[(x, y)] = neighbors
-    return graph
-```
-
-If yours differs but prints the same three lines, keep yours.
-
-</Reveal>
 
 <TeacherNote title="Solution (teacher copy)">
 
 The GRID GRAPH section of `robot.py` as this lesson leaves it, plus the run block; the
 rest of the file is as the Lesson 4-6 teacher copy left it. The whole file at the end of
 the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
-Students build it in five printed steps; the finished body is behind the Step 5 reveal.
-`try_distance()` was practice and is deleted by the end of the lesson.
+Students build `get_neighbors()` in three printed steps; the finished body is behind
+the Step 3 reveal. `try_distance()` was practice and is deleted by the end of the lesson.
 
 ```python
 # ===== GRID GRAPH =====
-# The grid as a graph, in a dictionary: every intersection is
-# a key, and its value is the list of neighbors it is joined
-# to. The BFS PLANNER searches this graph. Starts with the
-# open grid; Lesson 5-4 adds the blocked list, so a blocked
-# intersection is neither a key nor anyone's neighbor.
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks. Starts with the open grid; Lesson 5-4 adds the blocked
+# list, so a blocked intersection is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def build_grid_graph(rows, cols):
-    """Return the open grid as a dictionary: every (x, y)
-    maps to the list of its on-grid neighbors."""
-    graph = {}
-    for x in range(cols):
-        for y in range(rows):
-            neighbors = []
-            if x > 0:              neighbors.append((x - 1, y))  # left
-            if x < cols - 1:       neighbors.append((x + 1, y))  # right
-            if y > 0:              neighbors.append((x, y - 1))  # down
-            if y < rows - 1:       neighbors.append((x, y + 1))  # up
-            graph[(x, y)] = neighbors
-    return graph
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1:
+        neighbors.append((x + 1, y))     # right
+    if y > 0:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
 
-def test_grid_graph():
-    graph = build_grid_graph(ROWS, COLS)
-    print("Intersections:", len(graph))          # 16
-    print("Neighbors of (1, 1):", graph[(1, 1)])  # 4 of them
-    print("Neighbors of (0, 0):", graph[(0, 0)])  # 2: a corner
-    for node in graph:                            # the whole graph,
-        print(node, graph[node])                  # one line per node
+def test_neighbors():
+    print(get_neighbors((0, 0)))     # a corner: 2
+    print(get_neighbors((0, 1)))     # a side: 3
+    print(get_neighbors((1, 1)))     # the middle: 4
+    print(get_neighbors((3, 3)))     # the far corner: 2
 
 # ===== RUN =====
 board.wait_for_button()
-test_grid_graph()
+test_neighbors()
 ```
 
 </TeacherNote>
@@ -614,38 +545,38 @@ test_grid_graph()
 ## Wrap-up
 
 - What two things does the program have to remember about every intersection? (Its number and its neighbors.)
-- Why does the program keep them in dictionaries, not lists? (It looks them up by intersection, not by position.)
+- Why does the program write down the numbers but work out the neighbors? (A number comes from the wave; the neighbors come from x and y, any time.)
+- Why does it keep the numbers in a dictionary, not a list? (It looks them up by intersection, not by position.)
 - What does `(2, 2) in distance` ask? (Does (2,2) have a number yet?)
-- In the graph dictionary, what are the keys and the values? (The keys are intersections; each value is that intersection's list of neighbors.)
+- Why does `get_neighbors((0, 0))` return only two intersections? (Left and down fail their bounds checks: they would be off the grid.)
 
 <TeacherNote title="The order is the point">
 
-Nothing in this lesson arrives unasked for. One discussion names what the program must
-remember, a number and the neighbors of every intersection, and the dictionary is the
-answer to both. The numbers go first only because a number is the simpler value; the
-graph is the same tool with a list as the value.
+Nothing in this lesson arrives unasked for. One discussion names what the program needs
+about every intersection, a number and its neighbors, and then sorts them: the number
+has to be kept, so it gets a dictionary; the neighbors follow a rule, so they get a
+function.
 
 Every activity step is a small run with a prediction first. Insist on the written
 prediction: it is what turns "it printed something" into "it printed what I meant".
-`try_distance()`'s `KeyError` is meant to happen. In the graph activity, Step 2 is wrong
-on purpose, and the moment students circle `(-1, 0)` is the moment they need the bounds
-checks; let them write the four tests before anyone opens the reveal. The common Step 4
-bug is `graph = {}` inside the loop (the count prints 1). This lesson leaves blocking out
-on purpose: Lesson 5-4 adds it as its own step. Remind them: tuples can be dictionary
-keys, lists cannot (keys must not change). `build_grid_graph` is the core deliverable: every student needs a working
-copy, since Lesson 5-4 rewrites it as `build_graph()` with the blocked check folded in.
+`try_distance()`'s `KeyError` is meant to happen. In the neighbors activity, Step 1 is
+wrong on purpose, and the moment students circle `(-1, 0)` is the moment they need the
+bounds checks; let them write the four tests before anyone opens the reveal. This lesson
+leaves blocking out on purpose: Lesson 5-4 adds it as its own step. Remind them: tuples
+can be dictionary keys, lists cannot (keys must not change). `get_neighbors()` is the
+core deliverable: every student needs a working copy, since Lesson 5-4 adds the blocked
+check to it and Lesson 5-5's search calls it.
 
 </TeacherNote>
 
 <TeacherNote title="Assessment & next lesson">
 
 **Formative:** the two things the program must remember, named in the discussion;
-`try_distance()` predictions written before each run; `test_grid_graph()`
-printing 16, four neighbors, two neighbors, then all 16 intersections with 2, 3 or 4
-neighbors each. **Exit ticket:** "Write a dictionary with two entries: (3, 3) is 0 steps
+`try_distance()` predictions written before each run; `test_neighbors()` printing
+2, 3, 4 and 2 neighbors. **Exit ticket:** "Write a dictionary with two entries: (3, 3) is 0 steps
 from the destination, and (3, 2) is 1 step." (`distance = {(3, 3): 0, (3, 2): 1}`.)
-**Preview:** next lesson adds the blocked list, teaches `build_grid_graph()` to build
-around it, and opens the BFS PLANNER section.
+**Preview:** next lesson adds the blocked list, teaches `get_neighbors()` to leave
+blocked intersections out, and opens the BFS PLANNER section.
 
 </TeacherNote>
 

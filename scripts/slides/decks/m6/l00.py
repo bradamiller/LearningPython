@@ -43,12 +43,12 @@ DECK = {
         {'kind': 'bullets', 'title': 'What this module is not',
          'bullets': [
              'It is not a new kind of programming: there is **no new Python syntax** in it',
-             'The graph, `add_blocked()`, the `previous` dictionary, the walk-back and the harness '
-             'are all the ones you built in Module 5, in the same `robot.py`',
+             '`get_neighbors()`, `add_blocked()`, the wave from the destination, the walk downhill '
+             'and the harness are all the ones you built in Module 5, in the same `robot.py`',
              'The harness gains **one case**',
              'The file gains two sections above `RUN`: **WEIGHTED GRAPH** and **DIJKSTRA PLANNER**',
          ],
-         'callout': 'The two changes are in the middle of **one function**',
+         'callout': 'The two changes are made to **a copy of your BFS**',
          'tone': 'teal'},
 
         {'kind': 'cards', 'title': 'The two changes',
@@ -57,8 +57,8 @@ DECK = {
              ('Change 1', 'Closest, not oldest',
               'Take the **closest** intersection off the to-visit list instead of the oldest one.'),
              ('Change 2', 'Add the weight',
-              'Add the segment\'s **weight** instead of counting one step, and keep the cheaper '
-              'total if you reach the same place a second time.'),
+              'Count the segment\'s **weight** instead of one step, in the wave and in the walk, '
+              'and keep the cheaper total if the wave reaches the same place a second time.'),
          ],
          'notes': 'That\'s it. The rest of the module is about seeing why those two changes matter.'},
 
@@ -71,10 +71,10 @@ DECK = {
               'Time a normal block and the slow segment with a stopwatch. Work out, on paper, which '
               'of two routes is really faster.'],
              ['**6-2 · Weights in the Graph**',
-              'Start WEIGHTED GRAPH: the slow list, `weight()`, `path_cost()` and a cost check. Run '
+              'Start the WEIGHTED GRAPH section: the slow list, `weight()`, `path_cost()` and a cost check. Run '
               'the check on BFS, and watch it fail.'],
              ['**6-3 · From BFS to Dijkstra**',
-              'Start DIJKSTRA PLANNER: copy your BFS, rename it, make the two changes. Print the cost '
+              'Start the DIJKSTRA PLANNER section: copy your BFS, rename it, make the two changes. Print the cost '
               'grid. Run Manhattan, BFS and Dijkstra through the same harness.'],
              ['**6-4 · Drive It**',
               'The robot on the slow-segment grid: a BFS run, then a Dijkstra run, one test and one '
@@ -106,8 +106,10 @@ DECK = {
          ],
          'next': 'time the slow segment, and turn it into a weight',
          'notes': 'Answers: the fewest steps, which is the fastest path only when every block takes '
-                  'the same time. Closest first instead of oldest first; add the weight instead of '
-                  'counting one step, and keep the cheaper total. The graph, add_blocked(), the previous dictionary, the walk-back, the harness and robot.py itself. Before Lesson 6-1, re-tape the '
+                  'the same time. Closest first instead of oldest first; count the weight instead of '
+                  'one step, in the wave and in the walk, and keep the cheaper total. '
+                  'get_neighbors(), add_blocked(), the wave from the destination, the walk downhill, '
+                  'the harness and robot.py itself. Before Lesson 6-1, re-tape the '
                   'slow segment on the grid.'},
     ],
 }

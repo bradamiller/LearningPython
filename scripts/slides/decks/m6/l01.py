@@ -35,7 +35,7 @@ DECK = {
              'Line following still works on it: the sensors don\'t care that the tape wiggles',
              'But the robot has to drive the **whole length** of the wiggle',
              'To the Module 5 graph it is still one edge: `(0, 1)` is a neighbor of `(0, 2)`, full stop',
-             '`build_graph()` has no way to say "this neighbor is far"',
+             '`get_neighbors()` has no way to say "this neighbor is far"',
          ],
          'callout': '`compute_bfs_path()` counts edges, so from (0, 0) to (0, 3) it picks the straight '
                     'run up the left edge, three steps, along the slow road, every time',
