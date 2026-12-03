@@ -179,7 +179,7 @@ b+=[f'<text class="n" x="{X}" y="276">(0, 1) waits. Before its turn comes,</text
     f'<text class="n" x="{X}" y="295">(1, 1) reaches it for 3 + 1 = <tspan class="m">4</tspan>, and</text>',
     f'<text class="n" x="{X}" y="314">change 2 replaces the 6.</text>']
 open(O+'closest-vs-oldest.svg','w').write(svg('Closest first, not oldest first',
- 'Dijkstra\'s wave from D at (0, 3), the top-left, on the 4 by 4 grid with the slow edge between (0, 1) and (0, 2) at weight 5, partway through. Five intersections are done, with costs 0, 1, 1, 2 and 2. Four are waiting on to_visit, oldest first: (0, 1) at cost 6, reached by the slow road, then (3, 3), (2, 2) and (1, 1) at cost 3. pop(0) would take (0, 1), the oldest; closest() takes (3, 3), the first of the cheapest. (0, 1) waits, and before its turn (1, 1) reaches it for 4, which replaces the 6.',b,H=372))
+ 'Dijkstra\'s wave from D at (0, 3), the top-left, on the 4 by 4 grid with the slow edge between (0, 1) and (0, 2) at weight 5, partway through. Five intersections are done, with costs 0, 1, 1, 2 and 2. Four are waiting on to_visit, oldest first: (0, 1) at cost 6, reached by the slow road, then (3, 3), (2, 2) and (1, 1) at cost 3. pop(0) would take (0, 1), the oldest; closest() takes (3, 3), the first of the cheapest. (0, 1) waits, and before its turn (1, 1) reaches it for 4, which replaces the 6.',b,W=740,H=372))
 
 # ---------- 6-3 cost grid ----------
 cost=[[5,4,1,0],[4,3,2,1],[5,4,3,2],[None,5,4,3]]
