@@ -38,7 +38,8 @@ DECK = {
         {'kind': 'title',
          'objectives': [
              'Explain why the Manhattan algorithm can\'t handle a blocked intersection',
-             'Explain why "look at the grid and guess" isn\'t a method a computer can use',
+             'Find a shortest path when every intersection is numbered with its distance to '
+             'the destination',
              'Number every intersection with its distance to the destination, one step '
              'further out at a time, around blocked intersections',
              'Explain why the number on the start is the shortest path length',
@@ -86,6 +87,17 @@ DECK = {
          'explanation': 'Manhattan always follows the same L-shaped route. It never checks whether '
                         'an intersection is blocked, so it can\'t detour.'},
 
+        {'kind': 'bullets', 'title': 'Plan first, then drive',
+         'bullets': [
+             'In the end the robot will spot obstacles **while it drives** (Lesson 5-7)',
+             'First, a simpler problem: we know **every** blocked intersection before it moves',
+             'Like a map that shows a closed road',
+             'So plan the whole shortest path first, then drive it, as in Module 4',
+         ],
+         'notes': 'This is the assumption for Lessons 5-1 to 5-6. If a student asks what happens '
+                  'when the robot finds a box on the way: "It adds the box to the map and works '
+                  'out the numbers again. That\'s Lesson 5-7."'},
+
         # --- Activity · Finding a path around ---
         {'kind': 'figure', 'title': 'Activity · Finding a path around', 'tag': 'Activity',
          'figure': '/img/lesson-m5-01/detour-xy.svg',
@@ -117,39 +129,58 @@ DECK = {
          'explanation': 'Manhattan distance is the shortest path with NO obstacles. Blocked '
                         'intersections can force a longer detour, so it becomes a lower bound.'},
 
-        # --- Activity · Explain your method to a computer ---
-        {'kind': 'bullets', 'title': 'Explain your method to a computer',
-         'tag': 'Activity',
+        # --- Discuss · What does the planner need to know? ---
+        {'kind': 'bullets', 'title': 'What does the planner need?', 'tag': 'Discuss',
          'bullets': [
-             'A computer sees **one intersection** and its open neighbors, never the whole grid',
-             'Write your **rule**, in numbered steps, for someone who sees only that much',
-             'It must reach D by a shortest path, every time, on any grid',
-             'Two minutes, then test it here',
+             'A wall: (1,0) and (1,1) blocked. D at (3,0), S at (0,0)',
+             'Every intersection shows its **steps to D**, going around the wall',
+             'Answer each question before you go on to the next',
          ],
-         'split': 0.5,
-         'figure': '/img/lesson-m5-03/wall-problem-xy.svg',
-         'notes': 'What you\'re fishing for. Nearly every rule students write is Manhattan with a '
-                  'patch: "head toward the goal; if it\'s blocked, go around." Let them apply it '
-                  'here. "Go around" means stepping up to (0,1), still blocked on its right, so '
-                  'up to (0,2); now "head toward the goal" goes right to (1,2), still away from '
-                  'the bottom row. Some rules loop here; most can\'t say how far "around" to go. '
-                  'The point isn\'t to make them fail: it\'s for them to feel that a rule which '
-                  'looks at the goal can\'t handle a wall that forces you away from it. The '
-                  'discussion that follows builds a method that never looks at the goal at all.'},
+         'split': 0.55,
+         'figure': FIG + 'd51-wall-full.svg',
+         'notes': 'Leading the discussion, 10 minutes. Draw the numbered grid big on the board. If '
+                  'anyone doubts a number, have them count it: (3,2) is 2 steps from D, (0,2) is '
+                  '5. Where the numbers come from is the next discussion; for now they\'re given.'},
+
+        ask(1, 3, ['You\'re on S, numbered 7', 'Which neighbor do you step to first? Why?'],
+            'd51-wall-full',
+            notes='Let them notice that it goes away from D, and that the numbers say so with '
+                  'complete confidence. A rule that heads toward D would walk into the wall here.'),
+        answer(1, 3, ['**Up, to (0,1), the 6**',
+                      'The only neighbor one step closer to D',
+                      'It goes **away** from D, and that\'s right: the wall is in the way'],
+               figure='d52-first-step'),
+
+        ask(2, 3, ['Keep stepping', 'How do you choose each step, and when do you stop?'],
+            'd52-first-step',
+            notes='Ask why the walk can\'t get stuck: every number above 0 has a neighbor one '
+                  'less, the first step of its own shortest way to D.'),
+        answer(2, 3, ['A 5 always has a neighbor that is a 4: the first step of its shortest way',
+                      'So there is always a way down'],
+               rule='**Always step to a neighbor one less. Stop at 0, which is D.**',
+               figure='d52-walk'),
+
+        ask(3, 3, ['To plan that path, what did you need to know?',
+                   'Did you need to look at the wall, or at where D is?'], 'd52-walk'),
+        answer(3, 3, ['**Only the numbers**',
+                      'The walk never looked at the wall or at D',
+                      'So the real job is **working out the numbers**'],
+               rule='**If every intersection has its steps to D, planning the path is easy.**',
+               notes='Write the bold sentence on the board. The rest of the lesson works out the '
+                     'numbers; Lesson 5-2 writes the walk down as the list the robot drives.'),
 
         # --- Discuss · How far away is everything? ---
         {'kind': 'bullets', 'title': 'How far away is everything?', 'tag': 'Discuss',
          'bullets': [
+             'So how do you work out the numbers? Start without a wall',
              'Draw a 4×4 grid: S at (0,0), D at (3,3), no obstacles',
-             'This time, work **from the destination**',
-             'Answer each question before you go on to the next',
+             'Number it **from the destination**: each number is the steps to D',
          ],
          'split': 0.55,
          'figure': FIG + 'd51-grid.svg',
          'notes': 'Leading the discussion, 15 to 20 minutes. Draw the grid big on the board and '
                   'write the numbers there as the class gives them. The goal is that they say '
-                  'the rule; your job is to ask the next question. If someone asks why we start '
-                  'from D, say it\'s a fair question and Lesson 5-2 answers it.'},
+                  'the rule; your job is to ask the next question.'},
 
         ask(1, 5, ['On our grid, what makes one path **shorter** than another?'], 'd51-grid',
             notes='Listen for "fewest blocks". If anyone says "the straightest", ask: "Is a path '
@@ -186,20 +217,20 @@ DECK = {
                rule='**The number on an intersection is its shortest distance to D.**',
                figure='d51-full'),
 
-        ask(5, 5, ['The grid from the last activity: (1,0) and (1,1) blocked, D at (3,0)',
-                   'Number it from D the same way',
+        ask(5, 5, ['Back to the wall grid: (1,0) and (1,1) blocked, D at (3,0)',
+                   'Number it from D yourself. Do you get the numbers you were given?',
                    'Do the blocked intersections need a rule of their own?'], 'd51-wall',
-            notes='Give them a couple of minutes to number it on paper while you draw it on the '
-                  'board.'),
-        answer(5, 5, ['**No new rule**',
+            notes='Cover the numbered grid from the start of the lesson, and give them a couple '
+                  'of minutes to number this one on paper while you draw it on the board.'),
+        answer(5, 5, ['**The same numbers, and no new rule**',
                       'A blocked intersection never gets a number',
                       'The numbers flow around it: S gets a **7**'],
                figure='d51-wall-full',
-               notes='Point at the numbers next to S: the smaller one is up, away from D. Ask: '
-                     '"This method never looked at where S is. Is that a weakness or a strength?" '
-                     'It is why it works where the head-toward-the-goal rules from the last '
-                     'activity didn\'t. Keep this numbered grid on the board; Lesson 5-2 starts '
-                     'from it.'),
+               notes='You can now make the numbers the walk needs. Point at the numbers next to S: '
+                     'the smaller one is up, away from D. Ask: "This method never looked at where '
+                     'S is. Is that a weakness or a strength?" A strength: a rule that heads toward '
+                     'D gets stuck behind this wall. Keep this numbered grid on the board; Lesson '
+                     '5-2 starts from it.'),
 
         # --- What you found: a wave ---
         {'kind': 'steps', 'title': 'What you found: a wave',
@@ -214,9 +245,9 @@ DECK = {
          'notes': 'The method the class just worked out, written as steps. The one habit that '
                   'matters: number everything at one distance before anything further out. Don\'t '
                   'bring in a distances table, "infinity" or the to-visit list today: BFS doesn\'t '
-                  'need the first two, Module 6 adds them for a reason, and Lesson 5-2\'s bridge '
-                  'to the computer starts from noticing that a computer can\'t number "all the '
-                  '2s" at once.'},
+                  'need the first two, Module 6 adds them for a reason, and Lesson 5-2 turns '
+                  '"look at the neighbors of the 1s" into steps a program can follow, one '
+                  'intersection at a time.'},
 
         {'kind': 'bullets', 'title': 'Like a stone in a pond',
          'bullets': [
@@ -232,7 +263,7 @@ DECK = {
                   'time, so each number is the shortest distance to D. On a grid this is also '
                   'called a wavefront algorithm. It never looks at where the start is, so a wall '
                   'that forces you away from D is no problem. The walk in red on the lesson\'s '
-                  'figure is next lesson\'s idea.'},
+                  'figure is the walk from S, always to a neighbor one less.'},
 
         {'kind': 'check',
          'question': 'An intersection already has a 2 on it. Later, while looking around an '
@@ -263,8 +294,8 @@ DECK = {
                     'from S.',
          'notes': 'Every intersection one step from D is numbered before any two steps away, and '
                   'the wave bends around both ends of the wall. It never looks at where the start '
-                  'is, so here it fills the whole grid. The red line at the end is next lesson\'s '
-                  'idea. On the lesson page students can step through it.'},
+                  'is, so here it fills the whole grid. The red line at the end is the walk from '
+                  'S. On the lesson page students can step through it.'},
 
         {'kind': 'check',
          'question': 'In the animation, the wave keeps going after S gets its number. Could the '
@@ -296,18 +327,20 @@ DECK = {
         {'kind': 'wrapup',
          'questions': [
              'Why can\'t Manhattan handle a blocked intersection?',
+             'What does a planner need to know to find the path?',
              'What does the number on an intersection mean?',
              'Do blocked intersections need a special rule?',
              'Why is the number on the start the shortest distance?',
          ],
-         'next': 'find the path, and teach the method to a computer',
-         'notes': 'Answers: one fixed route, no idea of obstacles. Its distance to the '
+         'next': 'write the path down, and how a computer numbers the grid',
+         'notes': 'Answers: one fixed route, no idea of obstacles. Every intersection\'s steps '
+                  'to the destination; then keep stepping to a neighbor one less. Its distance to the '
                   'destination, in steps. No: they never get a number, and the wave flows around '
                   'them. Everything closer to the destination was numbered first. Formative: can '
                   'students say the rule in their own words, and explain why the start\'s number '
                   'is the shortest length? Exit ticket: "An intersection already has a 2. You '
-                  'reach it again from a 3. What do you write?" (Nothing.) Preview: the numbers '
-                  'say how far. Next lesson finds the path itself, why numbering from the '
-                  'destination makes that easy, and how a computer would do it all.'},
+                  'reach it again from a 3. What do you write?" (Nothing.) Preview: next lesson '
+                  'writes the walk down as the list the robot drives, then works out how a '
+                  'computer numbers the grid, one intersection at a time.'},
     ],
 }

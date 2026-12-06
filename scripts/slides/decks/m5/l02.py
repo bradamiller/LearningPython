@@ -37,70 +37,52 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Walk downhill from the start to find a shortest path, and explain why the path '
-             'leaves the start out',
+             'Write the walk downhill as a path, and explain why the path leaves the start '
+             'out',
              'Explain why the wave starts at the destination',
              'Explain why a computer takes intersections oldest-first, and why the numbers are '
              'all it needs',
              'Carry out the algorithm exactly as a computer would, by hand, including on a grid '
              'with no path',
          ],
-         'notes': '55 to 60 minutes, no coding. Two discussions and two activities: about 10, '
+         'notes': '50 to 55 minutes, no coding. Two discussions and two activities: about 5, '
                   '15, 15 and 10 minutes. If time is short, keep "How a computer numbers the grid" and '
                   'the review, and shorten the trace to steps 2 to 4.'},
 
-        {'kind': 'bullets', 'title': 'The numbers say how far',
+        {'kind': 'bullets', 'title': 'From numbers to a path',
          'bullets': [
-             'The robot needs a **path**: a list of intersections to drive to',
-             'Today: what\'s the path?',
-             'And how would a computer find it?',
+             'Lesson 5-1: with every intersection\'s steps to D, the path is easy',
+             'Today: write the walk down as the robot\'s **path**',
+             'And how would a computer number the grid?',
          ],
          'callout': 'It ends with the whole algorithm in plain words: Lesson 5-5 turns it into '
                     'Python',
          'tone': 'teal'},
 
-        # --- Discuss · Where's the path? ---
-        {'kind': 'bullets', 'title': 'Where\'s the path?', 'tag': 'Discuss',
+        # --- Discuss · Two questions about the walk ---
+        {'kind': 'bullets', 'title': 'Two questions about the walk', 'tag': 'Discuss',
          'bullets': [
-             'Start from the grid you numbered in Lesson 5-1',
-             'The wall at (1,0) and (1,1)',
+             'The grid you numbered in Lesson 5-1: the wall at (1,0) and (1,1)',
              'D at (3,0) is 0; S at (0,0) got a **7**',
+             'The walk from S: up, away from D, along the top, down to D',
          ],
          'split': 0.55,
-         'figure': FIG + 'd51-wall-full.svg',
-         'notes': 'Leading the discussion, 10 minutes. Put the numbered wall grid from the end of '
-                  'Lesson 5-1 back on the board.'},
+         'figure': FIG + 'd52-walk.svg',
+         'notes': 'Leading the discussion, 5 minutes. Put the numbered wall grid from the end of '
+                  'Lesson 5-1 back on the board, and draw the walk on it.'},
 
-        ask(1, 4, ['You\'re on S, numbered 7', 'Which neighbor do you step to first? Why?'], 'd51-wall-full',
-            notes='Let them notice that it goes away from D, and that the numbers say so with '
-                  'complete confidence.'),
-        answer(1, 4, ['**Up, to (0,1), the 6**',
-                      'The only neighbor with a smaller number',
-                      'It goes **away** from D, and that\'s right'],
-               figure='d52-first-step'),
-
-        ask(2, 4, ['Keep stepping', 'How do you choose each step, and when do you stop?'],
-            'd52-first-step',
-            notes='Ask why it can\'t fail: every intersection got its number from a neighbor one '
-                  'less, so there is always a way down.'),
-        answer(2, 4, ['Every number came from a neighbor one less, so there is always a way down'],
-               rule='**Always step to a neighbor one less. Stop at 0, which is D.**',
-               figure='d52-walk',
-               notes='One walk from the 7: up the left column, along the row y = 2, down the '
-                     'right column.'),
-
-        ask(3, 4, ['At one intersection, two neighbors have the same smaller number',
+        ask(1, 2, ['At one intersection, two neighbors have the same smaller number',
                    'Which do you step to?'], 'd52-walk',
             notes='Look at (2,2), the 3: its neighbors (3,2) and (2,1) are both 2.'),
-        answer(3, 4, ['**Either one**',
+        answer(1, 2, ['**Either one**',
                       'Both lead down to 0 in the same number of steps',
                       'There can be several shortest paths; the number of steps is the same'],
                figure='d52-tie'),
 
-        ask(4, 4, ['Why did we number the grid starting from **D**, and not from S?'],
+        ask(2, 2, ['Why did we number the grid starting from **D**, and not from S?'],
             notes='Ask what would happen had we numbered from S: you would walk downhill from D '
                   'back to S, and then have to turn the list around.'),
-        answer(4, 4, ['**So the walk starts where the robot is** and goes forward to D',
+        answer(2, 2, ['**So the walk starts where the robot is** and goes forward to D',
                       'The path comes out in driving order',
                       'Bonus: the numbers from D give the way from **any** start']),
 
@@ -132,8 +114,8 @@ DECK = {
         # --- Discuss · How a computer numbers the grid ---
         {'kind': 'bullets', 'title': 'How a computer numbers the grid', 'tag': 'Discuss',
          'bullets': [
-             'You numbered the grid **with your eyes**: all the 2s at once',
-             'A computer works on **one intersection at a time**',
+             'You found all the 2s at once, from the **neighbors of the 1s**',
+             'A computer does the same, **one intersection at a time**',
              'It checks that intersection\'s open neighbors. Each one with **no number yet** '
              'gets one more',
              'That is **visiting** the intersection',
@@ -300,8 +282,8 @@ DECK = {
 
         # --- Activity · Be the computer ---
         {'kind': 'steps', 'title': 'Be the computer', 'tag': 'Activity',
-         'lead': 'Pairs. The computer sees only one intersection and its open neighbors. The '
-                 'other reads the review aloud and checks. 3×3, middle column blocked, start '
+         'lead': 'Pairs. The computer does exactly what the review says, no shortcuts by eye. '
+                 'The other reads the review aloud and checks. 3×3, middle column blocked, start '
                  '(0,0), destination (2,0).',
          'lead_h': 1.15,
          'steps': [

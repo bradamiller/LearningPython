@@ -7,7 +7,7 @@ sidebar_position: 2
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
   title="Lesson 5-2 · Finding the Path"
-  meta={['55–60 min', 'No coding', 'Hand method to computer method']}
+  meta={['50–55 min', 'No coding', 'Hand method to computer method']}
 />
 
 <TeacherBanner>
@@ -15,18 +15,17 @@ Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-ri
 to preview the student view.
 </TeacherBanner>
 
-In Lesson 5-1 you labeled every intersection with its distance to the destination. That
-tells you *how far* the start is, but not the path, and the robot needs a path: a list of
-intersections to drive to, like the one the Manhattan planner hands it. So this lesson
-answers two questions. What's the path? And how would we write a `compute_bfs_path()`
-function that finds it? The lesson ends with a review of the whole algorithm in plain
-words, which is what you'll turn into Python in Lesson 5-5.
+In Lesson 5-1 you found that once every intersection has its steps to the destination,
+the path is easy: from the start, keep stepping to a neighbor one less. Then you numbered
+grids by hand. This lesson writes the walk down as the list the robot drives, then works
+out how a computer numbers the grid, one intersection at a time. It ends with a review of
+the whole algorithm in plain words, which is what you'll turn into Python in Lesson 5-5.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Walk downhill from the start to find a shortest path, and explain why the path leaves the start out
+- Write the walk downhill as a path, and explain why the path leaves the start out
 - Explain why the wave starts at the destination
 - Explain why a computer takes intersections oldest-first, and why the numbers are all it needs
 - Carry out the algorithm exactly as a computer would, by hand, including on a grid with no path
@@ -35,67 +34,28 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-05-pathfinding/lesson-02-finding-the-path" />
 
-## Discuss · Where's the path?
+## Discuss · Two questions about the walk
 
 Start from the grid you numbered at the end of Lesson 5-1: the wall at (1,0) and (1,1),
-the destination D at (3,0) numbered 0, and the start S at (0,0), which got a 7.
-
-<Figure
-  src="/img/lesson-m5-01/discuss-wall-xy.svg"
-  alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked, numbered from D at (3, 0). The numbers flow around the blocked intersections; S, at (0, 0), is 7."
-/>
-
-<TeacherNote title="Leading the discussion (10 min)">
-
-Put the numbered wall grid from the end of Lesson 5-1 back on the board.
-
-</TeacherNote>
-
-**Question 1.** You're on S, numbered 7. Which neighbor do you step to first, and why?
-
-<Reveal title="Answer 1" hint="discuss first">
-
-**Up, to (0,1), the 6.** It's the only neighbor with a smaller number. It goes *away*
-from D, and that's right.
-
-<Figure
-  src="/img/lesson-m5-02/path-first-step-xy.svg"
-  alt="The numbered wall grid with one step drawn from S, the 7, up to (0, 1), the 6: away from D."
-/>
-
-</Reveal>
-
-<TeacherNote title="Question 1">
-
-Let them notice that it goes away from D, and that the numbers say so with complete
-confidence.
-
-</TeacherNote>
-
-**Question 2.** Keep stepping. How do you choose each step, and when do you stop?
-
-<Reveal title="Answer 2" hint="discuss first">
-
-**Always step to a neighbor one less. Stop at 0, which is D.** Every number came from a
-neighbor one less, so there is always a way down.
+the destination D at (3,0) numbered 0, and the start S at (0,0), which got a 7. Here is
+the walk from S: up, away from D, along the top, and down to D.
 
 <Figure
   src="/img/lesson-m5-02/path-walk-xy.svg"
   alt="The numbered wall grid with the walk from S: up the left column, along y = 2, down the right column to D. Each step goes to a neighbor one less: 7, 6, 5, 4, 3, 2, 1, 0."
 />
 
-</Reveal>
+<TeacherNote title="Leading the discussion (5 min)">
 
-<TeacherNote title="Question 2">
-
-Ask why it can't fail: every intersection got its number *from* a neighbor one less.
+Put the numbered wall grid from the end of Lesson 5-1 back on the board, and draw the
+walk on it.
 
 </TeacherNote>
 
-**Question 3.** At one intersection, two neighbors have the same smaller number. Which do
+**Question 1.** At one intersection, two neighbors have the same smaller number. Which do
 you step to?
 
-<Reveal title="Answer 3" hint="discuss first">
+<Reveal title="Answer 1" hint="discuss first">
 
 **Either one.** Both lead down to 0 in the same number of steps. There can be several
 shortest paths; the number of steps is the same.
@@ -107,22 +67,22 @@ shortest paths; the number of steps is the same.
 
 </Reveal>
 
-<TeacherNote title="Question 3">
+<TeacherNote title="Question 1">
 
 The tie is at (2,2), the 3: its neighbors (3,2) and (2,1) are both 2.
 
 </TeacherNote>
 
-**Question 4.** Why did we number the grid starting from D, and not from S?
+**Question 2.** Why did we number the grid starting from D, and not from S?
 
-<Reveal title="Answer 4" hint="discuss first">
+<Reveal title="Answer 2" hint="discuss first">
 
 **So the walk starts where the robot is and goes forward to D.** The path comes out in
 driving order. And the numbers from D give the way from *any* start, not just this one.
 
 </Reveal>
 
-<TeacherNote title="Question 4">
+<TeacherNote title="Question 2">
 
 Ask what would happen had we numbered from S: you would walk downhill from D back to S,
 and then have to turn the list around.
@@ -157,9 +117,9 @@ correct answer, not by comparing against one list.
 
 ## Discuss · How a computer numbers the grid
 
-You numbered the grid by looking at the whole board and spotting all the 2s at once. A
-computer can't see the whole board. It works on one intersection at a time: it checks that
-intersection's open neighbors, and each neighbor with no number yet gets one more than this
+In Lesson 5-1 you found all the 2s at once, by looking at the neighbors of the 1s. A
+computer does the same thing one intersection at a time: it checks that intersection's
+open neighbors, and each neighbor with no number yet gets one more than this
 intersection's number. Call that **visiting** the intersection.
 
 <Figure
@@ -382,9 +342,9 @@ looks at where the start is, which is why walls in the way are no problem.
 
 ## Activity · Be the computer
 
-Work in pairs. One of you is the computer: you may look only at the intersection you're
-working on and its open neighbors, and you keep the to-visit list and the numbers on
-paper. The other reads the review above aloud, one instruction at a time, and checks that
+Work in pairs. One of you is the computer: you do exactly what the review says, one
+instruction at a time, with no shortcuts by eye, and you keep the to-visit list and the
+numbers on paper. The other reads the review above aloud, one instruction at a time, and checks that
 the computer does exactly that and nothing more.
 
 Use a 3×3 grid with the whole middle column blocked: (1,0), (1,1) and (1,2). The start is
@@ -459,7 +419,7 @@ through its code: Lessons 5-3 to 5-5 get there from the review, one step at a ti
 
 <TeacherNote title="Pacing, and why the review matters">
 
-Two discussions and two activities: about 10, 15, 15 and 10 minutes. If time is short,
+Two discussions and two activities: about 5, 15, 15 and 10 minutes. If time is short,
 keep "How a computer numbers the grid" and the review, and shorten the trace to steps 2 to 4.
 
 Have students explain the review back to a partner in their own words before "Be the

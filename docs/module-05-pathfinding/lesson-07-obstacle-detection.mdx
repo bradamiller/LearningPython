@@ -14,9 +14,11 @@ sidebar_position: 7
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Until now you filled in the blocked list by hand, in a test. Today the robot fills it
-in itself with the **ultrasonic rangefinder**: look before you drive, and if something is
-there, call `add_blocked()` (the call your tests made) and re-plan. The planner doesn't
+Since Lesson 5-1 the planner has known every blocked intersection before the robot
+moves: you filled in the blocked list by hand, in a test. Today the robot fills it in
+itself with the **ultrasonic rangefinder**: look before you drive, and if something is
+there, call `add_blocked()` (the call your tests made) and re-plan. Re-planning is just
+working out the numbers again, with one more blocked intersection. The planner doesn't
 change. This opens the last section of `robot.py`: OBSTACLES.
 
 <Objectives>

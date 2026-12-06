@@ -19,9 +19,10 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'The robot fills in the blocked list',
          'bullets': [
-             'Until now you filled it in **by hand**, in a test',
+             'Since Lesson 5-1 the planner knew every blocked intersection up front',
+             'You filled the list in **by hand**, in a test',
              'Today the robot does it, with the **ultrasonic rangefinder**',
-             'Look before you drive. Something there? Call `add_blocked()` and re-plan',
+             'Something there? Call `add_blocked()` and re-plan: work out the numbers again',
              'The planner doesn\'t change',
          ],
          'callout': 'New, last section of `robot.py`: **OBSTACLES**',

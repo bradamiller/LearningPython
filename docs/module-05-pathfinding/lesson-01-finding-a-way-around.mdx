@@ -16,15 +16,16 @@ to preview the student view.
 </TeacherBanner>
 
 Your Manhattan robot has no way around a **blocked** intersection. Today you find a way
-around one by eye, then work out, as a class, a method that never guesses. It's called
-**breadth-first search**. No code today, just paper.
+around one by eye, then work out, as a class, what a planner needs to know to find the
+shortest way around, and how to work it out. The method is called **breadth-first
+search**. No code today, just paper.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
 - Explain why the Manhattan algorithm can't handle a blocked intersection
-- Explain why "look at the grid and guess" isn't a method a computer can use
+- Find a shortest path when every intersection is numbered with its distance to the destination
 - Number every intersection with its distance to the destination, one step further out at a time, around blocked intersections
 - Explain why the number on the start is the shortest path length
 
@@ -63,6 +64,14 @@ streets slower. This module and the next build the ideas those apps use:
   explanation="Manhattan always follows the same L-shaped route. It never checks whether an intersection is blocked, so it can't detour."
 />
 
+## Plan first, then drive
+
+In the end, the robot will spot an obstacle while it drives and have to find a new path.
+That comes in Lesson 5-7. First, a simpler problem: suppose we know where every blocked
+intersection is before the robot moves, the way a map shows a closed road. Then the
+planner can work out the whole shortest path first, and the robot just drives it, as in
+Module 4.
+
 ## Activity · Finding a path around
 
 On a 3×3 grid, block **(1,0)** and find the shortest path from (0,0) to (2,0). A blocked
@@ -99,48 +108,98 @@ Manhattan distance is only a lower bound.
   explanation="Manhattan distance is the shortest path with NO obstacles. Blocked intersections can force a longer detour, so it becomes a lower bound."
 />
 
-## Activity · Explain your method to a computer
+## Discuss · What does the planner need to know?
 
-You found that path by looking at the whole grid. A computer can't: it only sees one
-intersection and which of its neighbors are open. Write your *rule*, in numbered steps,
-for someone who can only see that much. Your rule must get them to the destination by a
-shortest path, every time, on any grid.
-
-Give it two minutes, then test your rule on this one:
+Here is a bigger grid with a wall: (1,0) and (1,1) are blocked, the destination D is at
+(3,0) and the start S at (0,0). Someone has written on every intersection the number of
+steps from it to D, going around the wall. Answer each question before you open its
+answer.
 
 <Figure
-  src="/img/lesson-m5-03/wall-problem-xy.svg"
-  alt="A 4 by 4 grid. S is the bottom-left intersection, (0, 0); D is (3, 0), straight across the bottom row, y = 0. Intersections (1, 0) and (1, 1) are blocked and crossed out, with their lines removed."
-  caption="Your rule can only look at one intersection and its open neighbors at a time."
+  src="/img/lesson-m5-01/discuss-wall-xy.svg"
+  alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked, numbered from D at (3, 0). The numbers flow around the blocked intersections; S, at (0, 0), is 7."
 />
 
-Start at `S` (0,0), destination `D` (3,0), straight across the bottom row, with a wall at
-(1,0) and (1,1).
+<TeacherNote title="Leading the discussion (10 min)">
 
-<TeacherNote title="What you're fishing for">
+Draw the numbered grid big on the board. If anyone doubts a number, have them count it:
+(3,2) is 2 steps from D, (0,2) is 5. Where the numbers come from is the next discussion;
+for now they're given.
 
-Nearly every rule students write is Manhattan with a patch: "head toward the goal;
-if it's blocked, go around." Let them apply it to the grid above. "Go around" means
-stepping up to (0,1), which is still blocked on its right, so they go up to (0,2), and now
-the rule says "head toward the goal" — right to (1,2) — still *away* from the bottom row. Some
-rules loop here; most can't say how far "around" to go. The point isn't to make
-them fail, it's for them to feel that a rule which *looks at the goal* can't handle
-a wall that forces you away from it. The discussion that follows builds a method that
-never looks at the goal at all.
+</TeacherNote>
+
+**Question 1.** You're on S, numbered 7. Which neighbor do you step to first, and why?
+
+<Reveal title="Answer 1" hint="discuss first">
+
+**Up, to (0,1), the 6.** It's the only neighbor one step closer to D. It goes *away*
+from D, and that's right: the wall is in the way.
+
+<Figure
+  src="/img/lesson-m5-02/path-first-step-xy.svg"
+  alt="The numbered wall grid with one step drawn from S, the 7, up to (0, 1), the 6: away from D."
+/>
+
+</Reveal>
+
+<TeacherNote title="Question 1">
+
+Let them notice that it goes away from D, and that the numbers say so with complete
+confidence. A rule that heads toward D would walk into the wall here.
+
+</TeacherNote>
+
+**Question 2.** Keep stepping. How do you choose each step, and when do you stop?
+
+<Reveal title="Answer 2" hint="discuss first">
+
+**Always step to a neighbor one less. Stop at 0, which is D.** An intersection 5 steps
+from D always has a neighbor 4 steps from D: the first step of its shortest way there.
+So there is always a way down.
+
+<Figure
+  src="/img/lesson-m5-02/path-walk-xy.svg"
+  alt="The numbered wall grid with the walk from S: up the left column, along y = 2, down the right column to D. Each step goes to a neighbor one less: 7, 6, 5, 4, 3, 2, 1, 0."
+/>
+
+</Reveal>
+
+<TeacherNote title="Question 2">
+
+Ask why the walk can't get stuck: every number above 0 has a neighbor one less, the first
+step of its own shortest way to D.
+
+</TeacherNote>
+
+**Question 3.** To plan that path, what did you need to know? Did you need to look at the
+wall, or at where D is?
+
+<Reveal title="Answer 3" hint="discuss first">
+
+**Only the numbers.** The walk never looked at the wall or at D: it stepped to one less
+until it reached 0. **If every intersection has its steps to D, planning the path is
+easy.** So the real job is working out those numbers.
+
+</Reveal>
+
+<TeacherNote title="Question 3">
+
+Write the bold sentence on the board. The rest of the lesson works out the numbers;
+Lesson 5-2 writes the walk down as the list the robot drives.
 
 </TeacherNote>
 
 ## Discuss · How far away is everything?
 
-Draw a 4×4 grid. Mark the start, S, in the bottom-left corner, (0,0), and the destination,
-D, in the far corner, (3,3). No obstacles yet. This time, work **from the destination**.
-Answer each question before you open its answer.
+So how do you work out the numbers? Start without a wall. Draw a 4×4 grid. Mark the
+start, S, in the bottom-left corner, (0,0), and the destination, D, in the far corner,
+(3,3). Number it **from the destination**: each number is the steps to D. Answer each
+question before you open its answer.
 
 <TeacherNote title="Leading the discussion (15–20 min)">
 
 Draw the grid big on the board and write the numbers there as the class gives them. The
-goal is that *they* say the rule; your job is to ask the next question. If someone asks
-why we start from D, say it's a fair question and Lesson 5-2 answers it.
+goal is that *they* say the rule; your job is to ask the next question.
 
 </TeacherNote>
 
@@ -227,14 +286,19 @@ every intersection 2 steps from D was numbered before any 3 was written.
 
 </TeacherNote>
 
-**Question 5.** Now take the grid from the last activity: (1,0) and (1,1) blocked, D at
-(3,0), S at (0,0). Number it from D the same way. Do the blocked intersections need a rule
-of their own?
+**Question 5.** Back to the wall grid from the start of the lesson: (1,0) and (1,1)
+blocked, D at (3,0), S at (0,0). Number it from D yourself, the same way. Do you get the
+numbers you were given? Do the blocked intersections need a rule of their own?
+
+<Figure
+  src="/img/lesson-m5-03/wall-problem-xy.svg"
+  alt="A 4 by 4 grid. S is the bottom-left intersection, (0, 0); D is (3, 0), straight across the bottom row, y = 0. Intersections (1, 0) and (1, 1) are blocked and crossed out, with their lines removed."
+/>
 
 <Reveal title="Answer 5" hint="discuss first">
 
-**No.** A blocked intersection never gets a number, and the numbers flow around it. S
-gets a 7.
+**The same numbers, and no new rule.** A blocked intersection never gets a number, and
+the numbers flow around it. S gets a 7. You can now make the numbers the walk needs.
 
 <Figure
   src="/img/lesson-m5-01/discuss-wall-xy.svg"
@@ -245,10 +309,11 @@ gets a 7.
 
 <TeacherNote title="Question 5">
 
-Give them a couple of minutes to number it on paper. Then point at the numbers next to S:
-the smaller one is *up*, away from D. "This method never looked at where S is. Is that a
-weakness or a strength?" It is why it works where the head-toward-the-goal rules from the
-last activity didn't. Keep this numbered grid on the board; Lesson 5-2 starts from it.
+Cover the numbered grid from the start of the lesson, and give them a couple of minutes
+to number this one on paper. Then point at the numbers next to S: the smaller one is
+*up*, away from D. "This method never looked at where S is. Is that a weakness or a
+strength?" A strength: a rule that heads toward D gets stuck behind this wall. Keep this
+numbered grid on the board; Lesson 5-2 starts from it.
 
 </TeacherNote>
 
@@ -265,7 +330,7 @@ Here is the method the class just worked out:
 <Figure
   src="/img/lesson-m5-03/bfs-wave-from-d-xy.svg"
   alt="Left: a 3 by 3 grid with the destination D numbered 0 at the top-right, its two neighbors 1, the next two 2, the next two 3, and the start S at the bottom-left 4; the center intersection is crossed out with no number. Right: the same numbers, with the walk from S highlighted in red: from 4 right to 3, to 2, up to 1, to 0 at D, each step to a neighbor one less."
-  caption="The numbers spread out from the destination like a wave, around a blocked intersection. Each number is the steps from D. The red walk on the right is next lesson's idea."
+  caption="The numbers spread out from the destination like a wave, around a blocked intersection. Each number is the steps from D. On the right, the walk from S, always to a neighbor one less."
 />
 
 Think of dropping a stone in a pond, right on the destination. A wave spreads out from
@@ -311,7 +376,8 @@ middle.
   caption="Same rule as your grid: every intersection one step from D is numbered before any two steps away. Press Step to move the wave out one step at a time, or Play to watch it spread and bend around the wall." />
 
 The wave spreads evenly in every direction, even away from S: it never looks at where the
-start is. Here it fills the whole grid. The red line at the end is next lesson's idea.
+start is. Here it fills the whole grid. The red line at the end is the walk from S, always
+to a neighbor one less.
 
 <KnowledgeCheck
   question="In the animation, the wave keeps going after S gets its number. Could the wave stop as soon as S has a number?"
@@ -349,6 +415,7 @@ Lesson 5-2's program lets the wave finish because the loop is simpler.
 ## Wrap-up
 
 - Why can't Manhattan handle a blocked intersection? (One fixed route, no idea of obstacles.)
+- What does a planner need to know to find the path? (Every intersection's steps to the destination. Then, from the start, keep stepping to a neighbor one less.)
 - What does the number on an intersection mean? (Its distance to the destination, in steps.)
 - Do blocked intersections need a special rule? (No: they never get a number, and the wave flows around them.)
 - Why is the number on the start the shortest distance? (Everything closer to the destination was numbered first.)
@@ -367,8 +434,12 @@ exactly what Module 6 adds for a reason. If a student asks about slow roads, "go
 question, Module 6."
 
 Don't bring in the to-visit list today. Students number everything at one distance at once, by eye,
-and that's right for now: Lesson 5-2's bridge to the computer starts from noticing that a
-computer can't do that.
+and that's right for now: Lesson 5-2 turns "look at the neighbors of the 1s" into steps a
+program can follow, one intersection at a time.
+
+Obstacles found while driving wait for Lesson 5-7. If a student asks what happens when the
+robot finds a box on the way: "It adds the box to the map and works out the numbers again.
+That's Lesson 5-7."
 
 Words like *graph*, *node* and *dictionary* wait until Lesson 5-3, when the program needs
 them. "Intersection" and "neighbor" are enough today.
@@ -379,9 +450,9 @@ them. "Intersection" and "neighbor" are enough today.
 
 **Formative:** can students say the rule in their own words, and explain *why* the
 start's number is the shortest length? **Exit ticket:** "An intersection already
-has a 2. You reach it again from a 3. What do you write?" (Nothing.) **Preview:** the
-numbers say *how far*. Next lesson finds the path itself, and why numbering from the
-destination makes that easy, then works out how a computer would do it all.
+has a 2. You reach it again from a 3. What do you write?" (Nothing.) **Preview:** next
+lesson writes the walk down as the list the robot drives, then works out how a computer
+numbers the grid, one intersection at a time.
 
 </TeacherNote>
 

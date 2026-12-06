@@ -832,6 +832,20 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   OptionalExtension with `for dx, dy in` and `0 <= nx < cols` is cut (and its python-skills
   line). 5-3 meta 60-70 min. Decks l03/l04 rebuilt with a strict stub cairosvg after filling
   `.figcache` from the pictures already inside the committed decks (so no figure is lost).
+  **2026-12-06 (Brad: plan on a known map first; "leave out the graph stuff"):** Module 5
+  assumes every blocked intersection is known before the robot moves, so the planner works
+  out the whole path first and the robot drives it, as in Module 4 (5-1 slide/section "Plan
+  first, then drive"; obstacles found while driving come back in 5-7 as "add it to the blocked
+  list and work out the numbers again"). 5-1 no longer has "Explain your method to a computer"
+  or any "the computer only sees one intersection" framing. It opens a walk-first discussion,
+  "What does the planner need to know?" (numbered wall grid `discuss-wall-xy.svg`: Q1 first
+  step from S, Q2 always step to a neighbor one less and stop at 0, Q3 only the numbers are
+  needed, so the real job is working out the numbers), THEN "How far away is everything?";
+  its Q5 numbers the same wall grid from D. 5-2 opens with "Two questions about the walk"
+  (ties, why number from D), then writes the walk down as the path; "How a computer numbers
+  the grid" starts from "you found all the 2s at once, from the neighbors of the 1s".
+  get_neighbors() and BLOCKED in 5-3 to 5-5 are unchanged (no stored graph). Decks l00, l01,
+  l02, l07 rebuilt with the stub cairosvg after filling `.figcache` from the committed decks.
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher
