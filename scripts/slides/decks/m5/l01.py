@@ -249,6 +249,13 @@ DECK = {
                   '"look at the neighbors of the 1s" into steps a program can follow, one '
                   'intersection at a time.'},
 
+        {'kind': 'figure', 'title': 'Drop a stone in a pond',
+         'figure': '/img/lesson-m5-01/pond-ripples.svg',
+         'caption': 'The ripples spread out from where the stone lands, the same distance in '
+                    'every direction',
+         'notes': 'Drop the stone right on the destination: the numbers spread out from D the '
+                  'same way, one step at a time, and flow around a blocked intersection.'},
+
         {'kind': 'bullets', 'title': 'Like a stone in a pond',
          'bullets': [
              'The wave spreads out from D, the same in every direction',

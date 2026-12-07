@@ -142,6 +142,7 @@ they match the generator byte for byte. **Known stale:** the deployed
 | manhattan.py | manhattan-xy.svg | /img/lesson-m4-00/manhattan-xy.svg |
 | mission.py | final-project-mission.svg | — |
 | phone.py | phone-route.svg | /img/lesson-m5-01/phone-route.svg |
+| pond.py | pond-ripples.svg (PlayFigure, "Drop the stone") | /img/lesson-m5-01/pond-ripples.svg (5-1 page and deck) |
 | square.py | square-run.svg | — |
 | toolkit.py | toolkit-by-hand.svg | /img/lesson-m2-07/toolkit-by-hand.svg |
 | tuples.py | tuple-on-grid.svg | — (removed from 4-1, 2026-11-08) |

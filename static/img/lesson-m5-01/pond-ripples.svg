@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-hold="5.00" viewBox="0 0 680 362" width="680" height="362" role="img" aria-labelledby="fT fD">
+  <title id="fT">A stone dropped in a pond</title>
+  <desc id="fD">Seen from above: a stone falls onto a pond and splashes. Rings of ripples spread out from that one point at the same speed in every direction, one after another, until they reach the shore. Every ring is the same distance from the drop all the way round.</desc>
+  <style>
+    .h   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #22527B; }
+    .n   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #343A40; }
+    .nb  { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #142D50; }
+    .sm  { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #6C757D; }
+    .ax  { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #6C757D; }
+    .m   { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; fill: #142D50; }
+    .ms  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 600; fill: #343A40; }
+  </style>
+  <defs>
+    <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22527B"/></marker>
+    <marker id="aW" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FFFFFF"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6C757D"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D1182C"/></marker>
+    <marker id="aGr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker>
+    <marker id="pcArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6C757D"/>
+    </marker>
+    <marker id="pcDim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,1 L5,5 L0,9" fill="none" stroke="#142D50" stroke-width="1.6"/>
+    </marker>
+
+    <!-- The XRP from above, traced from SparkFun's top-view photo. Front is UP.
+         Origin = center of rotation (the pen hole between the drive wheels).
+         Units: 1 unit = 4 photo px; the sensors are 60 units (8.75 cm) ahead of the origin. -->
+    <g id="pcXRP" stroke-linejoin="round">
+      <!-- rails out to the front casters -->
+      <rect x="-59" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/>
+      <rect x="51"  y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/>
+      <!-- main chassis plate -->
+      <rect x="-59" y="-46" width="118" height="75" rx="8" fill="#D3D7DB" fill-opacity="0.92" stroke="#5F666D" stroke-width="1.5"/>
+      <rect x="-50" y="-38" width="100" height="58" rx="4" fill="#E9ECEF" fill-opacity="0.85" stroke="#9AA1A8" stroke-width="0.8"/>
+      <!-- caster bosses at the front corners -->
+      <circle cx="-49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/>
+      <circle cx="49"  cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/>
+      <circle cx="-49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"/>
+      <circle cx="49"  cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"/>
+      <!-- drive wheels -->
+      <rect x="-56" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"/>
+      <rect x="45"  y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"/>
+      <line x1="-50.5" y1="-17" x2="-50.5" y2="17" stroke="#6C757D" stroke-width="1"/>
+      <line x1="50.5"  y1="-17" x2="50.5"  y2="17" stroke="#6C757D" stroke-width="1"/>
+      <!-- battery latches -->
+      <rect x="-40" y="-30" width="6" height="12" rx="2" fill="#F05A28"/>
+      <rect x="34"  y="-30" width="6" height="12" rx="2" fill="#F05A28"/>
+      <!-- controller board -->
+      <rect x="-24" y="-42" width="48" height="37" rx="2" fill="#D1182C"/>
+      <rect x="-6" y="-41" width="12" height="35" rx="1" fill="#2B2B2B"/>
+      <!-- servo + arm at the back -->
+      <rect x="-26" y="22" width="15" height="13" rx="1.5" fill="#2B2B2B"/>
+      <rect x="-34" y="24" width="8" height="26" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"/>
+      <!-- rangefinder bracket, board and the two cylinders -->
+      <rect x="-16" y="-58" width="32" height="13" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"/>
+      <rect x="-18" y="-65" width="36" height="8" rx="1.5" fill="#B5172A"/>
+      <circle cx="-8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"/>
+      <circle cx="8"  cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"/>
+      <!-- the two line sensors, under the rangefinder (drawn as if seen through it) -->
+      <circle cx="-6.5" cy="-60" r="4" fill="#FFD43B" stroke="#142D50" stroke-width="1.4"/>
+      <circle cx="6.5"  cy="-60" r="4" fill="#FFD43B" stroke="#142D50" stroke-width="1.4"/>
+      <!-- center of rotation: the pen hole -->
+      <circle cx="0" cy="0" r="5" fill="#FFFFFF" stroke="#142D50" stroke-width="1.8"/>
+      <circle cx="0" cy="0" r="1.8" fill="#142D50"/>
+    </g>
+
+    <!-- the same robot after a right turn, as a dashed ghost -->
+    <g id="pcGhost" fill="none" stroke="#343A40" stroke-width="1.4" stroke-dasharray="4 3">
+      <path d="M -51 -46 V -72 M 51 -46 V -72 M -59 -36 V -79 M 59 -36 V -79 M -59 -46 H 59"/>
+      <circle cx="-49" cy="-79" r="10"/>
+      <circle cx="49"  cy="-79" r="10"/>
+      <rect x="-18" y="-65" width="36" height="8" rx="1.5"/>
+      <circle cx="-6.5" cy="-60" r="4.5" fill="#FFFFFF" stroke="#D1182C" stroke-width="2.4" stroke-dasharray="none"/>
+      <circle cx="6.5"  cy="-60" r="4.5" fill="#FFFFFF" stroke="#D1182C" stroke-width="2.4" stroke-dasharray="none"/>
+    </g>
+  </defs>
+  <rect width="680" height="362" fill="#FFFFFF"/>
+  <rect x="10" y="10" width="660" height="342" rx="12" fill="#EEF4E6" stroke="#DEE2E6"/>
+  <clipPath id="pondClip"><path d="M 70 170 C 60 95 150 48 280 44 C 420 40 560 52 612 118 C 650 168 628 250 540 282 C 440 318 260 316 160 292 C 92 276 76 230 70 170 Z"/></clipPath>
+  <path d="M 70 170 C 60 95 150 48 280 44 C 420 40 560 52 612 118 C 650 168 628 250 540 282 C 440 318 260 316 160 292 C 92 276 76 230 70 170 Z" fill="#CFE6F7" stroke="#8FBCE0" stroke-width="3"/>
+  <g clip-path="url(#pondClip)">
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;262.6" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.1400;0.1500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;266.6" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.1400;0.1500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;231.6" keyTimes="0;0.2400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.2400;0.2500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;235.6" keyTimes="0;0.2400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.2400;0.2500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;200.6" keyTimes="0;0.3400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.3400;0.3500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;204.6" keyTimes="0;0.3400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.3400;0.3500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;169.6" keyTimes="0;0.4400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.4400;0.4500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;173.6" keyTimes="0;0.4400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.4400;0.4500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;138.6" keyTimes="0;0.5400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.5400;0.5500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;142.6" keyTimes="0;0.5400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.5400;0.5500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;107.6" keyTimes="0;0.6400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.6400;0.6500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;111.6" keyTimes="0;0.6400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.6400;0.6500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;76.6" keyTimes="0;0.7400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.7400;0.7500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;80.6" keyTimes="0;0.7400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.7400;0.7500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#6FA6D6" stroke-width="4" opacity="0"><animate attributeName="r" values="0;0.0;45.6" keyTimes="0;0.8400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.85;0.26" keyTimes="0;0.8400;0.8500;1" dur="5.0s" fill="freeze"/></circle>
+  <circle cx="300" cy="172" r="0" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0"><animate attributeName="r" values="0;0.0;49.6" keyTimes="0;0.8400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0.28" keyTimes="0;0.8400;0.8500;1" dur="5.0s" fill="freeze"/></circle>
+  </g>
+  <g transform="translate(520 120) rotate(20)"><circle r="22" fill="#7CB66A" stroke="#4E8A3E" stroke-width="1.5"/><path d="M 0 0 L 24 -6.6 L 24 6.6 Z" fill="#CFE6F7"/></g>
+  <g transform="translate(552 150) rotate(200)"><circle r="15" fill="#7CB66A" stroke="#4E8A3E" stroke-width="1.5"/><path d="M 0 0 L 17 -4.5 L 17 4.5 Z" fill="#CFE6F7"/></g>
+  <g transform="translate(150 250) rotate(-30)"><circle r="18" fill="#7CB66A" stroke="#4E8A3E" stroke-width="1.5"/><path d="M 0 0 L 20 -5.4 L 20 5.4 Z" fill="#CFE6F7"/></g>
+  <path d="M 612 236 q -3 -15.0 -1 -30" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 619 236 q -3 -20.0 -1 -40" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 626 236 q -3 -13.0 -1 -26" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 605 236 q -3 -11.0 -1 -22" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="620" cy="200" rx="3" ry="8" fill="#8A5A3B"/>
+  <path d="M 86 118 q 3 -15.0 1 -30" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 93 118 q 3 -20.0 1 -40" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 100 118 q 3 -13.0 1 -26" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 79 118 q 3 -11.0 1 -22" fill="none" stroke="#5E8C4A" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="94" cy="82" rx="3" ry="8" fill="#8A5A3B"/>
+  <g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1400;0.2000;1" dur="5.0s" fill="freeze"/><path d="M 294 166 L 306 178 M 294 178 L 306 166" stroke="#142D50" stroke-width="2.4" stroke-linecap="round"/></g>
+  <circle cx="300" cy="172" r="2" fill="#FFFFFF" opacity="0"><animate attributeName="r" values="2;2;16;16" keyTimes="0;0.1400;0.2100;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.1400;0.1460;0.2100;1" dur="5.0s" fill="freeze"/></circle>
+  <ellipse cx="326" cy="190" rx="15" ry="11" fill="#142D50" opacity="0.18"><animate attributeName="cx" values="326;300;300" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><animate attributeName="cy" values="190;172;172" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><animate attributeName="rx" values="15;8;8" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><animate attributeName="ry" values="11;6;6" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><animate attributeName="opacity" values="0.18;0.35;0;0" keyTimes="0;0.1360;0.1400;1" dur="5.0s" fill="freeze"/></ellipse>
+  <g opacity="1"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.1360;0.1400;1" dur="5.0s" fill="freeze"/><g transform="translate(300 172)"><g><animateTransform attributeName="transform" type="scale" values="1;0.5;0.5" keyTimes="0;0.1400;1" dur="5.0s" fill="freeze"/><path d="M -18 -4 C -16 -16 4 -20 14 -12 C 22 -6 20 10 8 15 C -4 20 -20 12 -18 -4 Z" fill="#8D949A" stroke="#495057" stroke-width="2"/><path d="M -8 -9 C -2 -13 6 -12 10 -8" fill="none" stroke="#C9CED2" stroke-width="2.4" stroke-linecap="round"/></g></g></g>
+  <g opacity="1"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.0400;0.1000;1" dur="5.0s" fill="freeze"/><text class="nb" x="340" y="138">The stone lands here</text><path d="M 338 142 L 320 156" stroke="#22527B" stroke-width="1.6" marker-end="url(#aB)"/></g>
+  <g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5200;0.6000;1" dur="5.0s" fill="freeze"/><text class="nb" x="340.0" y="340" text-anchor="middle">Every ring is the same distance from the drop, in every direction</text></g>
+</svg>
