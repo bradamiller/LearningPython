@@ -80,12 +80,18 @@ The tie is at (2,2), the 3: its neighbors (3,2) and (2,1) are both 2.
 **So the walk starts where the robot is and goes forward to D.** The path comes out in
 driving order. And the numbers from D give the way from *any* start, not just this one.
 
+**And the walk can't get stuck.** Picture a cave with its opening facing S and its far
+end blocked. Numbered from S, the numbers go up into the cave just as they go up toward
+D, so a walk that follows them could end up inside. Numbered from D, every step down is
+a step closer to D, so the walk never goes into the cave.
+
 </Reveal>
 
 <TeacherNote title="Question 2">
 
 Ask what would happen had we numbered from S: you would walk downhill from D back to S,
-and then have to turn the list around.
+and then have to turn the list around. For the cave, draw a dead-end corridor on the
+board whose opening faces S: its numbers from S go up, just like the numbers toward D.
 
 </TeacherNote>
 
