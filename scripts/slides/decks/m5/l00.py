@@ -103,7 +103,7 @@ DECK = {
                   ['**5-2** Finding the Path',
                    'Write the path down; how a computer numbers the grid. No code.'],
                   ['**5-3** Pencil to Program',
-                   'Two dictionaries: the numbers, then the neighbors. GRID GRAPH opens.'],
+                   'The numbers in a dictionary; the neighbors from get_neighbors(). GRID GRAPH opens.'],
                   ['**5-4** Pathfinding Functions', 'A shared blocked list; BFS PLANNER opens'],
                   ['**5-5** compute_bfs_path()', 'The pencil method, line for line, in Python']]},
 

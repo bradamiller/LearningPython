@@ -101,8 +101,8 @@ DECK = {
             FIG + 'dc-full.svg',
             notes='Write both on the board and leave them up for the rest of the lesson. If the '
                   'class names only the number, ask: "Which intersections get a 2?" On paper you '
-                  'could see the neighbors. The program can\'t see the grid, so it has to keep '
-                  'them too.'),
+                  'found the neighbors by looking at the grid. The program needs them too; '
+                  'Question 3 decides how it gets them.'),
         answer(1, 5, ['**Two things**',
                       'Its **number**, 1: each neighbor with no number gets one more',
                       'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at'],
