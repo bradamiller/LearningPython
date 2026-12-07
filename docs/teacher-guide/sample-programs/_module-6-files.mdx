@@ -9,10 +9,10 @@
 
 | Lesson | Adds | Changes or removes | Tests it adds |
 |---|---|---|---|
-| 6-1 · When Fewest Steps Isn't Fastest | No change to `robot.py` | | |
+| 6-1 · Segments That Cost More | No change to `robot.py` | | |
 | 6-2 · Weights in the Graph | `SLOW_EDGES`, `add_slow_edge()`, `clear_slow_edges()`, `weight()`, `path_cost()`, `check_cost()` |  | `test_weights()`, `test_cost_check()` |
 | 6-3 · From BFS to Dijkstra | `closest()`, `dijkstra_distances()`, `compute_dijkstra_path()`, `compare()` | `run_all_tests()` changed | `test_three_planners()`, `test_cost_grid()` |
-| 6-4 · Drive It | `SLOW_SEGMENT`, `PLANNER_NAME` |  | `test_drive_slow_grid()` |
+| 6-4 · Driving the Dijkstra Path | `SLOW_SEGMENT`, `PLANNER_NAME` |  | `test_drive_slow_grid()` |
 | 6-5 · Three Planners, One Harness | No change to `robot.py` | | |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
@@ -1055,10 +1055,10 @@ board.wait_for_button()
 
 | Lesson | Adds | Changes or removes | Tests it adds |
 |---|---|---|---|
-| 6-1 · When Fewest Steps Isn't Fastest | No change to `robot.py` | | |
+| 6-1 · Segments That Cost More | No change to `robot.py` | | |
 | 6-2 · Weights in the Graph | `SLOW_EDGES`, `add_slow_edge()`, `clear_slow_edges()`, `weight()`, `path_cost()`, `check_cost()` |  | `test_weights()`, `test_cost_check()` |
 | 6-3 · From BFS to Dijkstra | `closest()`, `dijkstra_distances()`, `compute_dijkstra_path()`, `compare()` | `run_all_tests()` changed | `test_three_planners()`, `test_cost_grid()` |
-| 6-4 · Drive It | `SLOW_SEGMENT`, `PLANNER_NAME` |  | `test_drive_slow_grid()` |
+| 6-4 · Driving the Dijkstra Path | `SLOW_SEGMENT`, `PLANNER_NAME` |  | `test_drive_slow_grid()` |
 | 6-5 · Three Planners, One Harness | `slow()`, `Dijkstra` class | `Manhattan` class changed, `BFS` class changed, `clear()` changed, `run_all_tests()` changed, `compare()` changed, `test_three_planners()` changed, `test_cost_grid()` changed, `test_drive_slow_grid()` changed, `dijkstra_distances()` removed, `compute_dijkstra_path()` removed |  |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of

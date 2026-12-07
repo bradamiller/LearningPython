@@ -142,7 +142,7 @@ only while **both** sensors are still on white, so the robot stops when *either*
 hits the line — you'll need `and` between two conditions, and a second sensor read
 inside the loop. (More on `and` and `or` next lesson.)
 
-### Step 3 · Tidy it
+### Step 3 · Read the sensors in the condition
 
 Once step 2 works, try reading the sensors *in the condition itself*:
 
@@ -155,7 +155,7 @@ time the condition is checked, which is every pass. Your loop body shrinks to on
 line, and the two reads before the loop go away. Most sensor loops in this course
 are written this way.
 
-## The infinite-loop trap
+## Avoiding infinite loops
 
 Did your robot drive forever in step 1? Then your loop is missing its most important
 line. If the sensor is read once *before* the loop and never again, the variable in the

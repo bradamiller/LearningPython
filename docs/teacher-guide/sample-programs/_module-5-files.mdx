@@ -16,7 +16,7 @@
 | 5-5 · Implementing compute_bfs_path() | `bfs_distances()`, `print_grid()` | `compute_bfs_path()` changed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()` |
 | 5-6 · Testing and Swapping | `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
 | 5-7 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
-| 5-8 · Building Experience | `KNOWN_OBSTACLES`, `navigate_with_detection()` |  | `test_navigate()` |
+| 5-8 · Remembering Obstacles Between Runs | `KNOWN_OBSTACLES`, `navigate_with_detection()` |  | `test_navigate()` |
 | 5-9 · Capstone Project | `CAPSTONE_DESTINATIONS` |  | `test_capstone_paper()`, `test_capstone()` |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
@@ -885,7 +885,7 @@ board.wait_for_button()
 | 5-5 · Implementing compute_bfs_path() | `BFS` class, `print_grid()` | `Manhattan` class changed, `run_test()` changed, `test_neighbors()` changed, `test_blocked_neighbors()` changed, `get_neighbors()` removed, `BLOCKED` removed, `add_blocked()` removed, `clear_blocked()` removed, `compute_bfs_path()` removed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()`, `test_two_planners()` |
 | 5-6 · Testing and Swapping | `HARNESS_BLOCKED`, `block()`, `clear()`, `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
 | 5-7 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
-| 5-8 · Building Experience | `KNOWN_OBSTACLES` | `Navigator` class changed | `test_navigate()` |
+| 5-8 · Remembering Obstacles Between Runs | `KNOWN_OBSTACLES` | `Navigator` class changed | `test_navigate()` |
 | 5-9 · Capstone Project | `CAPSTONE_DESTINATIONS` |  | `test_capstone_paper()`, `test_capstone()` |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of

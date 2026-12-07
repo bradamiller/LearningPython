@@ -152,7 +152,7 @@ DECK = {
          'explanation': 'Look at the pattern: drive a side, turn a corner. That pair appears four '
                         'times, once per side of the square.'},
 
-        {'kind': 'bullets', 'title': 'Activity · A shorter way to say "four times"',
+        {'kind': 'bullets', 'title': 'Activity · Find a block that repeats',
          'bullets': [
              'You just wrote the same two blocks four times',
              'A shape with 12 sides would take 24 blocks. There has to be a better way',

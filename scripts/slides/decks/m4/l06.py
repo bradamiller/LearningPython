@@ -16,7 +16,7 @@ DECK = {
                   'screen. Today the last two stubs come out, the real Module 2 functions go in, and '
                   'the robot drives it. Keep the intro short: this is a run-and-fix day.'},
 
-        {'kind': 'bullets', 'title': 'The toolkit you already have',
+        {'kind': 'bullets', 'title': 'Your Module 2 driving functions',
          'lead': 'Module 2 built these in the LINE TRACKING section; Module 3 drove the grid with '
                  'them:',
          'bullets': [
@@ -72,7 +72,7 @@ DECK = {
                   'friction; if a turn overshoots, shorten the blind first part of '
                   'turn_clockwise().'},
 
-        {'kind': 'figure', 'title': 'Challenge · The short way round (optional)',
+        {'kind': 'figure', 'title': 'Challenge · Turn the shorter way (optional)',
          'tag': 'Optional',
          'figure': '/img/lesson-m4-06/turn-shortcut-xy.svg',
          'caption': 'At (2, 0) the robot turned right three times to face a quarter turn to its '
@@ -125,7 +125,7 @@ DECK = {
              'If the robot goes wrong but the printout was right, where do you look?',
              'Where did top-down pay off?',
          ],
-         'next': 'Module 5 · When the Road Is Blocked',
+         'next': 'Module 5 · Planning Around Obstacles',
          'notes': 'Answers: two lines, the fake turn and the fake track became the real Module 2 '
                   'functions. The robot side: turns, tape, battery. The whole run worked on screen '
                   'before the robot moved, and every step was checked as it was added. Name what '

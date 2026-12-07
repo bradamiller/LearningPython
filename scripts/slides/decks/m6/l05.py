@@ -15,7 +15,7 @@ DECK = {
                   'Manhattan and BFS classes in Lessons 4-3 and 5-5. Everything is Lesson 6-3 with '
                   'self. in front; students who did 6-3 carefully finish this in half an hour.'},
 
-        {'kind': 'bullets', 'title': 'The third class',
+        {'kind': 'bullets', 'title': 'The Dijkstra class',
          'bullets': [
              'You built the `Manhattan` and `BFS` classes in Lessons 4-3 and 5-5',
              'Today: the third one, `Dijkstra`, and all three as objects through the Module 5 class harness',
@@ -129,7 +129,7 @@ DECK = {
          'explanation': 'A class keeps its data with the methods that use it. The blocked list moved '
                         'inside BFS in Lesson 5-5 for the same reason; the slow list follows it.'},
 
-        {'kind': 'code', 'title': 'One harness, three objects',
+        {'kind': 'code', 'title': 'Testing three planners with one harness',
          'lead': 'The Lesson 5-6 class harness is handed an object and calls its methods:',
          'code': 'run_all_tests("Manhattan", Manhattan())\n'
                  'run_all_tests("BFS",       BFS())\n'

@@ -112,7 +112,7 @@ DECK = {
          'notes': 'The lesson lists the three sleeps as examples rather than one program. The '
                   'point about motors matters next lesson: sleeping does not stop the robot.'},
 
-        {'kind': 'bullets', 'title': 'One file, for the rest of the course',
+        {'kind': 'bullets', 'title': 'Starting `robot.py`',
          'bullets': [
              'Until now, every lesson started a new program',
              'From here on you have **one file**, `robot.py`, and each lesson adds to it',
@@ -195,7 +195,7 @@ DECK = {
                     'nothing, so it holds the place until you write the body.',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'Your first two functions',
+        {'kind': 'bullets', 'title': 'Your first two functions: `get_left()`, `get_right()`',
          'bullets': [
              '`get_left()` and `get_right()` are **one line each**: they `return` the reading '
              'from `reflectance`',

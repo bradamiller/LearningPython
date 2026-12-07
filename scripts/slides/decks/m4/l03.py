@@ -38,7 +38,7 @@ DECK = {
                   'get smaller. Same spot is empty because the robot is already there.'},
 
         # Step 1
-        {'kind': 'code', 'title': 'Step 1 · Let the computer compare', 'tag': 'Activity',
+        {'kind': 'code', 'title': 'Step 1 · Comparing paths with `==`', 'tag': 'Activity',
          'lead': '`==` works on tuples and on lists. Type these into the shell:',
          'code': 'print((1, 2) == (1, 2))\n'
                  'print((1, 2) == (2, 1))\n'

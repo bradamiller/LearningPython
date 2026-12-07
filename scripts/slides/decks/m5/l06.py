@@ -17,7 +17,7 @@ DECK = {
                   'points the same tests at Module 4\'s Manhattan planner, which fails on screen for '
                   'exactly the reason this module exists.'},
 
-        {'kind': 'code', 'title': 'Two right answers',
+        {'kind': 'code', 'title': 'Why an exact-match test fails: two right answers',
          'lead': 'Compare your Lesson 5-5 Test 1 path with a classmate\'s. Same? Here\'s another '
                  'correct one:',
          'lead_h': 1.2,
@@ -28,7 +28,7 @@ DECK = {
          'tone': 'teal',
          'notes': 'Have pairs actually compare paths on screen before showing the slide.'},
 
-        {'kind': 'code', 'title': '...and one test',
+        {'kind': 'code', 'title': 'Why an exact-match test fails: one test',
          'lead': 'Module 4\'s test from Lesson 4-3, still in your file as `run_test()`:',
          'lead_h': 0.8,
          'code': 'if actual == expected:\n'
@@ -41,7 +41,7 @@ DECK = {
                   'PLANNER section, doing the job it was written for. Reusing the name with a different '
                   'parameter list would silently replace it and break test_planner().'},
 
-        {'kind': 'bullets', 'title': 'Test what must be true',
+        {'kind': 'bullets', 'title': 'What must be true of any correct path',
          'lead': 'What must be true of **any** correct path from `(0, 0)` to `(3, 3)`?',
          'lead_h': 0.85,
          'bullets': [
@@ -218,7 +218,7 @@ DECK = {
                         'destination, but the middle is a gap, and the step count (2 instead of 3) fails too.',
          'notes': 'Answer: A. This is the exit ticket.'},
 
-        {'kind': 'code', 'title': 'Step 3 · Hand the harness its planner',
+        {'kind': 'code', 'title': 'Step 3 · Pass the planner to the harness',
          'notes': 'Read the last two lines aloud: the name of the function, with no parentheses, goes in like any other value.',
          'lead': 'The one new Python idea: handing a function to a function.',
          'lead_h': 0.8,
@@ -289,7 +289,7 @@ DECK = {
          'explanation': 'planner is a parameter holding a function. Calling it calls the function that was '
                         'passed in. Hand it compute_manhattan_path instead and the same line tests Manhattan.'},
 
-        {'kind': 'steps', 'title': 'Activity · Run it against both',
+        {'kind': 'steps', 'title': 'Activity · Test both planners',
          'steps': [
              'Write `test_harness()`: the two `run_all_tests()` lines. Set the run line to it',
              'BFS should pass **6 of 6**',

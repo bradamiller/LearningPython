@@ -24,7 +24,7 @@ DECK = {
                     'on functions',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'The mission',
+        {'kind': 'bullets', 'title': 'The project',
          'lead': 'Your robot must:',
          'lead_h': 0.6,
          'bullets': [
@@ -156,7 +156,7 @@ DECK = {
          'explanation': 'Overshooting is usually too much speed or a threshold that\'s too high. Slow '
                         'down and re-check calibration before touching anything else.'},
 
-        {'kind': 'bullets', 'title': 'You built a robot that thinks',
+        {'kind': 'bullets', 'title': 'Wrap-up',
          'bullets': [
              'You started Module 2 reading **a single sensor value**',
              'You finish it with two cooperating sections of one file that follow a line, detect intersections, and navigate a course',

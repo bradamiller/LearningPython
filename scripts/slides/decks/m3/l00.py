@@ -1,7 +1,7 @@
 DECK = {
     'module': 3, 'lesson': 0,
     'doc': 'module-03-grid-driving/lesson-00-overview',
-    'title': 'Same Code, Bigger Floor',
+    'title': 'Driving on a Grid',
     'slides': [
         {'kind': 'title',
          'objectives': [
@@ -35,7 +35,7 @@ DECK = {
                     'where it started.',
          'notes': 'This is the Lesson 3-4 project.'},
 
-        {'kind': 'bullets', 'title': 'Reuse is the whole idea',
+        {'kind': 'bullets', 'title': 'Reusing your Module 2 code',
          'bullets': [
              'LINE SENSOR and LINE TRACKING already follow a line, stop at a cross and turn onto '
              'the next line',
@@ -48,7 +48,7 @@ DECK = {
          'callout': 'Write a piece well once, test it, then use it for things you hadn\'t thought of',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'Routes counted in intersections',
+        {'kind': 'bullets', 'title': 'Measuring routes in intersections',
          'bullets': [
              'A route is a list like: **drive two intersections, turn right, drive one**',
              'Every number is a count of intersections, so it means the same on any grid',
@@ -76,7 +76,7 @@ DECK = {
          'explanation': 'Every route in this module is planned by you. The sensors tell the robot '
                         'where to stop, not where to go. That\'s Module 4.'},
 
-        {'kind': 'table', 'title': 'Your roadmap',
+        {'kind': 'table', 'title': 'Lessons in this module',
          'headers': ['Lesson', 'What happens'],
          'widths': [3.6, 7.8],
          'size': 18,

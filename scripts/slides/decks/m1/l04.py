@@ -25,7 +25,7 @@ DECK = {
                   'have. Someone will suggest a second function; that is the copy-paste problem from '
                   'Lesson 1-3 coming back.')},
 
-        {'kind': 'bullets', 'title': 'One function, any size',
+        {'kind': 'bullets', 'title': 'Using parameters to make a function more flexible',
          'bullets': [
              'A parameter is like a blank in a recipe: not "add 1 cup of sugar" but "add **this '
              'much** sugar"',

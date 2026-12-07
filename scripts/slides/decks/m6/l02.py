@@ -64,7 +64,7 @@ DECK = {
                  '    pass',
          'code_size': 17},
 
-        {'kind': 'bullets', 'title': 'A second list, next to `BLOCKED`',
+        {'kind': 'bullets', 'title': 'Storing slow segments in `SLOW_EDGES`',
          'bullets': [
              'Module 5 kept what the planner knows about the grid in `BLOCKED`, fed through '
              '`add_blocked()` and emptied by `clear_blocked()`',
@@ -133,7 +133,7 @@ DECK = {
                         'from where the robot is to the first of those is part of the trip, and its '
                         'weight counts.'},
 
-        {'kind': 'bullets', 'title': 'The sixth property',
+        {'kind': 'bullets', 'title': 'A sixth test: the cheapest cost',
          'bullets': [
              'The Module 5 harness checks **five** properties of a path. Add a sixth: the path\'s cost '
              'equals the **cheapest possible**',

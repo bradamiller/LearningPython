@@ -150,7 +150,7 @@ DECK = {
          'callout': 'More on `and` and `or` next lesson',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Step 3 · Tidy it',
+        {'kind': 'code', 'title': 'Step 3 · Read the sensors in the condition',
          'tag': 'Activity',
          'lead': 'Once step 2 works, try reading the sensors **in the condition itself**:',
          'code': 'while get_left() < THRESHOLD and get_right() < THRESHOLD:',
@@ -163,7 +163,7 @@ DECK = {
                   '(step 1) is the one that can fall into the trap, which is why students write '
                   'it first; the condition-read version is where they end up.'},
 
-        {'kind': 'bullets', 'title': 'The infinite-loop trap',
+        {'kind': 'bullets', 'title': 'Avoiding infinite loops',
          'bullets': [
              'Did your robot drive forever in step 1? Your loop is missing its most important line',
              'The sensor is read once **before** the loop and never again',

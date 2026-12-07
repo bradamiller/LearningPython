@@ -232,8 +232,8 @@ DECK = {
                      'D gets stuck behind this wall. Keep this numbered grid on the board; Lesson '
                      '5-2 starts from it.'),
 
-        # --- What you found: a wave ---
-        {'kind': 'steps', 'title': 'What you found: a wave',
+        # --- The wave: numbering out from the destination ---
+        {'kind': 'steps', 'title': 'The wave: numbering out from the destination',
          'steps': [
              'Write **0** on the destination',
              'Every intersection one step away gets a **1**',

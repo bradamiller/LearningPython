@@ -259,7 +259,7 @@ DECK = {
          'notes': 'Demo the robot, then write a short reflection on these four questions. A '
                   'five-minute showcase at the end lets everyone see the range of solutions.'},
 
-        {'kind': 'bullets', 'title': 'You made it',
+        {'kind': 'bullets', 'title': 'Wrap-up',
          'bullets': [
              'You started Module 1 dragging a single Drive block',
              'You\'re finishing it designing **complete Python programs**',

@@ -195,7 +195,7 @@ DECK = {
                     'stored. That\'s fine: a dictionary is for looking up by key, not by position.',
               size=22),
 
-        step('Step 2 · One more than a neighbor',
+        step('Step 2 · Number a neighbor one higher',
              '    distance[(2, 2)] = distance[(2, 3)] + 1\n'
              '    print(distance[(2, 2)])',
              'what it prints',
@@ -220,7 +220,7 @@ DECK = {
               notes='1 is a value, not a key. On a list, in checks every item. Delete the last '
                     'line once they\'ve seen the error.', size=22),
 
-        step('Step 4 · Every entry',
+        step('Step 4 · Loop over every entry',
              '    for node in distance:\n'
              '        print(node, distance[node])',
              'how many lines will the loop print?',

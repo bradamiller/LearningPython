@@ -24,7 +24,7 @@ DECK = {
                   'the short version. Rough budget: 15 minutes for the gallery, 10 for the '
                   'definition, 5 to 10 for the wrap-up.'},
 
-        {'kind': 'video', 'title': 'It used to be easy to tell',
+        {'kind': 'video', 'title': 'Robots used to be easy to recognize',
          'video': '/videos/gort.mp4', 'poster_at': 1,
          'caption': 'Gort, from The Day the Earth Stood Still (1951): the robot everyone '
                     'recognizes. Today the line is a lot blurrier.',

@@ -108,7 +108,7 @@ DECK = {
          'notes': '"{:<9}".format(name) is "this name, left-aligned in nine spaces", the same trick as '
                   'print_grid()\'s "{:>3}".'},
 
-        {'kind': 'code', 'title': 'First, the harness learns to count cost',
+        {'kind': 'code', 'title': 'Adding a cost test to the harness',
          'lead': 'Three edits to `run_all_tests()` in the BFS PLANNER section. None of them touches '
                  'the six cases it already runs.',
          'lead_h': 1.0,
@@ -131,7 +131,7 @@ DECK = {
                   'before. The harness edit comes first deliberately: a copy that fails 6 of 7 '
                   'exactly as BFS does is the proof that the copy is faithful.'},
 
-        {'kind': 'code', 'title': 'Start by copying',
+        {'kind': 'code', 'title': 'Copying the BFS planner',
          'lead': 'Copy the bodies of `bfs_distances()` and `compute_bfs_path()` into '
                  '`dijkstra_distances()` and `compute_dijkstra_path()`, under the comments: they are '
                  'your checklist. In the copied '

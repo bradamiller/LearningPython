@@ -1794,6 +1794,13 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   had `00-module-overview.md`. Module 5 got its overview on 2026-11-05, with
   Modules 2 and 3 (Brad's ask), so every module now opens on an X-0 page.
 
+- **Section titles say what the section covers, not cute names** (Brad, 2026-12-07):
+  "descriptive and less cute", e.g. 5-0's "The swap" became "Replacing the planner".
+  The 2026-12-07 pass renamed 92 section headings and 7 lesson titles from Brad's edited
+  list; the matching slide titles were patched in place in the .pptx files (not rebuilt,
+  so figures with handwriting fonts stay as they were). Keep `Activity · ` / `Challenge · `
+  prefixes on student-work h2s: the DO THIS badge keys on the heading id.
+
 ## 10. Where the evaluation pass has reached
 
 What Brad has corrected so far, lesson by lesson — useful both as history and as a

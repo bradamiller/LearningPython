@@ -138,7 +138,7 @@ DECK = {
                         'intersection, then drives 8.75 cm so the robot\'s center is on it: one grid '
                         'segment per call.'},
 
-        {'kind': 'frames', 'title': 'Activity · Reach it, then turn',
+        {'kind': 'frames', 'title': 'Drive to the first intersection, then turn',
          'tag': 'Activity',
          'figure': '/img/lesson-m3-01/reach-and-turn.svg',
          'crop': (0.02, 0.09, 0.565, 1.0),

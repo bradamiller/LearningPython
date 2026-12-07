@@ -136,7 +136,7 @@ DECK = {
          'figure': '/img/lesson-m4t-01/pose-robot.svg',
          'caption': 'The pose ((1, 1), 1): at (1, 1), facing East.'},
 
-        {'kind': 'code', 'title': 'Step 2 · Drive, and catch the pose',
+        {'kind': 'code', 'title': 'Step 2 · Drive and save the pose',
          'tag': 'Activity',
          'lead': '`return current_position, current_heading` hands back both at once. Give each '
                  'its own variable:',
@@ -218,7 +218,7 @@ DECK = {
                         'main program only learns the new pose by assigning from the return.'},
 
         # --- Step 4 ---
-        {'kind': 'bullets', 'title': 'Step 4 · Now five. Or fifty?', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Step 4 · Many deliveries with a list', 'tag': 'Activity',
          'bullets': [
              'Three more stops: (3, 1), (2, 2), then home to (0, 0)',
              'Before you paste three more copies...',

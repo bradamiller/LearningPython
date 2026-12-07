@@ -37,7 +37,7 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-01-driving/lesson-10-python-loops" />
 
-## The Repeat block, in text
+## The Repeat block as a `for` loop
 
 Here's the square you drew in Lesson 1-2 as a Blockly Repeat — and the Python `for`
 loop that does the same thing:
@@ -64,7 +64,7 @@ Breaking down that first line:
 - `range(4)` — produces the numbers `0, 1, 2, 3` — four of them.
 - `:` — required. More on that in a moment.
 
-## The two syntax rules you were promised
+## Two more syntax rules: colons and indentation
 
 Remember Lesson 1-8 saying there were five syntax rules, and then only showing you
 three? Here are the other two. They were held back because they'd have been
@@ -144,7 +144,7 @@ it's not indented.
   explanation="Because it isn't indented, print is outside the loop body — it runs a single time once the loop is done."
 />
 
-## Use the counter
+## Using the loop counter
 
 The loop variable isn't just for counting — you can *use* it. Say you want the
 robot to report which side it's drawing as it goes. You already know `print()`,
@@ -210,7 +210,7 @@ in the value of `i + 1`.
   explanation={'There is no f before the quote, so it is ordinary text and the braces are just characters. Add the f, as in f"Side {i + 1}", and it shows Side 3.'}
 />
 
-### Why bother, if commas already work?
+### Why use an f-string instead of commas
 
 For a short message the two are interchangeable. F-strings win as the message
 grows, for three reasons.

@@ -1,7 +1,7 @@
 DECK = {
     'module': 6, 'lesson': 1,
     'doc': 'module-06-dijkstra/lesson-01-fewest-steps-isnt-fastest',
-    'title': 'When Fewest Steps Isn\'t Fastest',
+    'title': 'Segments That Cost More',
     'slides': [
         {'kind': 'title',
          'objectives': [
@@ -29,7 +29,7 @@ DECK = {
          'callout': 'Today: measure that, and turn it into a **number the planner can use**',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'The grid has a slow road',
+        {'kind': 'bullets', 'title': 'A slow segment on the grid',
          'bullets': [
              'One segment winds back and forth before it arrives',
              'Line following still works on it: the sensors don\'t care that the tape wiggles',
@@ -97,7 +97,7 @@ DECK = {
                         'blocks, not seconds, so the same number works whatever speed the robot '
                         'drives at.'},
 
-        {'kind': 'code', 'title': 'Cost on paper',
+        {'kind': 'code', 'title': 'Adding up a route\'s cost',
          'lead': 'From (0, 0) to (0, 3) on a 4×4 grid, slow segment between (0, 1) and (0, 2) at '
                  'weight 5. A route\'s **cost** is the sum of its edge weights.',
          'lead_h': 1.0,
@@ -124,7 +124,7 @@ DECK = {
                         'because cost is not something it computes. The robot pays the extra time '
                         'on the floor.'},
 
-        {'kind': 'bullets', 'title': 'Why three isn\'t enough',
+        {'kind': 'bullets', 'title': 'How slow the segment has to be',
          'bullets': [
              'Try the same comparison with the slow segment at weight **3**',
              'Route A costs 1 + 3 + 1 = 5. Route B still costs 5. **They tie.**',

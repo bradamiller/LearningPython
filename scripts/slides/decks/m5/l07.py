@@ -30,7 +30,7 @@ DECK = {
          'notes': 'add_blocked() is the same call the students\' tests made. The only new thing '
                   'today is detection.'},
 
-        {'kind': 'bullets', 'title': 'The robot gets eyes',
+        {'kind': 'bullets', 'title': 'The rangefinder',
          'bullets': [
              'Sends a **sound pulse**, too high for us to hear',
              'Times the **echo**',
@@ -150,7 +150,7 @@ DECK = {
                         'sensor sees now is at `next_pos`. The robot sits on a clear intersection; '
                         'the obstacle is the one it faces.'},
 
-        {'kind': 'code', 'title': 'The loop: Module 4\'s, plus one check',
+        {'kind': 'code', 'title': 'The driving loop with a look-ahead check',
          'code': 'def test_detect_once():\n'
                  '    # robot at (0, 0) facing North; destination (3, 3)\n'
                  '    # plan the path, print it, wait for the button\n'
@@ -228,7 +228,7 @@ DECK = {
                         'found on the third move is already nobody\'s neighbor when the robot '
                         'plans for the fourth.'},
 
-        {'kind': 'code', 'title': 'Print the plan before the button',
+        {'kind': 'code', 'title': 'Print the planned path before driving',
          'lead': 'A new habit: plan and **print** the path, then wait for the button before the '
                  'robot moves.',
          'lead_h': 0.95,

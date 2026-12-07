@@ -25,7 +25,7 @@ DECK = {
          'notes': ('A synthesis lesson. Ask students to say the pattern out loud for a square and a '
                   'triangle before showing the function: repeat 4, turn 90; repeat 3, turn 120.')},
 
-        {'kind': 'bullets', 'title': 'One function to draw them all',
+        {'kind': 'bullets', 'title': 'A function to draw any polygon',
          'bullets': [
              'So far each shape needed its own function',
              'Only two things change from shape to shape:',
@@ -104,7 +104,7 @@ DECK = {
          'explanation': 'Doubling side_length doubles each side, so the perimeter doubles. But the '
                         'angles, and therefore the shape, stay the same.'},
 
-        {'kind': 'steps', 'title': 'Activity · Explore',
+        {'kind': 'steps', 'title': 'Activity · More sides, then a star',
          'steps': [
              'Run the four test shapes and check each one roughly closes back to its start',
              'Notice what happens as sides go up (10, 12, 20): the shape gets closer and closer to '

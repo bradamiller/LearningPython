@@ -81,7 +81,7 @@ def test_reverse():
 The loop's body is the body of `test_follow()`. What's new is the `while` line and the
 drive after the loop.
 
-## One more test, moving this time
+## Testing `is_at_cross()` while driving
 
 Sliding the robot by hand showed that `is_at_cross()` reads the tape correctly. It
 didn't show whether a *driving* robot gets a clean reading at the moment both sensors
@@ -142,7 +142,7 @@ returns `True`, the loop ends, and the robot stops.
   explanation="The loop condition asks is_at_cross() every pass. The body never mentions the cross: it reads, computes, steers. Each part has one job, which is what makes each one testable."
 />
 
-## Arriving: the center on the cross
+## Moving the robot's turning center onto the cross
 
 When the loop ends, the sensors are on the cross. But they sit at the very front of
 the robot, and the robot turns about its **center of rotation**, the hole between the
@@ -196,7 +196,7 @@ little tuning handle it.
 
 </TeacherNote>
 
-## Activity · Drive on the toolkit
+## Activity · Test the new functions on the line
 
 The skeleton is pasted in at the end of the LINE TRACKING section; the run block still
 waits for the button before every test.

@@ -76,7 +76,7 @@ DECK = {
                         'well. What it can\'t do is go beyond the blocks provided, or reach the '
                         'huge collection of ready-made Python libraries.'},
 
-        {'kind': 'figure', 'title': 'The same program, two ways',
+        {'kind': 'figure', 'title': 'The same program in Blockly and Python',
          'figure': [{'name': 'straight_cm30', 'note': 'the block you know'}],
          'caption': 'Here\'s the **Straight** block you\'ve used all module. Next: the Python that '
                     'does the exact same thing.',
@@ -139,7 +139,7 @@ DECK = {
          'notes': 'You import each device as you need it, which is why the import lines at the top '
                   'of a program are a decent table of contents for what the program touches.'},
 
-        {'kind': 'steps', 'title': 'Three steps, and they never change',
+        {'kind': 'steps', 'title': 'Three steps to use any hardware',
          'tag': ' ',
          'lead': 'How you use **any** piece of hardware in XRPLib:',
          'steps': [
@@ -157,7 +157,7 @@ DECK = {
                   'meet each new device as a fresh mystery. That instance.method() shape is most '
                   'of the Python they\'ll write from here on.'},
 
-        {'kind': 'code', 'title': 'Steps 1 and 2 once. Step 3 all day.',
+        {'kind': 'code', 'title': 'Which steps run once and which repeat',
          'code': 'from XRPLib.differential_drive import DifferentialDrive    # 1 - once, at the top\n'
                  'from XRPLib.board import Board                             # 1 - once, at the top\n'
                  '\n'
@@ -374,7 +374,7 @@ DECK = {
          'explanation': 'A negative distance means backward, exactly like typing a negative cm '
                         'value into the block.'},
 
-        {'kind': 'code', 'title': 'Activity · Read it, then fix it',
+        {'kind': 'code', 'title': 'Activity · Find and fix the bugs',
          'lead': 'Spotting mistakes is half of programming. What\'s wrong here?',
          'code': 'drivetrain.straight(30)\n'
                  'Print("Backing up")\n'

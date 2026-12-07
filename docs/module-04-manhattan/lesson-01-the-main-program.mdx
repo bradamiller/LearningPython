@@ -139,7 +139,7 @@ hold the path's positions, here just one. Step 4 shows how to make a list like t
   explanation="x comes first: 3 across, then y: 1 up. Both numbers count from 0, so the corner itself is (0, 0)."
 />
 
-### Step 2 · Drive, and catch the pose
+### Step 2 · Drive and save the pose
 
 The driver stub ends with `return current_position, current_heading`. A comma between two
 values makes a tuple, so it hands back both at once: where the robot is and which way it
@@ -221,7 +221,7 @@ so the return value is the only way the new pose gets back to the main program.
   explanation="current_position inside drive_path() is the function's own variable. The main program only learns the new pose by assigning from the return: robot_position, robot_heading = drive_path(...)."
 />
 
-### Step 4 · Now five. Or fifty?
+### Step 4 · Many deliveries with a list
 
 The robot has three more stops: (3, 1), (2, 2), then home to (0, 0). Before you paste three
 more copies: how many lines would five deliveries take? Fifty? And from one copy to the

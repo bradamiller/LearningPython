@@ -1,12 +1,12 @@
 ---
-title: "Lesson 5-8 · Building Experience"
-sidebar_label: "5-8 · Building Experience"
+title: "Lesson 5-8 · Remembering Obstacles Between Runs"
+sidebar_label: "5-8 · Remembering Obstacles Between Runs"
 sidebar_position: 8
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-8 · Building Experience"
+  title="Lesson 5-8 · Remembering Obstacles Between Runs"
   meta={['50 min', 'Better data, same algorithm', 'The robot learns']}
 />
 
@@ -77,7 +77,7 @@ def navigate_with_detection(current_position, current_heading,
     pass
 ```
 
-## From `break` to "until you arrive"
+## Replanning until the robot arrives
 
 Lesson 5-7's loop broke out as soon as it re-planned. Now put that `for` loop inside a
 `while` that ends only when the `for` runs all the way through without a reroute:
@@ -134,7 +134,7 @@ out of the parameter list and the return, the driving calls go through
 calls are `planner.add_blocked()` and `planner.compute_path()`. It returns only the
 two counts; the caller reads `navigator.position` afterwards, as in Lesson 4-6.
 
-## Why memory matters
+## Why remembering obstacles helps Run 2
 
 Between runs, the planner and the driving functions stay the same. Only the **input**
 changes: the blocked list starts with more information.

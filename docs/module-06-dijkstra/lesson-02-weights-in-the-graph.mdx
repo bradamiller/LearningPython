@@ -75,7 +75,7 @@ def check_cost(test_name, start, destination, path, expected_cost):
     pass
 ```
 
-## A second list, next to `BLOCKED`
+## Storing slow segments in `SLOW_EDGES`
 
 Module 5 kept the things the planner needs to know about the grid in one list,
 `BLOCKED`, fed through `add_blocked()` and emptied by `clear_blocked()`. Slow segments
@@ -130,7 +130,7 @@ at 5, that's 1 + 5 + 1 = 7.
   explanation="Every planner in the course returns the intersections to drive TO. The segment from where the robot is to the first of those is part of the trip, and its weight counts."
 />
 
-## The sixth property
+## A sixth test: the cheapest cost
 
 The Module 5 harness checks five properties of a path. Add a sixth: the path's cost
 equals the cheapest possible. For now you work out the cheapest by hand — trace the

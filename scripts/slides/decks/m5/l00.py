@@ -1,7 +1,7 @@
 DECK = {
     'module': 5, 'lesson': 0,
     'doc': 'module-05-pathfinding/lesson-00-overview',
-    'title': 'When the Road Is Blocked',
+    'title': 'Planning Around Obstacles',
     'slides': [
         {'kind': 'title',
          'objectives': [
@@ -48,7 +48,7 @@ DECK = {
                   'spot. The second run does better because it remembers what the first run '
                   'found.'},
 
-        {'kind': 'cards', 'title': 'Three new pieces',
+        {'kind': 'cards', 'title': 'The map, the planner and the rangefinder',
          'height': 3.6,
          'cards': [
              ('Map', 'The grid as a graph',
@@ -64,7 +64,7 @@ DECK = {
                   'comes across untouched. Like Manhattan, the new planner is tested on screen '
                   'before it drives anything.'},
 
-        {'kind': 'bullets', 'title': 'The swap',
+        {'kind': 'bullets', 'title': 'Replacing the planner',
          'bullets': [
              'Both planners answer **the same request**',
              'Start and destination in; a list of intersections out',
@@ -94,7 +94,7 @@ DECK = {
                         'program, works with either planner. Only the name changes.'},
 
         {'kind': 'table',
-         'title': 'Your roadmap (1 of 2)',
+         'title': 'Lessons in this module (1 of 2)',
          'headers': ['Lesson', 'What happens'],
          'widths': [3.6, 7.8],
          'size': 20,
@@ -108,7 +108,7 @@ DECK = {
                   ['**5-5** compute_bfs_path()', 'The pencil method, line for line, in Python']]},
 
         {'kind': 'table',
-         'title': 'Your roadmap (2 of 2)',
+         'title': 'Lessons in this module (2 of 2)',
          'headers': ['Lesson', 'What happens'],
          'widths': [3.6, 7.8],
          'size': 20,
@@ -116,7 +116,7 @@ DECK = {
                    'Test any planner on screen; swap by changing one name'],
                   ['**5-7** Obstacle Detection',
                    'Look before each block, and plan again. OBSTACLES opens.'],
-                  ['**5-8** Building Experience',
+                  ['**5-8** Remembering Obstacles Between Runs',
                    'Re-plan until arrival; start Run 2 knowing what Run 1 found'],
                   ['**5-9** Capstone Project',
                    'Several destinations, obstacles avoided, a better second run']],

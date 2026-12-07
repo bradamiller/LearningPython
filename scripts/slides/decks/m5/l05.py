@@ -83,7 +83,7 @@ DECK = {
         check('Step 2 · Check your output', '(3, 3)\n[(2, 3), (3, 2)]',
               '`pop(0)` takes the item at index 0, the **front**, out and hands it back',
               size=24),
-        {'kind': 'code', 'title': 'Step 3 · And with no index?', 'tag': 'Activity',
+        {'kind': 'code', 'title': 'Step 3 · `pop()` with no index', 'tag': 'Activity',
          'lead': 'Add one more line:',
          'lead_h': 0.7,
          'code': '    print(to_visit.pop())',
@@ -164,7 +164,7 @@ DECK = {
                   'rows; five more lines after it print the dashed line and the x numbers along the '
                   'bottom. Students paste the whole function from the lesson page.'},
 
-        {'kind': 'bullets', 'title': 'Every line is a pencil step',
+        {'kind': 'bullets', 'title': 'Matching each line of code to a pencil step',
          'bullets': [
              'Under each numbered comment, write the Python for that step: usually one line',
              'Names you\'ve practiced: `distance` for the numbers, `to_visit` for the list',

@@ -79,13 +79,13 @@ One more change, in the LINE TRACKING settings: raise `BASE_EFFORT` to **0.4**. 
 steering is tuned the robot can go a little faster; if yours weaves at 0.4, drop it
 back.
 
-## Three functions, and what ends each one
+## Three driving functions and what stops each one
 
 The driving toolkit is three functions. You have one; you're going to write two
 more. For each, this page tells you what it does, what makes it *stop*, and the
 skeleton's outline says how — the design is the lesson; the typing is yours.
 
-### The one you have: following the line
+### Following the line: `track_to_intersection()`
 
 `track_to_intersection()` is the control loop with `is_at_cross()` as the exit
 condition — *until you're at a cross, steer toward the line; then stop.* All the sensor

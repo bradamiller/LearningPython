@@ -29,7 +29,7 @@ DECK = {
                   'lesson on the robot drives on this toolkit, so this is the lesson to be sure '
                   'of it.'},
 
-        {'kind': 'code', 'title': 'The goal: code that reads like English',
+        {'kind': 'code', 'title': 'Why sensor checks go in functions',
          'lead': 'Next lesson the robot follows the line **until it reaches a crossing line**. '
                  'With the sensor logic in functions, that loop reads as a sentence:',
          'lead_h': 1.2,
@@ -42,7 +42,7 @@ DECK = {
          'tone': 'teal',
          'notes': 'Every driving function in Lessons 2-8 and 2-9 is built on these five functions.'},
 
-        {'kind': 'bullets', 'title': 'Shared, not passed: global variables',
+        {'kind': 'bullets', 'title': 'Global variables',
          'bullets': [
              'The functions need the same two things: the reflectance sensor, and the threshold',
              'You could have passed both into every function as parameters',
@@ -267,7 +267,7 @@ DECK = {
          'notes': 'Do this one live if you can: the silent no-op is more convincing than any '
                   'rule.'},
 
-        {'kind': 'steps', 'title': 'Step 4 · Nothing broke',
+        {'kind': 'steps', 'title': 'Step 4 · Retest the line follower',
          'steps': [
              'Set the run line to `test_follow()` and run it once',
              'The toolkit changed under it this lesson, and the follower should not care',

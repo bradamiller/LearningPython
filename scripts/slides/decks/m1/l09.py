@@ -32,7 +32,7 @@ DECK = {
                   'a lot of Python stops being mysterious. The robot stays on the desk today: it runs '
                   'the code, and everything is checked with print() in the shell.'},
 
-        {'kind': 'bullets', 'title': 'A named place in the robot\'s memory',
+        {'kind': 'bullets', 'title': 'What actually is a variable',
          'bullets': [
              'The controller has **memory**: physical storage on the board',
              'Memory is a long bank of **locations**; each holds one value',

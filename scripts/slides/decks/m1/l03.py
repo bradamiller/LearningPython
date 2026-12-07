@@ -15,7 +15,7 @@ DECK = {
                   'code once, give it a name, use it as many times as you like. The whole lesson '
                   'hangs on keeping define and call apart.'},
 
-        {'kind': 'bullets', 'title': 'The copy-paste problem',
+        {'kind': 'bullets', 'title': 'Why copying code is a problem',
          'bullets': [
              'Your square program works. But what if you want **three** squares?',
              'Copying the whole loop again and again gets long and messy fast',
@@ -50,7 +50,7 @@ DECK = {
                   'is changed once, in the definition, and all three calls pick it up. The slide '
                   'shows the end. Ask what each robot draws now before pointing at the bottom row.'},
 
-        {'kind': 'bullets', 'title': 'Define once, call many times',
+        {'kind': 'bullets', 'title': 'Defining and calling a function',
          'lead': 'A function has two parts. Keeping them straight is the whole lesson.',
          'bullets': [
              '**Define**: where you **write** what the function does',

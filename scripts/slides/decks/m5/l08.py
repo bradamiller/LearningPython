@@ -1,7 +1,7 @@
 DECK = {
     'module': 5, 'lesson': 8,
     'doc': 'module-05-pathfinding/lesson-08-building-experience',
-    'title': 'Building Experience',
+    'title': 'Remembering Obstacles Between Runs',
     'slides': [
         {'kind': 'title',
          'objectives': [
@@ -70,7 +70,7 @@ DECK = {
                   'that hits one wall, so students see the for break, rerouted go True, and the '
                   'while plan again from the new position.'},
 
-        {'kind': 'bullets', 'title': 'From break to "until you arrive"',
+        {'kind': 'bullets', 'title': 'Replanning until the robot arrives',
          'bullets': [
              'Wrap Lesson 5-7\'s `for` in a `while`',
              'It ends when the `for` runs **all the way** with no reroute',
@@ -148,7 +148,7 @@ DECK = {
                         'learns the new pose only if the function hands it back, and Lesson 5-9 '
                         'needs it to chain destinations.'},
 
-        {'kind': 'table', 'title': 'Why memory matters',
+        {'kind': 'table', 'title': 'Why remembering obstacles helps Run 2',
          'lead': 'Between runs, only the **input** changes:',
          'headers': ['Run', 'Blocked list at the start', 'What happens', 'Result'],
          'widths': [1.3, 3.2, 3.8, 2.4],

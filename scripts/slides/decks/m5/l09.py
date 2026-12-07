@@ -26,7 +26,7 @@ DECK = {
          'notes': 'That is exactly what real software engineers do. Students underestimate how hard '
                   'connecting working parts is. Say so up front.'},
 
-        {'kind': 'bullets', 'title': 'The mission',
+        {'kind': 'bullets', 'title': 'The project',
          'lead': 'Your robot is an **autonomous delivery vehicle**. It visits four or more '
                  'destinations in order. For each leg:',
          'lead_h': 1.05,

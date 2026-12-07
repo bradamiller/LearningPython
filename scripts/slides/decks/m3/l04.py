@@ -23,7 +23,7 @@ DECK = {
          'callout': 'Everything you need is already in the file',
          'tone': 'teal'},
 
-        {'kind': 'frames', 'title': 'The mission',
+        {'kind': 'frames', 'title': 'The project',
          'figure': '/img/lesson-m3-04/square-run.svg',
          'crop': (0.02, 0.07, 0.585, 0.875),
          'frames': [(0.2, '**Side 1 done:** turning right at the corner'),
@@ -71,7 +71,7 @@ DECK = {
          'notes': '`SIDE` is a setting, in capitals like the others, so the size of the square is '
                   'one number at the top of the sub-section and not a literal buried in a loop.'},
 
-        {'kind': 'bullets', 'title': 'One loop, four sides',
+        {'kind': 'bullets', 'title': 'Driving the square with a loop',
          'bullets': [
              'The whole square is a **four-iteration loop**: each pass drives one side, then turns '
              'the corner',
@@ -181,7 +181,7 @@ DECK = {
          'notes': 'Demo the square, then reflect. On the polygon question: there you set distances '
                   'and angles; here you count intersections and follow real lines.'},
 
-        {'kind': 'bullets', 'title': 'Nice work: Module 3 done',
+        {'kind': 'bullets', 'title': 'Wrap-up',
          'bullets': [
              'You reused functions you wrote weeks ago on a brand-new surface',
              'You learned to count intersections, and sequenced drives and turns into real paths',

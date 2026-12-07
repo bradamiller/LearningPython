@@ -1,7 +1,7 @@
 DECK = {
     'module': 6, 'lesson': 4,
     'doc': 'module-06-dijkstra/lesson-04-drive-it',
-    'title': 'Drive It',
+    'title': 'Driving the Dijkstra Path',
     'slides': [
         {'kind': 'title',
          'objectives': [
@@ -47,7 +47,7 @@ DECK = {
                  '    pass',
          'code_size': 20},
 
-        {'kind': 'code', 'title': 'One name changes',
+        {'kind': 'code', 'title': 'Choosing the planner by name',
          'lead': '`SLOW_SEGMENT` is one tuple: the two ends and the weight. Type it once, hand it to '
                  '`add_slow_edge()` as `SLOW_SEGMENT[0]`, `SLOW_SEGMENT[1]`, `SLOW_SEGMENT[2]` (Lesson '
                  '4-4\'s indexing). Then the test chooses its planner by name:',
@@ -103,7 +103,7 @@ DECK = {
                         'functions never knew what a path meant, so a path chosen for cost instead of '
                         'steps is just another list.'},
 
-        {'kind': 'steps', 'title': 'Activity · Two runs, one stopwatch',
+        {'kind': 'steps', 'title': 'Activity · Time BFS and Dijkstra on the slow grid',
          'steps': [
              'Write `test_drive_slow_grid()` from the outline, type your segment into `SLOW_SEGMENT`, '
              'and run it on the desk. Check the printed costs match your paper from 6-1. **Don\'t press '

@@ -1,12 +1,12 @@
 ---
-title: "Lesson 6-1 · When Fewest Steps Isn't Fastest"
-sidebar_label: "6-1 · Fewest Steps Isn't Fastest"
+title: "Lesson 6-1 · Segments That Cost More"
+sidebar_label: "6-1 · Segments That Cost More"
 sidebar_position: 1
 ---
 
 <LessonHeader
   eyebrow="Module 6 · Dijkstra's Algorithm (Optional)"
-  title="Lesson 6-1 · When Fewest Steps Isn't Fastest"
+  title="Lesson 6-1 · Segments That Cost More"
   meta={['45 min', 'Stopwatch and paper', 'What a weight means']}
 />
 
@@ -35,7 +35,7 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-06-dijkstra/lesson-01-fewest-steps-isnt-fastest" />
 
-## The grid has a slow road
+## A slow segment on the grid
 
 Look at the grid. One segment between two adjacent intersections is no longer a
 straight piece of tape — it winds back and forth before it arrives. Line following
@@ -94,7 +94,7 @@ Lesson 6-2 types it into the program.
   explanation="weight = slow time / normal time = 16 / 4 = 4. A weight is measured in blocks, not seconds, so the same number works whatever speed the robot drives at."
 />
 
-## Cost on paper
+## Adding up a route's cost
 
 Now compare two routes from (0, 0) to (0, 3) on a 4×4 grid, with the slow segment
 between (0, 1) and (0, 2) at weight 5. A route's **cost** is the sum of its edge
@@ -123,7 +123,7 @@ Route A has fewer steps. Route B is faster. BFS picks A.
   explanation="BFS compares 3 steps against 5 steps and takes 3. It never sees the 7, because cost is not something it computes. The robot pays the extra time on the floor."
 />
 
-## Why three isn't enough
+## How slow the segment has to be
 
 Try the same comparison with the slow segment at weight **3**. Route A costs
 1 + 3 + 1 = 5. Route B still costs 5. They tie — and going round one segment on an

@@ -35,7 +35,7 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-05-pathfinding/lesson-07-obstacle-detection" />
 
-## The robot gets eyes
+## The rangefinder
 
 The rangefinder sends out a sound pulse, too high for us to hear, and times the echo.
 The round-trip time gives the distance to an object, in centimeters. Reading it takes
@@ -149,7 +149,7 @@ After `turn_to()`, the robot is facing `next_pos`. So a short reading right then
   explanation="turn_to(current_heading, desired_heading) pointed the robot at next_pos. Whatever the sensor sees now is at next_pos. The robot sits on a clear intersection; the obstacle is the one it faces."
 />
 
-## The loop: Module 4's, plus one check
+## The driving loop with a look-ahead check
 
 Today's driving test is `drive_path()`'s loop with one step added between turning and
 driving: look ahead. Write it as `test_detect_once()` under the skeleton:
@@ -225,7 +225,7 @@ calls are `planner.add_blocked()` and `planner.compute_path()`.
   explanation="Lesson 5-4 had get_neighbors() read BLOCKED on every call, so a wall found on the third move is already nobody's neighbor when the robot plans for the fourth."
 />
 
-## Print the plan before the button
+## Print the planned path before driving
 
 The outline starts with a new habit: plan and *print* the path, then wait for the button
 before the robot moves.

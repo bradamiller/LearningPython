@@ -23,7 +23,7 @@ DECK = {
                   'changed. This lesson also delivers the two syntax rules Lesson 1-8 promised, '
                   'because a loop is the first thing students have written that has an inside.'},
 
-        {'kind': 'bullets', 'title': 'The Repeat block, in text',
+        {'kind': 'bullets', 'title': 'The Repeat block as a `for` loop',
          'lead': 'Here\'s the square you drew in Lesson 1-2 as a Blockly Repeat.',
          'bullets': [
              'Remember how much shorter the Repeat block made shapes?',
@@ -53,7 +53,7 @@ DECK = {
          'notes': 'The same square as the Lesson 1-2 Repeat block: Repeat N times becomes '
                   'for i in range(N):, and the blocks inside become the indented lines.'},
 
-        {'kind': 'bullets', 'title': 'The two syntax rules you were promised',
+        {'kind': 'bullets', 'title': 'Two more syntax rules: colons and indentation',
          'bullets': [
              'Lesson 1-8 said there were **five** syntax rules, then showed three',
              'The other two answer a question a flat list of one-line instructions never raised: '
@@ -121,7 +121,7 @@ DECK = {
          'explanation': 'Because it isn\'t indented, print is outside the loop body: it runs a '
                         'single time once the loop is done.'},
 
-        {'kind': 'code', 'title': 'Use the counter',
+        {'kind': 'code', 'title': 'Using the loop counter',
          'lead': 'The loop variable isn\'t just for counting: you can **use** it. `print()` takes '
                  'several things at once, separated by commas:',
          'lead_h': 1.2,
@@ -165,7 +165,7 @@ DECK = {
          'explanation': 'There is no f before the quote, so it is ordinary text and the braces are '
                         'just characters. Add the f, as in f"Side {i + 1}", and it shows Side 3.'},
 
-        {'kind': 'code', 'title': 'Why bother? 1 · You can read it',
+        {'kind': 'code', 'title': 'Why f-strings? 1 · You can read it',
          'lead': 'For a short message the two are interchangeable. As the message grows, an '
                  'f-string looks like the line it will print; the comma version is chopped into '
                  'pieces.',
@@ -176,7 +176,7 @@ DECK = {
          'callout': 'With commas, you have to assemble the message in your head',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Why bother? 2 · You control the spacing',
+        {'kind': 'code', 'title': 'Why f-strings? 2 · You control the spacing',
          'lead': 'Commas **always** put a space between items, whether you want one or not. Try '
                  'printing a fraction like `1/5`:',
          'lead_h': 1.2,
@@ -187,7 +187,7 @@ DECK = {
                     'are the ones you typed.',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Why bother? 3 · It\'s a value, not just a printout',
+        {'kind': 'code', 'title': 'Why f-strings? 3 · It\'s a value, not just a printout',
          'lead': 'Commas only mean "several things" inside `print()`. An f-string is a complete '
                  'piece of text you can store in a variable and use later:',
          'lead_h': 1.2,

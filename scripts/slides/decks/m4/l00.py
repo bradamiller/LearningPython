@@ -1,4 +1,4 @@
-"""Module 4, Lesson 4-0 · The Big Picture.
+"""Module 4, Lesson 4-0 · Planning and Driving a Route.
 
 The tree slides are topdown-decomp-N.svg from scripts/figures/fdecomp_topdown.py.
 """
@@ -6,7 +6,7 @@ The tree slides are topdown-decomp-N.svg from scripts/figures/fdecomp_topdown.py
 DECK = {'module': 4,
  'lesson': 0,
  'doc': 'module-04-manhattan/lesson-00-overview',
- 'title': 'The Big Picture',
+ 'title': 'Planning and Driving a Route',
  'slides': [{'kind': 'title',
              'objectives': ['Describe the problem Module 4 solves: drive to a destination on its '
                             'own, then to several in a row',
@@ -207,7 +207,7 @@ DECK = {'module': 4,
                       'indexing and range(len(...)) in 4-4; % to wrap a heading in 4-5. If a student '
                       'asks for more than a lesson gives, answer it and move on.'},
             {'kind': 'bullets',
-             'title': 'The module at a glance',
+             'title': 'Lessons in this module',
              'bullets': ['**4-1:** the main program, with stubs',
                          '**4-2:** the planner, part 1: a path that grows',
                          '**4-3:** the planner, part 2: every direction, and tests',

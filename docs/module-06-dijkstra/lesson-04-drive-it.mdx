@@ -1,12 +1,12 @@
 ---
-title: "Lesson 6-4 · Drive It"
-sidebar_label: "6-4 · Drive It"
+title: "Lesson 6-4 · Driving the Dijkstra Path"
+sidebar_label: "6-4 · Driving the Dijkstra Path"
 sidebar_position: 4
 ---
 
 <LessonHeader
   eyebrow="Module 6 · Dijkstra's Algorithm (Optional)"
-  title="Lesson 6-4 · Drive It"
+  title="Lesson 6-4 · Driving the Dijkstra Path"
   meta={['50 min', 'Robot required', 'Steps versus seconds']}
 />
 
@@ -58,7 +58,7 @@ def test_drive_slow_grid():
     pass
 ```
 
-## One name changes
+## Choosing the planner by name
 
 `SLOW_SEGMENT` is one tuple holding the two ends and the weight, so it can be typed in
 once and handed to `add_slow_edge()` as `SLOW_SEGMENT[0]`, `SLOW_SEGMENT[1]`,
@@ -109,7 +109,7 @@ no pose to assign back, and the plans are made from
 `navigator.position`. If you built the planner classes and have done Lesson 6-5,
 `PLANNER_NAME` chooses between `BFS()` and `Dijkstra()` — see that lesson.
 
-## Activity · Two runs, one stopwatch
+## Activity · Time BFS and Dijkstra on the slow grid
 
 1. Write `test_drive_slow_grid()` from the outline. Type your measured slow segment
    into `SLOW_SEGMENT`, set the run line to the test, and run it with the robot on the

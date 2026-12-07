@@ -125,7 +125,7 @@ DECK = {
          'callout': '`and` needs both. `or` needs only one.',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'The function that asks',
+        {'kind': 'bullets', 'title': '`is_either_on_line()`',
          'lead': 'Its name: `is_either_on_line()`',
          'lead_h': 0.75,
          'bullets': [

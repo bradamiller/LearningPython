@@ -74,7 +74,7 @@ where the robot should be.
   explanation="error = 0.8 − 0.2 = +0.6. The high reading is on the LEFT, so the line is off to the robot's left — meaning the robot itself has drifted right of the line. It needs to steer left to get back."
 />
 
-## The control loop (and the missing minus sign)
+## Updating the control loop for two sensors
 
 Here is the payoff for putting the error behind a function last lesson. The follower
 in `test_follow()` reads `get_error()`, scales it, steers. Switching to two sensors
@@ -122,7 +122,7 @@ positive error changed) — it's the subtle point of the lesson. Expect to re-tu
 
 </TeacherNote>
 
-## Activity · Feel the sign, then follow the circle
+## Activity · Check the error's sign, then follow the circle
 
 ### Step 1 · Explore the error by hand
 

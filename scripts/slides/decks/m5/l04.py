@@ -58,7 +58,7 @@ DECK = {
                   'and the student typing in a list in Lesson 5-8. All three call add_blocked(), and '
                   'get_neighbors() reads BLOCKED on every call.'},
 
-        {'kind': 'bullets', 'title': 'Two rules we will never break',
+        {'kind': 'bullets', 'title': 'Two rules every planner follows',
          'bullets': [
              '**Rule 1: the planner is told where the robot is**',
              ['It never remembers the position: the driving code owns it'],
@@ -244,7 +244,7 @@ DECK = {
                         '(1, 1): on the grid, but in BLOCKED, so its if fails and it is never '
                         'appended.'},
 
-        # --- Step 3 · The placeholder, and a test with a wall in it ---
+        # --- Step 3 · Test with a blocked intersection ---
         {'kind': 'bullets', 'title': 'Step 3 · Why read BLOCKED every call?', 'tag': 'Activity',
          'notes': 'This is the fourth wrap-up question. Point back at the blocked-list figure: one '
                   'way in, and every plan reads the list fresh. On a 4×4 grid, working out four '

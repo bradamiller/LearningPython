@@ -1,7 +1,7 @@
 DECK = {
     'module': 2, 'lesson': 0,
     'doc': 'module-02-line-tracking/lesson-00-overview',
-    'title': 'The Robot Starts to Sense',
+    'title': 'Line Tracking',
     'slides': [
         {'kind': 'title',
          'objectives': [
@@ -74,7 +74,7 @@ DECK = {
          'explanation': 'A move measured in centimeters ends where the numbers say. A move that '
                         'ends on a sensor reading ends where the tape actually is.'},
 
-        {'kind': 'cards', 'title': 'One file, all year: robot.py',
+        {'kind': 'cards', 'title': 'One file for the whole course: robot.py',
          'height': 3.4,
          'cards': [
              ('Section 1', 'LINE SENSOR',
@@ -89,7 +89,7 @@ DECK = {
                   'the grid in Module 3, and along the routes it plans itself in Modules 4 and 5.'},
 
         {'kind': 'table',
-         'title': 'Your roadmap (1 of 2)',
+         'title': 'Lessons in this module (1 of 2)',
          'headers': ['Lesson', 'What the robot learns to do'],
          'widths': [3.6, 7.8],
          'size': 20,
@@ -103,7 +103,7 @@ DECK = {
                    'Actually follow the line, steering a little all the time']]},
 
         {'kind': 'table',
-         'title': 'Your roadmap (2 of 2)',
+         'title': 'Lessons in this module (2 of 2)',
          'headers': ['Lesson', 'What the robot learns to do'],
          'widths': [3.6, 7.8],
          'size': 20,

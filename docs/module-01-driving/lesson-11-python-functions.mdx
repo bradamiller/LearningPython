@@ -34,7 +34,7 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-01-driving/lesson-11-python-functions" />
 
-## From "to do something" to `def`
+## Writing a function with `def`
 
 Here's the reusable square you built in Lesson 1-3, Blockly first and Python below.
 In Blockly it's two separate things in the workspace — the definition off to one
@@ -163,7 +163,7 @@ polygon(3, 25)   # triangle
 polygon(8, 15)   # octagon
 ```
 
-## Where a variable lives
+## Local variables
 
 Look at `angle` in that last program. It's created inside `polygon`, and it's
 **local** to it: it comes into existence when `polygon` starts running, and it's
@@ -188,7 +188,7 @@ This is a feature, not a restriction. Because a function's working names are
 sealed inside it, you can write one without checking what every other function in
 your program happens to have called things.
 
-### So why does `drivetrain` work?
+### Why a function can use `drivetrain`
 
 Fair question, because it breaks the pattern. Look again:
 

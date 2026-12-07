@@ -49,7 +49,7 @@ DECK = {
                   'first real driving function, placed next to the test that has been doing the job '
                   'so far.'},
 
-        {'kind': 'code', 'title': 'One more test, moving this time',
+        {'kind': 'code', 'title': 'Testing `is_at_cross()` while driving',
          'lead': 'Sliding by hand showed `is_at_cross()` reads the tape. Does a **driving** robot get '
                  'a clean reading when both sensors arrive on the strip?',
          'lead_h': 1.2,
@@ -144,7 +144,7 @@ DECK = {
          'explanation': 'The loop condition asks `is_at_cross()` every pass. The body reads, computes, '
                         'steers. Each part has one job, which makes each one testable.'},
 
-        {'kind': 'bullets', 'title': 'Arriving: the center on the cross',
+        {'kind': 'bullets', 'title': 'Moving the robot\'s turning center onto the cross',
          'bullets': [
              'When the loop ends, the **sensors** are on the cross',
              'They sit at the very **front** of the robot',

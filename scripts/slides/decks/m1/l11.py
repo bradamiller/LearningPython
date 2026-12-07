@@ -29,8 +29,8 @@ DECK = {
                   'something" block in Lessons 1-3 to 1-5. Today is the same idea in Python, plus '
                   'parameters and return values.'},
 
-        # ---- From "to do something" to def
-        {'kind': 'bullets', 'title': 'From "to do something" to `def`',
+        # ---- Writing a function with def
+        {'kind': 'bullets', 'title': 'Writing a function with `def`',
          'bullets': [
              'Lessons 1-3 to 1-5: reusable functions with the **"to do something"** block',
              'Now the same idea in Python, with the `def` keyword: **define once, call many times**',
@@ -157,8 +157,8 @@ DECK = {
          'notes': 'Same polygon idea students built in Blockly in Lesson 1-5. Point out that the '
                   'return value of one function becomes a variable inside another.'},
 
-        # ---- Where a variable lives
-        {'kind': 'code', 'title': 'Where a variable lives',
+        # ---- Local variables
+        {'kind': 'code', 'title': 'Local variables',
          'lead': '`angle` is created inside `polygon`, so it is **local** to it: it comes into '
                  'existence when `polygon` starts, and is gone when it finishes.',
          'lead_h': 1.2,
@@ -182,7 +182,7 @@ DECK = {
              'So you can write one without checking what every other function happens to call things',
          ]},
 
-        {'kind': 'code', 'title': 'So why does `drivetrain` work?',
+        {'kind': 'code', 'title': 'Why a function can use `drivetrain`',
          'lead': 'It breaks the pattern. `drivetrain` isn\'t a parameter, and it isn\'t created '
                  'inside `square`. It\'s defined out in the main program.',
          'lead_h': 1.2,

@@ -373,7 +373,7 @@ DECK = {
                         'robot drives, so a list. That is exactly what Module 5 does.'},
 
         # --- Step 6 ---
-        {'kind': 'code', 'title': 'Step 6 · Two names, one list',
+        {'kind': 'code', 'title': 'Step 6 · Two variables, one list',
          'tag': 'Activity',
          'lead': 'A list can grow, so it lives elsewhere. The variable holds its **address**: a '
                  '**reference**.',

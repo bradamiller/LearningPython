@@ -42,7 +42,7 @@ DECK = {
                  '    pass',
          'code_size': 18},
 
-        {'kind': 'bullets', 'title': 'Drive, turn, drive',
+        {'kind': 'bullets', 'title': 'Turning a corner on the grid',
          'bullets': [
              'Turning a corner on the grid is just like walking city streets',
              'Go to the intersection, then turn',
@@ -105,7 +105,7 @@ DECK = {
                   'intersection to turn. You cannot turn mid-segment, and drive_intersections() '
                   'always leaves it parked.'},
 
-        {'kind': 'frames', 'title': 'Activity · The L, then a path of your own',
+        {'kind': 'frames', 'title': 'Activity · Drive an L, then your own path',
          'tag': 'Activity',
          'figure': '/img/lesson-m3-03/l-and-plan.svg',
          'crop': (0.02, 0.09, 0.57, 1.0),

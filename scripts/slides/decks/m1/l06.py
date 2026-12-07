@@ -18,7 +18,7 @@ DECK = {
                   'Have dry-erase markers, whiteboard panels and the printable Earth and Moon '
                   'ready.'},
 
-        {'kind': 'bullets', 'title': 'How the robot really steers',
+        {'kind': 'bullets', 'title': 'How differential drive steers',
          'bullets': [
              'Every `Straight` and `Turn` you\'ve used is really controlling **two motors**',
              'The XRP is a **differential drive** robot: it has no steering wheel',
@@ -310,7 +310,7 @@ DECK = {
          'explanation': 'Arcade is easiest for smooth curves and navigation; Set effort gives '
                         'finer, per-wheel control when you need it.'},
 
-        {'kind': 'table', 'title': 'Activity · Get a feel for circles',
+        {'kind': 'table', 'title': 'Activity · Drive in circles with Arcade',
          'tag': 'Step 1',
          'lead': 'Marker in the holder, on a whiteboard panel. Wait for button, Arcade, Sleep: '
                  'Straight `0.5`, a Sleep long enough to come round once. Change **only Turn**.',

@@ -91,7 +91,7 @@ it. The `"{:<9}".format(name)` is
 "this name, left-aligned in nine spaces," the same trick as `print_grid()`'s
 `"{:>3}"`.
 
-## First, the harness learns to count cost
+## Adding a cost test to the harness
 
 Before you copy anything, give the Lesson 5-6 harness its seventh case, so that it can
 tell the three planners apart. Three edits to `run_all_tests()` in the BFS PLANNER
@@ -116,7 +116,7 @@ Set the run line to Module 5's `test_harness()` and run it. Manhattan drops to 4
 and BFS to 6 of 7, each failing the new case with the same FAIL line you saw in Lesson
 6-2.
 
-## Start by copying
+## Copying the BFS planner
 
 Copy the body of your `bfs_distances()` into `dijkstra_distances()` and the body of your
 `compute_bfs_path()` into `compute_dijkstra_path()`, in place of `pass` and under the

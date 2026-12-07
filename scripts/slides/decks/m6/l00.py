@@ -40,7 +40,7 @@ DECK = {
                   '(0, 1) and (0, 2): 3 steps, cost 7. Dijkstra goes right, up through x = 1 and '
                   'back left: 5 steps, cost 5. Cost here means blocks\' worth of time.'},
 
-        {'kind': 'bullets', 'title': 'What this module is not',
+        {'kind': 'bullets', 'title': 'What stays the same from Module 5',
          'bullets': [
              'It is not a new kind of programming: there is **no new Python syntax** in it',
              '`get_neighbors()`, `add_blocked()`, the wave from the destination, the walk downhill '
@@ -67,7 +67,7 @@ DECK = {
          'widths': [3.4, 8],
          'size': 17,
          'rows': [
-             ['**6-1 · When Fewest Steps Isn\'t Fastest**',
+             ['**6-1 · Segments That Cost More**',
               'Time a normal block and the slow segment with a stopwatch. Work out, on paper, which '
               'of two routes is really faster.'],
              ['**6-2 · Weights in the Graph**',
@@ -76,7 +76,7 @@ DECK = {
              ['**6-3 · From BFS to Dijkstra**',
               'Start the DIJKSTRA PLANNER section: copy your BFS, rename it, make the two changes. Print the cost '
               'grid. Run Manhattan, BFS and Dijkstra through the same harness.'],
-             ['**6-4 · Drive It**',
+             ['**6-4 · Driving the Dijkstra Path**',
               'The robot on the slow-segment grid: a BFS run, then a Dijkstra run, one test and one '
               'changed name.'],
              ['**6-5 · Three Planners, One Harness** (optional extension)',

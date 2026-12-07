@@ -56,7 +56,7 @@ DECK = {
          'notes': 'BASE_EFFORT goes up because the steering is now tuned and the robot can go a little '
                   'faster. If a robot weaves at 0.4, drop it back (Step 1 checks this).'},
 
-        {'kind': 'table', 'title': 'Three functions, and what ends each one',
+        {'kind': 'table', 'title': 'Three driving functions and what stops each one',
          'lead': 'For each: what it does, and what makes it **stop**. The design is the lesson; the typing is yours.',
          'headers': ['Function', 'What it does', 'What ends it'],
          'widths': [3.6, 4.2, 2.2],
@@ -69,7 +69,7 @@ DECK = {
          'callout': 'Each one ends on something the robot can **sense** or measure. None is a timer.',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'The one you have: following the line',
+        {'kind': 'bullets', 'title': 'Following the line: `track_to_intersection()`',
          'bullets': [
              '`track_to_intersection()` is the control loop with `is_at_cross()` as the **exit condition**',
              'Until you\'re at a cross, steer toward the line; then stop',

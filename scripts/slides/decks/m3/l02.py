@@ -96,7 +96,7 @@ DECK = {
                   'is nothing to skip. Walk the loop with i = 0, 1, 2 on the board and have students '
                   'say where the robot is after each pass.'},
 
-        {'kind': 'frames', 'title': 'Activity · Two by hand, then the helper',
+        {'kind': 'frames', 'title': 'Two by hand, then `drive_intersections()`',
          'tag': 'Activity',
          'figure': '/img/lesson-m3-02/drive-run.svg',
          'crop': (0.02, 0.09, 0.57, 1.0),

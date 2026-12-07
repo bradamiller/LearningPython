@@ -36,7 +36,7 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-02-line-tracking/lesson-07-sensor-functions" />
 
-## The goal: code that reads like English
+## Why sensor checks go in functions
 
 Here is where this is going. Next lesson the robot follows the line *until it reaches a
 crossing line*, and with the sensor logic in functions, that loop reads as a sentence:
@@ -52,7 +52,7 @@ middle of a loop, and `get_error()` says what the subtraction *means*. Every dri
 function in Lessons 2-8 and 2-9 is built on these five — so this is the lesson to be
 sure of them.
 
-## Shared, not passed: global variables
+## Global variables
 
 The functions need the same two things: the reflectance sensor, and the threshold.
 You could have passed both into every function as parameters. Instead they were
@@ -219,7 +219,7 @@ fires, because the real `THRESHOLD` never changed. Add the `global` line and run
 — now nothing reads as tape. Take the call out again when you're done; the function
 can stay.
 
-### Step 4 · Nothing broke
+### Step 4 · Retest the line follower
 
 Set the run line to `test_follow()` and run it once. The toolkit changed under it
 this lesson, and the follower should not care. From here on this section is finished:
