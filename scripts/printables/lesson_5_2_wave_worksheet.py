@@ -131,7 +131,7 @@ class Sheet:
 
     def steps_panel(self, x, y, w):
         c = self.c
-        h = 300
+        h = 290
         c.setFillColor(PANEL); c.setStrokeColor(PANEL)
         c.roundRect(x, y - h, w, h, 8, stroke=0, fill=1)
         tx = x + 12
@@ -152,12 +152,11 @@ class Sheet:
         self.text(tx + 15, yy, 'crossed out. Visit that intersection.', size=10); yy -= lh + 5
         # 2: the loop over neighbors, with its body nested under it
         self.text(tx, yy, '2.', 'Helvetica-Bold', 10)
-        self.text(tx + 15, yy, 'For each neighbor, skipping blocked', size=10); yy -= lh
-        self.text(tx + 15, yy, 'ones, do the following:', size=10); yy -= lh + 4
+        self.text(tx + 15, yy, 'For each neighbor, skipping blocked or', size=10); yy -= lh
+        self.text(tx + 15, yy, 'labeled ones, do the following:', size=10); yy -= lh + 4
         top = yy + 10
-        sub = [('a.', ['If it already has a number, go on', 'to the next neighbor.']),
-               ('b.', ['Write a number on it: one more', 'than the one you\'re visiting.']),
-               ('c.', ['Write it in the next empty box.'])]
+        sub = [('a.', ['Write a number on it: one more', 'than the one you\'re visiting.']),
+               ('b.', ['Write it to the next empty', 'to-visit list box.'])]
         nx = tx + 26
         for tag, lines in sub:
             self.text(nx, yy, tag, 'Helvetica-Bold', 10)
