@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 304" width="680" height="304" role="img" aria-labelledby="fT fD">
   <title id="fT">The planner and the driver, and the planners that can fill the planner slot</title>
-  <desc id="fD">Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled list of adjacent intersections. Under the Planner, labeled swap in any one, lines lead down to three planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; and Dijkstra, Module 6, optional, drawn in grey with a dashed outline. Under them: interchangeable planners, all with the same inputs and outputs, so you can choose which one to use.</desc>
+  <desc id="fD">Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled list of adjacent intersections. Under the Planner, lines lead down to three planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; and Dijkstra, Module 6, optional, drawn in grey with a dashed outline. Under them: interchangeable planners, all with the same inputs and outputs, so you can choose which one to use.</desc>
   <style>
     .h   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #22527B; }
     .n   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #343A40; }
@@ -94,7 +94,6 @@
   <line x1="255.0" y1="104" x2="255.0" y2="132" stroke="#6C757D" stroke-width="2.2"/>
   <line x1="90.0" y1="132" x2="255.0" y2="132" stroke="#6C757D" stroke-width="2.2"/>
   <line x1="255.0" y1="132" x2="420.0" y2="132" stroke="#ADB5BD" stroke-width="2.2" stroke-dasharray="6 4"/>
-  <text class="sm" x="265.0" y="122">swap in any one</text>
   <line x1="90.0" y1="132" x2="90.0" y2="155" stroke="#6C757D" stroke-width="2.2"/>
   <polygon points="85.0,155 95.0,155 90.0,164" fill="#6C757D"/>
   <rect x="15" y="164" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#22527B" stroke-width="2"/>

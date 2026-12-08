@@ -82,7 +82,7 @@ DECK = {
                   'drives it.'},
 
         {'kind': 'figure', 'title': 'One driver, any planner',
-         'figure': '/img/lesson-m5-00/planner-and-driver.svg',
+         'figure': '/img/lesson-m5-00/planner-and-driver-v2.svg',
          'caption': 'Any planner that hands the driver a list of intersections fits the Planner '
                     'slot. The driver never changes.',
          'notes': 'Point to the arrow: the list of intersections is the only thing the driver '

@@ -8,7 +8,7 @@ optional, in grey). Brad's sketch, 2026-12-08.
 Arrowheads are drawn as polygons, not markers, so the figure renders the
 same everywhere.
 
-Output: out/planner-and-driver.svg -> static/img/lesson-m5-00/planner-and-driver.svg
+Output: out/planner-and-driver-v2.svg -> static/img/lesson-m5-00/planner-and-driver-v2.svg
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -85,7 +85,6 @@ centers = [x + CW / 2 for x, *_ in kids]
 b.append(f'<line x1="{centers[0]}" y1="{BAR}" x2="{centers[1]}" y2="{BAR}" stroke="{LINE}" stroke-width="2.2"/>')
 b.append(f'<line x1="{centers[1]}" y1="{BAR}" x2="{centers[2]}" y2="{BAR}" stroke="{GRAY}" '
          f'stroke-width="2.2" stroke-dasharray="6 4"/>')
-b.append(f'<text class="sm" x="{stem_x + 10}" y="{BAR - 10}">swap in any one</text>')
 
 for (x, title, mod, status, scol, fill, stroke, sw, dash, tcol), c in zip(kids, centers):
     arrow(c, BAR, c, CY, color=GRAY if dash else LINE, dash=dash)
@@ -98,11 +97,11 @@ for (x, title, mod, status, scol, fill, stroke, sw, dash, tcol), c in zip(kids, 
 text(centers[1], CY + CH + 26, 'Interchangeable planners, all with the same inputs and outputs,', 'n')
 text(centers[1], CY + CH + 44, 'so you can choose which one to use', 'n')
 
-open(OUTDIR + 'planner-and-driver.svg', 'w').write(svg(
+open(OUTDIR + 'planner-and-driver-v2.svg', 'w').write(svg(
     'The planner and the driver, and the planners that can fill the planner slot',
     'Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which '
     'drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled '
-    'list of adjacent intersections. Under the Planner, labeled swap in any one, lines lead down to three '
+    'list of adjacent intersections. Under the Planner, lines lead down to three '
     'planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; '
     'and Dijkstra, Module 6, optional, drawn in grey with a dashed outline. Under them: interchangeable planners, all with the same '
     'inputs and outputs, so you can choose which one to use.',
