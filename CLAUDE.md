@@ -271,6 +271,10 @@ on asks for a teacher password (Brad's ask); turning it off locks it again. Root
 keeps only a salted SHA-256 (`TEACHER_SALT`, `TEACHER_HASH`), never the password.
 It's a speed bump Brad accepted: teacher content is still in the static pages.
 To change the password, regenerate the hash with node's crypto (salt + password).
+**Getting the password (Brad, 2026-12-08):** teachers send Brad a private message on
+the XRP support forum (xrp.discourse.group). The password dialog in Root.js and the
+Teacher mode section of `docs/teacher-guide/index.mdx` both say so; his forum username
+goes where they say FORUM_USERNAME.
 
 ## 6. Blockly blocks (real block images)
 
@@ -1946,9 +1950,9 @@ decisions so none of them are only in a chat log.
   stop-motors and Bluetooth guidance. Ask Brad whether to bring the source
   markdown/slides/solutions in line.
 - **Media still wanted:** real block screenshots for the lessons still on composed
-  art — **L1, L3, L6, L7, L8, L9** (§6; L2 is half-done); an official `logo.svg` if there is one; and a social/OG card image — the
-  config used to point at an `img/social-card.png` that never existed, so that
-  reference has been removed rather than left broken.
+  art — **L1, L3, L6, L7, L8, L9** (§6; L2 is half-done); an official `logo.svg` if there is one. The link-preview card is
+  `static/img/social-card.png` (2026-12-08), drawn by `scripts/make_social_card.py`
+  and set as `themeConfig.image`; re-run the script if the title or tagline changes.
 - Deploy: GitHub Pages, automatic on push to `main` (§8). Live at
   https://learningpython.bradhouse.com/.
 
