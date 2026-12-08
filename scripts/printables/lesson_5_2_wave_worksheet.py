@@ -131,7 +131,7 @@ class Sheet:
 
     def steps_panel(self, x, y, w):
         c = self.c
-        h = 262
+        h = 300
         c.setFillColor(PANEL); c.setStrokeColor(PANEL)
         c.roundRect(x, y - h, w, h, 8, stroke=0, fill=1)
         tx = x + 12
@@ -145,19 +145,32 @@ class Sheet:
         yy -= 8
         self.text(tx, yy, 'Repeat', 'Helvetica-Bold', 11.5, BLUE)
         yy -= 18
-        steps = [('Cross out the first box that isn\'t', 'crossed out. Visit that intersection.'),
-                 ('Find its neighbors with no number yet.', 'Skip X. Check left, right, down, up.'),
-                 ('Write a number on each: one more', 'than the one you\'re visiting.'),
-                 ('Write each one in the next empty box.', '')]
-        for n, (a, b) in enumerate(steps, 1):
-            self.text(tx, yy, '%d.' % n, 'Helvetica-Bold', 10)
-            self.text(tx + 15, yy, a, size=10); yy -= 13.5
-            if b:
-                self.text(tx + 15, yy, b, size=10); yy -= 13.5
-            yy -= 5
-        yy -= 3
+        lh = 13.5
+        # 1: take the front of the list
+        self.text(tx, yy, '1.', 'Helvetica-Bold', 10)
+        self.text(tx + 15, yy, 'Cross out the first box that isn\'t', size=10); yy -= lh
+        self.text(tx + 15, yy, 'crossed out. Visit that intersection.', size=10); yy -= lh + 5
+        # 2: the loop over neighbors, with its body nested under it
+        self.text(tx, yy, '2.', 'Helvetica-Bold', 10)
+        self.text(tx + 15, yy, 'For each neighbor, skipping blocked', size=10); yy -= lh
+        self.text(tx + 15, yy, 'ones, do the following:', size=10); yy -= lh + 4
+        top = yy + 10
+        sub = [('a.', ['If it already has a number, go on', 'to the next neighbor.']),
+               ('b.', ['Write a number on it: one more', 'than the one you\'re visiting.']),
+               ('c.', ['Write it in the next empty box.'])]
+        nx = tx + 26
+        for tag, lines in sub:
+            self.text(nx, yy, tag, 'Helvetica-Bold', 10)
+            for k, l in enumerate(lines):
+                self.text(nx + 14, yy, l, size=10); yy -= lh
+            yy -= 4
+        c.setStrokeColor(BLUE); c.setLineWidth(2.5)
+        c.line(tx + 18, top, tx + 18, yy + 10)
+        self.text(tx + 15, yy - 2, 'Check neighbors left, right, down, up.', 'Helvetica-Oblique', 8.5, MUTE)
+        yy -= 22
         self.text(tx, yy, 'Stop when every filled box', 'Helvetica-Bold', 10)
-        self.text(tx, yy - 13.5, 'is crossed out.', 'Helvetica-Bold', 10)
+        self.text(tx, yy - lh, 'is crossed out.', 'Helvetica-Bold', 10)
+        return yy - lh - 12
 
     def footer(self):
         self.ctext(W / 2, 30, 'XRP Intro to Python · learningpython.bradhouse.com', size=8, col=MUTE)
