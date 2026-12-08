@@ -1,7 +1,7 @@
 """Module 5, Lesson 5-2 · Finding the Path.
 
-Both discussions ("Where's the path?" and "How a computer numbers the grid") run one
-slide per question, then one slide with the answer. Each question slide's notes
+Both discussions ("Two questions about the walk" and "How a computer numbers the grid")
+run one slide per question, then one slide with the answer. Each question slide's notes
 hold that step of the lesson's teacher note. Grids: fig/make_discuss_grids.py.
 """
 
@@ -61,10 +61,9 @@ DECK = {
              'to-visit list',
              'Number a grid by hand exactly as the computer does',
          ],
-         'notes': '50 to 55 minutes, no coding. Two discussions, the step-through and the '
-                  'worksheet: about 5, 15, 10 and 20 minutes. If time is short, keep "How a '
-                  'computer numbers the grid" and the worksheet; the step-through can be shown '
-                  'once on the projector.'},
+         'notes': '40 to 45 minutes, no coding. The walk discussion, the queue question, the '
+                  'steps with the step-through, and the worksheet: about 5, 5, 10 and 20 minutes. '
+                  'If time is short, keep the step-through and the worksheet.'},
 
         {'kind': 'bullets', 'title': 'From numbers to a path',
          'bullets': [
@@ -138,62 +137,68 @@ DECK = {
          ],
          'split': 0.55, 'size': 24,
          'figure': FIG + 'dc-visit-d.svg',
-         'notes': 'Leading the bridge, 10 to 15 minutes: the most important ten minutes in the '
-                  'module. This is where students usually get stuck: they can do it by hand, but '
-                  'can\'t see what a program would do. Each answer is one piece of the program, so '
-                  'write each on the board as it\'s found, in words, and leave it up for the rest '
-                  'of the lesson. Use the open 4×4 grid from Lesson 5-1: S at (0,0), D at (3,3). '
-                  'The picture: D is the current intersection, and its two open neighbors get a 1.'},
+         'notes': 'Leading the discussion, 5 minutes. This is where students usually get stuck: '
+                  'they can do it by hand, but can\'t see what a program would do. Write the rule '
+                  'on the board when it\'s found and leave it up; the steps, the animation and '
+                  'the worksheet are all built on it. Use the open 4×4 grid from Lesson 5-1: S at '
+                  '(0,0), D at (3,3). The picture: D is the current intersection, and its two open '
+                  'neighbors get a 1.'},
 
-        ask(1, 4, ['Done: D, then the 1 at (2,3)',
-                   'Waiting: (3,2), (1,3) and (2,2)',
-                   'Which one should be the **next current intersection**? Why?'], 'dc-q1',
-            notes='Gray is done (already the current intersection), blue is numbered and waiting. '
+        {'kind': 'bullets', 'title': 'Question', 'tag': 'Discuss',
+         'bullets': ['Done: D, then the 1 at (2,3)',
+                     'Waiting: (3,2), (1,3) and (2,2)',
+                     'Which one should be the **next current intersection**? Why?'],
+         'size': 28, 'figure': FIG + 'dc-q1.svg', 'split': 0.55,
+         'notes': 'Gray is done (already the current intersection), blue is numbered and waiting. '
                   'Listen for "the other 1" or "the one numbered first". If someone picks a 2, '
                   'follow it: make (2,2) current, then its new 3s, and keep going deep; (3,1) can '
-                  'end up with a 4 when it is only 2 steps from D.'),
-        answer(1, 4, ['**(3,2), the other 1**',
-                      'It got its number first',
-                      'Both 1s take their turn before any 2, so the wave moves out one step at a '
-                      'time'],
-               rule='**Take turns in the order the numbers were written.**',
-               figure='dc-a1'),
+                  'end up with a 4 when it is only 2 steps from D.'},
+        {'kind': 'bullets', 'title': 'Answer', 'tag': 'Discuss',
+         'bullets': ['**(3,2), the other 1**: it got its number first',
+                     'Waiting ones go in the **to-visit list**',
+                     'New ones on the **end**; the next current one off the **front**'],
+         'size': 28, 'figure': FIG + 'dc-a2.svg', 'split': 0.38,
+         'callout': '**Add to the end, take from the front: a queue.**', 'tone': 'green',
+         'notes': 'Both 1s take their turn before any 2, so the wave moves out one step at a time. '
+                  'A list used this way is called a queue: first in, first out, like a line at a '
+                  'store. Making (3,2) current takes it off the front and puts (3,1) on the end. '
+                  'Act it out if the room is flat: students in a line, the one at the front sits '
+                  'down and sends any unnumbered neighbors to the back.'},
 
-        ask(2, 4, ['The computer must remember which intersections are **waiting**, in order',
-                   'How could it write them down?',
-                   'Where does a newly numbered one go? Where does the next current one come '
-                   'from?'], 'dc-q1'),
-        answer(2, 4, ['**A list: the to-visit list**',
-                      'A newly numbered intersection goes on the **end**',
-                      'The next current intersection comes off the **front**'],
-               rule='**Add to the end, take from the front: a queue.**',
-               figure='dc-a2', split=0.38,
-               notes='A list used this way is called a queue: first in, first out, like a line at a '
-                     'store. Making (3,2) current takes it off the front and puts (3,1) on the end. '
-                     'Act it out if the room is flat: students in a line, the one at the front sits '
-                     'down and sends any unnumbered neighbors to the back.'),
+        # --- The steps ---
+        {'kind': 'bullets', 'title': 'The steps: number from D',
+         'tag': 'The steps',
+         'bullets': [
+             '**Get ready:** write 0 on the destination, and write it in the first box of the '
+             'to-visit list',
+             '**Repeat until every filled box is crossed out:**',
+             '**1.** Cross out the first box that isn\'t crossed out. Its intersection is now '
+             'the current intersection',
+             '**2.** For each neighbor of the current intersection, skipping blocked or numbered '
+             'ones: **a.** number it, one more than the current one; **b.** write its '
+             'coordinates in the next empty box',
+         ],
+         'size': 22,
+         'callout': 'The animation, the worksheet and Lesson 5-5\'s program all follow these steps',
+         'tone': 'teal',
+         'notes': 'Lesson 5-5\'s skeleton labels its comments with these same steps, so a student '
+                  'who can do the worksheet without looking ahead can write the code.'},
 
-        ask(3, 4, ['How does the computer know it has **finished** numbering the grid?']),
-        answer(3, 4, ['**When the to-visit list is empty**',
-                      'Every intersection it can reach has its number'],
-               figure='dc-a3',
-               notes='The wave could stop once S had a number (Lesson 5-1\'s last check); the '
-                     'computer just lets the wave finish, which keeps the loop simple and on a '
-                     '4×4 grid costs nothing.'),
-
-        ask(4, 4, ['To walk downhill from S, what does the computer need to know about each '
-                   'intersection?', 'Does it need anything else?'], 'dc-full'),
-        answer(4, 4, ['**Just its number**',
-                      'The walk only looks for a neighbor one less',
-                      'Nothing else needs remembering'],
-               figure='dc-walk',
-               notes='Say this plainly; students expect something more complicated, and it\'s why '
-                     'the code in Lesson 5-5 is short.'),
+        {'kind': 'bullets', 'title': 'The steps: walk downhill',
+         'tag': 'The steps',
+         'bullets': [
+             'If the start has no number, there is **no path**',
+             'Otherwise, from the start, keep stepping to a neighbor **one less** until you '
+             'reach 0',
+             'The intersections you step onto, in order, are the path',
+         ],
+         'callout': 'All it needs is one number per intersection',
+         'tone': 'teal'},
 
         # --- Watch the computer do it ---
         *step_through(
             '/img/lesson-m5-03/bfs-worksheet-steps-xy.svg', 'Watch the computer do it',
-            '3×3 grid, center blocked, S at (0,0), D at (2,2). Click through: each slide is one '
+            'Those steps on a 3×3 grid, center blocked, S at (0,0), D at (2,2). Click through: each slide is one '
             'Step on the lesson page. The highlighted step on the right is the one being done, '
             'worded exactly as on the worksheet, and the to-visit list is written in and crossed '
             'out the same way. Each intersection takes two clicks: step 1 (cross out, it becomes '
@@ -214,58 +219,6 @@ DECK = {
                         'Oldest first means the wave front moves out one step at a time, which is '
                         'what makes every number a shortest distance.'},
 
-        # --- The steps ---
-        {'kind': 'bullets', 'title': 'The steps: number from D',
-         'tag': 'The steps',
-         'bullets': [
-             '**Get ready:** write 0 on the destination, and write it in the first box of the '
-             'to-visit list',
-             '**Repeat until every filled box is crossed out:**',
-             '**1.** Cross out the first box that isn\'t crossed out. Its intersection is now '
-             'the current intersection',
-             '**2.** For each neighbor of the current intersection, skipping blocked or numbered '
-             'ones: **a.** number it, one more than the current one; **b.** write its '
-             'coordinates in the next empty box',
-         ],
-         'size': 22,
-         'callout': 'The worksheet and the program in Lesson 5-5 both follow these exact steps',
-         'tone': 'teal',
-         'notes': 'Lesson 5-5\'s skeleton labels its comments with these same steps, so a student '
-                  'who can do the worksheet without looking ahead can write the code.'},
-
-        {'kind': 'bullets', 'title': 'The steps: walk downhill',
-         'tag': 'The steps',
-         'bullets': [
-             'If the start has no number, there is **no path**',
-             'Otherwise, from the start, keep stepping to a neighbor **one less** until you '
-             'reach 0',
-             'The intersections you step onto, in order, are the path',
-         ],
-         'callout': 'All it needs is one number per intersection',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'Which step makes sure no intersection is ever numbered twice?',
-         'options': ['Step 2 skips neighbors that already have a number',
-                     'Step 1 crosses out the first box',
-                     'Stopping when every filled box is crossed out',
-                     'Walking downhill from the start'],
-         'answer': 0,
-         'explanation': 'A neighbor that already has a number is skipped. That is the '
-                        'numbered-once rule from Lesson 5-1.'},
-
-        {'kind': 'check',
-         'question': 'What makes sure everything 1 step from the destination is numbered before '
-                     'anything 2 steps away?',
-         'options': ['Step 2b writes new intersections at the end of the list, and step 1 takes '
-                     'from the front',
-                     'Stopping when every filled box is crossed out',
-                     'Skipping blocked neighbors',
-                     'Walking downhill from the start'],
-         'answer': 0,
-         'explanation': 'Writing at the end and taking from the front means the oldest always '
-                        'goes next, so the wave front moves out one step at a time.'},
-
         # --- Activity · Number a grid the computer's way ---
         {'kind': 'steps', 'title': 'Number a grid the computer\'s way', 'tag': 'Activity',
          'lead': 'The wave worksheet: 4×4, (2,1) and (2,2) blocked, S at (0,1), D at (3,1).',
@@ -279,7 +232,10 @@ DECK = {
                   'it numbered for all 14 rows, and the finished to-visit list. The usual '
                   'mistakes: numbering a neighbor that already has a number (step 2 skips it), and '
                   'taking the next current intersection from the end of the list instead of the '
-                  'front.'},
+                  'front. Optional: the Module 5 sample programs have a plain Python program '
+                  'that runs these steps and prints each current intersection, the to-visit list '
+                  'and the finished grid. Project it, don\'t walk through its code; students '
+                  'write it themselves by Lesson 5-5.'},
 
         {'kind': 'code', 'title': 'Check your worksheet', 'tag': 'Activity',
          'code': ' 3 |   5  4  3  2\n'
@@ -306,22 +262,6 @@ DECK = {
          'explanation': 'Only the column x = 3 gets numbers. The list runs out without reaching S, '
                         'so the start has no number and there is no path. The program will hand '
                         'back an empty list, [].'},
-
-        # --- Check your paper against the computer ---
-        {'kind': 'bullets', 'title': 'Check against the computer',
-         'bullets': [
-             'Your teacher\'s demonstration program runs the worksheet\'s steps',
-             'It prints each current intersection and the to-visit list after it',
-             'Then the grid of numbers you just checked',
-         ],
-         'callout': 'If your worksheet matches, you ran the algorithm the way the computer does',
-         'tone': 'green',
-         'notes': 'The program is in the Module 5 sample programs. It is plain Python, no robot '
-                  'and no XRPLib, so it runs on any laptop or in XRP Code with the robot '
-                  'connected. Project it rather than handing it out, since Lesson 5-5 has students '
-                  'write bfs_distances() and the walk themselves. Don\'t walk through its code: '
-                  'Lessons 5-3 to 5-5 get there one step at a time. Nothing goes into robot.py '
-                  'yet.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
