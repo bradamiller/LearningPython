@@ -86,18 +86,18 @@ DECK = {
         {'kind': 'bullets', 'title': 'What must the program remember?', 'tag': 'Discuss',
          'bullets': [
              'The open 4×4 grid, numbered from D',
-             'The algorithm from Lesson 5-2: visit, number the neighbors, walk downhill',
+             'The steps from Lesson 5-2: take a current intersection, number its neighbors, walk downhill',
          ],
          'split': 0.55, 'size': 26,
          'figure': FIG + 'dc-full.svg',
          'notes': 'Leading the discussion, 10 to 15 minutes. Put Lesson 5-2\'s open 4×4 grid, '
-                  'numbered from D, and its algorithm review back on the board. Ask each question '
+                  'numbered from D, and its steps back on the board. Ask each question '
                   'and wait for the class\'s answer before opening the next. The class should end '
                   'with the two things the program needs, and how it gets each: the numbers '
                   'written down in a dictionary, the neighbors worked out by a function.'},
 
-        ask(1, 5, ['The computer is visiting (2,3)',
-                   'What does it need to know about (2,3) to do that?'],
+        ask(1, 5, ['(2,3) is the current intersection',
+                   'What does the computer need to know about (2,3)?'],
             FIG + 'dc-full.svg',
             notes='Write both on the board and leave them up for the rest of the lesson. If the '
                   'class names only the number, ask: "Which intersections get a 2?" On paper you '
@@ -108,7 +108,7 @@ DECK = {
                       'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at'],
                figure=FIG + 'dc-full.svg'),
 
-        ask(2, 5, ['Every visit, and every step of the walk downhill, needs those two things for '
+        ask(2, 5, ['Every current intersection, and every step of the walk downhill, needs those two things for '
                    'a different intersection',
                    'So what does the program have to remember?'],
             notes='The order of the two doesn\'t matter: the program needs both. The next '

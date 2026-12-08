@@ -42,7 +42,7 @@ def draw(name, title, start, dest, blocked=(), upto=-1, new=(), paths=(), desc='
     """upto: show numbers 0..upto (-1: none). new: numbers to circle in orange.
     paths: [(list of intersections, 'main' | 'alt')]
     The computer's way (5-2): shown = the intersections numbered so far (overrides upto);
-    visited = those already visited, drawn gray, with a legend; ring = intersections to
+    visited = those already done (been the current intersection), drawn gray, with a legend; ring = intersections to
     circle in orange; lists = [(label, [items])] to-visit lists drawn under the grid."""
     blocked = set(blocked)
     dist = bfs(dest, blocked)
@@ -106,7 +106,7 @@ def draw(name, title, start, dest, blocked=(), upto=-1, new=(), paths=(), desc='
     if visited is not None:
         y = h + 14
         o.append(f'<circle cx="40" cy="{y}" r="12" fill="#8A939C"/>'
-                 f'<text class="ax" x="60" y="{y + 6}">visited</text>'
+                 f'<text class="ax" x="60" y="{y + 6}">done</text>'
                  f'<circle cx="190" cy="{y}" r="12" fill="#4C8BF5"/>'
                  f'<text class="ax" x="210" y="{y + 6}">numbered, waiting</text>')
         h += 40
@@ -193,22 +193,22 @@ draw('d52-tie', 'Two shortest paths', S, D, WALL, upto=7,
 # Lesson 5-2, "How a computer numbers the grid": the open 4x4 from 5-1, S (0,0), D (3,3),
 # neighbors checked left, right, down, up.
 S, D = (0, 0), (3, 3)
-draw('dc-visit-d', 'Visiting D', S, D, shown={D, (2, 3), (3, 2)}, visited={D}, ring={(2, 3), (3, 2)},
-     desc='The 4 by 4 grid with D at (3, 3). D has been visited: its open neighbors (2, 3) and (3, 2) got a 1 and are circled.')
+draw('dc-visit-d', 'D is the current intersection', S, D, shown={D, (2, 3), (3, 2)}, visited={D}, ring={(2, 3), (3, 2)},
+     desc='The 4 by 4 grid with D at (3, 3). D has been the current intersection: its open neighbors (2, 3) and (3, 2) got a 1 and are circled.')
 draw('dc-q1', 'Which one next?', S, D, shown={D, (2, 3), (3, 2), (1, 3), (2, 2)}, visited={D, (2, 3)},
      ring={(3, 2), (1, 3), (2, 2)},
-     desc='D and the 1 at (2, 3) have been visited and are gray. Three intersections are numbered and waiting, circled: the 1 at (3, 2) and the 2s at (1, 3) and (2, 2).')
-draw('dc-a1', 'Visit (3,2) next', S, D, shown={D, (2, 3), (3, 2), (1, 3), (2, 2), (3, 1)},
+     desc='D and the 1 at (2, 3) have already been the current intersection and are gray. Three intersections are numbered and waiting, circled: the 1 at (3, 2) and the 2s at (1, 3) and (2, 2).')
+draw('dc-a1', '(3,2) is the next current', S, D, shown={D, (2, 3), (3, 2), (1, 3), (2, 2), (3, 1)},
      visited={D, (2, 3), (3, 2)}, ring={(3, 1)},
-     desc='(3, 2), the 1, has now been visited too: its neighbor (3, 1) got a 2, circled. Both 1s are visited before any 2.')
+     desc='(3, 2), the 1, has now been the current intersection too: its neighbor (3, 1) got a 2, circled. Both 1s take their turn before any 2.')
 draw('dc-a2', 'The to-visit list', S, D, shown={D, (2, 3), (3, 2), (1, 3), (2, 2), (3, 1)},
      visited={D, (2, 3), (3, 2)}, ring={(3, 1)},
-     lists=[('Before visiting (3,2):', [(3, 2), (1, 3), (2, 2)]),
+     lists=[('Before (3,2) is current:', [(3, 2), (1, 3), (2, 2)]),
             ('After: (3,2) off the front, (3,1) on the end', [(1, 3), (2, 2), (3, 1)])], side=True,
-     desc='The grid after visiting (3, 2), with the to-visit list before, (3, 2), (1, 3), (2, 2), and after, (1, 3), (2, 2), (3, 1).')
+     desc='The grid after (3, 2) has been the current intersection, with the to-visit list before, (3, 2), (1, 3), (2, 2), and after, (1, 3), (2, 2), (3, 1).')
 ALL = set(bfs(D, set()))
-draw('dc-a3', 'Every intersection visited', S, D, shown=ALL, visited=ALL, lists=[('To-visit list:', [])],
-     desc='The whole 4 by 4 grid numbered from D and visited. S is 6. The to-visit list is empty.')
+draw('dc-a3', 'Every intersection done', S, D, shown=ALL, visited=ALL, lists=[('To-visit list:', [])],
+     desc='The whole 4 by 4 grid numbered from D, every one done. S is 6. The to-visit list is empty.')
 draw('dc-walk', 'Walking downhill needs only the numbers', S, D, upto=6,
      paths=[([(0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)], 'main')],
      desc='The numbered 4 by 4 grid with a walk from S, the 6, always to a neighbor one less: right along the bottom, then up the right side to D.')

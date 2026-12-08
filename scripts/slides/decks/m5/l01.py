@@ -191,19 +191,14 @@ DECK = {
                   'write the numbers there as the class gives them. The goal is that they say '
                   'the rule; your job is to ask the next question.'},
 
-        ask(1, 5, ['On our grid, what makes one path **shorter** than another?'], 'd51-grid',
-            notes='Listen for "fewest blocks". If anyone says "the straightest", ask: "Is a path '
-                  'with 5 steps ever shorter than one with 4?"'),
-        answer(1, 5, ['The **fewest blocks** driven', 'Every block is one step']),
-
-        ask(2, 5, ['Forget S for a moment',
+        ask(1, 4, ['Forget S for a moment',
                    'Which intersections are exactly **1** step from D? Write a 1 on each'],
             'd51-zero',
             notes='Easy on purpose. The real move is that the question is about distance from D, '
-                  'not about getting from S. Don\'t mention S again until question 4.'),
-        answer(2, 5, ['**(2,3) and (3,2)**', 'D itself is 0'], figure='d51-ones'),
+                  'not about getting from S. Don\'t mention S again until question 3.'),
+        answer(1, 4, ['**(2,3) and (3,2)**', 'D itself is 0'], figure='d51-ones'),
 
-        ask(3, 5, ['Which are exactly **2** steps from D? Write a 2 on each',
+        ask(2, 4, ['Which are exactly **2** steps from D? Write a 2 on each',
                    'How did you find them?'], 'd51-ones-q',
             notes='Someone will say D, by going out and back. Ask: "Do we learn anything by '
                   'writing a 2 on D? We already know it\'s 0." That is the first discovery: only '
@@ -211,27 +206,27 @@ DECK = {
                   'them?" until someone says you looked at the neighbors of the 1s. Generalize out '
                   'loud and write it on the board: "Every unnumbered neighbor of a 2 gets a 3." '
                   'That sentence is the whole method; underline it.'),
-        answer(3, 5, ['**(1,3), (2,2) and (3,1)**',
+        answer(2, 4, ['**(1,3), (2,2) and (3,1)**',
                       'Look at the neighbors of the 1s',
                       'Only number an intersection with **no number yet**: D stays 0'],
                rule='**Every unnumbered neighbor of a 2 gets a 3.**', figure='d51-twos'),
 
-        ask(4, 5, ['Keep going until S gets a number',
+        ask(3, 4, ['Keep going until S gets a number',
                    'Could there be a shorter way from S to D than S\'s number says?'], 'd51-twos-q',
             notes='Let them argue. The convincing reason: every intersection 2 steps from D was '
                   'numbered before any 3 was written, so if S were fewer steps away, it would '
                   'already have a smaller number.'),
-        answer(4, 5, ['**S gets a 6. No shorter way.**',
+        answer(3, 4, ['**S gets a 6. No shorter way.**',
                       'Everything closer to D was numbered first'],
                rule='**The number on an intersection is its shortest distance to D.**',
                figure='d51-full'),
 
-        ask(5, 5, ['Back to the wall grid: (1,0) and (1,1) blocked, D at (3,0)',
+        ask(4, 4, ['Back to the wall grid: (1,0) and (1,1) blocked, D at (3,0)',
                    'Number it from D yourself. Do you get the numbers you were given?',
                    'Do the blocked intersections need a rule of their own?'], 'd51-wall',
             notes='Cover the numbered grid from the start of the lesson, and give them a couple '
                   'of minutes to number this one on paper while you draw it on the board.'),
-        answer(5, 5, ['**The same numbers, and no new rule**',
+        answer(4, 4, ['**The same numbers, and no new rule**',
                       'A blocked intersection never gets a number',
                       'The numbers flow around it: S gets a **7**'],
                figure='d51-wall-full',
@@ -242,44 +237,38 @@ DECK = {
                      '5-2 starts from it.'),
 
         # --- The wave: numbering out from the destination ---
-        {'kind': 'steps', 'title': 'The wave: numbering out from the destination',
-         'steps': [
-             'Write **0** on the destination',
-             'Every intersection one step away gets a **1**',
-             'Every intersection one step from a 1 that **doesn\'t have a number yet** gets a **2**',
-             'Keep going, finishing one distance before you start the next, until the start has '
-             'a number',
-         ],
-         'tag': 'The method',
-         'notes': 'The method the class just worked out, written as steps. The one habit that '
-                  'matters: number everything at one distance before anything further out. Don\'t '
-                  'bring in a distances table, "infinity" or the to-visit list today: BFS doesn\'t '
-                  'need the first two, Module 6 adds them for a reason, and Lesson 5-2 turns '
-                  '"look at the neighbors of the 1s" into steps a program can follow, one '
-                  'intersection at a time.'},
-
         {'kind': 'figure', 'title': 'Drop a stone in a pond',
          'figure': '/img/lesson-m5-01/pond-ripples.svg',
          'caption': 'The ripples spread out from where the stone lands, the same distance in '
                     'every direction',
-         'notes': 'Drop the stone right on the destination: the numbers spread out from D the '
-                  'same way, one step at a time, and flow around a blocked intersection.'},
+         'notes': 'Drop the stone right on the destination: a wave spreads out from that one '
+                  'point, the same distance in every direction, and flows around anything in its '
+                  'way. On the lesson page, students press Drop the stone.'},
 
-        {'kind': 'bullets', 'title': 'Like a stone in a pond',
-         'bullets': [
-             'The wave spreads out from D, the same in every direction',
-             'It flows **around** a blocked intersection',
-             'Everything closer is reached first',
-             'It goes wide before it goes deep: **breadth-first search**',
+        {'kind': 'figure', 'title': 'Your numbers do the same',
+         'figure': '/img/lesson-m5-03/fanout-bfs-from-d.svg',
+         'caption': 'Your rule on an 8 by 6 grid with a wall. The wave spreads evenly, even away '
+                    'from S.',
+         'notes': 'Every intersection one step from D is numbered before any two steps away, and '
+                  'the wave bends around both ends of the wall. It never looks at where the start '
+                  'is, so here it fills the whole grid. The red line at the end is the walk from '
+                  'S. On the lesson page students can step through it.'},
+
+        {'kind': 'steps', 'title': 'What the wave does',
+         'steps': [
+             'Write **0** on the destination',
+             'Every open intersection next to a 0 gets a **1**',
+             'Every open intersection next to a 1 that **doesn\'t have a number yet** gets a **2**',
+             'Keep going, one step further out each time, until no intersection can get a number',
          ],
-         'split': 0.5,
-         'figure': '/img/lesson-m5-03/bfs-wave-from-d-xy.svg',
-         'crop': (0.0, 0.0, 0.53, 1.0),
-         'notes': 'The wave front is the intersections just numbered; it moves out one step at a '
-                  'time, so each number is the shortest distance to D. On a grid this is also '
-                  'called a wavefront algorithm. It never looks at where the start is, so a wall '
-                  'that forces you away from D is no problem. The walk in red on the lesson\'s '
-                  'figure is the walk from S, always to a neighbor one less.'},
+         'tag': 'The method',
+         'notes': 'The method the class just worked out, written as steps. Then walk from the '
+                  'start, always to a neighbor one less. Because the wave moves out one step at a '
+                  'time, it\'s called breadth-first search: it goes wide before it goes deep. '
+                  'Don\'t bring in a distances table, "infinity" or the to-visit list today: BFS '
+                  'doesn\'t need the first two, Module 6 adds them for a reason, and Lesson 5-2 '
+                  'turns "look at the neighbors of the 1s" into steps a computer can follow, one '
+                  'intersection at a time.'},
 
         {'kind': 'check',
          'question': 'An intersection already has a 2 on it. Later, while looking around an '
@@ -290,28 +279,6 @@ DECK = {
          'explanation': 'An intersection is numbered once, the first time it\'s reached. The wave '
                         'reaches everything at one distance before anything further out, so that '
                         'first number is already the smallest possible.'},
-
-        {'kind': 'check',
-         'question': 'The start has just been given a 5. Could a shorter way from the start to the '
-                     'destination still turn up?',
-         'options': ['No: every intersection 4 or fewer steps away is already numbered, so 5 '
-                     'is the shortest',
-                     'Yes: finish the whole grid, then look for a smaller number on the start',
-                     'Yes: a path that heads straight toward the destination might be shorter',
-                     'It depends on how many intersections are blocked'],
-         'answer': 0,
-         'explanation': 'The wave reaches everything closer first, so the first number written on '
-                        'the start can\'t be beaten.'},
-
-        # --- The wave on a bigger grid ---
-        {'kind': 'figure', 'title': 'The wave on a bigger grid',
-         'figure': '/img/lesson-m5-03/fanout-bfs-from-d.svg',
-         'caption': 'Same rule on an 8 by 6 grid with a wall. The wave spreads evenly, even away '
-                    'from S.',
-         'notes': 'Every intersection one step from D is numbered before any two steps away, and '
-                  'the wave bends around both ends of the wall. It never looks at where the start '
-                  'is, so here it fills the whole grid. The red line at the end is the walk from '
-                  'S. On the lesson page students can step through it.'},
 
         {'kind': 'check',
          'question': 'In the animation, the wave keeps going after S gets its number. Could the '
@@ -326,8 +293,9 @@ DECK = {
                         'used.',
          'notes': 'Answer: A. Why the animation keeps going: only to show the wave\'s whole '
                   'shape. When the robot finds a new blocked intersection (Lesson 5-7), it plans '
-                  'again from scratch, so numbers past S would be out of date anyway. Lesson '
-                  '5-2\'s program lets the wave finish because the loop is simpler.'},
+                  'again from scratch, so numbers past S would be out of date anyway. The '
+                  'program in Lesson 5-5 lets the wave finish because the loop is simpler, then '
+                  'stops it at the start as a last activity.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [

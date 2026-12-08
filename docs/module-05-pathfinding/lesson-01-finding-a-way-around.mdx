@@ -207,25 +207,10 @@ goal is that *they* say the rule; your job is to ask the next question.
 
 </TeacherNote>
 
-**Question 1.** On our grid, what makes one path shorter than another?
-
-<Reveal title="Answer 1" hint="discuss first">
-
-Fewer blocks driven. Every block is one step.
-
-</Reveal>
-
-<TeacherNote title="Question 1">
-
-If anyone says "the straightest", ask: "Is a path with 5 steps ever shorter than one
-with 4?"
-
-</TeacherNote>
-
-**Question 2.** Forget S for a moment. Which intersections are exactly **1** step from D?
+**Question 1.** Forget S for a moment. Which intersections are exactly **1** step from D?
 Write a 1 on each.
 
-<Reveal title="Answer 2" hint="discuss first">
+<Reveal title="Answer 1" hint="discuss first">
 
 **(2,3) and (3,2).** D itself is 0.
 
@@ -236,17 +221,17 @@ Write a 1 on each.
 
 </Reveal>
 
-<TeacherNote title="Question 2">
+<TeacherNote title="Question 1">
 
 Easy on purpose. The real move is that the question is about distance *from D*, not
-about getting from S. Don't mention S again until question 4.
+about getting from S. Don't mention S again until question 3.
 
 </TeacherNote>
 
-**Question 3.** Which are exactly **2** steps from D? Write a 2 on each. How did you find
+**Question 2.** Which are exactly **2** steps from D? Write a 2 on each. How did you find
 them?
 
-<Reveal title="Answer 3" hint="discuss first">
+<Reveal title="Answer 2" hint="discuss first">
 
 **(1,3), (2,2) and (3,1).** Look at the neighbors of the 1s, and only number an
 intersection that has no number yet: D stays 0. That is the whole method: **every
@@ -259,7 +244,7 @@ unnumbered neighbor of a 2 gets a 3.**
 
 </Reveal>
 
-<TeacherNote title="Question 3">
+<TeacherNote title="Question 2">
 
 Someone will say D, by going out and back. Ask: "Do we learn anything by writing a 2 on
 D? We already know it's 0." Then press on "How did you find them?" until someone says
@@ -267,10 +252,10 @@ D? We already know it's 0." Then press on "How did you find them?" until someone
 
 </TeacherNote>
 
-**Question 4.** Keep going until S gets a number. Could there be a shorter way from S to D
+**Question 3.** Keep going until S gets a number. Could there be a shorter way from S to D
 than S's number says?
 
-<Reveal title="Answer 4" hint="discuss first">
+<Reveal title="Answer 3" hint="discuss first">
 
 **S gets a 6, and no.** Everything closer to D was numbered first, so if S were fewer
 steps away it would already have a smaller number. **The number on an intersection is
@@ -283,14 +268,14 @@ its shortest distance to D.**
 
 </Reveal>
 
-<TeacherNote title="Question 4">
+<TeacherNote title="Question 3">
 
 Let them argue before anyone opens the answer. The convincing reason is the order:
 every intersection 2 steps from D was numbered before any 3 was written.
 
 </TeacherNote>
 
-**Question 5.** Back to the wall grid from the start of the lesson: (1,0) and (1,1)
+**Question 4.** Back to the wall grid from the start of the lesson: (1,0) and (1,1)
 blocked, D at (3,0), S at (0,0). Number it from D yourself, the same way. Do you get the
 numbers you were given? Do the blocked intersections need a rule of their own?
 
@@ -299,7 +284,7 @@ numbers you were given? Do the blocked intersections need a rule of their own?
   alt="A 4 by 4 grid. S is the bottom-left intersection, (0, 0); D is (3, 0), straight across the bottom row, y = 0. Intersections (1, 0) and (1, 1) are blocked and crossed out, with their lines removed."
 />
 
-<Reveal title="Answer 5" hint="discuss first">
+<Reveal title="Answer 4" hint="discuss first">
 
 **The same numbers, and no new rule.** A blocked intersection never gets a number, and
 the numbers flow around it. S gets a 7. You can now make the numbers the walk needs.
@@ -311,7 +296,7 @@ the numbers flow around it. S gets a 7. You can now make the numbers the walk ne
 
 </Reveal>
 
-<TeacherNote title="Question 5">
+<TeacherNote title="Question 4">
 
 Cover the numbered grid from the start of the lesson, and give them a couple of minutes
 to number this one on paper. Then point at the numbers next to S: the smaller one is
@@ -323,23 +308,9 @@ numbered grid on the board; Lesson 5-2 starts from it.
 
 ## The wave: numbering out from the destination
 
-Here is the method the class just worked out:
-
-1. Write **0** on the destination.
-2. Every intersection one step away gets a **1**.
-3. Every intersection one step from a 1 that *doesn't have a number yet* gets a **2**.
-4. Keep going, finishing every intersection at one distance before you start the next,
-   until the start has a number.
-
-<Figure
-  src="/img/lesson-m5-03/bfs-wave-from-d-xy.svg"
-  alt="Left: a 3 by 3 grid with the destination D numbered 0 at the top-right, its two neighbors 1, the next two 2, the next two 3, and the start S at the bottom-left 4; the center intersection is crossed out with no number. Right: the same numbers, with the walk from S highlighted in red: from 4 right to 3, to 2, up to 1, to 0 at D, each step to a neighbor one less."
-  caption="The numbers spread out from the destination like a wave, around a blocked intersection. Each number is the steps from D. On the right, the walk from S, always to a neighbor one less."
-/>
-
 Think of dropping a stone in a pond, right on the destination. A wave spreads out from
 that one point, the same distance in every direction, and flows around anything in its
-way, the way the numbers flow around a blocked intersection.
+way.
 
 <PlayFigure
   src="/img/lesson-m5-01/pond-ripples.svg"
@@ -348,12 +319,25 @@ way, the way the numbers flow around a blocked intersection.
   caption="Press Drop the stone. Each ring is the same distance from where the stone landed, all the way round."
 />
 
-The **wave front**, the
-intersections just numbered, moves out one step at a time, so everything closer is
-reached first and each number is the shortest distance to the destination. That's why
-this search is called **breadth-first** (it goes wide before it goes deep), and on a grid
-a **wavefront** algorithm. It never looks at where the start is, so a wall that forces you
-away from the destination is no problem.
+Your numbers do the same. Here is your rule on an 8 by 6 grid with a wall across the
+middle.
+
+<StepFigure
+  src="/img/lesson-m5-03/fanout-bfs-from-d.svg"
+  alt="An animation of breadth-first search on a grid of 8 by 6 intersections with a wall of four blocked intersections at x = 3, from y = 1 to y = 4. S is (0, 4) and D is (7, 4), on the other side of the wall. The wave starts at D: each intersection lights up with its number of steps from D when the wave first reaches it, so the numbers spread out from D, flow around both ends of the wall, and fill the grid. Then the path from S is drawn in red, always stepping to a neighbor one less: up, along the top past the wall, and down to D, 9 steps."
+  caption="Press Step to move the wave out one step at a time, or Play to watch it spread and bend around the wall." />
+
+Here is what the wave does:
+
+1. Write **0** on the destination.
+2. Every open intersection next to a 0 gets a **1**.
+3. Every open intersection next to a 1 that *doesn't have a number yet* gets a **2**.
+4. Keep going, one step further out each time, until no intersection can get a number.
+
+Then walk from the start, always to a neighbor one less. The wave never looks at where
+the start is, so a wall that forces you away from the destination is no problem. Because
+it moves out one step at a time, it's called **breadth-first search** (it goes wide before
+it goes deep).
 
 <KnowledgeCheck
   question="An intersection already has a 2 on it. Later, while looking around an intersection with a 3, you find it's a neighbor. What do you write on it?"
@@ -365,32 +349,6 @@ away from the destination is no problem.
   ]}
   explanation="An intersection is numbered once, the first time it's reached. Because the wave reaches everything at one distance before anything further out, that first number is already the smallest possible."
 />
-
-<KnowledgeCheck
-  question="The start has just been given a 5. Could a shorter way from the start to the destination still turn up?"
-  options={[
-    {text: 'No: every intersection 4 or fewer steps from the destination is already numbered, so 5 is the shortest', correct: true},
-    {text: 'Yes: finish the whole grid, then look for a smaller number on the start'},
-    {text: 'Yes: a path that heads straight toward the destination might be shorter'},
-    {text: 'It depends on how many intersections are blocked'},
-  ]}
-  explanation="The wave reaches everything closer first, so the first number written on the start can't be beaten."
-/>
-
-## The wave on a bigger grid
-
-A 3×3 is small enough to trace by hand, but too small to show the *shape* of
-breadth-first search. Here is the same rule on an 8 by 6 grid with a wall across the
-middle.
-
-<StepFigure
-  src="/img/lesson-m5-03/fanout-bfs-from-d.svg"
-  alt="An animation of breadth-first search on a grid of 8 by 6 intersections with a wall of four blocked intersections at x = 3, from y = 1 to y = 4. S is (0, 4) and D is (7, 4), on the other side of the wall. The wave starts at D: each intersection lights up with its number of steps from D when the wave first reaches it, so the numbers spread out from D, flow around both ends of the wall, and fill the grid. Then the path from S is drawn in red, always stepping to a neighbor one less: up, along the top past the wall, and down to D, 9 steps."
-  caption="Same rule as your grid: every intersection one step from D is numbered before any two steps away. Press Step to move the wave out one step at a time, or Play to watch it spread and bend around the wall." />
-
-The wave spreads evenly in every direction, even away from S: it never looks at where the
-start is. Here it fills the whole grid. The red line at the end is the walk from S, always
-to a neighbor one less.
 
 <KnowledgeCheck
   question="In the animation, the wave keeps going after S gets its number. Could the wave stop as soon as S has a number?"
@@ -407,7 +365,8 @@ to a neighbor one less.
 
 Only to show the wave's whole shape. When the robot finds a new blocked intersection
 (Lesson 5-7), it plans again from scratch, so numbers past S would be out of date anyway.
-Lesson 5-2's program lets the wave finish because the loop is simpler.
+The program in Lesson 5-5 lets the wave finish because the loop is simpler, then stops it
+at the start as a last activity.
 
 </TeacherNote>
 

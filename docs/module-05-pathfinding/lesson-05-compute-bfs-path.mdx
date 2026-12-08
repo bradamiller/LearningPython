@@ -15,9 +15,9 @@ Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-ri
 to preview the student view.
 </TeacherBanner>
 
-This is the heart of Module 5: the algorithm you reviewed at the end of Lesson 5-2 becomes
-about twenty lines of Python, each one a step you've done with a pencil. It comes in two
-functions, one for each part of the review: `bfs_distances()` numbers the grid from the
+This is the heart of Module 5: the steps from Lesson 5-2's worksheet become about twenty
+lines of Python, each one a step you've done with a pencil. It comes in two functions, one
+for each part of the worksheet: `bfs_distances()` numbers the grid from the
 destination, and `compute_bfs_path()` walks downhill from the start. Build and test them in
 that order; every test prints, and the robot stays on the desk.
 
@@ -111,7 +111,7 @@ rule in two lines of Python. When you're done, delete `try_to_visit()`.
 ## This lesson's skeleton
 
 In the BFS PLANNER section, replace the placeholder `compute_bfs_path()` with these
-outlines: the algorithm from Lesson 5-2's review, one numbered step per comment.
+outlines. The comments in `bfs_distances()` are the worksheet's steps, word for word.
 `print_grid()`, at the bottom, is given.
 
 ```python
@@ -121,22 +121,25 @@ def bfs_distances(destination):
     # Program only, not a step of the algorithm: return {}
     # if destination is blocked.
     #
-    # Number the grid from the destination (Lesson 5-2):
-    #  1. Write 0 on the destination.
-    #  2. Put the destination on the to-visit list.
-    #  3. While the to-visit list is not empty:
-    #  4.     Take the oldest one off the front. Call it current.
-    #  5.     For each open neighbor of current:
-    #  6.         If that neighbor has no number yet:
-    #  7.             Give it one more than current's number.
-    #  8.             Add it to the end of the to-visit list.
-    #  9. Return the numbers.
+    # The worksheet's steps (Lesson 5-2):
+    # Get ready:
+    #   Write 0 on the destination.
+    #   Write the destination in the to-visit list.
+    # Repeat until every filled box is crossed out
+    # (the to-visit list is empty):
+    #   1. Cross out the first box: take it off the
+    #      front. It is the current intersection.
+    #   2. For each neighbor of current, skipping
+    #      blocked or numbered ones:
+    #      a. Number it: one more than current's.
+    #      b. Add it to the end of the to-visit list.
+    # Return the numbers.
     pass
 
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    # Walk downhill from the start (Lesson 5-2):
+    # Walk downhill from the start (the worksheet's path):
     #  1. Number the grid: call bfs_distances(destination).
     #  2. If the start has no number, there is no path.
     #  3. Start with an empty path, standing on the start.
@@ -177,10 +180,12 @@ front of you. `"{:>3}".format(cell)` is "this value, right-aligned in three spac
 
 ## Matching each line of code to a pencil step
 
-Under each numbered comment you write the Python that does what the step says, usually
-one line. Use the names you've practiced: `distance` for the numbers, a dictionary, and
-`to_visit` for the list. Step 1 of `bfs_distances()` makes `distance` with one entry: the
-destination, numbered 0. The open neighbors of `current` are `get_neighbors(current)`.
+Under each comment you write the Python that does what the step says, usually one line.
+Use the names you've practiced: `distance` for the numbers, a dictionary, and `to_visit`
+for the list. "Write 0 on the destination" makes `distance` with one entry: the
+destination, numbered 0. Crossing out the first box is `to_visit.pop(0)`. Step 2's
+skipping is done in two places: `get_neighbors(current)` never returns a blocked
+intersection, and `if neighbor not in distance` skips the numbered ones.
 
 <Figure
   src="/img/lesson-m5-05/code-pencil-downhill.svg"
@@ -201,7 +206,7 @@ front, so the wave front moves out one step at a time.
     {text: '"Only if this intersection has no number yet"', correct: true},
     {text: '"Only if this intersection is not blocked"'},
     {text: '"Only if this intersection is the destination"'},
-    {text: '"Only if we have not visited the current intersection"'},
+    {text: '"Only if the current intersection has been crossed out"'},
   ]}
   explanation="An intersection gets an entry in distance the first time the wave reaches it, so not-in-distance means not-yet-numbered. Blocked intersections never come up at all: get_neighbors() never returns them."
 />
@@ -209,7 +214,7 @@ front, so the wave front moves out one step at a time.
 ## Activity · Build it in two stages
 
 Build the two functions in order, running a test after each. Check every printed grid,
-path and step count against your traces from Lessons 5-1 and 5-2.
+path and step count against your work from Lessons 5-1 and 5-2.
 
 ### Step 1 · The numbers
 
@@ -236,36 +241,43 @@ so there's only one place to look.
 
 ### Step 2 · Watch the to-visit list
 
-Your function now does Lesson 5-2's trace table. To see it, add this line as the **last
+Your function now does Lesson 5-2's worksheet. To see it, add this line as the **last
 line inside the `while` loop** (after the `for`):
 
 ```python
         print(current, to_visit)
 ```
 
-Run it on Lesson 5-2's grid: for this one run, set `ROWS` and `COLS` to 3, and write
-`test_trace()`, which clears the blocked list, blocks `(1, 1)`, and calls
-`bfs_distances((2, 2))`. Before you run it, predict the first three lines from your table.
+Run it on the worksheet's grid: write `test_worksheet()`, which clears the blocked list,
+blocks `(2, 1)` and `(2, 2)`, and calls `bfs_distances((3, 1))`. Before you run it,
+predict the first three lines from your worksheet.
 
 <Reveal title="Check your output" hint="predict first">
 
 ```text
-(2, 2) [(1, 2), (2, 1)]
-(1, 2) [(2, 1), (0, 2)]
-(2, 1) [(0, 2), (2, 0)]
-(0, 2) [(2, 0), (0, 1)]
-(2, 0) [(0, 1), (1, 0)]
-(0, 1) [(1, 0), (0, 0)]
-(1, 0) [(0, 0)]
-(0, 0) []
+(3, 1) [(3, 0), (3, 2)]
+(3, 0) [(3, 2), (2, 0)]
+(3, 2) [(2, 0), (3, 3)]
+(2, 0) [(3, 3), (1, 0)]
+(3, 3) [(1, 0), (2, 3)]
+(1, 0) [(2, 3), (0, 0), (1, 1)]
+(2, 3) [(0, 0), (1, 1), (1, 3)]
+(0, 0) [(1, 1), (1, 3), (0, 1)]
+(1, 1) [(1, 3), (0, 1), (1, 2)]
+(1, 3) [(0, 1), (1, 2), (0, 3)]
+(0, 1) [(1, 2), (0, 3), (0, 2)]
+(1, 2) [(0, 3), (0, 2)]
+(0, 3) [(0, 2)]
+(0, 2) []
 ```
 
-Each line is a row of your table: the one taken off the front, then the to-visit list
-afterward. The last line is the empty list that ends the loop.
+Each line is one pass through the steps: the current intersection, then the boxes on
+your to-visit list that aren't crossed out yet. The last line is the empty list that ends
+the loop.
 
 </Reveal>
 
-Then delete the print and `test_trace()`, and set `ROWS` and `COLS` back to 4.
+Then delete the print and `test_worksheet()`.
 
 ### Step 3 · The walk downhill
 
@@ -586,11 +598,11 @@ mapping to the paper method, which is the point. The numbers come first on purpo
 `test_distances()` prints a grid students have already drawn by hand, so a wrong number
 is found before there's a walk to blame. The outlines in the skeleton are deliberately the
 longest in the module — this is the one place in Module 5 where students need the
-hand-holding, and the comments are the steps of Lesson 5-2's review, numbered, rather than
-the code. A stuck student should be pointed at the step, not at the answer.
+hand-holding, and the comments are the worksheet's steps from Lesson 5-2, word for word,
+rather than the code. A stuck student should be pointed at the step, not at the answer.
 
 The `for` with a `break` inside the `while` is the one genuinely new shape; walk through it
-once on the board with the 3×3 numbers from Lesson 5-2. The break-it activity is not
+once on the board with the numbers from the Lesson 5-2 worksheet. The break-it activity is not
 optional: seeing `pop()` give a longer path is what makes "oldest first" stick, and seeing
 the missing `not in distance` hang the program (or run out of memory) is what makes
 "numbered once" stick. Keep

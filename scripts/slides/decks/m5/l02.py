@@ -40,14 +40,14 @@ DECK = {
              'Write the walk downhill as a path, and explain why the path leaves the start '
              'out',
              'Explain why the wave starts at the destination',
-             'Explain why a computer takes intersections oldest-first, and why the numbers are '
-             'all it needs',
-             'Carry out the algorithm exactly as a computer would, by hand, including on a grid '
-             'with no path',
+             'Explain why the computer takes the next current intersection from the front of a '
+             'to-visit list',
+             'Number a grid by hand exactly as the computer does',
          ],
-         'notes': '50 to 55 minutes, no coding. Two discussions and two activities: about 5, '
-                  '15, 15 and 10 minutes. If time is short, keep "How a computer numbers the grid" and '
-                  'the review, and shorten the trace to steps 2 to 4.'},
+         'notes': '50 to 55 minutes, no coding. Two discussions, the step-through and the '
+                  'worksheet: about 5, 15, 10 and 20 minutes. If time is short, keep "How a '
+                  'computer numbers the grid" and the worksheet; the step-through can be shown '
+                  'once on the projector.'},
 
         {'kind': 'bullets', 'title': 'From numbers to a path',
          'bullets': [
@@ -55,8 +55,8 @@ DECK = {
              'Today: write the walk down as the robot\'s **path**',
              'And how would a computer number the grid?',
          ],
-         'callout': 'It ends with the whole algorithm in plain words: Lesson 5-5 turns it into '
-                    'Python',
+         'callout': 'You\'ll number a grid the computer\'s way on a worksheet: Lesson 5-5 turns '
+                    'its steps into Python',
          'tone': 'teal'},
 
         # --- Discuss · Two questions about the walk ---
@@ -120,10 +120,9 @@ DECK = {
         {'kind': 'bullets', 'title': 'How a computer numbers the grid', 'tag': 'Discuss',
          'bullets': [
              'You found all the 2s at once, from the **neighbors of the 1s**',
-             'A computer does the same, **one intersection at a time**',
-             'It checks that intersection\'s open neighbors. Each one with **no number yet** '
-             'gets one more',
-             'That is **visiting** the intersection',
+             'A computer does it **one intersection at a time**',
+             'It picks one, the **current intersection**, and checks its open neighbors',
+             'Each neighbor with **no number yet** gets one more than the current one',
          ],
          'split': 0.55, 'size': 24,
          'figure': FIG + 'dc-visit-d.svg',
@@ -132,34 +131,35 @@ DECK = {
                   'can\'t see what a program would do. Each answer is one piece of the program, so '
                   'write each on the board as it\'s found, in words, and leave it up for the rest '
                   'of the lesson. Use the open 4×4 grid from Lesson 5-1: S at (0,0), D at (3,3). '
-                  'The picture: visiting D gives its two open neighbors a 1.'},
+                  'The picture: D is the current intersection, and its two open neighbors get a 1.'},
 
-        ask(1, 4, ['Visited: D, then the 1 at (2,3)',
+        ask(1, 4, ['Done: D, then the 1 at (2,3)',
                    'Waiting: (3,2), (1,3) and (2,2)',
-                   'Which one should the computer visit **next**? Why?'], 'dc-q1',
-            notes='Gray is visited, blue is numbered but not visited yet. Listen for "the other 1" '
-                  'or "the one numbered first". If someone picks a 2, follow it: visit (2,2), then '
-                  'its new 3s, and keep going deep; (3,1) can end up with a 4 when it is only 2 '
-                  'steps from D.'),
+                   'Which one should be the **next current intersection**? Why?'], 'dc-q1',
+            notes='Gray is done (already the current intersection), blue is numbered and waiting. '
+                  'Listen for "the other 1" or "the one numbered first". If someone picks a 2, '
+                  'follow it: make (2,2) current, then its new 3s, and keep going deep; (3,1) can '
+                  'end up with a 4 when it is only 2 steps from D.'),
         answer(1, 4, ['**(3,2), the other 1**',
                       'It got its number first',
-                      'Both 1s are visited before any 2, so the wave moves out one step at a '
+                      'Both 1s take their turn before any 2, so the wave moves out one step at a '
                       'time'],
-               rule='**Visit intersections in the order they got their numbers.**',
+               rule='**Take turns in the order the numbers were written.**',
                figure='dc-a1'),
 
         ask(2, 4, ['The computer must remember which intersections are **waiting**, in order',
                    'How could it write them down?',
-                   'Where does a newly numbered one go? Which one is visited next?'], 'dc-q1'),
+                   'Where does a newly numbered one go? Where does the next current one come '
+                   'from?'], 'dc-q1'),
         answer(2, 4, ['**A list: the to-visit list**',
                       'A newly numbered intersection goes on the **end**',
-                      'The next one to visit comes off the **front**'],
+                      'The next current intersection comes off the **front**'],
                rule='**Add to the end, take from the front: a queue.**',
                figure='dc-a2', split=0.38,
                notes='A list used this way is called a queue: first in, first out, like a line at a '
-                     'store. Visiting (3,2) takes it off the front and puts (3,1) on the end. Act it out '
-                     'if the room is flat: students in a line, the one at the front sits down and '
-                     'sends any unnumbered neighbors to the back.'),
+                     'store. Making (3,2) current takes it off the front and puts (3,1) on the end. '
+                     'Act it out if the room is flat: students in a line, the one at the front sits '
+                     'down and sends any unnumbered neighbors to the back.'),
 
         ask(3, 4, ['How does the computer know it has **finished** numbering the grid?']),
         answer(3, 4, ['**When the to-visit list is empty**',
@@ -178,149 +178,137 @@ DECK = {
                notes='Say this plainly; students expect something more complicated, and it\'s why '
                      'the code in Lesson 5-5 is short.'),
 
-        # --- Activity · Trace it the computer's way ---
-        {'kind': 'steps', 'title': 'Trace it the computer\'s way', 'tag': 'Activity',
-         'lead': '3×3, center (1,1) blocked. Start (0,0), destination (2,2). Neighbors in the '
-                 'order left, right, down, up.',
-         'steps': [
-             'Visit the intersection at the **front** of the to-visit list',
-             'Each open neighbor with **no number yet** gets one more, and goes on the **end**',
-             'Stop when the list is **empty**',
-             'Then walk downhill from (0,0). At a tie, take the first in left, right, down, up',
-         ],
-         'notes': 'Students copy the table on the next slide and fill it in; the first two rows '
-                  'are done for them. The full trace is on the lesson page behind a reveal, and '
-                  'the step-through after the table shows it.'},
-
-        {'kind': 'table', 'title': 'Fill in the table', 'tag': 'Activity',
-         'headers': ['Step', 'Take off the front', 'Newly numbered', 'To-visit afterward'],
-         'rows': [
-             ['start', '—', '(2,2): 0', '(2,2)'],
-             ['1', '(2,2)', '(1,2): 1, (2,1): 1', '(1,2), (2,1)'],
-             ['2', '', '', ''],
-             ['3', '', '', ''],
-             ['…', '', '', ''],
-             ['8', '', '', ''],
-         ],
-         'widths': [1, 2, 3, 3],
-         'notes': 'Answer: 2 (1,2) gives (0,2): 2. 3 (2,1) gives (2,0): 2. 4 (0,2) gives (0,1): 3. '
-                  '5 (2,0) gives (1,0): 3. 6 (0,1) gives (0,0): 4. 7 (1,0): nothing new. 8 (0,0): '
-                  'nothing new, the list is empty. Walking downhill from the 4: (1,0) and (0,1) '
-                  'are both 3, and (1,0) comes first. The path is [(1, 0), (2, 0), (2, 1), (2, 2)]: '
-                  '4 steps.'},
-
-        {'kind': 'figure', 'title': 'Check your trace', 'tag': 'Activity',
-         'figure': '/img/lesson-m5-03/bfs-downhill-visit-xy.svg',
-         'caption': 'Take from the front, add to the back, until the list is empty; then walk '
-                    'downhill from S.',
-         'notes': 'On the lesson page students can press Step to see what the computer does next '
-                  'and why. The last step says why it is the shortest: every 1 was written before '
-                  'any 2 and every 2 before any 3, so S\'s 4 is the fewest steps.'},
+        # --- Watch the computer do it ---
+        {'kind': 'figure', 'title': 'Watch the computer do it',
+         'figure': '/img/lesson-m5-03/bfs-downhill-current-xy.svg',
+         'caption': 'Take the current intersection from the front, add new numbers to the end, '
+                    'until the list is empty; then walk downhill from S.',
+         'notes': '3×3 grid, center blocked, S at (0,0), D at (2,2). On the lesson page students '
+                  'press Step to see what the computer does next and why. The last step says why '
+                  'it is the shortest: every 1 was written before any 2 and every 2 before any 3, '
+                  'so S\'s 4 is the fewest steps.'},
 
         {'kind': 'check',
-         'question': 'Why does the computer take intersections from the FRONT of the to-visit '
-                     'list?',
-         'options': ['The front holds the oldest, so everything 1 step away is handled before '
+         'question': 'Why does the computer take the next current intersection from the FRONT of '
+                     'the to-visit list?',
+         'options': ['The front holds the oldest, so everything 1 step away takes its turn before '
                      'anything 2 steps away',
                      'So the search heads toward the start',
                      'It doesn\'t matter: any order gives the right numbers',
                      'So blocked intersections are skipped'],
          'answer': 0,
          'explanation': 'New intersections go on the end, so the front is always the oldest. '
-                        'Oldest-first means the wave front moves out one step at a time, which is '
+                        'Oldest first means the wave front moves out one step at a time, which is '
                         'what makes every number a shortest distance.'},
 
-        # --- Review: the algorithm ---
-        {'kind': 'bullets', 'title': 'Review: number from D',
-         'tag': 'The algorithm',
+        # --- The steps ---
+        {'kind': 'bullets', 'title': 'The steps: number from D',
+         'tag': 'The steps',
          'bullets': [
-             'Write 0 on the destination and put it on a to-visit list',
-             'Until the list is empty, take the intersection at the **front** and remove it '
-             'from the list',
-             'Each open neighbor **with no number yet** gets one more, and joins the **end**',
-             'A neighbor that already has a number is left alone',
+             '**Get ready:** write 0 on the destination, and write it in the first box of the '
+             'to-visit list',
+             '**Repeat until every filled box is crossed out:**',
+             '**1.** Cross out the first box that isn\'t crossed out. Its intersection is now '
+             'the current intersection',
+             '**2.** For each neighbor of the current intersection, skipping blocked or numbered '
+             'ones: **a.** number it, one more than the current one; **b.** write its '
+             'coordinates in the next empty box',
          ],
-         'callout': 'Join at the end, take from the front: everything 1 step away is numbered '
-                    'before anything 2 steps away',
+         'size': 22,
+         'callout': 'The worksheet and the program in Lesson 5-5 both follow these exact steps',
          'tone': 'teal',
-         'notes': 'Have students explain the review back to a partner in their own words before '
-                  '"Be the computer". Lesson 5-3 goes through it asking what the program has to '
-                  'remember for each part, and Lesson 5-5\'s skeleton lists its steps as numbered '
-                  'comments, with one line of Python under each. A student who can explain the '
-                  'review can write the program; a student who skipped it is translating a '
-                  'picture.'},
+         'notes': 'Lesson 5-5\'s skeleton labels its comments with these same steps, so a student '
+                  'who can do the worksheet without looking ahead can write the code.'},
 
-        {'kind': 'bullets', 'title': 'Review: walk downhill',
-         'tag': 'The algorithm',
+        {'kind': 'bullets', 'title': 'The steps: walk downhill',
+         'tag': 'The steps',
          'bullets': [
-             'No number on the start? The wave never reached it: **no path**',
-             'Otherwise, from the start, step to an open neighbor **one less**',
-             'Write down each intersection you step onto, until you\'re on the destination',
-             'Leave the start off: the robot is already there',
+             'If the start has no number, there is **no path**',
+             'Otherwise, from the start, keep stepping to a neighbor **one less** until you '
+             'reach 0',
+             'The intersections you step onto, in order, are the path',
          ],
          'callout': 'All it needs is one number per intersection',
-         'tone': 'teal',
-         'notes': 'And while it numbers the grid it never looks at where the start is, which is '
-                  'why walls in the way are no problem.'},
+         'tone': 'teal'},
 
         {'kind': 'check',
-         'question': 'What in the algorithm makes sure no intersection is ever numbered twice?',
-         'options': ['Only a neighbor that does not have a number yet gets one and joins the list',
-                     'Always taking the intersection at the front of the list',
-                     'Stopping when the list is empty',
+         'question': 'Which step makes sure no intersection is ever numbered twice?',
+         'options': ['Step 2 skips neighbors that already have a number',
+                     'Step 1 crosses out the first box',
+                     'Stopping when every filled box is crossed out',
                      'Walking downhill from the start'],
          'answer': 0,
-         'explanation': 'A neighbor that already has a number is left alone. That is the '
+         'explanation': 'A neighbor that already has a number is skipped. That is the '
                         'numbered-once rule from Lesson 5-1.'},
 
         {'kind': 'check',
          'question': 'What makes sure everything 1 step from the destination is numbered before '
                      'anything 2 steps away?',
-         'options': ['New intersections join the end of the list, and the next one is always '
-                     'taken from the front',
-                     'Stopping when the list is empty',
-                     'Looking at the open neighbors only',
+         'options': ['Step 2b writes new intersections at the end of the list, and step 1 takes '
+                     'from the front',
+                     'Stopping when every filled box is crossed out',
+                     'Skipping blocked neighbors',
                      'Walking downhill from the start'],
          'answer': 0,
-         'explanation': 'Joining at the end and taking from the front means the oldest is always '
-                        'next, so the wave front moves out one step at a time.'},
+         'explanation': 'Writing at the end and taking from the front means the oldest always '
+                        'goes next, so the wave front moves out one step at a time.'},
 
-        # --- Activity · Be the computer ---
-        {'kind': 'steps', 'title': 'Be the computer', 'tag': 'Activity',
-         'lead': 'Pairs. The computer does exactly what the review says, no shortcuts by eye. '
-                 'The other reads the review aloud and checks. 3×3, middle column blocked, start '
-                 '(0,0), destination (2,0).',
-         'lead_h': 1.15,
+        # --- Activity · Number a grid the computer's way ---
+        {'kind': 'steps', 'title': 'Number a grid the computer\'s way', 'tag': 'Activity',
+         'lead': 'The wave worksheet: 4×4, (2,1) and (2,2) blocked, S at (0,1), D at (3,1).',
          'steps': [
-             'What ends the numbering, and which intersections got numbers?',
-             'Did the start get a number? What does that mean?',
-             'Swap jobs and run it again with only (1,1) blocked. What path do you get?',
+             'Follow the steps exactly, one box at a time: no shortcuts by eye',
+             'Check neighbors in the order left, right, down, up',
+             'Then draw the path from S and answer the questions at the bottom',
          ],
-         'notes': 'Answers. Middle column blocked: (2,0) gets 0, (2,1) gets 1, (2,2) gets 2, then '
-                  'the list is empty. The start never got a number: there is no path, and the '
-                  'program will hand back an empty list, []. Only (1,1) blocked: (1,0) and (2,1) '
-                  'get 1; (0,0) and (2,2) get 2; (0,1) and (1,2) get 3; (0,2) gets 4. The start '
-                  'is a 2, and the path is [(1, 0), (2, 0)]. Listen for: the numbering ends '
-                  'because the list runs out, not because the start was found.'},
+         'notes': 'Pairs work well: one does the steps, the other reads them aloud and checks that '
+                  'nothing is done by eye. The answer key lists the current intersection and what '
+                  'it numbered for all 14 rows, and the finished to-visit list. The usual '
+                  'mistakes: numbering a neighbor that already has a number (step 2 skips it), and '
+                  'taking the next current intersection from the end of the list instead of the '
+                  'front.'},
+
+        {'kind': 'code', 'title': 'Check your worksheet', 'tag': 'Activity',
+         'code': ' 3 |   5  4  3  2\n'
+                 ' 2 |   6  5  X  1\n'
+                 ' 1 |   5  4  X  0\n'
+                 ' 0 |   4  3  2  1\n'
+                 '    -------------\n'
+                 '       0  1  2  3',
+         'code_size': 26,
+         'callout': 'S is a 5. One path: [(1, 1), (1, 0), (2, 0), (3, 0), (3, 1)]',
+         'tone': 'green',
+         'notes': 'Going down to (0,0) first is just as right. (0,2) got a 6, bigger than S: the '
+                  'wave doesn\'t look for S, it numbers everything it can reach.'},
+
+        {'kind': 'check',
+         'question': 'On the worksheet grid, suppose (2,0) and (2,3) were blocked too, so the whole '
+                     'column x = 2 is blocked. What happens?',
+         'options': ['Every filled box gets crossed out before S gets a number, so there is no '
+                     'path',
+                     'The wave goes around the wall, so S still gets a number',
+                     'The steps never stop',
+                     'S gets a 0'],
+         'answer': 0,
+         'explanation': 'Only the column x = 3 gets numbers. The list runs out without reaching S, '
+                        'so the start has no number and there is no path. The program will hand '
+                        'back an empty list, [].'},
 
         # --- Check your paper against the computer ---
-        {'kind': 'code', 'title': 'Check against the computer',
-         'lead': 'Your teacher\'s demonstration program runs the 3×3 with (1,1) blocked, step by '
-                 'step, then prints the numbers:',
-         'code': ' 2 |   2  1  0\n'
-                 ' 1 |   3  X  1\n'
-                 ' 0 |   4  3  2\n'
-                 '    ----------\n'
-                 '       0  1  2',
-         'code_size': 26,
-         'callout': 'If your trace matches, you ran the algorithm the way the computer does',
+        {'kind': 'bullets', 'title': 'Check against the computer',
+         'bullets': [
+             'Your teacher\'s demonstration program runs the worksheet\'s steps',
+             'It prints each current intersection and the to-visit list after it',
+             'Then the grid of numbers you just checked',
+         ],
+         'callout': 'If your worksheet matches, you ran the algorithm the way the computer does',
          'tone': 'green',
          'notes': 'The program is in the Module 5 sample programs. It is plain Python, no robot '
                   'and no XRPLib, so it runs on any laptop or in XRP Code with the robot '
                   'connected. Project it rather than handing it out, since Lesson 5-5 has students '
                   'write bfs_distances() and the walk themselves. Don\'t walk through its code: '
-                  'Lessons 5-3 to 5-5 get there from the review, one step at a time. Nothing goes '
-                  'into robot.py yet.'},
+                  'Lessons 5-3 to 5-5 get there one step at a time. Nothing goes into robot.py '
+                  'yet.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
@@ -337,17 +325,18 @@ DECK = {
          'questions': [
              'How do you get the path from the numbers?',
              'Why does the wave start at the destination?',
-             'Why does the computer take the oldest intersection first?',
+             'Why does the next current intersection come from the front of the list?',
              'What happens when the start is walled off?',
          ],
          'next': 'what the program has to remember, and the grid as a graph',
          'notes': 'Answers: from the start, keep stepping to a neighbor one less until you reach '
                   '0. So the walk starts where the robot is and the path comes out in driving '
-                  'order. So the wave front moves out one step at a time. The list empties '
-                  'without reaching it; there is no path. Formative: a correct trace table, and '
-                  'the "Be the computer" answers, especially that the dead-end numbering ends '
-                  'because the list runs out. Exit ticket: "What would go wrong if the computer '
-                  'took the newest intersection from the list instead of the oldest?" (The wave '
+                  'order. The front is the oldest, so the wave front moves out one step at a time. '
+                  'The list empties without reaching it; there is no path. Formative: the '
+                  'worksheet, especially that the to-visit list is taken from the front and no '
+                  'intersection is numbered twice. Exit ticket: "What would go wrong if the '
+                  'computer took the next current intersection from the end of the list instead '
+                  'of the front?" (The wave '
                   'front would no longer move out one step at a time, so the numbers might not be '
                   'shortest distances, and the walk could take a longer route.) Preview: next '
                   'lesson asks what the program has to remember for each part; that\'s where the '

@@ -45,15 +45,15 @@ you could see which intersections were next to each other. The program has no pa
 
 <TeacherNote title="Leading the discussion (10–15 min)">
 
-Put Lesson 5-2's open 4×4 grid, numbered from D, and its algorithm review back on the
+Put Lesson 5-2's open 4×4 grid, numbered from D, and its steps back on the
 board. Ask each question and wait for the class's answer before opening the next. The
 class should end with the two things the program needs, and how it gets each: the
 numbers written down in a dictionary, the neighbors worked out by a function.
 
 </TeacherNote>
 
-**Question 1.** The computer is visiting (2,3). What does it need to know about (2,3) to
-do that?
+**Question 1.** (2,3) is the current intersection. What does the computer need to know
+about (2,3) to do step 2?
 
 <Reveal title="Answer 1" hint="discuss first">
 
@@ -72,8 +72,8 @@ it gets them.
 
 </TeacherNote>
 
-**Question 2.** Every visit, and every step of the walk downhill, needs those two things
-for a different intersection. So what does the program have to remember?
+**Question 2.** Every current intersection, and every step of the walk downhill, needs
+those two things for a different intersection. So what does the program have to remember?
 
 <Reveal title="Answer 2" hint="discuss first">
 
@@ -219,7 +219,8 @@ looking up by key, not by position.
 
 ### Step 2 · Number a neighbor one higher
 
-Visiting (2,3) gives its neighbor (2,2) one more than (2,3)'s number. Add:
+With (2,3) as the current intersection, its neighbor (2,2) gets one more than (2,3)'s
+number. Add:
 
 ```python
     distance[(2, 2)] = distance[(2, 3)] + 1
@@ -391,7 +392,7 @@ The robot stays on the desk.
 
 Replace `pass`. Unpack `position` into `x, y`, as in Module 4. Make an empty list called
 `neighbors`, append the four intersections next to `(x, y)`: left, right, down, up, in
-that order (the order Lesson 5-2's trace used, so your program's paths will match the
+that order (the order Lesson 5-2's worksheet used, so your program's paths will match the
 paper ones). Then return the list.
 
 Before you run it: what will `(0, 0)` print?

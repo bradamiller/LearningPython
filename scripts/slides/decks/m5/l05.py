@@ -32,7 +32,7 @@ DECK = {
          'objectives': [
              'Use `append()` and `pop(0)` to add to the end of a list and take from the front',
              'Match each line of `bfs_distances()` and `compute_bfs_path()` to a step of the '
-             'paper method',
+             'worksheet',
              'Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do '
              'instead',
              'Explain why `if neighbor not in distance` is the whole "numbered once" rule',
@@ -40,13 +40,13 @@ DECK = {
              'start can\'t be reached',
              'Stop the wave once the start comes off the to-visit list',
          ],
-         'notes': '55 to 65 minutes. The heart of Module 5: the algorithm reviewed at the end of '
-                  'Lesson 5-2 becomes about twenty lines of Python, each a step students have done '
-                  'with a pencil. Have their Lesson 5-1 and 5-2 traces on the desk.'},
+         'notes': '55 to 65 minutes. The heart of Module 5: the steps from Lesson 5-2\'s worksheet '
+                  'become about twenty lines of Python, each a step students have done with a '
+                  'pencil. Have their Lesson 5-1 grids and 5-2 worksheets on the desk.'},
 
         {'kind': 'bullets', 'title': 'From pencil to Python',
          'bullets': [
-             'Lesson 5-2\'s two parts become two functions:',
+             'The worksheet\'s two parts become two functions:',
              ['`bfs_distances()` **numbers the grid** from the destination',
               '`compute_bfs_path()` **walks downhill** from the start'],
              'Build and test them **in that order**',
@@ -105,28 +105,31 @@ DECK = {
                  '    # Program only, not a step of the algorithm: return {}\n'
                  '    # if destination is blocked.\n'
                  '    #\n'
-                 '    # Number the grid from the destination (Lesson 5-2):\n'
-                 '    #  1. Write 0 on the destination.\n'
-                 '    #  2. Put the destination on the to-visit list.\n'
-                 '    #  3. While the to-visit list is not empty:\n'
-                 '    #  4.     Take the oldest one off the front. Call it current.\n'
-                 '    #  5.     For each open neighbor of current:\n'
-                 '    #  6.         If that neighbor has no number yet:\n'
-                 '    #  7.             Give it one more than current\'s number.\n'
-                 '    #  8.             Add it to the end of the to-visit list.\n'
-                 '    #  9. Return the numbers.\n'
+                 "    # The worksheet's steps (Lesson 5-2):\n"
+                 '    # Get ready:\n'
+                 '    #   Write 0 on the destination.\n'
+                 '    #   Write the destination in the to-visit list.\n'
+                 '    # Repeat until every filled box is crossed out\n'
+                 '    # (the to-visit list is empty):\n'
+                 '    #   1. Cross out the first box: take it off the\n'
+                 '    #      front. It is the current intersection.\n'
+                 '    #   2. For each neighbor of current, skipping\n'
+                 '    #      blocked or numbered ones:\n'
+                 "    #      a. Number it: one more than current's.\n"
+                 '    #      b. Add it to the end of the to-visit list.\n'
+                 '    # Return the numbers.\n'
                  '    pass',
          'code_size': 14,
          'notes': 'The outlines are deliberately the longest in the module: this is the one place '
-                  'in Module 5 where students need the hand-holding. The comments are the steps of '
-                  'Lesson 5-2\'s review, numbered, not the code. Point a stuck student at the step, '
+                  'in Module 5 where students need the hand-holding. The comments are the worksheet\'s '
+                  'steps from Lesson 5-2, word for word, not the code. Point a stuck student at the step, '
                   'not at the answer.'},
 
         {'kind': 'code', 'title': 'Skeleton, part 2: the walk downhill',
          'code': 'def compute_bfs_path(start, destination):\n'
                  '    """Shortest path from start to destination around\n'
                  '    BLOCKED, as the list of intersections to drive to."""\n'
-                 '    # Walk downhill from the start (Lesson 5-2):\n'
+                 '    # Walk downhill from the start (the worksheet\'s path):\n'
                  '    #  1. Number the grid: call bfs_distances(destination).\n'
                  '    #  2. If the start has no number, there is no path.\n'
                  '    #  3. Start with an empty path, standing on the start.\n'
@@ -166,10 +169,12 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'Matching each line of code to a pencil step',
          'bullets': [
-             'Under each numbered comment, write the Python for that step: usually one line',
+             'Under each comment, write the Python for that step: usually one line',
              'Names you\'ve practiced: `distance` for the numbers, `to_visit` for the list',
-             'Step 1 makes `distance` with one entry: the destination, numbered 0',
-             'The open neighbors of `current` are `get_neighbors(current)`',
+             '"Write 0 on the destination" makes `distance` with one entry: the destination, 0',
+             'Crossing out the first box is `to_visit.pop(0)`',
+             'Step 2\'s skipping: `get_neighbors(current)` never returns a blocked one, and '
+             '`if neighbor not in distance` skips the numbered ones',
          ],
          'size': 26},
 
@@ -196,7 +201,7 @@ DECK = {
          'options': ['"Only if this intersection has no number yet"',
                      '"Only if this intersection is not blocked"',
                      '"Only if this intersection is the destination"',
-                     '"Only if we have not visited the current intersection"'],
+                     '"Only if the current intersection has been crossed out"'],
          'answer': 0,
          'explanation': 'An intersection gets an entry in distance the first time the wave reaches '
                         'it, so not-in-distance means not-yet-numbered. Blocked intersections never '
@@ -225,27 +230,31 @@ DECK = {
 
         # --- Watch the to-visit list ---
         {'kind': 'code', 'title': 'Step 2 · Watch the to-visit list', 'tag': 'Activity',
-         'lead': 'Last line **inside** the `while` loop (after the `for`). For one run, `ROWS` and '
-                 '`COLS` are 3; `test_trace()` clears blocked, blocks `(1, 1)`, calls '
-                 '`bfs_distances((2, 2))`.',
+         'lead': 'Last line **inside** the `while` loop (after the `for`). `test_worksheet()` '
+                 'clears blocked, blocks `(2, 1)` and `(2, 2)`, calls `bfs_distances((3, 1))`.',
          'lead_h': 1.3,
          'code': '        print(current, to_visit)',
          'code_size': 24,
-         'callout': '**Predict:** the first three lines, from your Lesson 5-2 table',
+         'callout': '**Predict:** the first three lines, from your worksheet',
          'tone': 'orange',
-         'notes': 'This is Lesson 5-2\'s 3x3 trace. Have the paper tables out.'},
+         'notes': 'This is the Lesson 5-2 worksheet grid. Have the worksheets out.'},
         check('Step 2 · Check your output',
-              '(2, 2) [(1, 2), (2, 1)]\n'
-              '(1, 2) [(2, 1), (0, 2)]\n'
-              '(2, 1) [(0, 2), (2, 0)]\n'
-              '(0, 2) [(2, 0), (0, 1)]\n'
-              '(2, 0) [(0, 1), (1, 0)]\n'
-              '(0, 1) [(1, 0), (0, 0)]\n'
-              '(1, 0) [(0, 0)]\n'
-              '(0, 0) []',
-              'Each line is a row of your table. Then delete the print and `test_trace()`, and set '
-              '`ROWS` and `COLS` back to 4',
-              size=20),
+              '(3, 1) [(3, 0), (3, 2)]\n'
+              '(3, 0) [(3, 2), (2, 0)]\n'
+              '(3, 2) [(2, 0), (3, 3)]\n'
+              '(2, 0) [(3, 3), (1, 0)]\n'
+              '(3, 3) [(1, 0), (2, 3)]\n'
+              '(1, 0) [(2, 3), (0, 0), (1, 1)]\n'
+              '(2, 3) [(0, 0), (1, 1), (1, 3)]\n'
+              '(0, 0) [(1, 1), (1, 3), (0, 1)]\n'
+              '(1, 1) [(1, 3), (0, 1), (1, 2)]\n'
+              '(1, 3) [(0, 1), (1, 2), (0, 3)]\n'
+              '(0, 1) [(1, 2), (0, 3), (0, 2)]\n'
+              '(1, 2) [(0, 3), (0, 2)]\n'
+              '(0, 3) [(0, 2)]\n'
+              '(0, 2) []',
+              'One pass through the steps per line. Then delete the print and `test_worksheet()`',
+              size=14),
 
         # --- Stage 2: the walk downhill ---
         {'kind': 'bullets', 'title': 'Step 3 · The walk downhill', 'tag': 'Activity',
@@ -268,7 +277,7 @@ DECK = {
          ],
          'size': 24,
          'notes': 'The for with a break inside the while is the one genuinely new shape. Walk '
-                  'through it once on the board with the 3x3 numbers from Lesson 5-2.'},
+                  'through it once on the board with the numbers from the Lesson 5-2 worksheet.'},
 
         {'kind': 'check',
          'question': 'A classmate\'s walk adds current to the path BEFORE stepping. Their test, '

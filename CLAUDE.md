@@ -846,6 +846,19 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   the grid" starts from "you found all the 2s at once, from the neighbors of the 1s".
   get_neighbors() and BLOCKED in 5-3 to 5-5 are unchanged (no stored graph). Decks l00, l01,
   l02, l07 rebuilt with the stub cairosvg after filling `.figcache` from the committed decks.
+- **2026-12-08: MODULE 5 FOLLOWS ANIMATIONS -> STEPS -> WORKSHEET -> CODE (Brad).** 5-1's
+  wave section is the pond animation, then the fan-out StepFigure, then four short "what the
+  wave does" steps. 5-2's middle is "How a computer numbers the grid" (Q1-Q4), "Watch the
+  computer do it" (`bfs-downhill-current-xy.svg`, from g52downhill.py), "The steps" (Get
+  ready / Repeat 1, 2a, 2b / walk downhill), then the ONE paper activity, the wave worksheet
+  (`static/printables/lesson-5-2-wave-worksheet{,-key}.pdf`, from
+  `scripts/printables/lesson_5_2_wave_worksheet.py`: 4x4, (2,1) and (2,2) blocked, S (0,1),
+  D (3,1)). The 3x3 trace table, the plain-prose review and "Be the computer" are gone.
+  5-5's `bfs_distances()` comments are the worksheet's steps word for word, and Step 2 runs
+  `test_worksheet()` on the worksheet grid. **Say "current intersection", never "visit"**
+  (it matches `current = to_visit.pop(0)`); the discussion figures were renamed
+  `current-d-xy`, `which-current-xy`, `current-next-xy`, `to-visit-list-v2-xy`. The
+  sample-programs demo traces the worksheet grid.
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher

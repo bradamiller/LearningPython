@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 494" width="520" height="494" role="img" aria-labelledby="fT fD">
-  <title id="fT">Visit (3,2) next</title>
-  <desc id="fD">(3, 2), the 1, has now been visited too: its neighbor (3, 1) got a 2, circled. Both 1s are visited before any 2.</desc>
+  <title id="fT">(3,2) is the next current</title>
+  <desc id="fD">(3, 2), the 1, has now been the current intersection too: its neighbor (3, 1) got a 2, circled. Both 1s take their turn before any 2.</desc>
   <style>
     .ax { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #6C757D; }
     .lb { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 800; fill: #142D50; }
@@ -68,5 +68,5 @@
   <text class="nm" x="440" y="57.5" text-anchor="middle">0</text>
   <text class="lb" x="64" y="358" text-anchor="middle">S</text>
   <text class="lb" x="486" y="28" text-anchor="middle">D</text>
-  <circle cx="40" cy="468" r="12" fill="#8A939C"/><text class="ax" x="60" y="474">visited</text><circle cx="190" cy="468" r="12" fill="#4C8BF5"/><text class="ax" x="210" y="474">numbered, waiting</text>
+  <circle cx="40" cy="468" r="12" fill="#8A939C"/><text class="ax" x="60" y="474">done</text><circle cx="190" cy="468" r="12" fill="#4C8BF5"/><text class="ax" x="210" y="474">numbered, waiting</text>
 </svg>

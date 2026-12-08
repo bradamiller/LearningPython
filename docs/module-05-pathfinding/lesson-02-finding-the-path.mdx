@@ -15,11 +15,10 @@ Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-ri
 to preview the student view.
 </TeacherBanner>
 
-In Lesson 5-1 you found that once every intersection has its steps to the destination,
-the path is easy: from the start, keep stepping to a neighbor one less. Then you numbered
-grids by hand. This lesson writes the walk down as the list the robot drives, then works
-out how a computer numbers the grid, one intersection at a time. It ends with a review of
-the whole algorithm in plain words, which is what you'll turn into Python in Lesson 5-5.
+In Lesson 5-1 you numbered grids by hand and walked downhill from the start. This lesson
+writes the walk down as the path the robot drives, then works out how a computer numbers
+the grid, one intersection at a time. You'll number a grid exactly the computer's way on a
+worksheet, and in Lesson 5-5 the worksheet's steps become Python.
 
 <Objectives>
 
@@ -27,8 +26,8 @@ By the end of this lesson you will be able to:
 
 - Write the walk downhill as a path, and explain why the path leaves the start out
 - Explain why the wave starts at the destination
-- Explain why a computer takes intersections oldest-first, and why the numbers are all it needs
-- Carry out the algorithm exactly as a computer would, by hand, including on a grid with no path
+- Explain why the computer takes the next current intersection from the front of a to-visit list
+- Number a grid by hand exactly as the computer does
 
 </Objectives>
 
@@ -124,14 +123,14 @@ correct answer, not by comparing against one list.
 ## Discuss · How a computer numbers the grid
 
 In Lesson 5-1 you found all the 2s at once, by looking at the neighbors of the 1s. A
-computer does the same thing one intersection at a time: it checks that intersection's
-open neighbors, and each neighbor with no number yet gets one more than this
-intersection's number. Call that **visiting** the intersection.
+computer does it one intersection at a time. It picks one intersection, the **current
+intersection**, and checks its open neighbors: each neighbor with no number yet gets one
+more than the current intersection's number.
 
 <Figure
-  src="/img/lesson-m5-02/visit-d-xy.svg"
-  alt="The 4 by 4 grid with S at (0, 0) and D at (3, 3), numbered 0. D has been visited: its open neighbors (2, 3) and (3, 2) got a 1 and are circled."
-  caption="Visiting D: its two open neighbors get a 1."
+  src="/img/lesson-m5-02/current-d-xy.svg"
+  alt="The 4 by 4 grid with S at (0, 0) and D at (3, 3), numbered 0. D has been the current intersection: its open neighbors (2, 3) and (3, 2) got a 1 and are circled."
+  caption="D is the current intersection: its two open neighbors get a 1."
 />
 
 <TeacherNote title="Leading the bridge (10–15 min): the most important ten minutes in the module">
@@ -142,27 +141,27 @@ as it's found, in words, and leave it up for the rest of the lesson.
 
 </TeacherNote>
 
-Use the 4×4 grid from Lesson 5-1, with no obstacles: S at (0,0), D at (3,3). The computer
-has visited D, then the 1 at (2,3), which gave a 2 to (1,3) and (2,2).
+Use the 4×4 grid from Lesson 5-1, with no obstacles: S at (0,0), D at (3,3). D has been
+the current intersection, then the 1 at (2,3), which gave a 2 to (1,3) and (2,2).
 
 <Figure
-  src="/img/lesson-m5-02/which-next-xy.svg"
-  alt="D and the 1 at (2, 3) have been visited and are gray. Three intersections are numbered but not yet visited, circled: the 1 at (3, 2) and the 2s at (1, 3) and (2, 2)."
-  caption="Gray: visited. Blue: numbered, not visited yet."
+  src="/img/lesson-m5-02/which-current-xy.svg"
+  alt="D and the 1 at (2, 3) have already been the current intersection and are gray. Three intersections are numbered and waiting, circled: the 1 at (3, 2) and the 2s at (1, 3) and (2, 2)."
+  caption="Gray: done, already the current intersection. Blue: numbered, waiting."
 />
 
-**Question 1.** Three intersections have a number but haven't been visited: (3,2), (1,3)
-and (2,2). Which one should the computer visit next, and why?
+**Question 1.** Three intersections are numbered and waiting: (3,2), (1,3) and (2,2).
+Which one should be the next current intersection, and why?
 
 <Reveal title="Answer 1" hint="discuss first">
 
-**(3,2), the other 1, because it got its number first.** Visiting it gives (3,1) a 2. Both
-1s are visited before any 2, so the wave moves out one step at a time, just as on paper.
-The rule: **visit intersections in the order they got their numbers.**
+**(3,2), the other 1, because it got its number first.** As the current intersection, it
+gives (3,1) a 2. Both 1s take their turn before any 2, so the wave moves out one step at
+a time, just as on paper. The rule: **take turns in the order the numbers were written.**
 
 <Figure
-  src="/img/lesson-m5-02/visit-next-xy.svg"
-  alt="(3, 2), the 1, has now been visited too: its neighbor (3, 1) got a 2, circled. Both 1s are visited before any 2."
+  src="/img/lesson-m5-02/current-next-xy.svg"
+  alt="(3, 2), the 1, has now been the current intersection too: its neighbor (3, 1) got a 2, circled. Both 1s take their turn before any 2."
 />
 
 </Reveal>
@@ -170,24 +169,24 @@ The rule: **visit intersections in the order they got their numbers.**
 <TeacherNote title="Question 1">
 
 Listen for "the other 1" or "the one numbered first". If someone picks a 2, follow it:
-visit (2,2), then its new 3s, and keep going deep; (3,1) can end up with a 4 when it is
-only 2 steps from D.
+make (2,2) current, then its new 3s, and keep going deep; (3,1) can end up with a 4 when
+it is only 2 steps from D.
 
 </TeacherNote>
 
-**Question 2.** The computer has to remember which numbered intersections are still
-waiting, and in what order. How could it write them down? Where does a newly numbered
-intersection go, and which one does it visit next?
+**Question 2.** The computer has to remember which numbered intersections are waiting,
+and in what order. How could it write them down? Where does a newly numbered
+intersection go, and where does the next current intersection come from?
 
 <Reveal title="Answer 2" hint="discuss first">
 
 **A list: the to-visit list.** A newly numbered intersection goes on the **end**; the next
-one to visit comes off the **front**. Add to the end, take from the front. A list used
-this way is called a **queue**: first in, first out, like a line at a store.
+current intersection comes off the **front**. Add to the end, take from the front. A list
+used this way is called a **queue**: first in, first out, like a line at a store.
 
 <Figure
-  src="/img/lesson-m5-02/to-visit-list-xy.svg"
-  alt="The grid after visiting (3, 2), with the to-visit list before, (3, 2), (1, 3), (2, 2), and after, (1, 3), (2, 2), (3, 1): (3, 2) came off the front and (3, 1) went on the end."
+  src="/img/lesson-m5-02/to-visit-list-v2-xy.svg"
+  alt="The grid after (3, 2) has been the current intersection, with the to-visit list before, (3, 2), (1, 3), (2, 2), and after, (1, 3), (2, 2), (3, 1): (3, 2) came off the front and (3, 1) went on the end."
 />
 
 </Reveal>
@@ -231,165 +230,126 @@ Lesson 5-5 is short.
 
 </TeacherNote>
 
-## Activity · Trace it the computer's way
+## Watch the computer do it
 
-Now do exactly what the computer will do. Use a 3×3 grid with the center, (1,1), blocked.
-The start is (0,0), the destination (2,2). Check neighbors in the order the code will use:
-left, right, down, up.
-
-Each step: visit the intersection at the **front** of the to-visit list. Every open
-neighbor that doesn't have a number yet gets one more than this one's number, and goes on
-the **end** of the list. Stop when the list is empty. Copy the table and fill it in; the
-first two rows are done for you.
-
-| Step | Take off the front | Newly numbered | To-visit afterward |
-|---|---|---|---|
-| start | — | (2,2): 0 | (2,2) |
-| 1 | (2,2) | (1,2): 1, (2,1): 1 | (1,2), (2,1) |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-| 8 | | | |
-
-Then walk downhill from (0,0) and write the path. When two neighbors tie, take the first
-one in the order left, right, down, up.
-
-<Reveal title="Check your trace" hint="fill in the table and the path first">
-
-| Step | Take off the front | Newly numbered | To-visit afterward |
-|---|---|---|---|
-| start | — | (2,2): 0 | (2,2) |
-| 1 | (2,2) | (1,2): 1, (2,1): 1 | (1,2), (2,1) |
-| 2 | (1,2) | (0,2): 2 | (2,1), (0,2) |
-| 3 | (2,1) | (2,0): 2 | (0,2), (2,0) |
-| 4 | (0,2) | (0,1): 3 | (2,0), (0,1) |
-| 5 | (2,0) | (1,0): 3 | (0,1), (1,0) |
-| 6 | (0,1) | (0,0): 4 | (1,0), (0,0) |
-| 7 | (1,0) | nothing new: (0,0) and (2,0) already have numbers | (0,0) |
-| 8 | (0,0) | nothing new: the list is empty | |
-
-Walking downhill from (0,0), the 4: (1,0) and (0,1) are both 3, and (1,0) comes first. Then
-(2,0), a 2, then (2,1), a 1, then (2,2), the 0. The path is
-`[(1, 0), (2, 0), (2, 1), (2, 2)]`: 4 steps.
-
-</Reveal>
-
-Here is the same trace, run one step at a time, and then the walk. Press **Step** to see
-what the computer does next and why.
+Here is the computer's way on a 3×3 grid with the center blocked, from S at (0,0) to D at
+(2,2). Press **Step** to see what it does next and why.
 
 <StepFigure
-  src="/img/lesson-m5-03/bfs-downhill-visit-xy.svg"
-  alt="A step-by-step animation of breadth-first search on the 3 by 3 grid with the center blocked, from S at (0, 0) to D at (2, 2), with the numbers written from D and a sentence for each step. D gets 0 and goes on the to-visit list. Each later step takes the oldest intersection from the front of the list; every open neighbor without a number gets the next number and a place at the back of the list. (1, 2) and (2, 1) get 1; (0, 2) and (2, 0) get 2; (0, 1) and (1, 0) get 3; S gets 4. When the list is empty, the walk downhill from S goes to (1, 0), (2, 0), (2, 1) and D, so the path is [(1, 0), (2, 0), (2, 1), (2, 2)]. The last step explains why it is the shortest: every 1 was written before any 2 and every 2 before any 3, so S's 4 is the fewest steps."
-  caption="The computer's way: take from the front, add to the back, until the list is empty; then walk downhill from S."
+  src="/img/lesson-m5-03/bfs-downhill-current-xy.svg"
+  alt="A step-by-step animation of breadth-first search on the 3 by 3 grid with the center blocked, from S at (0, 0) to D at (2, 2), with the numbers written from D and a sentence for each step. D gets 0 and goes on the to-visit list. Each later step takes the intersection at the front of the list as the current intersection; every open neighbor without a number gets one more than the current intersection's number and a place at the end of the list. (1, 2) and (2, 1) get 1; (0, 2) and (2, 0) get 2; (0, 1) and (1, 0) get 3; S gets 4. When the list is empty, the walk downhill from S goes to (1, 0), (2, 0), (2, 1) and D, so the path is [(1, 0), (2, 0), (2, 1), (2, 2)]. The last step explains why it is the shortest: every 1 was written before any 2 and every 2 before any 3, so S's 4 is the fewest steps."
+  caption="Take the current intersection from the front, add new numbers to the end, until the list is empty; then walk downhill from S."
 />
 
 <KnowledgeCheck
-  question="Why does the computer take intersections from the FRONT of the to-visit list?"
+  question="Why does the computer take the next current intersection from the FRONT of the to-visit list?"
   options={[
-    {text: 'The front holds the oldest, so everything 1 step away is handled before anything 2 steps away', correct: true},
+    {text: 'The front holds the oldest, so everything 1 step away takes its turn before anything 2 steps away', correct: true},
     {text: 'So the search heads toward the start'},
     {text: "It doesn't matter: any order gives the right numbers"},
     {text: 'So blocked intersections are skipped'},
   ]}
-  explanation="New intersections go on the end, so the front is always the oldest. Oldest-first means the wave front moves out one step at a time, which is what makes every number a shortest distance."
+  explanation="New intersections go on the end, so the front is always the oldest. Oldest first means the wave front moves out one step at a time, which is what makes every number a shortest distance."
 />
 
-## Review: the algorithm
+## The steps
 
-Here is breadth-first search all in one place, the way you would explain it if someone
-asked you how it works.
+Here is the whole method in one place. The worksheet below and the program in Lesson 5-5
+both follow these exact steps.
 
-**Number the grid from the destination.** Write 0 on the destination and put it on a
-to-visit list. Then, until the list is empty: take the intersection at the front of the
-list, the one that has waited longest, and remove it from the list. Look at each of its
-open neighbors. A neighbor
-that doesn't have a number yet gets one more than this intersection's number, and joins
-the end of the list. A neighbor that already has a number is left alone. When the list is
-empty, every intersection the wave could reach has its number: its steps to the
-destination.
+**Get ready**
 
-Because new intersections join the end and you always take from the front, everything 1
-step from the destination is numbered before anything 2 steps away. That's the wave from
-Lesson 5-1, moving out one step at a time.
+- Write 0 on the destination.
+- Write the destination in the first box of the to-visit list.
 
-**Walk downhill from the start.** If the start never got a number, the wave never reached
-it, and there is no path. Otherwise, stand on the start and, until you're on the
-destination, step to an open neighbor whose number is one less, writing down each
-intersection you step onto. Leave the start off; the robot is already there. The
-intersections you wrote down, in order, are the path the robot drives.
+**Repeat until every filled box is crossed out**
 
-That's all it needs: one number per intersection. And while it numbers the grid it never
-looks at where the start is, which is why walls in the way are no problem.
+1. Cross out the first box that isn't crossed out. Its intersection is now the current
+   intersection.
+2. For each neighbor of the current intersection, skipping blocked or numbered ones:
+   - **a.** Write a number on it: one more than the current intersection's number.
+   - **b.** Write its coordinates in the next empty box of the to-visit list.
+
+**Then walk downhill**
+
+- If the start has no number, there is no path.
+- Otherwise, from the start, keep stepping to a neighbor one less until you reach 0. The
+  intersections you step onto, in order, are the path.
 
 <KnowledgeCheck
-  question="What in the algorithm makes sure no intersection is ever numbered twice?"
+  question="Which step makes sure no intersection is ever numbered twice?"
   options={[
-    {text: 'Only a neighbor that does not have a number yet gets one and joins the list', correct: true},
-    {text: 'Always taking the intersection at the front of the list'},
-    {text: 'Stopping when the list is empty'},
+    {text: 'Step 2 skips neighbors that already have a number', correct: true},
+    {text: 'Step 1 crosses out the first box'},
+    {text: 'Stopping when every filled box is crossed out'},
     {text: 'Walking downhill from the start'},
   ]}
-  explanation="A neighbor that already has a number is left alone. That is the numbered-once rule from Lesson 5-1."
+  explanation="A neighbor that already has a number is skipped. That is the numbered-once rule from Lesson 5-1."
 />
 
 <KnowledgeCheck
   question="What makes sure everything 1 step from the destination is numbered before anything 2 steps away?"
   options={[
-    {text: 'New intersections join the end of the list, and the next one is always taken from the front', correct: true},
-    {text: 'Stopping when the list is empty'},
-    {text: 'Looking at the open neighbors only'},
+    {text: 'Step 2b writes new intersections at the end of the list, and step 1 takes from the front', correct: true},
+    {text: 'Stopping when every filled box is crossed out'},
+    {text: 'Skipping blocked neighbors'},
     {text: 'Walking downhill from the start'},
   ]}
-  explanation="Joining at the end and taking from the front means the oldest is always next, so the wave front moves out one step at a time."
+  explanation="Writing at the end and taking from the front means the oldest always goes next, so the wave front moves out one step at a time."
 />
 
-## Activity · Be the computer
+## Activity · Number a grid the computer's way
 
-Work in pairs. One of you is the computer: you do exactly what the review says, one
-instruction at a time, with no shortcuts by eye, and you keep the to-visit list and the
-numbers on paper. The other reads the review above aloud, one instruction at a time, and checks that
-the computer does exactly that and nothing more.
+Print the [wave worksheet](/printables/lesson-5-2-wave-worksheet.pdf), or copy its grid: a
+4×4 with (2,1) and (2,2) blocked, S at (0,1) and D at (3,1). Follow the steps exactly, one
+box at a time, with no shortcuts by eye. Check neighbors in the order left, right, down,
+up. Then draw the path and answer the questions at the bottom.
 
-Use a 3×3 grid with the whole middle column blocked: (1,0), (1,1) and (1,2). The start is
-(0,0), the destination (2,0).
+<Reveal title="Check your worksheet" hint="finish the worksheet first">
 
-1. What ends the numbering, and which intersections got numbers?
-2. Did the start get a number? What does that mean?
-3. Swap jobs and run it once more, this time with only (1,1) blocked. What path do you get?
+```text
+ 3 |   5  4  3  2
+ 2 |   6  5  X  1
+ 1 |   5  4  X  0
+ 0 |   4  3  2  1
+    -------------
+       0  1  2  3
+```
 
-<Reveal title="Check your run" hint="run it first">
-
-**Middle column blocked:** (2,0) gets 0. Its only open neighbor, (2,1), gets 1; then
-(2,2) gets 2. Then the list is empty, so the numbering ends with only the right column
-numbered. The start never got a number: the wave never reached it, so **there is no
-path**. The program will hand back an empty list, `[]`.
-
-**Only (1,1) blocked:** from (2,0), (1,0) and (2,1) get 1; (0,0) and (2,2) get 2; (0,1)
-and (1,2) get 3; (0,2) gets 4. The start is a 2. Walk downhill: (1,0), a 1, then (2,0),
-the 0. The path is `[(1, 0), (2, 0)]`.
+S is a **5**. One path is `[(1, 1), (1, 0), (2, 0), (3, 0), (3, 1)]`; going down to (0,0)
+first is just as right. **(0,2)** got a 6, bigger than S: the wave doesn't look for S, it
+numbers everything it can reach.
 
 </Reveal>
 
+<TeacherNote title="The worksheet">
+
+The [answer key](/printables/lesson-5-2-wave-worksheet-key.pdf) lists the current
+intersection and what it numbered for all 14 rows, and the finished to-visit list. The
+usual mistakes: numbering a neighbor that already has a number (step 2 skips it), and
+taking the next current intersection from the end of the list instead of the front.
+Pairs work well: one does the steps, the other reads them aloud and checks that nothing
+is done by eye.
+
+</TeacherNote>
+
+<KnowledgeCheck
+  question="On the worksheet grid, suppose (2,0) and (2,3) were blocked too, so the whole column x = 2 is blocked. What happens?"
+  options={[
+    {text: 'Every filled box gets crossed out before S gets a number, so there is no path', correct: true},
+    {text: 'The wave goes around the wall, so S still gets a number'},
+    {text: 'The steps never stop'},
+    {text: 'S gets a 0'},
+  ]}
+  explanation="Only the column x = 3 gets numbers. The list runs out without reaching S, so the start has no number and there is no path. The program will hand back an empty list, []."
+/>
+
 ## Check your paper against the computer
 
-Nothing goes into `robot.py` yet. Next lesson works out what a program has to keep track
-of to follow the algorithm, and by Lesson 5-5 your own file draws the grid below. For
-now your teacher has a demonstration program that runs the 3×3-with-(1,1)-blocked trace
-step by step, printing each intersection as it's numbered and the to-visit list after
-every step, then the walk and the grid of numbers:
-
-```text
- 2 |   2  1  0
- 1 |   3  X  1
- 0 |   4  3  2
-    ----------
-       0  1  2
-```
-
-If your trace matches, you ran the algorithm the way the computer does.
+Nothing goes into `robot.py` yet. Your teacher has a demonstration program that runs the
+worksheet's steps, printing each current intersection and the to-visit list after it,
+then the grid of numbers above. If your worksheet matches, you ran the algorithm the way
+the computer does. By Lesson 5-5, your own `robot.py` prints that grid.
 
 <TeacherNote title="Running the program">
 
@@ -397,8 +357,8 @@ The program is in the [Module 5 sample programs](/teacher-guide/sample-programs/
 It is plain Python — no robot, no XRPLib — so it runs on any laptop or in XRP Code with
 the robot connected; project it rather than handing it out, since Lesson 5-5 has students
 write `bfs_distances()` and the walk themselves. Seeing the computer produce *their*
-trace is what convinces students the paper method is the real algorithm. Don't walk
-through its code: Lessons 5-3 to 5-5 get there from the review, one step at a time.
+worksheet is what convinces students the paper method is the real algorithm. Don't walk
+through its code: Lessons 5-3 to 5-5 get there one step at a time.
 
 </TeacherNote>
 
@@ -420,32 +380,31 @@ through its code: Lessons 5-3 to 5-5 get there from the review, one step at a ti
 
 - How do you get the path from the numbers? (From the start, keep stepping to a neighbor one less until you reach 0.)
 - Why does the wave start at the destination? (So the walk starts where the robot is and the path comes out in driving order.)
-- Why does the computer take the oldest intersection first? (So the wave front moves out one step at a time.)
+- Why does the next current intersection come from the front of the list? (The front is the oldest, so the wave front moves out one step at a time.)
 - What happens when the start is walled off? (The list empties without reaching it; there is no path.)
 
-<TeacherNote title="Pacing, and why the review matters">
+<TeacherNote title="Pacing">
 
-Two discussions and two activities: about 5, 15, 15 and 10 minutes. If time is short,
-keep "How a computer numbers the grid" and the review, and shorten the trace to steps 2 to 4.
+Two discussions, the step-through and the worksheet: about 5, 15, 10 and 20 minutes. If
+time is short, keep "How a computer numbers the grid" and the worksheet; the step-through
+can be shown once on the projector.
 
-Have students explain the review back to a partner in their own words before "Be the
-computer". Lesson 5-3 asks where the program keeps the numbers and the neighbors, and
-Lesson 5-5's skeleton lists its steps as numbered comments, with one line of
-Python under each. A student who can explain the review can write the program; a student
-who skipped it is translating a picture.
+The worksheet's steps are the program. Lesson 5-5's skeleton labels its comments with the
+same step numbers, so a student who can do the worksheet without looking ahead can write
+the code; a student who numbered it by eye is translating a picture.
 
 </TeacherNote>
 
 <TeacherNote title="Assessment & next lesson">
 
-**Formative:** a correct trace table; the "Be the computer" answers, especially that
-the dead-end numbering ends because the list runs out and the start never gets a number.
-**Exit ticket:** "What would go wrong if the computer took the *newest* intersection from
-the list instead of the oldest?" (The wave front would no longer move out one step at a
-time, so the numbers might not be shortest distances, and the walk downhill could take a
-longer route.) **Preview:** next lesson asks where the program keeps the numbers you
-wrote on the grid, and which intersections are next to each other. The numbers go in a
-Python **dictionary**; the neighbors a function works out each time it is asked.
+**Formative:** the worksheet, especially that the to-visit list is taken from the front and
+no intersection is numbered twice. **Exit ticket:** "What would go wrong if the computer
+took the next current intersection from the *end* of the list instead of the front?" (The
+wave front would no longer move out one step at a time, so the numbers might not be
+shortest distances, and the walk downhill could take a longer route.) **Preview:** next
+lesson asks where the program keeps the numbers you wrote on the grid, and which
+intersections are next to each other. The numbers go in a Python **dictionary**; the
+neighbors a function works out each time it is asked.
 
 </TeacherNote>
 

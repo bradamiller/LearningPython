@@ -422,22 +422,25 @@ def bfs_distances(destination):
     # Program only, not a step of the algorithm: return {}
     # if destination is blocked.
     #
-    # Number the grid from the destination (Lesson 5-2):
-    #  1. Write 0 on the destination.
-    #  2. Put the destination on the to-visit list.
-    #  3. While the to-visit list is not empty:
-    #  4.     Take the oldest one off the front. Call it current.
-    #  5.     For each open neighbor of current:
-    #  6.         If that neighbor has no number yet:
-    #  7.             Give it one more than current's number.
-    #  8.             Add it to the end of the to-visit list.
-    #  9. Return the numbers.
+    # The worksheet's steps (Lesson 5-2):
+    # Get ready:
+    #   Write 0 on the destination.
+    #   Write the destination in the to-visit list.
+    # Repeat until every filled box is crossed out
+    # (the to-visit list is empty):
+    #   1. Cross out the first box: take it off the
+    #      front. It is the current intersection.
+    #   2. For each neighbor of current, skipping
+    #      blocked or numbered ones:
+    #      a. Number it: one more than current's.
+    #      b. Add it to the end of the to-visit list.
+    # Return the numbers.
     pass
 
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    # Walk downhill from the start (Lesson 5-2):
+    # Walk downhill from the start (the worksheet's path):
     #  1. Number the grid: call bfs_distances(destination).
     #  2. If the start has no number, there is no path.
     #  3. Start with an empty path, standing on the start.

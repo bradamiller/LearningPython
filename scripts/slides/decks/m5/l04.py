@@ -213,13 +213,13 @@ DECK = {
              'Each `if` already asks: is it **on the grid**?',
              'Now it also asks: is it **open**?',
              'Add `and` and a second test: the neighbor is **not in** `BLOCKED`',
-             'Keep the order **left, right, down, up** (Lesson 5-2\'s trace)',
+             'Keep the order **left, right, down, up** (Lesson 5-2\'s worksheet)',
          ],
          'size': 26,
          'callout': 'Then `get_neighbors()` never hands back a blocked intersection',
          'tone': 'teal',
          'notes': 'The change is in place, in GRID GRAPH: no new function. The order matters '
-                  'because it is why the Lesson 5-2 trace\'s path matched the table. A check '
+                  'because it is why the Lesson 5-2 worksheet\'s numbers matched the key. A check '
                   'missing from one of the four ifs only shows up in Lesson 5-5, as a search that '
                   'walks into a wall in that one direction. Catch it today.'},
 

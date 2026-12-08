@@ -21,7 +21,7 @@ BOXES = 16          # more boxes than intersections, so the count gives nothing 
 
 
 def run_steps():
-    """Follow the sheet's steps exactly. Returns numbers, list order, and one row per visit."""
+    """Follow the sheet's steps exactly. Returns numbers, list order, and one row per current intersection."""
     number = {D: 0}
     to_visit = [D]
     log = []
@@ -131,7 +131,7 @@ class Sheet:
 
     def steps_panel(self, x, y, w):
         c = self.c
-        h = 290
+        h = 318
         c.setFillColor(PANEL); c.setStrokeColor(PANEL)
         c.roundRect(x, y - h, w, h, 8, stroke=0, fill=1)
         tx = x + 12
@@ -149,14 +149,16 @@ class Sheet:
         # 1: take the front of the list
         self.text(tx, yy, '1.', 'Helvetica-Bold', 10)
         self.text(tx + 15, yy, 'Cross out the first box that isn\'t', size=10); yy -= lh
-        self.text(tx + 15, yy, 'crossed out. Visit that intersection.', size=10); yy -= lh + 5
+        self.text(tx + 15, yy, 'crossed out. Its intersection is now', size=10); yy -= lh
+        self.text(tx + 15, yy, 'the current intersection.', size=10); yy -= lh + 5
         # 2: the loop over neighbors, with its body nested under it
         self.text(tx, yy, '2.', 'Helvetica-Bold', 10)
-        self.text(tx + 15, yy, 'For each neighbor, skipping blocked or', size=10); yy -= lh
-        self.text(tx + 15, yy, 'labeled ones, do the following:', size=10); yy -= lh + 4
+        self.text(tx + 15, yy, 'For each neighbor of the current', size=10); yy -= lh
+        self.text(tx + 15, yy, 'intersection, skipping blocked or', size=10); yy -= lh
+        self.text(tx + 15, yy, 'numbered ones, do the following:', size=10); yy -= lh + 4
         top = yy + 10
-        sub = [('a.', ['Write a number on it: one more', 'than the one you\'re visiting.']),
-               ('b.', ['Write its coordinates to the next', 'empty to-visit list box.'])]
+        sub = [('a.', ['Write a number on it: one more than', 'the current intersection\'s number.']),
+               ('b.', ['Write its coordinates in the next', 'empty box of the to-visit list.'])]
         nx = tx + 26
         for tag, lines in sub:
             self.text(nx, yy, tag, 'Helvetica-Bold', 10)
@@ -184,9 +186,9 @@ def student():
     s.text(M, H - 106, 'Number every intersection with its steps to D, one intersection at a time.', size=10.5)
     s.grid(M + 48, H - 410, 72)
     s.steps_panel(M + 290, H - 124, W - M - (M + 290))
-    y = H - 470
+    y = H - 484
     s.text(M, y, 'To-visit list', 'Helvetica-Bold', 11.5, BLUE)
-    s.text(M + 86, y, 'Add to the end. Visit from the front.', size=9.5, col=MUTE)
+    s.text(M + 86, y, 'Add to the end. Take from the front.', size=9.5, col=MUTE)
     y = s.boxes(M, y - 10)
     y -= 34
     s.text(M, y, 'Then', 'Helvetica-Bold', 11.5, BLUE)
@@ -207,9 +209,9 @@ def key():
     s.grid(M + 48, H - 380, 72, numbers=NUMBER, path=PATH)
     # visit table
     tx, ty = M + 300, H - 106
-    s.text(tx, ty, 'Visit by visit', 'Helvetica-Bold', 11.5, BLUE)
+    s.text(tx, ty, 'One current intersection per row', 'Helvetica-Bold', 11.5, BLUE)
     ty -= 18
-    s.text(tx, ty, '#', 'Helvetica-Bold', 9); s.text(tx + 18, ty, 'Visit', 'Helvetica-Bold', 9)
+    s.text(tx, ty, '#', 'Helvetica-Bold', 9); s.text(tx + 18, ty, 'Current', 'Helvetica-Bold', 9)
     s.text(tx + 70, ty, 'Newly numbered', 'Helvetica-Bold', 9)
     ty -= 4
     c = s.c
