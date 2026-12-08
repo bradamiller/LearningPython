@@ -5,7 +5,24 @@ slide per question, then one slide with the answer. Each question slide's notes
 hold that step of the lesson's teacher note. Grids: fig/make_discuss_grids.py.
 """
 
+import os
+import re
+
 FIG = './decks/m5/fig/'
+
+
+def step_through(src, title, first_notes):
+    """One slide per Step of a <StepFigure>, each frozen on that step's frame, so
+    clicking through the slides is pressing Step on the page."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..',
+                        'static', src.lstrip('/'))
+    raw = open(path).read()
+    stops = [float(t) for t in re.search(r'data-steps="([^"]+)"', raw).group(1).split(',')]
+    dur = float(re.search(r'data-dur="([^"]+)"', raw).group(1))
+    return [{'kind': 'figure', 'title': f'{title} ({i + 1} of {len(stops)})', 'tag': title,
+             'figure': src, 'still': True, 'frame': t / dur,
+             **({'notes': first_notes} if i == 0 else {})}
+            for i, t in enumerate(stops)]
 
 
 def ask(n, total, question, figure=None, notes=None):
@@ -174,14 +191,15 @@ DECK = {
                      'the code in Lesson 5-5 is short.'),
 
         # --- Watch the computer do it ---
-        {'kind': 'figure', 'title': 'Watch the computer do it',
-         'figure': '/img/lesson-m5-03/bfs-downhill-current-xy.svg',
-         'caption': 'Take the current intersection from the front, add new numbers to the end, '
-                    'until the list is empty; then walk downhill from S.',
-         'notes': '3×3 grid, center blocked, S at (0,0), D at (2,2). On the lesson page students '
-                  'press Step to see what the computer does next and why. The last step says why '
-                  'it is the shortest: every 1 was written before any 2 and every 2 before any 3, '
-                  'so S\'s 4 is the fewest steps.'},
+        *step_through(
+            '/img/lesson-m5-03/bfs-worksheet-steps-xy.svg', 'Watch the computer do it',
+            '3×3 grid, center blocked, S at (0,0), D at (2,2). Click through: each slide is one '
+            'Step on the lesson page. The highlighted step on the right is the one being done, '
+            'worded exactly as on the worksheet, and the to-visit list is written in and crossed '
+            'out the same way. Each intersection takes two clicks: step 1 (cross out, it becomes '
+            'current), then step 2 (number its neighbors). The last slide says why it is the '
+            'shortest: every 1 was written before any 2 and every 2 before any 3, so S\'s 4 is '
+            'the fewest steps.'),
 
         {'kind': 'check',
          'question': 'Why does the computer take the next current intersection from the FRONT of '

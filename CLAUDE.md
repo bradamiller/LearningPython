@@ -849,7 +849,10 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
 - **2026-12-08: MODULE 5 FOLLOWS ANIMATIONS -> STEPS -> WORKSHEET -> CODE (Brad).** 5-1's
   wave section is the pond animation, then the fan-out StepFigure, then four short "what the
   wave does" steps. 5-2's middle is "How a computer numbers the grid" (Q1-Q4), "Watch the
-  computer do it" (`bfs-downhill-current-xy.svg`, from g52downhill.py), "The steps" (Get
+  computer do it" (`bfs-worksheet-steps-xy.svg`, from g52downhill.py: Brad 2026-12-08, 880 wide via
+  StepFigure's `maxWidth`, the worksheet's steps beside the grid with the one being done bold
+  and highlighted, two presses per current intersection, 24 steps; the deck gives one slide
+  per step through `'still': True` figure slides), "The steps" (Get
   ready / Repeat 1, 2a, 2b / walk downhill), then the ONE paper activity, the wave worksheet
   (`static/printables/lesson-5-2-wave-worksheet{,-key}.pdf`, from
   `scripts/printables/lesson_5_2_wave_worksheet.py`: 4x4, (2,1) and (2,2) blocked, S (0,1),

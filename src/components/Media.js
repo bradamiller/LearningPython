@@ -294,8 +294,9 @@ export function TreeFigure({src, alt = '', caption, hint = 'Click a box with a +
  *
  * Usage:
  *   <StepFigure src="/img/lesson-m4-02/build-path.svg" alt="..." caption="..." />
+ *   maxWidth (px, default 680) lets a big step-through use more of the column.
  */
-export function StepFigure({src, alt = '', caption}) {
+export function StepFigure({src, alt = '', caption, maxWidth}) {
   const url = useMediaUrl(src);
   const ref = React.useRef(null);
   const [steps, setSteps] = React.useState([]);
@@ -361,7 +362,7 @@ export function StepFigure({src, alt = '', caption}) {
   return (
     <figure className="videoBlock stepFigure">
       <object ref={ref} data={url} type="image/svg+xml" aria-label={alt} role="img"
-              style={{aspectRatio: ratio}}>
+              style={maxWidth ? {aspectRatio: ratio, maxWidth} : {aspectRatio: ratio}}>
         {alt}
       </object>
       {steps.length > 0 && (

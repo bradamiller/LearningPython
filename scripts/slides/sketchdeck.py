@@ -594,8 +594,10 @@ def s_figure(prs, d, deck):
     bottom = H - Inches(0.35)
     if d.get('caption'):
         bottom -= Inches(0.85)
+    # 'still': show the one moment 'frame' (0..1 of a run), not the looping GIF; a
+    # step-through figure becomes one slide per step this way
     figure(sl, d['figure'], MARGIN, TOP, W - 2 * MARGIN, bottom - TOP, d.get('frame'), d.get('crop'),
-           animate=True)
+           animate=not d.get('still'))
     if d.get('caption'):
         text(sl, d['caption'], MARGIN, H - Inches(1.1), W - 2 * MARGIN, Inches(0.8),
              size=22, color=MUTED, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)

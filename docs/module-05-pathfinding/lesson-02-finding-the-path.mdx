@@ -227,12 +227,13 @@ Lesson 5-5 is short.
 ## Watch the computer do it
 
 Here is the computer's way on a 3×3 grid with the center blocked, from S at (0,0) to D at
-(2,2). Press **Step** to see what it does next and why.
+(2,2), with the worksheet's steps beside it. Press **Step** to see what it does next and why.
 
 <StepFigure
-  src="/img/lesson-m5-03/bfs-downhill-current-xy.svg"
-  alt="A step-by-step animation of breadth-first search on the 3 by 3 grid with the center blocked, from S at (0, 0) to D at (2, 2), with the numbers written from D and a sentence for each step. D gets 0 and goes on the to-visit list. Each later step takes the intersection at the front of the list as the current intersection; every open neighbor without a number gets one more than the current intersection's number and a place at the end of the list. (1, 2) and (2, 1) get 1; (0, 2) and (2, 0) get 2; (0, 1) and (1, 0) get 3; S gets 4. When the list is empty, the walk downhill from S goes to (1, 0), (2, 0), (2, 1) and D, so the path is [(1, 0), (2, 0), (2, 1), (2, 2)]. The last step explains why it is the shortest: every 1 was written before any 2 and every 2 before any 3, so S's 4 is the fewest steps."
-  caption="Take the current intersection from the front, add new numbers to the end, until the list is empty; then walk downhill from S."
+  src="/img/lesson-m5-03/bfs-worksheet-steps-xy.svg"
+  maxWidth={880}
+  alt="A step-by-step animation of breadth-first search on the 3 by 3 grid with the center blocked, from S at (0, 0) to D at (2, 2), with the numbers written from D. Beside the grid are the worksheet's steps, and the step being done is highlighted in bold. Get ready: D gets 0 and (2, 2) goes in the first box of the to-visit list. Then, for each intersection in turn, step 1 crosses out the first box that isn't crossed out and its intersection becomes the current intersection, and step 2 gives each open neighbor without a number one more than the current intersection's number and writes it in the next empty box. (1, 2) and (2, 1) get 1; (0, 2) and (2, 0) get 2; (0, 1) and (1, 0) get 3; S gets 4. When every filled box is crossed out the search stops; S has a number, so the walk downhill from S goes to (1, 0), (2, 0), (2, 1) and D, so the path is [(1, 0), (2, 0), (2, 1), (2, 2)]. The last step explains why it is the shortest: every 1 was written before any 2 and every 2 before any 3, so S's 4 is the fewest steps."
+  caption="The highlighted step is the one being done. Each intersection takes two presses: step 1, then step 2."
 />
 
 <KnowledgeCheck
