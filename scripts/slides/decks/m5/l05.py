@@ -182,19 +182,6 @@ DECK = {
          'figure': '/img/lesson-m5-05/code-pencil-downhill.svg',
          'caption': 'Nothing in the code is new: each line is a step you already did with a pencil.'},
 
-        {'kind': 'bullets', 'title': 'Before you type',
-         'bullets': [
-             'A key in `distance` = **has a number**',
-             ['So `if neighbor not in distance` is the whole **numbered-once** rule'],
-             'The list is a **queue**',
-             ['`append()` adds to the end, `pop(0)` takes from the front',
-              'So the wave front moves out one step at a time'],
-         ],
-         'size': 24,
-         'notes': 'An intersection gets an entry in distance only when the wave reaches it. Both '
-                  'points come straight back in the break-it activity: pop() instead of pop(0), and '
-                  'deleting the not-in-distance line.'},
-
         {'kind': 'check',
          'question': 'In `bfs_distances()`, what does `if neighbor not in distance:` mean in pencil '
                      'terms?',

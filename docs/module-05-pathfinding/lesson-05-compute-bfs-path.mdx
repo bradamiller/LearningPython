@@ -197,9 +197,6 @@ An intersection gets an entry in `distance` only when the wave reaches it, so "i
 `distance`" means "has a number." That's why `if neighbor not in distance` is the whole
 numbered-once rule.
 
-The to-visit list is a **queue**: `append()` adds to the end and `pop(0)` takes from the
-front, so the wave front moves out one step at a time.
-
 <KnowledgeCheck
   question="In bfs_distances(), what does `if neighbor not in distance:` mean in pencil terms?"
   options={[

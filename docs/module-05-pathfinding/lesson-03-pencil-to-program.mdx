@@ -43,7 +43,7 @@ you could see which intersections were next to each other. The program has no pa
   alt="The open 4 by 4 grid numbered from D at (3, 3): each intersection holds its steps from D. S, at (0, 0), is 6."
 />
 
-<TeacherNote title="Leading the discussion (10–15 min)">
+<TeacherNote title="Leading the discussion (10 min)">
 
 Put Lesson 5-2's open 4×4 grid, numbered from D, and its steps back on the
 board. Ask each question and wait for the class's answer before opening the next. The
@@ -53,46 +53,31 @@ numbers written down in a dictionary, the neighbors worked out by a function.
 </TeacherNote>
 
 **Question 1.** (2,3) is the current intersection. What does the computer need to know
-about (2,3) to do step 2?
+about (2,3) to do step 2? Every current intersection, and every step of the walk downhill,
+needs the same for a different intersection, so what does the program have to remember?
 
 <Reveal title="Answer 1" hint="discuss first">
 
 **Two things.** Its **number**, 1, because each neighbor with no number yet gets one
 more. And its **neighbors**, (1,3), (3,3) and (2,2), so it knows which intersections to
-look at.
+look at. So the program has to remember **a number for every intersection, and the
+neighbors of every intersection.** With the to-visit list from Lesson 5-2, that's
+everything the algorithm uses.
 
 </Reveal>
 
 <TeacherNote title="Question 1">
 
 Write both on the board and leave them up for the rest of the lesson. If the class names
-only the number, ask: "Which intersections get a 2?" On paper you found the
-neighbors by looking at the grid. The program needs them too; Question 3 decides how
-it gets them.
+only the number, ask: "Which intersections get a 2?" On paper you found the neighbors by
+looking at the grid. The program needs them too; Question 2 decides how it gets them.
 
 </TeacherNote>
 
-**Question 2.** Every current intersection, and every step of the walk downhill, needs
-those two things for a different intersection. So what does the program have to remember?
-
-<Reveal title="Answer 2" hint="discuss first">
-
-**A number for every intersection, and the neighbors of every intersection.** With the
-to-visit list from Lesson 5-2, that's everything the algorithm uses.
-
-</Reveal>
-
-<TeacherNote title="Question 2">
-
-The order of the two doesn't matter: the program needs both. The next question decides
-how it gets each one.
-
-</TeacherNote>
-
-**Question 3.** Which of the two could the program work out again, any time, from the
+**Question 2.** Which of the two could the program work out again, any time, from the
 intersection's x and y alone? Which must it write down?
 
-<Reveal title="Answer 3" hint="discuss first">
+<Reveal title="Answer 2" hint="discuss first">
 
 **The neighbors can be worked out; the numbers must be written down.** The neighbors of
 (2,3) are always the intersections left, right, below and above it that are on the grid.
@@ -102,7 +87,7 @@ them.
 
 </Reveal>
 
-<TeacherNote title="Question 3">
+<TeacherNote title="Question 2">
 
 If the class says "write both down," ask: "On paper, how did you find (2,3)'s
 neighbors?" You looked left, right, down and up. That's a rule, and a rule is a
@@ -110,10 +95,10 @@ function. A number has no rule; it has to be kept.
 
 </TeacherNote>
 
-**Question 4.** Where could the program keep the numbers, so it can find the one for
+**Question 3.** Where could the program keep the numbers, so it can find the one for
 (2,3)?
 
-<Reveal title="Answer 4" hint="discuss first">
+<Reveal title="Answer 3" hint="discuss first">
 
 **In something it can look up by intersection:** give it (2,3), get back 1. A list
 can't do that. It finds things by position, like `path[0]`, so the program would have
@@ -121,17 +106,17 @@ to search the whole list every time.
 
 </Reveal>
 
-<TeacherNote title="Question 4">
+<TeacherNote title="Question 3">
 
 Someone will suggest a list. Ask: "Which position in the list is (2,3)'s number?" There
 isn't a good answer; that's the problem.
 
 </TeacherNote>
 
-**Question 5.** Where in real life do you look something up by name, and read what's
+**Question 4.** Where in real life do you look something up by name, and read what's
 written beside it?
 
-<Reveal title="Answer 5" hint="discuss first">
+<Reveal title="Answer 4" hint="discuss first">
 
 **A dictionary.** You look up a word and read its definition. Python has one too, also
 called a **dictionary**: you look up a **key** and get its **value**.
@@ -144,7 +129,7 @@ called a **dictionary**: you look up a **key** and get its **value**.
 
 </Reveal>
 
-<TeacherNote title="Question 5">
+<TeacherNote title="Question 4">
 
 A phone's contacts work too: a name gets you a number.
 

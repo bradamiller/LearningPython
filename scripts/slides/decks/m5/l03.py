@@ -90,61 +90,54 @@ DECK = {
          ],
          'split': 0.55, 'size': 26,
          'figure': FIG + 'dc-full.svg',
-         'notes': 'Leading the discussion, 10 to 15 minutes. Put Lesson 5-2\'s open 4×4 grid, '
+         'notes': 'Leading the discussion, 10 minutes. Put Lesson 5-2\'s open 4×4 grid, '
                   'numbered from D, and its steps back on the board. Ask each question '
                   'and wait for the class\'s answer before opening the next. The class should end '
                   'with the two things the program needs, and how it gets each: the numbers '
                   'written down in a dictionary, the neighbors worked out by a function.'},
 
-        ask(1, 5, ['(2,3) is the current intersection',
-                   'What does the computer need to know about (2,3)?'],
+        ask(1, 4, ['(2,3) is the current intersection',
+                   'What does the computer need to know about (2,3)?',
+                   'Every current intersection needs the same. So what does the program '
+                   'have to remember?'],
             FIG + 'dc-full.svg',
             notes='Write both on the board and leave them up for the rest of the lesson. If the '
                   'class names only the number, ask: "Which intersections get a 2?" On paper you '
                   'found the neighbors by looking at the grid. The program needs them too; '
-                  'Question 3 decides how it gets them.'),
-        answer(1, 5, ['**Two things**',
-                      'Its **number**, 1: each neighbor with no number gets one more',
-                      'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at'],
+                  'Question 2 decides how it gets them.'),
+        answer(1, 4, ['Its **number**, 1: each neighbor with no number gets one more',
+                      'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at',
+                      'With the to-visit list from Lesson 5-2, that\'s everything'],
+               rule='**Two things to remember about every intersection.**',
                figure=FIG + 'dc-full.svg'),
 
-        ask(2, 5, ['Every current intersection, and every step of the walk downhill, needs those two things for '
-                   'a different intersection',
-                   'So what does the program have to remember?'],
-            notes='The order of the two doesn\'t matter: the program needs both. The next '
-                  'question decides how it gets each one.'),
-        answer(2, 5, ['A **number** for every intersection',
-                      'The **neighbors** of every intersection',
-                      'With the to-visit list from Lesson 5-2, that\'s everything'],
-               rule='**Two things to remember about every intersection.**'),
-
-        ask(3, 5, ['Which of the two could the program work out again, any time, from the '
+        ask(2, 4, ['Which of the two could the program work out again, any time, from the '
                    'intersection\'s x and y alone?',
                    'Which must it write down?'],
             FIG + 'dc-full.svg',
             notes='If the class says "write both down," ask: "On paper, how did you find '
                   '(2,3)\'s neighbors?" You looked left, right, down and up. That\'s a rule, and a '
                   'rule is a function. A number has no rule; it has to be kept.'),
-        answer(3, 5, ['**Neighbors: worked out.** Always left, right, below and above, if on '
+        answer(2, 4, ['**Neighbors: worked out.** Always left, right, below and above, if on '
                       'the grid',
                       '**Numbers: written down.** (2,3)\'s 1 came from the wave; nothing about '
                       '(2,3) says 1'],
                rule='Write down the numbers; work out the neighbors with a function',
                figure=FIG + 'dc-full.svg'),
 
-        ask(4, 5, ['Where could the program keep the numbers, so it can find the one for '
+        ask(3, 4, ['Where could the program keep the numbers, so it can find the one for '
                    '(2,3)?'],
             notes='Someone will suggest a list. Ask: "Which position in the list is (2,3)\'s '
                   'number?" There isn\'t a good answer; that\'s the problem.'),
-        answer(4, 5, ['**In something it can look up by intersection**',
+        answer(3, 4, ['**In something it can look up by intersection**',
                       'Give it (2,3), get back 1',
                       'A list finds things by **position**, like `path[0]`, so it would search '
                       'the whole list every time']),
 
-        ask(5, 5, ['Where in real life do you look something up by **name**, and read what\'s '
+        ask(4, 4, ['Where in real life do you look something up by **name**, and read what\'s '
                    'written beside it?'],
             notes='A phone\'s contacts work too: a name gets you a number.'),
-        answer(5, 5, ['**A dictionary**: look up a word, read its definition',
+        answer(4, 4, ['**A dictionary**: look up a word, read its definition',
                       'Python has one too, also called a **dictionary**',
                       'Look up a **key**, get its **value**'],
                figure='/img/lesson-m5-02/word-dictionary.svg'),
