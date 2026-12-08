@@ -156,7 +156,7 @@ class Sheet:
         self.text(tx + 15, yy, 'labeled ones, do the following:', size=10); yy -= lh + 4
         top = yy + 10
         sub = [('a.', ['Write a number on it: one more', 'than the one you\'re visiting.']),
-               ('b.', ['Write it to the next empty', 'to-visit list box.'])]
+               ('b.', ['Write its coordinates to the next', 'empty to-visit list box.'])]
         nx = tx + 26
         for tag, lines in sub:
             self.text(nx, yy, tag, 'Helvetica-Bold', 10)
