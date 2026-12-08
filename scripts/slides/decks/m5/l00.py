@@ -81,6 +81,14 @@ DECK = {
                   'in Lesson 5-6, when the swap happens on screen; from Lesson 5-7 the robot '
                   'drives it.'},
 
+        {'kind': 'figure', 'title': 'One driver, any planner',
+         'figure': '/img/lesson-m5-00/planner-and-driver.svg',
+         'caption': 'Any planner that hands the driver a list of intersections fits the Planner '
+                    'slot. The driver never changes.',
+         'notes': 'Point to the arrow: the list of intersections is the only thing the driver '
+                  'sees. Manhattan already fills the slot. BFS is the planner this module builds. '
+                  'Dijkstra is the optional Module 6, which fills the same slot a third time.'},
+
         {'kind': 'check',
          'question': 'Both planners take a position and a destination and return a list of '
                      'intersections. Why does that matter?',
