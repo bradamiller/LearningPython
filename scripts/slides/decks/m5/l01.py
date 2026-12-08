@@ -62,19 +62,28 @@ DECK = {
          'notes': 'Show a blocked intersection sitting on Manhattan\'s route and let students '
                   'feel that the old algorithm is stuck before you offer anything new.'},
 
-        {'kind': 'bullets', 'title': 'Your phone solves this too',
-         'bullets': [
-             '**This module, breadth-first search**: a route around blocked intersections',
-             '**Module 6, Dijkstra\'s algorithm**: the **fastest** route when some streets are '
-             'slow',
-         ],
-         'split': 0.5,
+        {'kind': 'table', 'title': 'What each planner does',
+         'headers': ['Module', 'Planner', 'What it does'],
+         'widths': [2.2, 3.4, 5.8],
+         'size': 20,
+         'rows': [['4', 'Manhattan',
+                   'One fixed route, across then up or down, with no idea of obstacles'],
+                  ['5 (this one)', 'Breadth-first search (BFS)',
+                   'The **fewest steps** around blocked intersections'],
+                  ['6 (optional)', 'Dijkstra\'s algorithm',
+                   'The **fastest** route when some streets are slow']],
+         'callout': 'Real maps apps use faster relatives of Dijkstra, A* being the best known',
+         'tone': 'teal',
+         'notes': 'Manhattan is here to show what the other two fix. Real apps use faster '
+                  'relatives of Dijkstra (A* is the best known), but the core idea is the one '
+                  'students write. If a student asks about slow roads: "good question, Module 6."'},
+
+        {'kind': 'figure', 'title': 'Your phone solves this too',
          'figure': '/img/lesson-m5-01/phone-route.svg',
          'crop': (0.22, 0.0, 0.94, 1.0),
+         'caption': 'A maps app goes around the closed road and avoids the slow street.',
          'notes': 'A maps app going around a closed road (this module\'s problem) and avoiding a '
-                  'slow street (the next module\'s). Real apps use faster descendants of '
-                  'Dijkstra (A* is the best known), but the core idea is the one students write. '
-                  'If a student asks about slow roads: "good question, Module 6."'},
+                  'slow street (the next module\'s).'},
 
         {'kind': 'check',
          'question': 'Why can\'t the Manhattan algorithm route around a blocked intersection?',

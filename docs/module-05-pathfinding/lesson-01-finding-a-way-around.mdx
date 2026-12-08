@@ -40,12 +40,16 @@ the same. The Manhattan algorithm from Module 4 knows one strategy, across first
 or down. It has no concept of an obstacle, so it drives right into a blocked intersection.
 
 A maps app solves the same puzzle: a closed road is blocked, and heavy traffic makes some
-streets slower. This module and the next build the ideas those apps use:
+streets slower. Here's what each planner in this course does:
 
-- **This module, breadth-first search**, finds a route around blocked intersections.
-- **Module 6, Dijkstra's algorithm**, finds the *fastest* route when some streets are
-  slow. Real apps use faster descendants of it (A\* is the best known), but the core
-  idea is the one you'll write.
+| Module | Planner | What it does |
+|---|---|---|
+| 4 | Manhattan | One fixed route, across then up or down, with no idea of obstacles |
+| 5 (this one) | Breadth-first search (BFS) | The fewest steps around blocked intersections |
+| 6 (optional) | Dijkstra's algorithm | The *fastest* route when some streets are slow |
+
+Real maps apps use faster relatives of Dijkstra, A\* being the best known, but the core
+idea is the one you'll write.
 
 <Figure
   src="/img/lesson-m5-01/phone-route.svg"
