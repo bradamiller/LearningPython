@@ -86,7 +86,8 @@ they match the generator byte for byte. **Known stale:** the deployed
 | fshort.py | turn-shortcut.svg | /img/lesson-m4-06/turn-shortcut-xy.svg |
 | ftrace.py | drive-path-trace.svg | — |
 | ftrace2.py | drive-path-loop.svg | /img/lesson-m4-06/drive-path-loop-xy.svg |
-| g50.py | blocked-route.svg | /img/lesson-m5-00/blocked-route-xy-v2.svg |
+| g50.py | blocked-route.svg | /img/lesson-m5-00/blocked-route-xy-v2.svg (static; the page now shows g50anim's animation, the 5-0 deck the older blocked-route-xy.svg) |
+| g50anim.py | obstacle-two-planners.svg | /img/lesson-m5-00/obstacle-two-planners.svg (5-0 page, two-button PlayFigure) |
 | g50planners.py | planner-and-driver-v2.svg | /img/lesson-m5-00/planner-and-driver-v2.svg (page and the 5-0 deck) |
 | g51.py | detour.svg | /img/lesson-m5-01/detour-xy.svg |
 | g51.py | graph-3x3.svg | /img/lesson-m5-01/graph-3x3-sides-xy.svg |

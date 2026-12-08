@@ -15,8 +15,7 @@ Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-ri
 to preview the student view.
 </TeacherBanner>
 
-Module 4's robot plans its own routes, but always the same way, across and then up, and
-it assumes nothing is in the way. Put an obstacle on its route and it drives straight at it.
+Module 4's robot plans one route, across and then up, and assumes nothing is in the way.
 
 We'll use small boxes on intersections to represent **obstacles**.
 
@@ -25,10 +24,10 @@ obstacles, plan around the ones it knows about, spot new ones with its rangefind
 re-plan, and do better on its second run**. It's the last required module: everything
 you've built works together.
 
-<Figure
-  src="/img/lesson-m5-00/blocked-route-xy-v2.svg"
-  alt="A 4 by 4 grid of tape with (0, 0) at the bottom-left. An obstacle blocks the intersection (2, 0). From S at (0, 0) to D at (3, 2), the Manhattan route goes across first and runs into the obstacle at (2, 0), where it is crossed out; the rest of its route is faded. The breadth-first search route goes around: right to (1, 0), up to (1, 1), right to (3, 1), and up to D, 5 steps. A note: if an obstacle turns up while the robot drives, the rangefinder sees it and the robot plans again."
-  caption="One obstacle on the grid. Module 4's planner has one route and it's blocked; this module's planner finds a way around."
+<PlayFigure
+  src="/img/lesson-m5-00/obstacle-two-planners.svg"
+  alt="An animation on a 4 by 4 grid of tape with (0, 0) at the bottom-left and an obstacle on the intersection (2, 0). The robot starts at S, (0, 0), and must reach D, (3, 2). Two buttons. Manhattan: its one route, dashed in red, goes across first and runs through the obstacle; the robot drives east, bumps into the obstacle, backs up a little and bumps it again, three more times. BFS: its route, dashed in green, goes around; the robot drives to (1, 0), pauses, then goes up to (1, 1), right to (3, 1) and up to D, 5 steps, the same as if the obstacle were not there. A note: if an obstacle turns up while the robot drives, the rangefinder sees it and the robot plans again."
+  caption="Press Manhattan, then BFS."
 />
 
 <Objectives>
@@ -61,20 +60,15 @@ handed. What's new is *which* list it gets.
   </InfoCard>
 </CardGrid>
 
-If you write the BFS planner so that it returns its plan as a list of intersections, just
-like the Manhattan planner, the rest of your program stays the same.
-
 ## Replacing the planner
 
 Once the BFS planner passes its tests, you swap it in by **changing one name**, and the
-route that ran into the obstacle goes around it. That's the payoff of Lesson 4-0: you
-fixed what passes between planner and driver before writing either, so either side can be
-replaced without touching the other.
+route that ran into the obstacle goes around it. That's why Lesson 4-0 settled what passes
+between planner and driver first.
 
 <Figure
   src="/img/lesson-m5-00/planner-and-driver-v2.svg"
   alt="Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled list of adjacent intersections. Under the Planner, lines lead down to three planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; and Dijkstra, Module 6, optional, in grey with a dashed outline. Under them: interchangeable planners, all with the same inputs and outputs, so you can choose which one to use."
-  caption="Any planner that hands the driver a list of intersections fits the Planner slot. The driver never changes."
 />
 
 <KnowledgeCheck

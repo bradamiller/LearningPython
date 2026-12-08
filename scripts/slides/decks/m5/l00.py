@@ -23,7 +23,6 @@ DECK = {
              'Module 4\'s robot plans its own routes',
              'Always the same way: **across, then up**',
              'It assumes **nothing is ever in the way**',
-             'A box on its route? It drives straight at it',
          ],
          'callout': 'This module teaches it to go around',
          'tone': 'orange'},
@@ -83,8 +82,6 @@ DECK = {
 
         {'kind': 'figure', 'title': 'One driver, any planner',
          'figure': '/img/lesson-m5-00/planner-and-driver-v2.svg',
-         'caption': 'Any planner that hands the driver a list of intersections fits the Planner '
-                    'slot. The driver never changes.',
          'notes': 'Point to the arrow: the list of intersections is the only thing the driver '
                   'sees. Manhattan already fills the slot. BFS is the planner this module builds. '
                   'Dijkstra is the optional Module 6, which fills the same slot a third time.'},
