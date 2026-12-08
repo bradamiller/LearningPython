@@ -52,7 +52,7 @@ t,h=turn(t,x,y,h,90); tx,ty=P(3,1); t,x,y=drive(t,x,y,h,tx,ty,tr)
 t,h=turn(t,x,y,h,0);  tx,ty=P(3,2); t,x,y=drive(t,x,y,h,tx,ty,tr)
 t+=2.0; add(t,x,y,h)
 seg['bfs']=(round(s0,3),round(t,3)); trails.append((s0,t,tr,GRN))
-T=t+0.4; add(T,x,y,h)
+T=round(t+0.4,2); add(T,x,y,h)   # dur prints T to 2 places, so T must be exactly that
 frames.sort(key=lambda f:f[0])
 
 DUR=f'dur="{T:.2f}s" repeatCount="indefinite"'
@@ -98,7 +98,7 @@ for q,l,c in (((0,0),"S",NAVY),((3,2),"D",GRN)):
     x,y=P(*q); anim.append(f'<circle cx="{x}" cy="{y}" r="11" fill="{c}" stroke="#FFFFFF" stroke-width="2"/><text class="sm" x="{x}" y="{y+4}" text-anchor="middle" style="fill:#FFFFFF;font-weight:700">{l}</text>')
 # the robot
 trs=";".join(f"{f[1]:.1f} {f[2]:.1f}" for f in frames); ros=";".join(f"{f[3]:.1f}" for f in frames)
-keys=";".join(kt(f[0]) for f in frames)
+keys=";".join(kt(f[0]) for f in frames[:-1])+";1"   # a linear animation is dropped unless its last keyTime is exactly 1
 anim.append(f'<g><animateTransform attributeName="transform" type="translate" values="{trs}" keyTimes="{keys}" {DUR}/>'
             f'<g><animateTransform attributeName="transform" type="rotate" values="{ros}" keyTimes="{keys}" {DUR}/>'
             f'<use href="#pcXRP" transform="scale({S})"/></g></g>')
@@ -123,4 +123,4 @@ modes=[{"label":"Manhattan","start":seg['manhattan'][0],"stop":seg['manhattan'][
 o=svg('One obstacle, two planners',
  'An animation on a 4 by 4 grid of tape with (0, 0) at the bottom-left. An obstacle sits on the intersection (2, 0). The robot starts at S, (0, 0), and must reach D at (3, 2). Two buttons. Manhattan: its one route, dashed in red, goes across first and runs through the obstacle. The robot drives east, bumps into the obstacle, backs up a little and bumps it again, three more times. Breadth-first search: its route, dashed in green, goes around. The robot drives to (1, 0), pauses, turns up to (1, 1), drives right through (2, 1) to (3, 1) and up to D: 5 steps, the same as if the obstacle were not there. A note: if an obstacle turns up while the robot drives, the rangefinder sees it and the robot plans again.',b,H=430)
 o=o.replace('<svg xmlns="http://www.w3.org/2000/svg"',"<svg xmlns=\"http://www.w3.org/2000/svg\" data-modes='"+json.dumps(modes)+"'",1)
-open(OUTDIR+'obstacle-two-planners.svg','w').write(o); print(seg, round(T,2), len(bonks))
+open(OUTDIR+'obstacle-two-planners-v2.svg','w').write(o); print(seg, round(T,2), len(bonks))
