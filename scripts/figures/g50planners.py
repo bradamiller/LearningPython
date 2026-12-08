@@ -94,11 +94,16 @@ for (x, title, mod, status, scol, fill, stroke, sw, dash, tcol), c in zip(kids, 
     text(c, CY + 48, mod, 'n', tcol)
     text(c, CY + 67, status, 'nb', scol)
 
+# Brad's words, under the three planners
+text(centers[1], CY + CH + 26, 'Interchangeable planners, all with the same inputs and outputs,', 'n')
+text(centers[1], CY + CH + 44, 'so you can choose which one to use', 'n')
+
 open(OUTDIR + 'planner-and-driver.svg', 'w').write(svg(
     'The planner and the driver, and the planners that can fill the planner slot',
     'Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which '
     'drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled '
     'list of adjacent intersections. Under the Planner, labeled swap in any one, lines lead down to three '
     'planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; '
-    'and Dijkstra, Module 6, optional, drawn in grey with a dashed outline.',
-    b, H=262))
+    'and Dijkstra, Module 6, optional, drawn in grey with a dashed outline. Under them: interchangeable planners, all with the same '
+    'inputs and outputs, so you can choose which one to use.',
+    b, H=304))

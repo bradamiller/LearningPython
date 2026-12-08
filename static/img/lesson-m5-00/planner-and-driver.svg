@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 262" width="680" height="262" role="img" aria-labelledby="fT fD">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 304" width="680" height="304" role="img" aria-labelledby="fT fD">
   <title id="fT">The planner and the driver, and the planners that can fill the planner slot</title>
-  <desc id="fD">Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled list of adjacent intersections. Under the Planner, labeled swap in any one, lines lead down to three planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; and Dijkstra, Module 6, optional, drawn in grey with a dashed outline.</desc>
+  <desc id="fD">Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled list of adjacent intersections. Under the Planner, labeled swap in any one, lines lead down to three planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; and Dijkstra, Module 6, optional, drawn in grey with a dashed outline. Under them: interchangeable planners, all with the same inputs and outputs, so you can choose which one to use.</desc>
   <style>
     .h   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #22527B; }
     .n   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #343A40; }
@@ -75,7 +75,7 @@
       <circle cx="6.5"  cy="-60" r="4.5" fill="#FFFFFF" stroke="#D1182C" stroke-width="2.4" stroke-dasharray="none"/>
     </g>
   </defs>
-  <rect width="680" height="262" fill="#FFFFFF"/>
+  <rect width="680" height="304" fill="#FFFFFF"/>
   <rect x="160" y="24" width="190" height="80" rx="10" fill="#F1F6FB" stroke="#22527B" stroke-width="2"/>
   <text class="h" x="255.0" y="58" text-anchor="middle">Planner</text>
   <text class="n" x="255.0" y="80" text-anchor="middle">works out the route</text>
@@ -113,4 +113,6 @@
   <text class="h" x="420.0" y="192" text-anchor="middle" style="fill:#868E96">Dijkstra</text>
   <text class="n" x="420.0" y="212" text-anchor="middle" style="fill:#868E96">Module 6</text>
   <text class="nb" x="420.0" y="231" text-anchor="middle" style="fill:#868E96">optional</text>
+  <text class="n" x="255.0" y="270" text-anchor="middle">Interchangeable planners, all with the same inputs and outputs,</text>
+  <text class="n" x="255.0" y="288" text-anchor="middle">so you can choose which one to use</text>
 </svg>
