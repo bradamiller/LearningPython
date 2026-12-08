@@ -84,12 +84,7 @@ DECK = {
                   'back to S, and then have to turn the list around.'),
         answer(2, 2, ['**So the walk starts where the robot is** and goes forward to D',
                       'The path comes out in driving order',
-                      'Bonus: the numbers from D give the way from **any** start',
-                      'And the walk **can\'t get stuck**: numbered from S, a dead end (a cave) '
-                      'numbers up just like the way to D'],
-               notes='For the cave, draw a dead-end corridor on the board whose opening faces S: '
-                     'its numbers from S go up, just like the numbers toward D. Numbered from D, '
-                     'every step down gets closer to D, so the walk never goes in.'),
+                      'Bonus: the numbers from D give the way from **any** start']),
 
         # --- Walking downhill ---
         {'kind': 'code', 'title': 'Walking downhill',
