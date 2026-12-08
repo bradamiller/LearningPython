@@ -142,36 +142,50 @@ DECK = {
         {'kind': 'bullets', 'title': 'What does the planner need?', 'tag': 'Discuss',
          'bullets': [
              'A wall: (1,0) and (1,1) blocked. D at (3,0), S at (0,0)',
-             'Every intersection shows its **steps to D**, going around the wall',
              'Answer each question before you go on to the next',
          ],
          'split': 0.55,
-         'figure': FIG + 'd51-wall-full.svg',
-         'notes': 'Leading the discussion, 10 minutes. Draw the numbered grid big on the board. If '
-                  'anyone doubts a number, have them count it: (3,2) is 2 steps from D, (0,2) is '
-                  '5. Where the numbers come from is the next discussion; for now they\'re given.'},
+         'figure': FIG + 'd51-wall.svg',
+         'notes': 'Leading the discussion, 10 minutes. Draw the grid big on the board, without '
+                  'numbers. Write the numbers on it only after Answer 1. If anyone doubts a number, '
+                  'have them count it: (3,2) is 2 steps from D, (0,2) is 5. Where the numbers come '
+                  'from is the next discussion; for now they\'re given.'},
 
-        ask(1, 3, ['You\'re on S, numbered 7', 'Which neighbor do you step to first? Why?'],
+        ask(1, 4, ['At every intersection the robot picks a neighbor to drive to',
+                   'Heading toward D doesn\'t always work: the wall is in the way',
+                   'What would you want to know about each neighbor to pick the right one?'],
+            'd51-wall',
+            notes='Students will first say "go toward D". Point at the wall: from S, toward D '
+                  'drives straight into it. Then ask what one number about a neighbor would tell '
+                  'you for sure that it\'s the right way. Write the numbers on the board grid once '
+                  'someone says "how far it is from D".'),
+        answer(1, 4, ['**How many steps it is from D**',
+                      'Pick the neighbor closest to D, then do it again from there',
+                      'Here is the grid with those numbers'],
+               rule='**If every intersection had its steps to D, you would always know which way to go.**',
+               figure='d51-wall-full'),
+
+        ask(2, 4, ['You\'re on S, numbered 7', 'Which neighbor do you step to first? Why?'],
             'd51-wall-full',
             notes='Let them notice that it goes away from D, and that the numbers say so with '
                   'complete confidence. A rule that heads toward D would walk into the wall here.'),
-        answer(1, 3, ['**Up, to (0,1), the 6**',
+        answer(2, 4, ['**Up, to (0,1), the 6**',
                       'The only neighbor one step closer to D',
                       'It goes **away** from D, and that\'s right: the wall is in the way'],
                figure='d52-first-step'),
 
-        ask(2, 3, ['Keep stepping', 'How do you choose each step, and when do you stop?'],
+        ask(3, 4, ['Keep stepping', 'How do you choose each step, and when do you stop?'],
             'd52-first-step',
             notes='Ask why the walk can\'t get stuck: every number above 0 has a neighbor one '
                   'less, the first step of its own shortest way to D.'),
-        answer(2, 3, ['A 5 always has a neighbor that is a 4: the first step of its shortest way',
+        answer(3, 4, ['A 5 always has a neighbor that is a 4: the first step of its shortest way',
                       'So there is always a way down'],
                rule='**Always step to a neighbor one less. Stop at 0, which is D.**',
                figure='d52-walk'),
 
-        ask(3, 3, ['To plan that path, what did you need to know?',
+        ask(4, 4, ['To plan that path, what did you need to know?',
                    'Did you need to look at the wall, or at where D is?'], 'd52-walk'),
-        answer(3, 3, ['**Only the numbers**',
+        answer(4, 4, ['**Only the numbers**',
                       'The walk never looked at the wall or at D',
                       'So the real job is **working out the numbers**'],
                rule='**If every intersection has its steps to D, planning the path is easy.**',

@@ -115,26 +115,49 @@ Manhattan distance is only a lower bound.
 ## Discuss · What does the planner need to know?
 
 Here is a bigger grid with a wall: (1,0) and (1,1) are blocked, the destination D is at
-(3,0) and the start S at (0,0). Someone has written on every intersection the number of
-steps from it to D, going around the wall. Answer each question before you open its
-answer.
+(3,0) and the start S at (0,0). Answer each question before you open its answer.
+
+<Figure
+  src="/img/lesson-m5-01/discuss-wall-blank-xy.svg"
+  alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked. S is (0, 0) and D is (3, 0), across the bottom row. No numbers yet."
+/>
+
+<TeacherNote title="Leading the discussion (10 min)">
+
+Draw the grid big on the board, without numbers. Write the numbers on it only after
+Answer 1. If anyone doubts a number, have them count it: (3,2) is 2 steps from D, (0,2)
+is 5. Where the numbers come from is the next discussion; for now they're given.
+
+</TeacherNote>
+
+**Question 1.** At every intersection the robot has to pick a neighbor to drive to. Heading
+toward D doesn't always work: the wall is in the way. What would you want to know about each
+neighbor to pick the right one?
+
+<Reveal title="Answer 1" hint="discuss first">
+
+**How many steps it is from D.** Pick the neighbor that is closest to D, then do it again
+from there. If every intersection had its steps to D written on it, you would always know
+which way to go. Here is the grid with those numbers:
 
 <Figure
   src="/img/lesson-m5-01/discuss-wall-xy.svg"
   alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked, numbered from D at (3, 0). The numbers flow around the blocked intersections; S, at (0, 0), is 7."
 />
 
-<TeacherNote title="Leading the discussion (10 min)">
+</Reveal>
 
-Draw the numbered grid big on the board. If anyone doubts a number, have them count it:
-(3,2) is 2 steps from D, (0,2) is 5. Where the numbers come from is the next discussion;
-for now they're given.
+<TeacherNote title="Question 1">
+
+Students will first say "go toward D". Point at the wall: from S, toward D drives straight
+into it. Then ask what one number about a neighbor would tell you for sure that it's the
+right way. Write the numbers on the board grid once someone says "how far it is from D".
 
 </TeacherNote>
 
-**Question 1.** You're on S, numbered 7. Which neighbor do you step to first, and why?
+**Question 2.** You're on S, numbered 7. Which neighbor do you step to first, and why?
 
-<Reveal title="Answer 1" hint="discuss first">
+<Reveal title="Answer 2" hint="discuss first">
 
 **Up, to (0,1), the 6.** It's the only neighbor one step closer to D. It goes *away*
 from D, and that's right: the wall is in the way.
@@ -146,16 +169,16 @@ from D, and that's right: the wall is in the way.
 
 </Reveal>
 
-<TeacherNote title="Question 1">
+<TeacherNote title="Question 2">
 
 Let them notice that it goes away from D, and that the numbers say so with complete
 confidence. A rule that heads toward D would walk into the wall here.
 
 </TeacherNote>
 
-**Question 2.** Keep stepping. How do you choose each step, and when do you stop?
+**Question 3.** Keep stepping. How do you choose each step, and when do you stop?
 
-<Reveal title="Answer 2" hint="discuss first">
+<Reveal title="Answer 3" hint="discuss first">
 
 **Always step to a neighbor one less. Stop at 0, which is D.** An intersection 5 steps
 from D always has a neighbor 4 steps from D: the first step of its shortest way there.
@@ -168,17 +191,17 @@ So there is always a way down.
 
 </Reveal>
 
-<TeacherNote title="Question 2">
+<TeacherNote title="Question 3">
 
 Ask why the walk can't get stuck: every number above 0 has a neighbor one less, the first
 step of its own shortest way to D.
 
 </TeacherNote>
 
-**Question 3.** To plan that path, what did you need to know? Did you need to look at the
+**Question 4.** To plan that path, what did you need to know? Did you need to look at the
 wall, or at where D is?
 
-<Reveal title="Answer 3" hint="discuss first">
+<Reveal title="Answer 4" hint="discuss first">
 
 **Only the numbers.** The walk never looked at the wall or at D: it stepped to one less
 until it reached 0. **If every intersection has its steps to D, planning the path is
@@ -186,7 +209,7 @@ easy.** So the real job is working out those numbers.
 
 </Reveal>
 
-<TeacherNote title="Question 3">
+<TeacherNote title="Question 4">
 
 Write the bold sentence on the board. The rest of the lesson works out the numbers;
 Lesson 5-2 writes the walk down as the list the robot drives.

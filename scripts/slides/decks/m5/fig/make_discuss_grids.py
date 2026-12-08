@@ -174,7 +174,7 @@ draw('d51-twos', 'The 2s', S, D, upto=2, new={2},
 draw('d51-full', 'Every intersection numbered', S, D, upto=6, new={6},
      desc='The 4 by 4 grid numbered from D: each intersection holds its steps from D. S, at (0, 0), is 6.')
 
-# The wall: (1,0) and (1,1) blocked, S (0,0), D (3,0). Used by 5-1 Q5 and all of 5-2's first discussion
+# The wall: (1,0) and (1,1) blocked, S (0,0), D (3,0). Used by 5-1 (both discussions) and all of 5-2's first discussion
 S, D, WALL = (0, 0), (3, 0), {(1, 0), (1, 1)}
 draw('d51-wall', 'The wall grid', S, D, WALL,
      desc='A 4 by 4 grid with (1, 0) and (1, 1) blocked. S is (0, 0) and D is (3, 0), across the bottom row. No numbers yet.')
