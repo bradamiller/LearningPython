@@ -865,7 +865,9 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   `test_worksheet()` on the worksheet grid. **Say "current intersection", never "visit"**
   (it matches `current = to_visit.pop(0)`); the discussion figures were renamed
   `current-d-xy`, `which-current-xy`, `to-visit-list-v2-xy`. The
-  sample-programs demo traces the worksheet grid.
+  sample-programs demo traces the worksheet grid. Also 2026-12-08 (Brad: "Do all of it"): 5-3's discussion merges its first two
+  questions (4 questions, 10 min), and 5-5 dropped its queue re-explanation paragraph and the
+  "Before you type" slide.
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher
