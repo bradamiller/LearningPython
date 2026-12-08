@@ -65,6 +65,7 @@ function PasswordDialog({onUnlock, onCancel}) {
       <form className="teacherLock__box" role="dialog" aria-modal="true" aria-labelledby="teacherLockTitle" onSubmit={submit}>
         <h2 id="teacherLockTitle" className="teacherLock__title">Teacher mode</h2>
         <p className="teacherLock__text">Teacher mode shows answers and teaching notes. Enter the teacher password to turn it on.</p>
+        <p className="teacherLock__text">Teachers: get the password by private message to FORUM_USERNAME on the <a href="https://xrp.discourse.group/" target="_blank" rel="noopener noreferrer">XRP support forum</a>.</p>
         <input
           ref={input}
           className="teacherLock__input"

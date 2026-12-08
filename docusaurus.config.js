@@ -69,6 +69,8 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      // Link-preview card for shared links; drawn by scripts/make_social_card.py.
+      image: 'img/social-card.png',
       colorMode: {
         defaultMode: 'light',
         respectPrefersColorScheme: true,
