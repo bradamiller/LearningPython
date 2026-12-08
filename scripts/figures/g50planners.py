@@ -1,7 +1,7 @@
 """Lesson 5-0: the planner slot and the driver.
 
-Planner beside the Driver, with what passes between them (a list of
-intersections). Under the Planner, the planners that can fill it: Manhattan
+A list of destinations comes into the Planner; beside it the Driver, with what
+passes between them (a list of adjacent intersections). Under the Planner, the planners that can fill it: Manhattan
 (Module 4, done), BFS (this module, highlighted) and Dijkstra (Module 6,
 optional, in grey). Brad's sketch, 2026-12-08.
 
@@ -63,8 +63,13 @@ text(DX + DW / 2, TOP + 68, 'NAVIGATOR, Module 4', 'sm')
 
 AY = TOP + H / 2
 arrow(PX + PW, AY, DX, AY, color=NAVY)
-text((PX + PW + DX) / 2, AY - 22, 'list of', 'sm')
+text((PX + PW + DX) / 2, AY - 22, 'list of adjacent', 'sm')
 text((PX + PW + DX) / 2, AY - 9, 'intersections', 'sm')
+
+# what comes into the Planner
+arrow(20, AY, PX, AY, color=NAVY)
+text((20 + PX) / 2, AY - 22, 'list of', 'sm')
+text((20 + PX) / 2, AY - 9, 'destinations', 'sm')
 
 # ---- the planners that can fill the Planner slot ----
 CY, CW, CH = 164, 150, 80
@@ -91,9 +96,9 @@ for (x, title, mod, status, scol, fill, stroke, sw, dash, tcol), c in zip(kids, 
 
 open(OUTDIR + 'planner-and-driver.svg', 'w').write(svg(
     'The planner and the driver, and the planners that can fill the planner slot',
-    'Top row: a Planner box, which works out the route, and to its right a Driver box, which '
+    'Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which '
     'drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled '
-    'list of intersections. Under the Planner, labeled swap in any one, lines lead down to three '
+    'list of adjacent intersections. Under the Planner, labeled swap in any one, lines lead down to three '
     'planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; '
     'and Dijkstra, Module 6, optional, drawn in grey with a dashed outline.',
     b, H=262))
