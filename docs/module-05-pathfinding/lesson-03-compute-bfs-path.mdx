@@ -1,13 +1,13 @@
 ---
-title: "Lesson 5-5 · Implementing compute_bfs_path()"
-sidebar_label: "5-5 · compute_bfs_path()"
-sidebar_position: 5
+title: "Lesson 5-3 · Implementing compute_bfs_path()"
+sidebar_label: "5-3 · compute_bfs_path()"
+sidebar_position: 3
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-5 · Implementing compute_bfs_path()"
-  meta={['55–65 min', 'The algorithm in code', 'Build in two stages']}
+  title="Lesson 5-3 · Implementing compute_bfs_path()"
+  meta={['60–70 min', 'The algorithm in code', 'Build in two stages']}
 />
 
 <TeacherBanner>
@@ -15,7 +15,7 @@ Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-ri
 to preview the student view.
 </TeacherBanner>
 
-This is the heart of Module 5: the steps from Lesson 5-2's worksheet become about twenty
+This is the heart of Module 5: the steps from Lesson 5-1's worksheet become about twenty
 lines of Python, each one a step you've done with a pencil. It comes in two functions, one
 for each part of the worksheet: `bfs_distances()` numbers the grid from the
 destination, and `compute_bfs_path()` walks downhill from the start. Build and test them in
@@ -29,16 +29,17 @@ By the end of this lesson you will be able to:
 - Match each line of `bfs_distances()` and `compute_bfs_path()` to a step of the paper method
 - Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do instead
 - Explain why `if neighbor not in distance` is the whole "numbered once" rule
-- Write the walk downhill so the path leaves the start out, and return `[]` when the start can't be reached
+- Follow the two rules every planner keeps: it is told the start, and its path leaves the start out
+- Write the walk downhill, and return `[]` when the start can't be reached
 - Stop the wave once the start comes off the to-visit list
 
 </Objectives>
 
-<QuizLink id="module-05-pathfinding/lesson-05-compute-bfs-path" />
+<QuizLink id="module-05-pathfinding/lesson-03-compute-bfs-path" />
 
 ## Activity · The to-visit list in Python
 
-Lesson 5-2's to-visit list does two things: add to the end, take from the front. Try both
+Lesson 5-1's to-visit list does two things: add to the end, take from the front. Try both
 in a practice function. Put this above `RUN` in `robot.py`, and set the run line to
 `try_to_visit()`. The robot stays on the desk.
 
@@ -105,23 +106,58 @@ With no index, `pop()` takes from the **end**: the newest one, not the oldest.
 
 </Reveal>
 
-Add to the end with `append()`, take from the front with `pop(0)`: that's Lesson 5-2's
+Add to the end with `append()`, take from the front with `pop(0)`: that's Lesson 5-1's
 rule in two lines of Python. When you're done, delete `try_to_visit()`.
+
+## Two rules every planner follows
+
+Every planner in this course follows these two rules.
+
+**Rule 1 — the planner is told where the robot is.** Every planner looks like
+`compute_something_path(start, destination)` and never remembers the position. The
+driving code owns it. A second copy in the planner could disagree, and the planner
+would plan from the wrong place. One owner.
+
+**Rule 2 — the path is the list of intersections to drive *to*.** The start is not
+in it, so `len(path)` is the number of steps and "already there" is `[]`.
+
+Module 4's planner already follows both: `compute_manhattan_path((0, 0), (0, 2))`
+returns `[(0, 1), (0, 2)]`, two steps, no start.
+
+<KnowledgeCheck
+  question="Why must a planner be TOLD the robot's position instead of remembering it?"
+  options={[
+    {text: 'So the planner and the driving code can never disagree about where the robot is', correct: true},
+    {text: 'Because functions cannot store values between calls'},
+    {text: 'To make the path shorter'},
+    {text: 'Because the position changes while the path is being computed'},
+  ]}
+  explanation="The driving code owns the position. Two copies of the same fact is how a planner ends up planning from an intersection the robot left three steps ago."
+/>
 
 ## This lesson's skeleton
 
-In the BFS PLANNER section, replace the placeholder `compute_bfs_path()` with these
-outlines. The comments in `bfs_distances()` are the worksheet's steps, word for word.
-`print_grid()`, at the bottom, is given.
+A planner is different work from a graph, so it gets a new section. Paste it after GRID
+GRAPH, above `RUN`. The comments in `bfs_distances()` are the wave worksheet's steps, word
+for word. `print_grid()`, at the bottom, is given.
 
 ```python
+# ===== BFS PLANNER =====
+# The second planner. compute_bfs_path(start, destination)
+# has the same shape as the MANHATTAN PLANNER's function and
+# keeps the same two promises (told the position; the path
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
+
 def bfs_distances(destination):
     """Steps from every reachable intersection to
     destination, as a dictionary: the wave of numbers."""
     # Program only, not a step of the algorithm: return {}
     # if destination is blocked.
     #
-    # The worksheet's steps (Lesson 5-2):
+    # The worksheet's steps (Lesson 5-1):
     # Get ready:
     #   Write 0 on the destination.
     #   Write the destination in the to-visit list.
@@ -139,7 +175,7 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    # Walk downhill from the start (the worksheet's path):
+    # Walk downhill from the start (worksheet 2, Part A):
     #  1. Number the grid: call bfs_distances(destination).
     #  2. If the start has no number, there is no path.
     #  3. Start with an empty path, standing on the start.
@@ -238,7 +274,7 @@ so there's only one place to look.
 
 ### Step 2 · Watch the to-visit list
 
-Your function now does Lesson 5-2's worksheet. To see it, add this line as the **last
+Your function now does Lesson 5-1's worksheet. To see it, add this line as the **last
 line inside the `while` loop** (after the `for`):
 
 ```python
@@ -470,7 +506,7 @@ the list.
 <TeacherNote title="Solution (teacher copy)">
 
 The BFS PLANNER section of `robot.py` as this lesson leaves it, plus the run block;
-the rest of the file is as the Lesson 5-4 teacher copy left it. The whole file at
+the rest of the file is as the Lesson 5-2 teacher copy left it. The whole file at
 the end of the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
 
 ```python
@@ -595,11 +631,11 @@ mapping to the paper method, which is the point. The numbers come first on purpo
 `test_distances()` prints a grid students have already drawn by hand, so a wrong number
 is found before there's a walk to blame. The outlines in the skeleton are deliberately the
 longest in the module — this is the one place in Module 5 where students need the
-hand-holding, and the comments are the worksheet's steps from Lesson 5-2, word for word,
+hand-holding, and the comments are the worksheet's steps from Lesson 5-1, word for word,
 rather than the code. A stuck student should be pointed at the step, not at the answer.
 
 The `for` with a `break` inside the `while` is the one genuinely new shape; walk through it
-once on the board with the numbers from the Lesson 5-2 worksheet. The break-it activity is not
+once on the board with the numbers from the Lesson 5-1 worksheet. The break-it activity is not
 optional: seeing `pop()` give a longer path is what makes "oldest first" stick, and seeing
 the missing `not in distance` hang the program (or run out of memory) is what makes
 "numbered once" stick. Keep
@@ -835,7 +871,7 @@ asking its own object for neighbors and numbers.
 
 **From here on, use your class.** Later lessons use the function names; yours are
 the same with `planner.` in front, and `compute_path` for `compute_bfs_path`. Where
-Lesson 5-7 says `add_blocked(next_pos)`, write `planner.add_blocked(next_pos)`; where
+Lesson 5-5 says `add_blocked(next_pos)`, write `planner.add_blocked(next_pos)`; where
 it says `compute_bfs_path(position, destination)`, write
 `planner.compute_path(position, destination)`. Nothing else changes.
 
@@ -845,6 +881,7 @@ it says `compute_bfs_path(position, destination)`, write
 
 - Which line is "take the oldest one"? (`to_visit.pop(0)`.) What would `pop()` do? (Newest first — depth-first, not shortest.)
 - Which line is "numbered once"? (`if neighbor not in distance`.)
+- Why is a planner told the start instead of remembering it? (The driving code owns the position; two copies could disagree — Rule 1.)
 - Why does the walk add an intersection only after stepping onto it? (So the start is never in the path — Rule 2.)
 - Two cases return `[]`. What are they? (Already there; the start never got a number.)
 - When can the wave stop? (When the start comes off the front of the list: every number the walk needs is written by then.)

@@ -6,7 +6,7 @@ b=[]
 def box(x,y,w,h,t1,t2,stroke,fill,c1="m"):
     return [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>',
             f'<text class="{c1}" x="{x+w/2}" y="{y+21}" text-anchor="middle">{t1}</text>',f'<text class="sm" x="{x+w/2}" y="{y+39}" text-anchor="middle">{t2}</text>']
-srcs=[("a paper test","Lesson 5-6"),("the rangefinder","Lesson 5-7"),("you, typing in","Lesson 5-8")]
+srcs=[("a paper test","Lesson 5-4"),("the rangefinder","Lesson 5-5"),("you, typing in","Lesson 5-6")]
 for i,(a,c) in enumerate(srcs):
     y=40+i*66
     b+=box(12,y,150,48,a,c,"#ADB5BD","#F8F9FA",c1="nb")
@@ -21,8 +21,8 @@ b+=box(424,200,244,52,"get_neighbors()","reads BLOCKED on every call","#2E7D32",
 b.append('<text class="n" x="12" y="262">Every way of learning about a wall goes through the</text>')
 b.append('<text class="n" x="12" y="279">same call, and every plan reads the list fresh, so a</text>')
 b.append('<text class="n" x="12" y="296">wall found a moment ago is already out of every plan.</text>')
-open(OUTDIR+'blocked-list-2.svg','w').write(svg('One blocked list, three ways in',
- 'Three sources, a paper test in Lesson 5-6, the rangefinder in Lesson 5-7 and you typing in a list in Lesson 5-8, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call, so a wall found a moment ago is already out of every plan.',b,H=310))
+open(OUTDIR+'blocked-list-3.svg','w').write(svg('One blocked list, three ways in',
+ 'Three sources, a paper test in Lesson 5-4, the rangefinder in Lesson 5-5 and you typing in a list in Lesson 5-6, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call, so a wall found a moment ago is already out of every plan.',b,H=310))
 # append vs assign
 b=[]
 def panel(x0,title,code,ok):

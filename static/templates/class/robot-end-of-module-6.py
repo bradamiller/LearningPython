@@ -338,7 +338,7 @@ class Navigator:
         """Drive from self.position (facing self.heading) to
         destination, re-planning around every obstacle the
         rangefinder finds; return (step_count, reroute_count)."""
-        # the 5-8 function as a method: self.position and
+        # the 5-6 function as a method: self.position and
         # self.heading replace the parameters; the driving
         # goes through self.line_track, self.get_desired_heading()
         # and self.turn_to(); planner calls stay on planner
@@ -348,7 +348,7 @@ class Navigator:
         #     plan from self.position; print the path
         #     if the path is empty: say "No path"; return both
         #     rerouted = False
-        #     for each next_pos in path:      -- Lesson 5-7
+        #     for each next_pos in path:      -- Lesson 5-5
         #         face it
         #         look ahead with rangefinder.distance()
         #         if closer than obstacle_cm:
@@ -396,8 +396,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -468,7 +468,7 @@ def print_grid(rows, cols, blocked, numbers):
         footer = footer + "{:>3}".format(x)
     print(footer)
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -568,7 +568,7 @@ def navigate(planner, position, destination):
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -599,8 +599,8 @@ def test_detect_once():
     # print the blocked list, planner.blocked
     pass
 
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -608,7 +608,7 @@ def test_detect_once():
 # last run found, typed in by you: memory between runs.
 KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
 
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -630,7 +630,7 @@ def test_capstone():
     # 3. print the plan for leg 1; wait for the button
     # 4. for each destination, with its leg number:
     #        navigator.navigate_with_detection() -- plan,
-    #        follow, re-plan until arrived (Lesson 5-8); the
+    #        follow, re-plan until arrived (Lesson 5-6); the
     #        navigator keeps position and heading itself
     #        add its steps and reroutes to the totals
     # 5. print planner.blocked -- what you type in next run
@@ -676,7 +676,7 @@ def check_cost(test_name, start, destination, path, expected_cost):
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
 # Lesson 6-3 changes inside its two planning methods. Same
-# names as the function version, with planner. in front; the 5-6 class
+# names as the function version, with planner. in front; the 5-4 class
 # harness tests all three planners without naming one.
 
 def closest(intersections, distance):

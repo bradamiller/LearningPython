@@ -4,12 +4,14 @@
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
 from XRPLib.board import Board
+from XRPLib.rangefinder import Rangefinder
 import time
 import random
 
 reflectance = Reflectance.get_default_reflectance()
 drivetrain = DifferentialDrive.get_default_differential_drive()
 board = Board.get_default_board()
+rangefinder = Rangefinder.get_default_rangefinder()
 
 
 # ===== LINE SENSOR (Lesson 2-7, class version) =====
@@ -362,8 +364,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -429,6 +431,126 @@ def print_grid(rows, cols, blocked, numbers):
     for x in range(cols):
         footer = footer + "{:>3}".format(x)
     print(footer)
+
+# --- Lesson 5-4: the property harness ---
+# Tests any planner by what must be true of its path, not by
+# one expected list, because BFS has many right answers.
+# run_all_tests() is handed a planner FUNCTION and runs the
+# six cases through it: one program tests Manhattan and BFS.
+# Module 4's run_test() stays; exact match is right there.
+HARNESS_BLOCKED = []
+
+def block(planner, intersection):
+    """Tell planner about intersection AND note it in
+    HARNESS_BLOCKED, so check_path() can see it."""
+    pass
+
+def clear(planner):
+    """Tell planner to forget its blocks, and forget ours."""
+    pass
+
+def manhattan_distance(a, b):
+    """Steps between a and b with nothing in the way."""
+    pass
+
+def is_neighbor(a, b):
+    """True when a and b are one step apart."""
+    pass
+
+def check_path(path, start, destination):
+    """Return a list of everything wrong with path as a route
+    from start to destination; [] means it is good."""
+    # problems = []
+    # an empty path is fine only if already there; return
+    # 1. first step next to the start?
+    # 2. last step the destination?
+    # 3. every step next to the one before it?
+    # 4. no step in HARNESS_BLOCKED?
+    # return problems
+    pass
+
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    """Ask planner for a path, check the five properties, print
+    PASS or FAIL with the path; return True on a pass."""
+    # path = planner.compute_path(start, destination)
+    # problems from check_path(), plus 5. the step count
+    # no problems: print "  PASS ", test_name, "", path
+    # otherwise: print "  FAIL " the same way, then each
+    # problem on its own line, "          - " in front
+    pass
+
+def run_no_path_test(test_name, planner, start, destination):
+    """For a walled-off destination the only right answer is
+    []; print PASS or FAIL and return True on a pass."""
+    pass
+
+def run_all_tests(name, planner):
+    """The six cases, through whichever planner is handed in:
+    four on the open grid, the wall, and walled off."""
+    print("==========", name, "==========")
+    passed = 0
+    clear(planner)
+    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
+        passed = passed + 1
+    if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
+        passed = passed + 1
+    if run_path_test("open (2, 1) to (0, 3)", planner, (2, 1), (0, 3), 4):
+        passed = passed + 1
+    if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
+        passed = passed + 1
+    block(planner, (1, 0))
+    block(planner, (1, 1))
+    if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
+        passed = passed + 1
+    block(planner, (1, 2))
+    block(planner, (1, 3))
+    if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
+        passed = passed + 1
+    clear(planner)
+    print(name + ":", passed, "of 6 passed")
+
+def navigate(planner, position, destination):
+    """Plan with planner and print the path; return
+    destination, where the robot would be after driving it."""
+    path = planner.compute_path(position, destination)
+    print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))
+    return destination
+
+
+# ===== OBSTACLES =====
+# The robot fills BLOCKED itself. Before each step of a path
+# the rangefinder looks at the intersection ahead; if there is
+# something, add_blocked() tells the BFS PLANNER (the call the
+# 5-4 harness made) and a new path is planned from where the
+# robot stands. Facing and driving are the NAVIGATOR's job.
+OBSTACLE_CM = 15                         # closer than this = blocked
+SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
+
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    pass
+
+def test_detect_once():
+    # the navigator at (0, 0) facing North; destination (3, 3)
+    # plan the path, print it, wait for the button
+    # for each next_pos in path:
+    #     face it: navigator.get_desired_heading(), then
+    #         navigator.turn_to()
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
+    #          next_pos) for now; rangefinder.distance() later
+    #     print navigator.position, its heading, the distance
+    #     if ahead_cm < OBSTACLE_CM:
+    #         tell the planner: planner.add_blocked(next_pos)
+    #         new path from HERE: planner.compute_path(
+    #             navigator.position, destination); print it;
+    #             then break
+    #     else:
+    #         arrive: navigator.line_track.
+    #             track_to_intersection();
+    #         navigator.position = next_pos
+    # print the blocked list, planner.blocked
+    pass
 
 # ===== RUN =====
 board.wait_for_button()

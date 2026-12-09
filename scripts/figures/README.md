@@ -98,7 +98,7 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g53steps.py | bfs-steps.svg | /img/lesson-m5-03/bfs-steps-xy.svg (StepFigure, one sentence per step; the deck still uses bfs-ripple) |
 | g53.py | wall-problem.svg | /img/lesson-m5-03/wall-problem-xy.svg |
 | g54.py | append-vs-assign.svg | — |
-| g54.py | blocked-list-2.svg | /img/lesson-m5-04/blocked-list-2.svg |
+| g54.py | blocked-list-3.svg | /img/lesson-m5-04/blocked-list-3.svg (Lesson 5-2) |
 | g55.py | bfs-vs-dfs-downhill.svg | /img/lesson-m5-05/bfs-vs-dfs-downhill-xy.svg |
 | g55.py | code-pencil.svg | — |
 | g56.py | path-properties.svg | /img/lesson-m5-06/path-properties-xy.svg |

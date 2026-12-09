@@ -26,7 +26,7 @@ At three 50-minute periods a week, counting each multi-day project as two period
 | 6 to 9 | **2 · Line Tracking** | 2-0 to 2-10 | `robot.py` is born: sensor functions, a proportional line follower, intersection detection, and a program that laps a taped circle |
 | 10 to 11 | **3 · Grid Driving** | 3-0 to 3-4 | Driving intersection to intersection, turning on the grid, and a square that closes |
 | 11 to 14 | **4 · Manhattan Navigation** | 4-0 to 4-6 | Coordinates, tuples and lists; a route planner tested on screen; a navigator that drives any route |
-| 15 to 18 | **5 · Pathfinding Around Obstacles** | 5-0 to 5-9 | Breadth-first search, the planner swap, rangefinder obstacle detection, re-planning, and the capstone |
+| 15 to 18 | **5 · Pathfinding Around Obstacles** | 5-0 to 5-7 | Breadth-first search, the planner swap, rangefinder obstacle detection, re-planning, and the capstone |
 | (19 to 20) | **6 · Dijkstra's Algorithm** (optional) | 6-0 to 6-5 | A grid with one slow segment, and a planner that plans by time |
 
 Module 2 is the heaviest module for most classes. Module 3 is the lightest, and the
@@ -84,15 +84,15 @@ is short of one of these, slow down there; every module after it builds on it.
 
 **Module 5 · Pathfinding Around Obstacles**
 
-- Breadth-first search traced by hand: a wave of distances from the destination, then the walk downhill from the start (5-1, 5-2)
+- Breadth-first search traced by hand: a wave of distances from the destination, then the walk downhill from the start (5-1)
 - From pencil steps to the data a program needs: `get_neighbors()` for the
-  grid, a dictionary for the numbers (5-3)
-- The blocked list, then `compute_bfs_path()` line by line (5-4, 5-5)
+  grid, a dictionary for the numbers (5-2)
+- The blocked list, then `compute_bfs_path()` line by line (5-2, 5-3)
 - A test harness that checks what must be true of a path, run against both
-  planners (5-6)
-- Obstacles detected with the rangefinder and routed around (5-7)
-- A second run that starts from what the first run learned (5-8)
-- The capstone demo: discover, re-plan, and improve on the second run (5-9)
+  planners (5-4)
+- Obstacles detected with the rangefinder and routed around (5-5)
+- A second run that starts from what the first run learned (5-6)
+- The capstone demo: discover, re-plan, and improve on the second run (5-7)
 
 **Module 6 · Dijkstra's Algorithm (optional)**
 
@@ -110,7 +110,7 @@ The module projects are the natural places to stop, assess and regroup:
 | Module 2 | 2-10 | 9 | Four reversals on the taped circle, built from the sensor and line-tracking sections |
 | Module 3 | 3-4 | 11 | A square on the grid that closes |
 | Module 4 | 4-6 | 14 | Navigation to four or more destinations |
-| Capstone | 5-9 | 18 | Navigation around discovered obstacles, and a better second run |
+| Capstone | 5-7 | 18 | Navigation around discovered obstacles, and a better second run |
 
 The [assessment page](/teacher-guide/assessment) has the rubrics for each one.
 

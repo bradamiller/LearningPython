@@ -267,12 +267,19 @@ class Manhattan:
         # it needs self., because the planner holds nothing
         pass
 
-planner = Manhattan()
+    def add_blocked(self, intersection):
+        # Manhattan cannot route around obstacles. This exists
+        # so every planner can be tested the same way. It
+        # deliberately does nothing.
+        pass
+
+    def clear_blocked(self):
+        pass
 
 def run_test(test_name, start, destination, expected):
     """Plan start -> destination and compare the result
     with expected; print test_name with PASS or FAIL."""
-    actual = planner.compute_path(start, destination)
+    actual = Manhattan().compute_path(start, destination)
     if actual == expected:
         print(test_name, "- PASS")
     else:
@@ -355,46 +362,157 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def get_neighbors(position):
-    """Return the intersections next to position that are on
-    the grid and not blocked, in the order left, right, down, up."""
+
+# ===== BFS PLANNER (class version) =====
+# One BFS object holds the grid size and ITS OWN blocked list
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
+# Same names as the function version, with planner. in front.
+
+class BFS:
+    def __init__(self, rows=4, cols=4):
+        self.rows = rows
+        self.cols = cols
+        self.blocked = []
+
+    def get_neighbors(self, position):
+        # your function, with self.cols, self.rows and
+        # self.blocked for COLS, ROWS and BLOCKED
+        pass
+
+    def add_blocked(self, intersection):
+        # your function, with self.blocked for BLOCKED
+        pass
+
+    def clear_blocked(self):
+        # self.blocked = []  -- a method assigns to an
+        # attribute freely; no global, no pop loop
+        pass
+
+    def bfs_distances(self, start, destination):
+        # your function, with self.blocked for BLOCKED and
+        # self.get_neighbors(current)
+        pass
+
+    def compute_path(self, start, destination):
+        # your compute_bfs_path(), with
+        # self.bfs_distances(start, destination) and
+        # self.get_neighbors(current)
+        pass
+
+planner = BFS()
+
+def print_grid(rows, cols, blocked, numbers):
+    """Draw the grid the way it lies in front of you: the top
+    line is the far row, y = 0 is the bottom line. Each
+    intersection shows its entry in numbers, X if it is
+    blocked, . if it has no entry."""
+    for i in range(rows):
+        y = rows - 1 - i
+        line = " " + str(y) + " | "
+        for x in range(cols):
+            if (x, y) in blocked:
+                cell = "X"
+            elif (x, y) in numbers:
+                cell = numbers[(x, y)]
+            else:
+                cell = "."
+            line = line + "{:>3}".format(cell)
+        print(line)
+    print("    " + "-" * (3 * cols + 1))
+    footer = "     "
+    for x in range(cols):
+        footer = footer + "{:>3}".format(x)
+    print(footer)
+
+# --- Lesson 5-4: the property harness ---
+# Tests any planner by what must be true of its path, not by
+# one expected list, because BFS has many right answers.
+# run_all_tests() is handed a planner FUNCTION and runs the
+# six cases through it: one program tests Manhattan and BFS.
+# Module 4's run_test() stays; exact match is right there.
+HARNESS_BLOCKED = []
+
+def block(planner, intersection):
+    """Tell planner about intersection AND note it in
+    HARNESS_BLOCKED, so check_path() can see it."""
     pass
 
-# --- Lesson 5-4: the blocked list ---
-# BLOCKED is the one record of where the robot must not go.
-# add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. get_neighbors() reads it on every call, so a
-# blocked intersection is never anyone's neighbor.
-BLOCKED = []             # intersections the robot must not drive through
-
-def add_blocked(intersection):
-    """Record intersection in BLOCKED, once, even if told twice."""
+def clear(planner):
+    """Tell planner to forget its blocks, and forget ours."""
     pass
 
-def clear_blocked():
-    """Empty BLOCKED in place, so a test can start fresh."""
+def manhattan_distance(a, b):
+    """Steps between a and b with nothing in the way."""
     pass
 
+def is_neighbor(a, b):
+    """True when a and b are one step apart."""
+    pass
 
-# ===== BFS PLANNER =====
-# The second planner. compute_bfs_path(start, destination)
-# has the same shape as the MANHATTAN PLANNER's function and
-# keeps the same two promises (told the position; the path
-# leaves the start out), but it numbers the grid as a wave
-# from the destination, so it routes AROUND whatever is in
-# BLOCKED. Pure dictionary work: every test here runs with
-# the robot still.
+def check_path(path, start, destination):
+    """Return a list of everything wrong with path as a route
+    from start to destination; [] means it is good."""
+    # problems = []
+    # an empty path is fine only if already there; return
+    # 1. first step next to the start?
+    # 2. last step the destination?
+    # 3. every step next to the one before it?
+    # 4. no step in HARNESS_BLOCKED?
+    # return problems
+    pass
 
-def compute_bfs_path(start, destination):
-    """Shortest path from start to destination around
-    BLOCKED, as the list of intersections to drive to."""
-    print("compute_bfs_path is not written yet!")
-    return []
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    """Ask planner for a path, check the five properties, print
+    PASS or FAIL with the path; return True on a pass."""
+    # path = planner.compute_path(start, destination)
+    # problems from check_path(), plus 5. the step count
+    # no problems: print "  PASS ", test_name, "", path
+    # otherwise: print "  FAIL " the same way, then each
+    # problem on its own line, "          - " in front
+    pass
+
+def run_no_path_test(test_name, planner, start, destination):
+    """For a walled-off destination the only right answer is
+    []; print PASS or FAIL and return True on a pass."""
+    pass
+
+def run_all_tests(name, planner):
+    """The six cases, through whichever planner is handed in:
+    four on the open grid, the wall, and walled off."""
+    print("==========", name, "==========")
+    passed = 0
+    clear(planner)
+    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
+        passed = passed + 1
+    if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
+        passed = passed + 1
+    if run_path_test("open (2, 1) to (0, 3)", planner, (2, 1), (0, 3), 4):
+        passed = passed + 1
+    if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
+        passed = passed + 1
+    block(planner, (1, 0))
+    block(planner, (1, 1))
+    if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
+        passed = passed + 1
+    block(planner, (1, 2))
+    block(planner, (1, 3))
+    if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
+        passed = passed + 1
+    clear(planner)
+    print(name + ":", passed, "of 6 passed")
+
+def navigate(planner, position, destination):
+    """Plan with planner and print the path; return
+    destination, where the robot would be after driving it."""
+    path = planner.compute_path(position, destination)
+    print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))
+    return destination
 
 # ===== RUN =====
 board.wait_for_button()

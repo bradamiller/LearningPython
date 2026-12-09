@@ -60,7 +60,7 @@ DECK = {
                  '# intersection, not the oldest, and count the WEIGHTED GRAPH\'s\n'
                  '# weight() instead of one step, keeping the cheaper total\n'
                  '# when an intersection is reached twice.\n'
-                 '# Same shape, same promises; the 5-6 harness tests all three.\n'
+                 '# Same shape, same promises; the 5-4 harness tests all three.\n'
                  '\n'
                  'def closest(intersections, distance):\n'
                  '    """Return the entry of intersections with the smallest\n'
@@ -103,7 +103,7 @@ DECK = {
                  '              " cost:", path_cost(start, path), " ", path)',
          'code_size': 15,
          'callout': '`compare()` is given: a print, not a planner. Its `for` line unpacks each pair as '
-                    'it loops (Lesson 5-4): a label, and the planner function to call with it.',
+                    'it loops (Lesson 6-2): a label, and the planner function to call with it.',
          'tone': 'teal',
          'notes': '"{:<9}".format(name) is "this name, left-aligned in nine spaces", the same trick as '
                   'print_grid()\'s "{:>3}".'},
@@ -136,7 +136,7 @@ DECK = {
                  '`dijkstra_distances()` and `compute_dijkstra_path()`, under the comments: they are '
                  'your checklist. In the copied '
                  'walk, call `dijkstra_distances(start, destination)`. Change nothing else yet. Then '
-                 '`test_three_planners()`: Lesson 5-6\'s `test_harness()` with a third line.',
+                 '`test_three_planners()`: Lesson 5-4\'s `test_harness()` with a third line.',
          'lead_h': 1.7,
          'code': 'run_all_tests("Manhattan", compute_manhattan_path)\n'
                  'run_all_tests("BFS",       compute_bfs_path)\n'
@@ -268,7 +268,7 @@ DECK = {
          'notes': 'At step 2 the cost check passes with a five-step path where BFS printed three. On '
                   'the open grid with no slow edges, all three agree on every path length. Watching '
                   'the seventh case flip to PASS at step 2 is the lesson\'s payoff. Class track: if '
-                  'you built the BFS class in Lesson 5-5, the copy is of the class. Lesson 6-5 is '
+                  'you built the BFS class in Lesson 5-3, the copy is of the class. Lesson 6-5 is '
                   'this lesson\'s class-track version, with the same two changes inside its '
                   'dijkstra_distances() and compute_path(), and can be done now in place of the '
                   'function version.'},

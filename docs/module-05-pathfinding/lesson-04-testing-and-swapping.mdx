@@ -1,12 +1,12 @@
 ---
-title: "Lesson 5-6 · Testing and Swapping"
-sidebar_label: "5-6 · Testing and Swapping"
-sidebar_position: 6
+title: "Lesson 5-4 · Testing and Swapping"
+sidebar_label: "5-4 · Testing and Swapping"
+sidebar_position: 4
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-6 · Testing and Swapping"
+  title="Lesson 5-4 · Testing and Swapping"
   meta={['50–60 min', 'Testing by properties', 'One harness, any planner']}
 />
 
@@ -32,11 +32,11 @@ By the end of this lesson you will be able to:
 
 </Objectives>
 
-<QuizLink id="module-05-pathfinding/lesson-06-testing-and-swapping" />
+<QuizLink id="module-05-pathfinding/lesson-04-testing-and-swapping" />
 
 ## Why an exact-match test fails
 
-Compare your Lesson 5-5 Test 1 path with a classmate's. If they match, here's
+Compare your Lesson 5-3 Test 1 path with a classmate's. If they match, here's
 another correct one:
 
 ```python
@@ -94,7 +94,7 @@ checker. `run_all_tests()` (the suite) and `navigate()` are given: they are the 
 program" in "same program, swap the planner."
 
 ```python
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -373,7 +373,7 @@ can differ, as long as each names the step that broke the property.
 <TeacherNote title="Solution (teacher copy)">
 
 This lesson's addition to the BFS PLANNER section of `robot.py`, plus the run block;
-the rest of the file is as the Lesson 5-5 teacher copy left it. The whole file at
+the rest of the file is as the Lesson 5-3 teacher copy left it. The whole file at
 the end of the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
 
 **Why the harness is `run_path_test()` and not `run_test()`:** Module 4's
@@ -387,7 +387,7 @@ alive. The swap demo lives in `run_all_tests()`, which is unchanged in shape:
 Module 6 hands it a third planner and adds one cost case to the list.
 
 ```python
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -523,7 +523,7 @@ The property-versus-exact lesson generalizes far beyond this course; say so.
 
 <OptionalExtension title="The harness with planner objects">
 
-With the `BFS` and `Manhattan` classes from Lesson 5-5, the harness is handed an
+With the `BFS` and `Manhattan` classes from Lesson 5-3, the harness is handed an
 *object* and calls its methods. Everything else is identical:
 
 <SideBySide left="Functions — what you have" right="Class — the extension">
@@ -556,7 +556,7 @@ harness never needs to know which it holds. `Manhattan.add_blocked()` does nothi
 
 One wrinkle: property 4 needs to know what's blocked, and with objects that list lives
 *inside* the planner. So the class-track harness keeps its own record. Paste this
-skeleton at the top of the Lesson 5-6 part of the file, above `manhattan_distance()`:
+skeleton at the top of the Lesson 5-4 part of the file, above `manhattan_distance()`:
 
 ```python
 # class track: the harness's own record of what it blocked

@@ -12,12 +12,12 @@ DECK = {
              'Explain why the harness can treat three different classes the same way',
          ],
          'notes': '45 minutes. Optional extension, class track only: for students who built the '
-                  'Manhattan and BFS classes in Lessons 4-3 and 5-5. Everything is Lesson 6-3 with '
+                  'Manhattan and BFS classes in Lessons 4-3 and 5-3. Everything is Lesson 6-3 with '
                   'self. in front; students who did 6-3 carefully finish this in half an hour.'},
 
         {'kind': 'bullets', 'title': 'The Dijkstra class',
          'bullets': [
-             'You built the `Manhattan` and `BFS` classes in Lessons 4-3 and 5-5',
+             'You built the `Manhattan` and `BFS` classes in Lessons 4-3 and 5-3',
              'Today: the third one, `Dijkstra`, and all three as objects through the Module 5 class harness',
              'The harness **never finds out** which one it is holding',
              'That property has a name: **polymorphism**',
@@ -44,7 +44,7 @@ DECK = {
                  '# list and ITS OWN slow list, and plans by cost around both:\n'
                  '# the BFS class with the slow-list methods added and the two\n'
                  '# Lesson 6-3 changes inside its two planning methods. Same\n'
-                 '# names as the function version, with planner. in front; the 5-6 class\n'
+                 '# names as the function version, with planner. in front; the 5-4 class\n'
                  '# harness tests all three planners without naming one.\n'
                  'class Dijkstra:\n'
                  '    def __init__(self, rows=4, cols=4):\n'
@@ -108,7 +108,7 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'One object called `planner`',
          'bullets': [
-             'The Lesson 5-5 rule: one object called `planner`, and it is your **newest** planner',
+             'The Lesson 5-3 rule: one object called `planner`, and it is your **newest** planner',
              'Delete `planner = BFS()`',
              'Everything in Module 5 that said `planner.` now plans by cost',
              'On a grid with no slow edges it gives the same answers as before: prove it by running any '
@@ -127,10 +127,10 @@ DECK = {
                      'In the Navigator'],
          'answer': 1,
          'explanation': 'A class keeps its data with the methods that use it. The blocked list moved '
-                        'inside BFS in Lesson 5-5 for the same reason; the slow list follows it.'},
+                        'inside BFS in Lesson 5-3 for the same reason; the slow list follows it.'},
 
         {'kind': 'code', 'title': 'Testing three planners with one harness',
-         'lead': 'The Lesson 5-6 class harness is handed an object and calls its methods:',
+         'lead': 'The Lesson 5-4 class harness is handed an object and calls its methods:',
          'code': 'run_all_tests("Manhattan", Manhattan())\n'
                  'run_all_tests("BFS",       BFS())\n'
                  'run_all_tests("Dijkstra",  Dijkstra())',
@@ -149,7 +149,7 @@ DECK = {
                  '    SLOW_EDGES, so path_cost() can see it."""\n'
                  '    pass',
          'code_size': 22,
-         'callout': 'Paste it under `clear()` in the 5-6 part of the file. `clear()` has to forget the '
+         'callout': 'Paste it under `clear()` in the 5-4 part of the file. `clear()` has to forget the '
                     'slow edges as well as the blocks, on **both** sides.',
          'tone': 'teal'},
 
@@ -205,11 +205,11 @@ DECK = {
              'Three classes, one set of method names, one harness that works on any of them',
              'Code written against a **shape**, the names a planner answers to, rather than against '
              'one particular class',
-             'You have used it since Lesson 5-6, where the harness was handed a function',
+             'You have used it since Lesson 5-4, where the harness was handed a function',
              'Objects make the shape explicit: it is the **list of methods**',
          ],
          'notes': 'The word is introduced here because students have now done the thing three times: '
-                  'the Lesson 5-6 function swap, the Lesson 5-6 class extension, and this. Name it, '
+                  'the Lesson 5-4 function swap, the Lesson 5-4 class extension, and this. Name it, '
                   'point at the harness, and move on; a lecture on OOP terminology would undo the '
                   'lightness that made the class track work.'},
 
@@ -253,7 +253,7 @@ DECK = {
                  '=== Dijkstra ===    everything PASS                   7 of 7',
          'code_size': 20,
          'callout': 'Each planner fails exactly the tests that describe what it cannot do, in the '
-                    'harness you wrote in Lesson 5-6, with one case added',
+                    'harness you wrote in Lesson 5-4, with one case added',
          'tone': 'green'},
 
         {'kind': 'bullets', 'title': 'Step 4 · The swap on the floor',

@@ -1,340 +1,444 @@
 DECK = {
     'module': 5, 'lesson': 4,
-    'doc': 'module-05-pathfinding/lesson-04-pathfinding-functions',
-    'title': 'The Pathfinding Functions',
+    'doc': 'module-05-pathfinding/lesson-04-testing-and-swapping',
+    'title': 'Testing and Swapping',
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Write `add_blocked(intersection)`: recorded **once**, even if told twice',
-             'Add a blocked check to each of `get_neighbors()`\'s four `if`s, so a blocked '
-             'intersection is **nobody\'s neighbor**',
-             'State the **two planner rules**: the position is passed in; the path leaves the start out',
-             'Explain why the blocked list is shared, and why `get_neighbors()` reads it on every call',
+             'Explain why an exact-match test is wrong for BFS and right for Manhattan',
+             'Name the **five properties** of a correct path, and write each as one `if`',
+             'Explain why the walled-off case needs its own test',
+             'Hand a function to a function; explain `planner(position, destination)` in the harness',
+             'Run one harness on Manhattan and BFS; explain every FAIL line',
+             'Write a main program that works with either planner by changing **one name**',
          ],
-         'notes': '45 minutes. The concept turns into code, in stages. Today the GRID GRAPH '
-                  'section becomes a toolkit like Module 2\'s sensor code: a shared blocked list, '
-                  'a function that adds to it, and one more check in each of get_neighbors()\'s '
-                  'four ifs. A new BFS PLANNER section opens with a placeholder that Lesson 5-5 '
-                  'fills in.'},
+         'notes': '50 to 60 minutes. The planner passes five tests; now test it properly. The '
+                  'property-versus-exact idea outlasts this course, so say so. Then one small trick '
+                  'points the same tests at Module 4\'s Manhattan planner, which fails on screen for '
+                  'exactly the reason this module exists.'},
 
-        {'kind': 'bullets', 'title': 'Where do obstacles go?', 'tag': 'Discuss',
-         'bullets': [
-             'Three lessons from now: the robot sees an obstacle with its rangefinder '
-             '**while driving**',
-             'It has to plan around it',
-             'Where does it write down that the obstacle is there?',
-         ],
-         'size': 28,
-         'notes': 'Most students say "pass the list to the function". Agree that it is half right, then '
-                  'ask when the robot finds out about each obstacle: one at a time, in the middle of '
-                  'driving.'},
-
-        {'kind': 'bullets', 'title': 'Answer', 'tag': 'Discuss',
-         'bullets': [
-             '"Pass the list in" is **half right**',
-             'Obstacles arrive **one at a time**, while driving',
-             'So the list has to last **between** one path and the next',
-         ],
-         'size': 28,
-         'callout': 'One list at the top of the section, where every function can see it',
-         'tone': 'green'},
-
-        {'kind': 'code', 'title': 'One list at the top of the section',
-         'lead': 'At the top of GRID GRAPH, where every function can see it, like `ROWS` and `COLS`:',
+        {'kind': 'code', 'title': 'Why an exact-match test fails: two right answers',
+         'lead': 'Compare your Lesson 5-3 Test 1 path with a classmate\'s. Same? Here\'s another '
+                 'correct one:',
          'lead_h': 1.2,
-         'code': 'BLOCKED = []     # intersections the robot must not drive through',
-         'code_size': 24,
-         'callout': 'Capitals, like `THRESHOLD`: it is a setting. It grows only through **one function**.',
+         'code': '[(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]   # yours, maybe\n'
+                 '[(0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3)]   # also six steps, also right',
+         'code_size': 20,
+         'callout': 'Both go from `(0, 0)` to `(3, 3)` in six steps, and both are shortest',
          'tone': 'teal',
-         'notes': 'A variable at the top of the section that every function can see is the same idea '
-                  'students used for the sensor toolkit in Module 2 (reflectance and THRESHOLD at the '
-                  'top of LINE SENSOR). Capitals because it is a setting, not something that changes '
-                  'in the middle of a calculation.'},
+         'notes': 'Have pairs actually compare paths on screen before showing the slide.'},
 
-        {'kind': 'figure', 'title': 'One list, three ways in, one way out',
-         'figure': '/img/lesson-m5-04/blocked-list-2.svg',
-         'caption': 'Every plan reads BLOCKED as it stands right now.',
-         'notes': 'Point at the three sources: a paper test in Lesson 5-6, the rangefinder in Lesson 5-7, '
-                  'and the student typing in a list in Lesson 5-8. All three call add_blocked(), and '
-                  'get_neighbors() reads BLOCKED on every call.'},
+        {'kind': 'code', 'title': 'Why an exact-match test fails: one test',
+         'lead': 'Module 4\'s test from Lesson 4-3, still in your file as `run_test()`:',
+         'lead_h': 0.8,
+         'code': 'if actual == expected:\n'
+                 '    print(test_name, "- PASS")',
+         'code_size': 26, 'width': 8,
+         'callout': 'One of those two correct paths gets marked **FAIL**. Fine for Manhattan, which has '
+                    'exactly one answer. BFS doesn\'t.',
+         'tone': 'orange',
+         'notes': 'A different kind of test gets a different name. run_test() stays in the MANHATTAN '
+                  'PLANNER section, doing the job it was written for. Reusing the name with a different '
+                  'parameter list would silently replace it and break test_planner().'},
 
-        {'kind': 'bullets', 'title': 'Two rules every planner follows',
+        {'kind': 'bullets', 'title': 'What must be true of any correct path',
+         'lead': 'What must be true of **any** correct path from `(0, 0)` to `(3, 3)`?',
+         'lead_h': 0.85,
          'bullets': [
-             '**Rule 1: the planner is told where the robot is**',
-             ['It never remembers the position: the driving code owns it'],
-             '**Rule 2: the path is the intersections to drive to**',
-             ['No start: `len(path)` is the steps; "already there" is `[]`'],
-         ],
-         'size': 24,
-         'callout': 'Module 4\'s planner follows both: `compute_manhattan_path((0, 0), (0, 2))` '
-                    'returns `[(0, 1), (0, 2)]`',
-         'tone': 'teal',
-         'notes': 'Every planner looks like compute_something_path(start, destination). One owner. '
-                  'Rule 1: the driving code already knows where the robot is. If the planner kept its '
-                  'own copy, the two could disagree, and the planner would plan from the wrong place. '
-                  'Rule 2: two steps, no start. Keep these two rules on the board all module. Nothing '
-                  'later breaks them, including the class versions and Module 6.'},
-
-        {'kind': 'check',
-         'question': 'Why must a planner be TOLD the robot\'s position instead of remembering it?',
-         'options': ['So the planner and the driving code can never disagree about where the robot is',
-                     'Because functions cannot store values between calls',
-                     'To make the path shorter',
-                     'Because the position changes while the path is being computed'],
-         'answer': 0,
-         'explanation': 'The driving code owns the position. Two copies of the same fact is how a planner '
-                        'ends up planning from an intersection the robot left three steps ago.'},
-
-        {'kind': 'code', 'title': 'Add to robot.py: the blocked list',
-         'lead': 'At the end of GRID GRAPH, under your Lesson 5-3 test:',
-         'lead_h': 0.7,
-         'code': '# --- Lesson 5-4: the blocked list ---\n'
-                 '# BLOCKED is the one record of where the robot must not go.\n'
-                 '# add_blocked() is the one way in: tests, the rangefinder and\n'
-                 '# you all use it. get_neighbors() reads it on every call, so a\n'
-                 '# blocked intersection is never anyone\'s neighbor.\n'
-                 'BLOCKED = []             # intersections the robot must not drive through\n'
-                 '\n'
-                 'def add_blocked(intersection):\n'
-                 '    """Record intersection in BLOCKED, once, even if told twice."""\n'
-                 '    pass\n'
-                 '\n'
-                 'def clear_blocked():\n'
-                 '    """Empty BLOCKED in place, so a test can start fresh."""\n'
-                 '    pass',
-         'code_size': 18,
-         'notes': 'Two pastes today and one change. This is the first paste. Both bodies are written '
-                  'in Step 1.'},
-
-        {'kind': 'code', 'title': 'Add to robot.py: BFS PLANNER',
-         'lead': 'After GRID GRAPH, above `RUN`. The placeholder body is given: Lesson 5-5 replaces it.',
-         'lead_h': 0.7,
-         'code': '# ===== BFS PLANNER =====\n'
-                 '# The second planner. compute_bfs_path(start, destination)\n'
-                 '# has the same shape as the MANHATTAN PLANNER\'s function and\n'
-                 '# keeps the same two promises (told the position; the path\n'
-                 '# leaves the start out), but it numbers the grid as a wave\n'
-                 '# from the destination, so it routes AROUND whatever is in\n'
-                 '# BLOCKED. Pure dictionary work: every test here runs with\n'
-                 '# the robot still.\n'
-                 '\n'
-                 'def compute_bfs_path(start, destination):\n'
-                 '    """Shortest path from start to destination around\n'
-                 '    BLOCKED, as the list of intersections to drive to."""\n'
-                 '    print("compute_bfs_path is not written yet!")\n'
-                 '    return []',
-         'code_size': 17,
-         'notes': 'A planner is a different kind of work from a graph, so it gets its own section. The '
-                  'placeholder is given because it is not the function yet. The change to '
-                  'get_neighbors() is Step 2.'},
-
-        {'kind': 'bullets', 'title': 'Activity · Build the toolkit',
-         'bullets': [
-             '**Step 1:** write `add_blocked()` and `clear_blocked()`',
-             '**Step 2:** add a blocked check to each of `get_neighbors()`\'s four `if`s',
-             '**Step 3:** read the placeholder; test with a wall',
-         ],
-         'callout': 'All paper tests: the robot stays on the desk',
-         'tone': 'teal',
-         'notes': 'The thing to listen for during the activity is a blocked check missing from one '
-                  'of the four ifs. Budget time for Step 2.'},
-
-        {'kind': 'steps', 'title': 'Step 1 · add_blocked()',
-         'notes': 'Why the if: the robot may see the same wall twice. (2, 0) in the list twice is '
-                  'harmless but untidy. Students write both bodies now and test them in Step 3. If '
-                  'anyone asks why there is no global, hold it for the next slide.',
-         'lead': 'The one way to tell the planner about an obstacle.',
-         'lead_h': 0.65,
-         'steps': [
-             'An `if` and an `append`: add it **only if not already there**',
-             'The robot may see the same wall twice',
-             '`clear_blocked()`: `pop()` until empty, **in place**',
-         ],
-         'callout': 'Write both bodies. Step 3 gives you the test.',
-         'tone': 'orange'},
-
-        {'kind': 'code', 'title': 'Does it need `global`?',
-         'lead': 'In Lesson 2-7, `set_threshold()` needed `global THRESHOLD`. What does each do to the name?',
-         'lead_h': 1.2,
-         'code': '    THRESHOLD = new_value              # Lesson 2-7: REASSIGNS the name -- needs global\n'
-                 '    BLOCKED.append(intersection)       # today: CHANGES the list -- no global needed',
-         'code_size': 18,
-         'callout': '`global` is only for **reassigning** a name. `append` changes the list '
-                    '`BLOCKED` already names.',
-         'tone': 'teal',
-         'notes': 'append reassigns nothing: BLOCKED still names the same list, which just has one more '
-                  'thing in it. clear_blocked() is the same idea the other way. Writing BLOCKED = [] '
-                  'inside it would reassign the name and need global; popping does not. This is the '
-                  'exit ticket question, so give it time.'},
-
-        {'kind': 'figure', 'title': 'Change the list, or the name?',
-         'figure': '/img/lesson-m5-04/append-vs-assign.svg',
-         'caption': '`append` changes the list the name points at. `=` points a name at something else, '
-                    'and inside a function that name is a new local.',
-         'notes': 'Right side: BLOCKED = [] inside a function makes a new local name pointing at a new '
-                  'empty list, gone when the function returns. The real BLOCKED is untouched. That is '
-                  'the case that needs global.'},
-
-        {'kind': 'check',
-         'question': 'Why does `add_blocked()` not need `global BLOCKED`, when `set_threshold()` in '
-                     'Lesson 2-7 needed `global THRESHOLD`?',
-         'options': ['`append` changes the list in place; `set_threshold` reassigns the name',
-                     'Lists are always global',
-                     '`BLOCKED` is in capital letters',
-                     'It does need it: the code above is wrong'],
-         'answer': 0,
-         'explanation': '`global` is needed only to reassign a module-level name. Appending to a list changes '
-                        'the list that BLOCKED already names; the name itself is untouched.'},
-
-        # --- Step 2 · get_neighbors(): blocked intersections are nobody's neighbor ---
-        {'kind': 'bullets', 'title': 'Step 2 · Blocking removes a node', 'tag': 'Activity',
-         'bullets': [
-             'A blocked intersection is **removed**: the node and all its edges',
-             'Block (1,1) on a 3×3 grid',
-             '(0,1), (1,0), (1,2) and (2,1) each lose a neighbor',
-         ],
-         'split': 0.55, 'size': 24,
-         'figure': '/img/lesson-m5-01/graph-blocked-xy.svg',
-         'notes': 'The node goes, and so do the edges into it. In code both are the one check: a '
-                  'blocked intersection is never anyone\'s neighbor, and the search only ever '
-                  'reaches an intersection as somebody\'s neighbor. The one way in that is left, '
-                  'starting the search on a blocked destination, is a single if in Lesson 5-5.'},
-
-        {'kind': 'check',
-         'question': 'After (1,1) is blocked, how many neighbors does (0,1) have?',
-         'options': ['3: nothing changed', '2: it lost its connection to the right, to (1,1)',
-                     '4', '0'],
-         'answer': 1,
-         'explanation': '(0,1) used to connect to (0,0), (0,2) and (1,1). With (1,1) removed, two '
-                        'remain.'},
-
-        {'kind': 'bullets', 'title': 'Step 2 · One more test in each `if`', 'tag': 'Activity',
-         'bullets': [
-             'Each `if` already asks: is it **on the grid**?',
-             'Now it also asks: is it **open**?',
-             'Add `and` and a second test: the neighbor is **not in** `BLOCKED`',
-             'Keep the order **left, right, down, up** (Lesson 5-2\'s worksheet)',
+             '**1.** The first step is next to the start',
+             '**2.** The last step is the destination',
+             '**3.** Every step is next to the one before it',
+             '**4.** No step is a blocked intersection',
+             '**5.** With nothing blocked, steps = the Manhattan distance',
          ],
          'size': 26,
-         'callout': 'Then `get_neighbors()` never hands back a blocked intersection',
+         'callout': 'A **property test**: check what must be true, not what you expected',
          'tone': 'teal',
-         'notes': 'The change is in place, in GRID GRAPH: no new function. The order matters '
-                  'because it is why the Lesson 5-2 worksheet\'s numbers matched the key. A check '
-                  'missing from one of the four ifs only shows up in Lesson 5-5, as a search that '
-                  'walks into a wall in that one direction. Catch it today.'},
+         'notes': 'Forget the exact list. Five one-line checks. Together they are stricter than an exact match: an exact match '
+                  'cannot tell you a path is valid, only that it is the one you expected. And they allow '
+                  'every correct answer.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · Test it again', 'tag': 'Activity',
-         'notes': 'Nothing is blocked yet, so the new tests change nothing: the output must be '
-                  'exactly Lesson 5-3\'s.',
-         'steps': [
-             'Run `test_neighbors()` again',
-             'Nothing blocked: the four lines match **Lesson 5-3**',
-         ],
-         'callout': 'Don\'t go on until they do',
-         'tone': 'orange'},
+        {'kind': 'figure', 'title': 'The five properties on the wall test',
+         'figure': '/img/lesson-m5-06/path-properties-xy.svg',
+         'caption': 'The checks never ask which shortest path you found, only whether it is a legal one '
+                    'of the right length.',
+         'notes': 'Left: the BFS path around the wall, 7 steps, properties 1 to 4 holding. Right: '
+                  'Manhattan goes straight through blocked (1, 0) and fails property 4. The fifth '
+                  'property is only checked on an open grid.'},
 
         {'kind': 'check',
-         'question': '(1,1) is blocked on the 4×4 grid. What does `get_neighbors((1, 2))` return?',
-         'options': ['[(0, 2), (2, 2), (1, 3)]: down is (1, 1), which is blocked',
-                     '[(0, 2), (2, 2), (1, 1), (1, 3)]',
-                     '[(0, 2), (2, 2)]',
-                     '[]: (1, 2) touches a blocked intersection'],
+         'question': 'Why are the five property checks stronger than comparing with one expected path?',
+         'options': ['They check that a path is valid, and accept every correct answer instead of just one',
+                     'They run faster',
+                     'They do not need to know the destination',
+                     'They are not stronger: an exact match is always better'],
          'answer': 0,
-         'explanation': 'Left (0, 2), right (2, 2) and up (1, 3) are on the grid and open. Down is '
-                        '(1, 1): on the grid, but in BLOCKED, so its if fails and it is never '
-                        'appended.'},
+         'explanation': 'An exact match passes only the path you wrote down, even if your expectation was '
+                        'wrong. The properties check validity directly, and any shortest path passes.'},
 
-        # --- Step 3 · Test with a blocked intersection ---
-        {'kind': 'bullets', 'title': 'Step 3 · Why read BLOCKED every call?', 'tag': 'Activity',
-         'notes': 'This is the fourth wrap-up question. Point back at the blocked-list figure: one '
-                  'way in, and every plan reads the list fresh. On a 4×4 grid, working out four '
-                  'neighbors costs nothing worth measuring.',
-         'lead': 'Why not work out every intersection\'s neighbors **once**, at the top of the '
-                 'file, and keep them?',
-         'lead_h': 1.0,
-         'bullets': [
-             'A wall found on the third move must be out of the plan for the fourth',
-             '`get_neighbors()` reads `BLOCKED` every time it is called',
-             'A new wall counts at once: no "forgot to update" bug',
-         ],
-         'callout': 'Every plan uses the list **as it stands right now**',
+        {'kind': 'code', 'title': 'Add to robot.py: the property harness',
+         'lead': 'At the end of the BFS PLANNER section. First the header and two helpers:',
+         'lead_h': 0.7,
+         'code': '# --- Lesson 5-4: the property harness ---\n'
+                 '# Tests any planner by what must be true of its path, not by\n'
+                 '# one expected list, because BFS has many right answers.\n'
+                 '# run_all_tests() is handed a planner FUNCTION and runs the\n'
+                 '# six cases through it: one program tests Manhattan and BFS.\n'
+                 '# Module 4\'s run_test() stays; exact match is right there.\n'
+                 '\n'
+                 'def manhattan_distance(a, b):\n'
+                 '    """Steps between a and b with nothing in the way."""\n'
+                 '    pass\n'
+                 '\n'
+                 'def is_neighbor(a, b):\n'
+                 '    """True when a and b are one step apart."""\n'
+                 '    pass',
+         'code_size': 17,
+         'notes': 'The skeleton is one paste on the lesson page; the slides show it in four parts. The two '
+                  'helpers and the checker are the students\' to write; run_all_tests() and navigate() are '
+                  'given, because they are the "same program" in "same program, swap the planner".'},
+
+        {'kind': 'code', 'title': 'The skeleton: the checker',
+         'notes': "Students write this in Step 2. The outline's first line after problems = [] is the empty-path special case.",
+         'code': 'def check_path(path, start, destination):\n'
+                 '    """Return a list of everything wrong with path as a route\n'
+                 '    from start to destination; [] means it is good."""\n'
+                 '    # problems = []\n'
+                 '    # an empty path is fine only if already there; return\n'
+                 '    # 1. first step next to the start?\n'
+                 '    # 2. last step the destination?\n'
+                 '    # 3. every step next to the one before it?\n'
+                 '    # 4. no step in BLOCKED?\n'
+                 '    # return problems\n'
+                 '    pass',
+         'code_size': 19,
+         'callout': 'Properties 1 to 4. The fifth, the step count, is checked by the test that calls it.',
          'tone': 'teal'},
 
-        {'kind': 'steps', 'title': 'Step 3 · test_blocked_neighbors()',
-         'notes': 'The lesson page describes the test in words; students write it. It exercises all '
-                  'three functions. The expected output is on the next slide.',
-         'lead': 'Write it, and set the run line to it.',
+        {'kind': 'code', 'title': 'The skeleton: the two tests',
+         'notes': 'Students write both in Step 3, after the idea of handing over a function. Each returns True on a pass so run_all_tests() can count.',
+         'code': 'def run_path_test(test_name, planner, start, destination, expected_steps):\n'
+                 '    """Ask planner for a path, check the five properties, print\n'
+                 '    PASS or FAIL with the path; return True on a pass."""\n'
+                 '    # path = planner(start, destination)\n'
+                 '    # problems from check_path(), plus 5. the step count\n'
+                 '    # no problems: print "  PASS ", test_name, "", path\n'
+                 '    # otherwise: print "  FAIL " the same way, then each\n'
+                 '    # problem on its own line, "          - " in front\n'
+                 '    pass\n'
+                 '\n'
+                 'def run_no_path_test(test_name, planner, start, destination):\n'
+                 '    """For a walled-off destination the only right answer is\n'
+                 '    []; print PASS or FAIL and return True on a pass."""\n'
+                 '    pass',
+         'code_size': 18},
+
+        {'kind': 'code', 'title': 'The skeleton: run_all_tests() is given',
+         'lead': 'The suite. Each case is one `if`, and a pass adds one to `passed`. It starts like this:',
+         'lead_h': 0.75,
+         'code': 'def run_all_tests(name, planner):\n'
+                 '    """The six cases, through whichever planner is handed in:\n'
+                 '    four on the open grid, the wall, and walled off."""\n'
+                 '    print("==========", name, "==========")\n'
+                 '    passed = 0\n'
+                 '    clear_blocked()\n'
+                 '    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):\n'
+                 '        passed = passed + 1',
+         'code_size': 18,
+         'callout': 'It ends by printing how many of the 6 passed',
+         'tone': 'teal',
+         'notes': 'The rest of run_all_tests() is five more cases in the same pattern (next slide), with '
+                  'add_blocked() calls before the wall cases, then clear_blocked() and the count. '
+                  'navigate() is the last given function; it comes up in the swap activity.'},
+
+        {'kind': 'table', 'title': 'The six cases in run_all_tests()',
+         'headers': ['Case', 'Trip', 'Blocked', 'Expect'],
+         'widths': [2.6, 3.0, 3.4, 2.2],
+         'rows': [
+             ['open', '`(0, 0)` to `(3, 3)`', 'nothing', '6 steps'],
+             ['open', '`(0, 0)` to `(0, 3)`', 'nothing', '3 steps'],
+             ['open', '`(2, 1)` to `(0, 3)`', 'nothing', '4 steps'],
+             ['open', '`(1, 1)` to `(1, 1)`', 'nothing', '0 steps'],
+             ['wall', '`(0, 0)` to `(3, 0)`', '`(1, 0)`, `(1, 1)`', '7 steps'],
+             ['walled off', '`(0, 0)` to `(3, 0)`', 'the whole column at x = 1', '`[]`'],
+         ],
+         'notes': 'The first five go through run_path_test(); the walled-off case goes through '
+                  'run_no_path_test(). The harness blocks the wall itself with add_blocked() and clears '
+                  'the list before and after.'},
+
+        {'kind': 'steps', 'title': 'Step 1 · Two helpers',
+         'steps': [
+             '`manhattan_distance()`: the Lesson 5-1 count, x difference plus y difference, each made positive with `abs()`',
+             '`is_neighbor()` asks whether that distance is **exactly 1**',
+         ],
+         'size': 24,
+         'notes': 'Both are one line. is_neighbor() calls manhattan_distance(), the same one function '
+                  'calling another idea as the sensor toolkit.'},
+
+        {'kind': 'steps', 'title': 'Step 2 · check_path() returns a list of problems',
+         'steps': [
+             'One `if` per property; each failure appends a sentence to `problems`. Empty list: good path',
+             'Empty path? Correct only if already there. Return at once either way',
+             'Property 3: loop from the second step, comparing each with the one before. Property 4: loop over every step',
+         ],
+         'size': 21,
+         'notes': 'The special case: an empty path is correct when position == destination and a problem '
+                  'otherwise. Either way there are no steps to check, so return at once. Returning '
+                  'problems rather than True or False is deliberate: see the next slide.'},
+
+        {'kind': 'code', 'title': 'Make the sentences specific',
+         'lead': 'Build each sentence with `+` and `str()`. Property 1\'s:',
+         'lead_h': 0.8,
+         'code': '"first step " + str(path[0]) + " is not next to the start " + str(start)',
+         'code_size': 20,
+         'callout': 'A bare FAIL gets ignored. "drives through blocked intersection (1, 0)" tells you '
+                    'what to fix.',
+         'tone': 'orange',
+         'notes': 'The others follow the same pattern: name the step, say what is wrong with it.'},
+
+        {'kind': 'bullets', 'title': 'One case check_path() can\'t judge',
+         'notes': 'This is the third wrap-up question.',
+         'bullets': [
+             'Walled off? An empty path is **correct**',
+             'But `check_path` can\'t tell "walled off" from "forgot to look"',
+             'So `run_no_path_test()` handles it: the only right answer is `[]`',
+         ],
+         'callout': 'Lesson 5-3\'s Tests 3 and 5 both returned `[]`. Now they are told apart.',
+         'tone': 'teal'},
+
+        {'kind': 'check',
+         'question': 'A planner returns `[(0,1), (0,3)]` for `(0,0)` to `(0,3)`. Which property fails, '
+                     'and what does the FAIL line say?',
+         'options': ['Property 3: "step (0, 3) is not next to (0, 1)"',
+                     'Property 1: the first step is not next to the start',
+                     'Property 2: the last step is not the destination',
+                     'Nothing fails: it reaches the destination'],
+         'answer': 0,
+         'explanation': '(0,1) and (0,3) are two apart. The first step is fine, the last step is the '
+                        'destination, but the middle is a gap, and the step count (2 instead of 3) fails too.',
+         'notes': 'Answer: A. This is the exit ticket.'},
+
+        {'kind': 'code', 'title': 'Step 3 · Pass the planner to the harness',
+         'notes': 'Read the last two lines aloud: the name of the function, with no parentheses, goes in like any other value.',
+         'lead': 'The one new Python idea: handing a function to a function.',
+         'lead_h': 0.8,
+         'code': 'def run_path_test(test_name, planner, start, destination, expected_steps):\n'
+                 '    path = planner(start, destination)\n'
+                 '    ...\n'
+                 '\n'
+                 'run_all_tests("Manhattan", compute_manhattan_path)\n'
+                 'run_all_tests("BFS", compute_bfs_path)',
+         'code_size': 20,
+         'callout': '`compute_bfs_path`, **no parentheses**, is the function itself, handed over like a '
+                    'number or a list',
+         'tone': 'teal'},
+
+        {'kind': 'bullets', 'title': 'A function in a parameter',
+         'bullets': [
+             '`run_all_tests` passes it on to `run_path_test`',
+             '`planner(position, destination)` calls **whichever one was handed in**',
+             'Same shape, so the harness never needs to know which',
+             'Try it: `f = compute_bfs_path`, then `f((0, 0), (3, 3))`',
+         ],
+         'size': 24,
+         'notes': 'The prompt demo prevents most of the parentheses slips. Do it on the projector.'},
+
+        {'kind': 'figure', 'title': 'A slot shaped like a planner call',
+         'figure': '/img/lesson-m5-06/planner-slot.svg',
+         'crop': (0.0, 0.0, 1.0, 0.87),
+         'caption': 'The harness has a slot shaped like a planner call. Any function that fits can be handed in.',
+         'notes': 'The figure on the lesson page has one more line at the bottom, "hand the harness a '
+                  'function, no parentheses", which the slide renderer cuts off; the next slide says it.'},
+
+        {'kind': 'bullets', 'title': 'No parentheses when you hand it over',
+         'bullets': [
+             '`run_all_tests("BFS", compute_bfs_path)` passes the function',
+             '`run_all_tests("BFS", compute_bfs_path())` **calls** it first, with no arguments: an error',
+         ],
+         'size': 26,
+         'callout': 'The parentheses are the difference between "here is the planner" and "here is what '
+                    'the planner said"',
+         'tone': 'orange',
+         'notes': 'The parentheses slip in the run_all_tests call is the first of the two things to listen '
+                  'for during the activity.'},
+
+        {'kind': 'code', 'title': 'Write run_path_test() and run_no_path_test()',
+         'notes': 'The second line is a FAIL with two problems, each on its own line with the dash in front. The wording of the problems can differ; what matters is that each names the step that broke the property.',
+         'lead': 'Each returns `True` on a pass, so `run_all_tests()` can count. PASS and FAIL lines look '
+                 'like this:',
+         'lead_h': 1.2,
+         'code': '  PASS  open (0, 0) to (0, 3)  [(0, 1), (0, 2), (0, 3)]\n'
+                 '  FAIL  wall at (1,0),(1,1): (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]\n'
+                 '          - drives through blocked intersection (1, 0)\n'
+                 '          - expected 7 steps, got 3',
+         'code_size': 20,
+         'callout': 'The print format is in the outline',
+         'tone': 'teal'},
+
+        {'kind': 'check',
+         'question': 'Inside run_path_test, what does `path = planner(position, destination)` do when '
+                     'the harness was handed compute_bfs_path?',
+         'notes': 'Answer: A. The lesson\'s question says the harness was called with '
+                  'run_all_tests("BFS", compute_bfs_path); the slide shortens that to fit. planner is a '
+                  'parameter holding a function, and calling it calls the function that was passed in.',
+         'options': ['Calls `compute_bfs_path(start, destination)`: whichever planner was handed in',
+                     'Calls every planner in the file',
+                     'Looks up a planner named "BFS"',
+                     'Causes an error, because `planner` is a parameter'],
+         'answer': 0,
+         'explanation': 'planner is a parameter holding a function. Calling it calls the function that was '
+                        'passed in. Hand it compute_manhattan_path instead and the same line tests Manhattan.'},
+
+        {'kind': 'steps', 'title': 'Activity · Test both planners',
+         'steps': [
+             'Write `test_harness()`: the two `run_all_tests()` lines. Set the run line to it',
+             'BFS should pass **6 of 6**',
+             'Then read Manhattan\'s lines **carefully**',
+         ],
+         'size': 24,
+         'notes': 'Let students discover Manhattan\'s FAIL lines by running it, rather than telling them '
+                  'in advance. "Run it against Manhattan and read what it says" lands harder than any '
+                  'explanation.'},
+
+        {'kind': 'code', 'title': 'Manhattan through the harness',
+         'code': '========== Manhattan ==========\n'
+                 '  PASS  open (0, 0) to (3, 3)  [(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]\n'
+                 '  PASS  open (0, 0) to (0, 3)  [(0, 1), (0, 2), (0, 3)]\n'
+                 '  PASS  open (2, 1) to (0, 3)  [(1, 1), (0, 1), (0, 2), (0, 3)]\n'
+                 '  PASS  open (1, 1) to (1, 1)  []\n'
+                 '  FAIL  wall at (1,0),(1,1): (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]\n'
+                 '          - drives through blocked intersection (1, 0)\n'
+                 '          - expected 7 steps, got 3\n'
+                 '  FAIL  walled off: (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]\n'
+                 '          - there is no way through, so the path should be empty\n'
+                 'Manhattan: 4 of 6 passed',
+         'code_size': 18,
+         'callout': 'Manhattan isn\'t broken: it has no idea what a wall is. The harness just showed '
+                    '**why this module exists**.',
+         'tone': 'green',
+         'notes': 'Manhattan is doing exactly what it was built to do in Module 4: across, then up or '
+                  'down. The harness shows it '
+                  'on screen, with the path printed.'},
+
+        {'kind': 'code', 'title': 'The same swap in a main program',
+         'lead': 'Given: plans with the planner it\'s handed, prints the path, and returns where the '
+                 'robot **would** be.',
+         'lead_h': 1.2,
+         'code': 'def navigate(planner, position, destination):\n'
+                 '    """Plan with planner and print the path; return\n'
+                 '    destination, where the robot would be after driving it."""\n'
+                 '    path = planner(position, destination)\n'
+                 '    print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))\n'
+                 '    return destination',
+         'code_size': 18,
+         'notes': 'Returning the destination is all a paper test needs: it is where the robot would be '
+                  'after driving the path.'},
+
+        {'kind': 'code', 'title': 'test_swap(): change one name',
+         'notes': 'test_swap() runs each planner there and back: (0, 0) to (3, 3), then from position back to (0, 0). Manhattan drives through the wall at (2, 0); BFS goes around it.',
+         'lead': 'Block `(2, 0)`; run `(0, 0)` to `(3, 3)` and back with each planner. Only the name '
+                 'changes:',
+         'lead_h': 1.2,
+         'code': 'position = navigate(compute_manhattan_path, (0, 0), (3, 3))   # through the wall\n'
+                 'position = navigate(compute_bfs_path, (0, 0), (3, 3))         # around it',
+         'code_size': 20,
+         'callout': 'Same program, swap the planner',
+         'tone': 'teal'},
+
+        {'kind': 'steps', 'title': 'Break a property on purpose',
+         'lead': 'Watch the harness catch it. Undo each before the next.',
          'lead_h': 0.65,
          'steps': [
-             'Block `(1, 1)` with `add_blocked()`',
-             'Print the blocked list, then the neighbors of `(0, 1)` and of `(1, 0)`',
-             'Call `add_blocked((1, 1))` again and print the list',
-             'Print what `compute_bfs_path((0, 0), (3, 3))` returns',
-         ]},
-
-        {'kind': 'code', 'title': 'Step 3 · Check your output', 'tag': 'Activity',
-         'code': 'Blocked: [(1, 1)]\n'
-                 'Neighbors of (0,1): [(0, 0), (0, 2)]\n'
-                 'Neighbors of (1,0): [(0, 0), (2, 0)]\n'
-                 'Blocked after adding (1,1) again: [(1, 1)]\n'
-                 'compute_bfs_path is not written yet!\n'
-                 'Path: []',
-         'code_size': 22, 'width': 9,
-         'callout': 'Check: `(1, 1)` gone from both lists of neighbors, and the blocked list still '
-                    '**one** entry long',
-         'tone': 'green',
-         'notes': 'The two neighbor lines each check a different direction: (0,1) loses its right '
-                  'neighbor, (1,0) its up neighbor. A missing check shows here. The empty path is '
-                  'the placeholder\'s: for now, the right answer to nothing.'},
-
-        {'kind': 'bullets', 'title': 'Before you leave',
-         'lead': 'Write down (don\'t run) what these should return once Lesson 5-5 is done, with '
-                 'nothing blocked:',
-         'lead_h': 1.5,
-         'bullets': [
-             '`compute_bfs_path((0, 0), (0, 2))`',
-             '`compute_bfs_path((2, 2), (2, 2))`',
+             'Make `compute_bfs_path` return `path[1:]`: it drops the first step',
+             'Then make it return `path + [destination]`',
+             'Which property catches each?',
          ],
-         'size': 32,
-         'callout': 'Use the two rules: what is in the path, and what is left out?',
-         'tone': 'teal',
-         'notes': 'Answers: [(0, 1), (0, 2)] and [], Rule 2 both times. Challenge for early finishers: '
-                  'add_blocked((1, 0)), add_blocked((1, 1)), and print the neighbors of every '
-                  'intersection in the left column (x = 0). Which of them can still reach the column '
-                  'at x = 2, and through what? Then: using only get_neighbors() and the wave idea, '
-                  'write is_reachable(a, b). They will write most of Lesson 5-5 a day early, which '
-                  'is fine.'},
+         'size': 24,
+         'notes': 'Answers: dropping the first step fails property 1, "first step (2, 0) is not next to the '
+                  'start (0, 0)". Appending the destination again fails property 3, "step (3, 3) is not '
+                  'next to (3, 3)": an intersection is not its own neighbor. Both fail the step count too. '
+                  'Challenge for early finishers: add a sixth property, "no intersection appears twice". '
+                  'Can BFS ever fail it? Could a buggy planner?'},
+
+        {'kind': 'bullets', 'title': 'Optional: the harness with planner objects',
+         'tag': 'Optional extension',
+         'bullets': [
+             'With Lesson 5-3\'s classes, the harness gets an **object** and calls its methods',
+             'Both have the same three methods, so it never needs to know which',
+             '`Manhattan()` correctly fails the same two tests',
+         ],
+         'size': 20,
+         'split': 0.45,
+         'code': 'run_all_tests("Manhattan", Manhattan())\n'
+                 'run_all_tests("BFS", BFS())\n'
+                 '\n'
+                 '# inside the harness:\n'
+                 'path = planner.compute_path(start, destination)\n'
+                 'block(planner, (1, 0))\n'
+                 'clear(planner)',
+         'code_size': 16,
+         'notes': 'Optional extension for the class track. Both classes have add_blocked(), '
+                  'clear_blocked() and compute_path(). Manhattan.add_blocked() does nothing, so '
+                  'Manhattan() fails the same two tests for the same reason, which is the correct result. '
+                  'The four edits: run_path_test() and '
+                  'run_no_path_test() call planner.compute_path(start, destination); run_all_tests() '
+                  'calls block(planner, ...) and clear(planner); check_path()\'s property 4 reads '
+                  'HARNESS_BLOCKED; test_harness() hands in Manhattan() and BFS(). test_swap() gets the '
+                  'same treatment. The whole class-track file at the end of the module is in the '
+                  'Teacher Guide: learningpython.bradhouse.com/teacher-guide/sample-programs/module-5 (teacher mode).'},
+
+        {'kind': 'code', 'title': 'Optional: the harness keeps its own record',
+         'tag': 'Optional extension',
+         'lead': 'Property 4 needs what\'s blocked, which now lives **inside** the planner. Paste above '
+                 '`manhattan_distance()`:',
+         'lead_h': 1.2,
+         'code': '# class track: the harness\'s own record of what it blocked\n'
+                 'HARNESS_BLOCKED = []\n'
+                 '\n'
+                 'def block(planner, intersection):\n'
+                 '    """Tell planner about intersection AND note it in\n'
+                 '    HARNESS_BLOCKED, so check_path() can see it."""\n'
+                 '    pass\n'
+                 '\n'
+                 'def clear(planner):\n'
+                 '    """Tell planner to forget its blocks, and forget ours."""\n'
+                 '    pass',
+         'code_size': 18,
+         'notes': 'Why not read planner.blocked directly? Manhattan has no such attribute, and the harness '
+                  'is not supposed to know what is inside a planner: it only uses the three shared '
+                  'methods. That is the lesson\'s optional check question. The finished helpers are in a '
+                  'reveal on the lesson page and are not shown here.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
-         'notes': 'Rule 1 and the shared list are the same idea at any scale: one owner for each fact. '
-                  'A navigation app keeps one shared list of closed roads and routes around it: '
-                  'this toolkit at city scale.',
          'cards': [
-             ('Maps', 'Closures', 'One shared list of closed roads; every route goes around '
-                                  'it.'),
-             ('Software', 'One owner', 'Keep one copy of each fact and tell everything '
-                                                'else. Copies drift apart.'),
-             ('Robotics', 'Vacuums', 'A robot vacuum\'s map fills in as it bumps walls: '
-                                            'a huge BLOCKED list.'),
+             ('Software', 'Property-based testing', 'Test tools check properties on thousands of random '
+                                                    'inputs: most programs have no single expected answer.'),
+             ('Design', 'Plug-in parts', 'Code that takes any function or object that fits is built '
+                                         'from swappable parts.'),
+             ('Robotics', 'Test before you drive', 'Teams test planners on a laptop: faster, and it '
+                                                   'separates "algorithm wrong" from "robot drove wrong".'),
          ],
-         'height': 4.0},
+         'height': 4.2,
+         'notes': 'Professional test tools generate thousands of random inputs and check properties, '
+                  'exactly as this harness checks paths. Sort orders, file formats and planners are all '
+                  'examples of swappable parts. Everything this harness checks is checked without a robot.'},
 
         {'kind': 'wrapup',
          'questions': [
-             'What does blocking a node remove?',
-             'What are the two planner rules?',
-             'Who calls `add_blocked()`?',
-             'Why does `get_neighbors()` read `BLOCKED` on every call?',
-             'Why no `global` in `add_blocked()`?',
+             'Why not compare with one expected path?',
+             'What are the five properties?',
+             'Why does walled-off get its own test?',
+             'What\'s passed in `run_all_tests("BFS", compute_bfs_path)`?',
+             'Why does Module 4\'s `run_test()` keep its name and its job?',
          ],
-         'next': 'the placeholder becomes real: compute_bfs_path()',
-         'notes': 'Answers: the node and all its edges, so it is nobody\'s neighbor. Told the '
-                  'position, and the path excludes the start. A paper test in 5-6, the '
-                  'rangefinder in 5-7, and you in 5-8, typing in what the last run found. So a '
-                  'just-found obstacle is already nobody\'s neighbor. Appending changes the list; '
-                  'it does not reassign the name. Formative: the two rules from memory, a missed '
-                  'blocked check caught, the global explanation. Exit ticket: "Why doesn\'t '
-                  'add_blocked() need global?" Next lesson: the wave of numbers from the '
-                  'destination and the walk downhill from Lesson 5-2, in about twenty lines.'},
+         'next': 'the planner goes on the robot',
+         'notes': 'Answers: BFS has many correct answers; the properties allow all of them and check '
+                  'validity. Starts next to the start, ends at the destination, every step a neighbor, no '
+                  'blocked step, Manhattan-distance length on an open grid. check_path can\'t tell it from '
+                  'a broken planner\'s []. The function itself. Exact match is right for a planner with one '
+                  'answer. Formative: the five properties from memory, the no-parentheses explanation, '
+                  'Manhattan\'s FAIL lines read and explained. Next lesson the rangefinder loop calls '
+                  'add_blocked() exactly as this harness did, so passing these tests means the robot will '
+                  're-plan correctly. Module 6, if you do it, adds a third planner to this same harness.'},
     ],
 }

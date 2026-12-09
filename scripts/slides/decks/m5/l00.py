@@ -13,10 +13,10 @@ DECK = {
              'of the program',
          ],
          'notes': '15 to 20 minutes, no coding yet. Keep it to the destination and the three '
-                  'pieces. Do not say how the planner searches: students work it out in Lessons '
-                  '5-1 and 5-2. The figure uses a different grid from Lesson 5-1\'s detour '
+                  'pieces. Do not say how the planner searches: students work it out in Lesson '
+                  '5-1. The figure uses a different grid from Lesson 5-1\'s detour '
                   'activity, so it does not give that answer away. If students ask how the robot '
-                  'finds the way around: "Lessons 5-1 and 5-2, with a pencil, before any code."'},
+                  'finds the way around: "Lesson 5-1, with a pencil, before any code."'},
 
         {'kind': 'bullets', 'title': 'Module 4\'s one blind spot',
          'bullets': [
@@ -77,7 +77,7 @@ DECK = {
                   'in Lesson 4-0: what passes between planner and driver was decided before '
                   'either was written, so either side can be replaced without touching the '
                   'other. Come back to the figure '
-                  'in Lesson 5-6, when the swap happens on screen; from Lesson 5-7 the robot '
+                  'in Lesson 5-4, when the swap happens on screen; from Lesson 5-5 the robot '
                   'drives it.'},
 
         {'kind': 'figure', 'title': 'One driver, any planner',
@@ -99,34 +99,26 @@ DECK = {
                         'program, works with either planner. Only the name changes.'},
 
         {'kind': 'table',
-         'title': 'Lessons in this module (1 of 2)',
+         'title': 'Lessons in this module',
          'headers': ['Lesson', 'What happens'],
          'widths': [3.6, 7.8],
-         'size': 20,
-         'rows': [['**5-1** Finding a Way Around',
-                   'Find a way around by eye; the steps to D are all a plan needs. No code.'],
-                  ['**5-2** Finding the Path',
-                   'Write the path down; how a computer numbers the grid. No code.'],
-                  ['**5-3** Pencil to Program',
-                   'The numbers in a dictionary; the neighbors from get_neighbors(). GRID GRAPH opens.'],
-                  ['**5-4** Pathfinding Functions', 'A shared blocked list; BFS PLANNER opens'],
-                  ['**5-5** compute_bfs_path()', 'The pencil method, line for line, in Python']]},
-
-        {'kind': 'table',
-         'title': 'Lessons in this module (2 of 2)',
-         'headers': ['Lesson', 'What happens'],
-         'widths': [3.6, 7.8],
-         'size': 20,
-         'rows': [['**5-6** Testing and Swapping',
+         'size': 18,
+         'rows': [['**5-1** Finding the Path by Hand',
+                   'Find a way around by eye; how a computer numbers the grid; a worksheet. No code.'],
+                  ['**5-2** Numbers and Neighbors',
+                   'A dictionary, get_neighbors() and the blocked list. GRID GRAPH opens.'],
+                  ['**5-3** compute_bfs_path()',
+                   'The pencil method, line for line, in Python. BFS PLANNER opens.'],
+                  ['**5-4** Testing and Swapping',
                    'Test any planner on screen; swap by changing one name'],
-                  ['**5-7** Obstacle Detection',
+                  ['**5-5** Obstacle Detection',
                    'Look before each block, and plan again. OBSTACLES opens.'],
-                  ['**5-8** Remembering Obstacles Between Runs',
+                  ['**5-6** Remembering Obstacles Between Runs',
                    'Re-plan until arrival; start Run 2 knowing what Run 1 found'],
-                  ['**5-9** Capstone Project',
+                  ['**5-7** Capstone Project',
                    'Several destinations, obstacles avoided, a better second run']],
-         'notes': 'Materials: the 4 x 4 grid, and from Lesson 5-7 a few flat, firm boxes the '
-                  'rangefinder can see. Lessons 5-1 to 5-6 never put a robot on the floor. Pacing: '
+         'notes': 'Materials: the 4 x 4 grid, and from Lesson 5-5 a few flat, firm boxes the '
+                  'rangefinder can see. Lessons 5-1 to 5-4 never put a robot on the floor. Pacing: '
                   'about four weeks; the course is complete at the end of this module.'},
 
         {'kind': 'wrapup',

@@ -1,5 +1,5 @@
-# robot.py after Lesson 5-9 (function track): every skeleton
-# through Lesson 5-9 pasted in, nothing written yet.
+# robot.py after Lesson 5-7 (function track): every skeleton
+# through Lesson 5-7 pasted in, nothing written yet.
 
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
@@ -383,8 +383,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -393,7 +393,7 @@ def get_neighbors(position):
     the grid and not blocked, in the order left, right, down, up."""
     pass
 
-# --- Lesson 5-4: the blocked list ---
+# --- Lesson 5-2: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
 # you all use it. get_neighbors() reads it on every call, so a
@@ -424,7 +424,7 @@ def bfs_distances(destination):
     # Program only, not a step of the algorithm: return {}
     # if destination is blocked.
     #
-    # The worksheet's steps (Lesson 5-2):
+    # The worksheet's steps (Lesson 5-1):
     # Get ready:
     #   Write 0 on the destination.
     #   Write the destination in the to-visit list.
@@ -442,7 +442,7 @@ def bfs_distances(destination):
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    # Walk downhill from the start (the worksheet's path):
+    # Walk downhill from the start (worksheet 2, Part A):
     #  1. Number the grid: call bfs_distances(destination).
     #  2. If the start has no number, there is no path.
     #  3. Start with an empty path, standing on the start.
@@ -476,7 +476,7 @@ def print_grid(rows, cols, blocked, numbers):
         footer = footer + "{:>3}".format(x)
     print(footer)
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -555,7 +555,7 @@ def navigate(planner, position, destination):
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -583,8 +583,8 @@ def test_detect_once():
     # print the blocked list
     pass
 
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -603,7 +603,7 @@ def navigate_with_detection(current_position, current_heading,
     #     plan from current_position; print the path
     #     if the path is empty: say "No path"; return the four
     #     rerouted = False
-    #     for each next_pos in path:          -- Lesson 5-7
+    #     for each next_pos in path:          -- Lesson 5-5
     #         face it
     #         look ahead with rangefinder.distance()
     #         if closer than obstacle_cm:
@@ -615,7 +615,7 @@ def navigate_with_detection(current_position, current_heading,
     # return current_position, current_heading, step_count, reroute_count
     pass
 
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -637,7 +637,7 @@ def test_capstone():
     # 3. print the plan for leg 1; wait for the button
     # 4. for each destination, with its leg number:
     #        navigate_with_detection() -- plan, follow,
-    #        re-plan until arrived (Lesson 5-8)
+    #        re-plan until arrived (Lesson 5-6)
     #        ... keeping position and heading up to date
     #        add its steps and reroutes to the totals
     # 5. print the blocked list -- what you type in next run

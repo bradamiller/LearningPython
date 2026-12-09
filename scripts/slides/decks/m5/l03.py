@@ -1,399 +1,562 @@
-"""Module 5, Lesson 5-3 · From Pencil to Program.
+"""Module 5, Lesson 5-3 · Implementing compute_bfs_path().
 
-Same order as the lesson page. The discussion ("What does the program have to
-remember?") runs one question per slide, then its answer; the slide notes hold that step
-of the lesson's teacher note. Each
-activity step is a slide to predict on, then a slide to check against. Grids:
-fig/make_discuss_grids.py.
+Same order as the lesson page: the two outlines, every line a pencil step, then the two
+stages (the numbers, then the walk downhill), each a slide to predict on and a slide to
+check against, the five paper tests, the break-it activity, and stopping the wave at the
+start. Teacher notes from the page are in the slide notes.
 """
-FIG = './decks/m5/fig/'
 
 
-def ask(n, total, question, figure=None, notes=None):
-    s = {'kind': 'bullets', 'title': f'Question {n} of {total}', 'tag': 'Discuss',
-         'bullets': question, 'size': 28}
-    if figure:
-        s.update(figure=figure, split=0.55)
-    if notes:
-        s['notes'] = notes
-    return s
-
-
-def answer(n, total, points, rule=None, figure=None, notes=None):
-    s = {'kind': 'bullets', 'title': f'Answer {n} of {total}', 'tag': 'Discuss',
-         'bullets': points, 'size': 28}
-    if figure:
-        s.update(figure=figure, split=0.55)
-    if rule:
-        s.update(callout=rule, tone='green')
-    if notes:
-        s['notes'] = notes
-    return s
-
-
-def step(title, code, predict, notes=None, lead=None, size=20):
-    s = {'kind': 'code', 'title': title, 'tag': 'Activity', 'code': code, 'code_size': size,
-         'callout': '**Predict:** ' + predict, 'tone': 'orange'}
-    if lead:
-        s.update(lead=lead, lead_h=1.0)
+def step(title, bullets, predict, notes=None, size=24):
+    s = {'kind': 'bullets', 'title': title, 'tag': 'Activity', 'bullets': bullets,
+         'size': size, 'callout': '**Predict:** ' + predict, 'tone': 'orange'}
     if notes:
         s['notes'] = notes
     return s
 
 
 def check(title, output, says, notes=None, size=20):
-    s = {'kind': 'code', 'title': title, 'tag': 'Activity', 'code': output, 'code_size': size,
-         'callout': says, 'tone': 'green'}
+    s = {'kind': 'code', 'title': title, 'tag': 'Activity', 'code': output,
+         'code_size': size, 'callout': says, 'tone': 'green'}
     if notes:
         s['notes'] = notes
     return s
 
-
-GRAPH_3X3 = '/img/lesson-m5-01/graph-3x3-sides-xy.svg'
-
 DECK = {
     'module': 5, 'lesson': 3,
-    'doc': 'module-05-pathfinding/lesson-03-pencil-to-program',
-    'title': 'From Pencil to Program',
+    'doc': 'module-05-pathfinding/lesson-03-compute-bfs-path',
+    'title': 'Implementing compute_bfs_path()',
     'slides': [
+
         {'kind': 'title',
          'objectives': [
-             'Name the two things the program must remember about every intersection: its '
-             '**number** and its **neighbors**',
-             'Explain why the program **writes down** the numbers but **works out** the '
-             'neighbors',
-             'Create a dictionary, store and look up a value by key, check for a key with `in`, '
-             'and loop over its keys',
-             'Describe the grid as a graph: nodes, edges and neighbors',
-             'Write `get_neighbors(position)` in a new GRID GRAPH section, one printed step at '
-             'a time',
+             'Use `append()` and `pop(0)` to add to the end of a list and take from the front',
+             'Match each line of `bfs_distances()` and `compute_bfs_path()` to a step of the '
+             'paper method',
+             'Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do '
+             'instead',
+             'Explain why `if neighbor not in distance` is the whole "numbered once" rule',
+             'Follow the two rules every planner keeps: it is told the start, and its path '
+             'leaves the start out',
+             'Write the walk downhill, and return `[]` when the start can\'t be reached',
+             'Stop the wave once the start comes off the to-visit list',
          ],
-         'notes': '55 to 65 minutes, robot on the desk. One discussion names what the program '
-                  'needs about every intersection, a number and its neighbors, and then sorts '
-                  'them: the number has to be kept, so it gets a dictionary; the neighbors follow '
-                  'a rule, so they get a function.'},
+         'notes': '60 to 70 minutes. The heart of Module 5: the steps from Lesson 5-1\'s worksheet '
+                  'become about twenty lines of Python, each a step students have done with a '
+                  'pencil. Have both worksheets on the desk.'},
 
-        {'kind': 'bullets', 'title': 'From paper to program',
+        {'kind': 'bullets', 'title': 'From pencil to Python',
          'bullets': [
-             'Lesson 5-2 ended with the algorithm in plain words',
-             'On paper you wrote a number on every intersection',
-             'and you could **see** which intersections were next to each other',
-             'The program has no paper',
-         ],
-         'size': 28},
-
-        # --- Discuss · What does the program have to remember? ---
-        {'kind': 'bullets', 'title': 'What must the program remember?', 'tag': 'Discuss',
-         'bullets': [
-             'The open 4×4 grid, numbered from D',
-             'The steps from Lesson 5-2: take a current intersection, number its neighbors, walk downhill',
-         ],
-         'split': 0.55, 'size': 26,
-         'figure': FIG + 'dc-full.svg',
-         'notes': 'Leading the discussion, 10 minutes. Put Lesson 5-2\'s open 4×4 grid, '
-                  'numbered from D, and its steps back on the board. Ask each question '
-                  'and wait for the class\'s answer before opening the next. The class should end '
-                  'with the two things the program needs, and how it gets each: the numbers '
-                  'written down in a dictionary, the neighbors worked out by a function.'},
-
-        ask(1, 4, ['(2,3) is the current intersection',
-                   'What does the computer need to know about (2,3)?',
-                   'Every current intersection needs the same. So what does the program '
-                   'have to remember?'],
-            FIG + 'dc-full.svg',
-            notes='Write both on the board and leave them up for the rest of the lesson. If the '
-                  'class names only the number, ask: "Which intersections get a 2?" On paper you '
-                  'found the neighbors by looking at the grid. The program needs them too; '
-                  'Question 2 decides how it gets them.'),
-        answer(1, 4, ['Its **number**, 1: each neighbor with no number gets one more',
-                      'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at',
-                      'With the to-visit list from Lesson 5-2, that\'s everything'],
-               rule='**Two things to remember about every intersection.**',
-               figure=FIG + 'dc-full.svg'),
-
-        ask(2, 4, ['Which of the two could the program work out again, any time, from the '
-                   'intersection\'s x and y alone?',
-                   'Which must it write down?'],
-            FIG + 'dc-full.svg',
-            notes='If the class says "write both down," ask: "On paper, how did you find '
-                  '(2,3)\'s neighbors?" You looked left, right, down and up. That\'s a rule, and a '
-                  'rule is a function. A number has no rule; it has to be kept.'),
-        answer(2, 4, ['**Neighbors: worked out.** Always left, right, below and above, if on '
-                      'the grid',
-                      '**Numbers: written down.** (2,3)\'s 1 came from the wave; nothing about '
-                      '(2,3) says 1'],
-               rule='Write down the numbers; work out the neighbors with a function',
-               figure=FIG + 'dc-full.svg'),
-
-        ask(3, 4, ['Where could the program keep the numbers, so it can find the one for '
-                   '(2,3)?'],
-            notes='Someone will suggest a list. Ask: "Which position in the list is (2,3)\'s '
-                  'number?" There isn\'t a good answer; that\'s the problem.'),
-        answer(3, 4, ['**In something it can look up by intersection**',
-                      'Give it (2,3), get back 1',
-                      'A list finds things by **position**, like `path[0]`, so it would search '
-                      'the whole list every time']),
-
-        ask(4, 4, ['Where in real life do you look something up by **name**, and read what\'s '
-                   'written beside it?'],
-            notes='A phone\'s contacts work too: a name gets you a number.'),
-        answer(4, 4, ['**A dictionary**: look up a word, read its definition',
-                      'Python has one too, also called a **dictionary**',
-                      'Look up a **key**, get its **value**'],
-               figure='/img/lesson-m5-02/word-dictionary.svg'),
-
-        {'kind': 'code', 'title': 'Python\'s dictionary',
-         'lead': 'The numbers go in a dictionary called `distance`. The key is an intersection, '
-                 'the value its steps from D:',
-         'lead_h': 0.9,
-         'code': 'distance = {}              # an empty dictionary\n'
-                 'distance[(3, 3)] = 0       # store: key (3, 3), value 0\n'
-                 'print(distance[(3, 3)])    # look up: 0\n'
-                 '\n'
-                 'distance = {(3, 3): 0, (2, 3): 1}   # entries already in it',
-         'code_size': 20,
-         'callout': 'A key can\'t change, like a number or a tuple, so an `(x, y)` tuple works',
-         'tone': 'teal',
-         'notes': 'distance = {(3, 3): 0, ...} writes a dictionary with its entries already in '
-                  'it: each key, a colon, its value. That\'s also how Python prints one.'},
-
-        {'kind': 'figure', 'title': 'The numbers in a dictionary',
-         'figure': FIG + 'd53-distance.svg',
-         'caption': 'The numbers on the grid, in a dictionary called distance.'},
-
-        # --- Activity · The numbers in a dictionary ---
-        {'kind': 'code', 'title': 'Try it: try_distance()', 'tag': 'Activity',
-         'lead': 'Above `RUN` in `robot.py`. Set the run line to `try_distance()`. The robot '
-                 'stays on the desk.',
-         'lead_h': 1.0,
-         'code': 'def try_distance():\n'
-                 '    distance = {}\n'
-                 '    distance[(3, 3)] = 0\n'
-                 '    distance[(2, 3)] = 1\n'
-                 '    distance[(3, 2)] = 1',
-         'code_size': 22,
-         'notes': 'Practice only: students delete it at the end of the activity. Lesson 5-5 '
-                  'writes the real distance dictionary.'},
-
-        step('Step 1 · Store and look up',
-             '    print(distance[(2, 3)])\n'
-             '    print(len(distance))\n'
-             '    print(distance)',
-             'the three lines it prints',
-             lead='Add to the end of `try_distance()`:', size=22),
-        check('Step 1 · Check your output',
-              '1\n3\n{(3, 3): 0, (2, 3): 1, (3, 2): 1}',
-              '`len()` counts the keys. On the robot, the keys may print in a different order',
-              notes='The robot runs MicroPython, which may not keep keys in the order they were '
-                    'stored. That\'s fine: a dictionary is for looking up by key, not by position.',
-              size=22),
-
-        step('Step 2 · Number a neighbor one higher',
-             '    distance[(2, 2)] = distance[(2, 3)] + 1\n'
-             '    print(distance[(2, 2)])',
-             'what it prints',
-             lead='Visiting (2,3) gives its neighbor (2,2) one more than (2,3)\'s number. Add:',
-             size=22),
-        check('Step 2 · Check your output', '2',
-              'That one line is how BFS writes a number. You\'ll use it in Lesson 5-5', size=24),
-
-        step('Step 3 · Does it have a number yet?',
-             '    print((2, 2) in distance)\n'
-             '    print((0, 0) in distance)\n'
-             '    print(1 in distance)\n'
-             '    print(distance[(0, 0)])',
-             'each line',
-             lead='A neighbor gets a number only if it has none yet. `in` asks whether a key is '
-                  'there. Add:', size=22,
-             notes='The KeyError is meant to happen.'),
-        check('Step 3 · Check your output',
-              'True\nFalse\nFalse\nKeyError: (0, 0)',
-              '`in` checks only the **keys**, so `1 in distance` is False. Check with `in` before '
-              'you look up a key that might be missing',
-              notes='1 is a value, not a key. On a list, in checks every item. Delete the last '
-                    'line once they\'ve seen the error.', size=22),
-
-        step('Step 4 · Loop over every entry',
-             '    for node in distance:\n'
-             '        print(node, distance[node])',
-             'how many lines will the loop print?',
-             lead='A `for` loop over a dictionary hands you each **key** in turn, and the key '
-                  'looks up its value. Add:', size=22),
-        check('Step 4 · Check your output',
-              '(3, 3) 0\n(2, 3) 1\n(3, 2) 1\n(2, 2) 2',
-              'One line per key: four. On the robot they may come out in another order',
-              notes='"Does this neighbor have a number yet?" is one in. When done, delete '
-                    'try_distance(); Lesson 5-5 writes the real distance, and the to-visit list '
-                    'beside it, a plain list called to_visit.', size=22),
-
-        {'kind': 'check',
-         'question': 'Given `distance = {(2,2): 0, (1,2): 1}`, what does `(1,2) in distance` return, '
-                     'and what does it mean?',
-         'options': ['True: (1,2) already has a number',
-                     'False: (1,2) is blocked',
-                     '1: its number',
-                     'A KeyError'],
-         'answer': 0,
-         'explanation': 'in checks whether a key exists. (1,2) is a key, so it returns True: it '
-                        'already has a number, and must not get another. distance[(1,2)] would '
-                        'give 1, the number itself.'},
-
-        # --- The neighbors: the grid as a graph ---
-        {'kind': 'bullets', 'title': 'The neighbors: a graph',
-         'bullets': [
-             'Now the neighbors',
-             'Every point and the points it\'s joined to: a **graph**',
-             'Every intersection is a **node**, named like `(1, 2)`',
-             'Every line between neighbors is an **edge**',
-             'A node\'s **neighbors** are the nodes its edges lead to',
-         ],
-         'split': 0.55, 'size': 24,
-         'figure': GRAPH_3X3,
-         'notes': 'A road map is a graph (intersections and streets), so is a social network '
-                  '(people and friendships). In computer science, "graph" never means a bar '
-                  'chart. A corner has 2 neighbors, a side node 3, an interior node 4.'},
-
-        {'kind': 'check',
-         'question': 'On a 3×3 grid, how many neighbors does the interior node (1,1) have?',
-         'options': ['2', '3', '4', '8'],
-         'answer': 2,
-         'explanation': '(1,1) connects left, right, down and up: (0,1), (2,1), (1,0), (1,2). '
-                        'No diagonals, so four.'},
-
-        {'kind': 'bullets', 'title': 'Today: the open grid',
-         'bullets': [
-             'This lesson works on the open grid, with nothing blocked',
-             'Lesson 5-4 takes the blocked intersections out',
-         ],
-         'size': 28},
-
-        # --- This lesson's skeleton ---
-        {'kind': 'code', 'title': 'Add to robot.py: GRID GRAPH',
-         'lead': 'Above `RUN`, after the NAVIGATOR section. Nothing in it drives.',
-         'lead_h': 0.7,
-         'code': '# ===== GRID GRAPH =====\n'
-                 '# The grid as a graph: every intersection is a node, joined to\n'
-                 '# the intersections left, right, below and above it.\n'
-                 '# get_neighbors() works them out whenever the BFS PLANNER\n'
-                 '# asks. Starts with the open grid; Lesson 5-4 adds the blocked\n'
-                 '# list, so a blocked intersection is never anyone\'s neighbor.\n'
-                 'ROWS = 4                 # the grid is ROWS x COLS intersections\n'
-                 'COLS = 4\n'
-                 '\n'
-                 'def get_neighbors(position):\n'
-                 '    """Return the intersections next to position that are on\n'
-                 '    the grid, in the order left, right, down, up."""\n'
-                 '    pass',
-         'code_size': 15,
-         'notes': 'A new section for a new kind of data. Like the MANHATTAN PLANNER, nothing in '
-                  'it drives. ROWS and COLS are the size of the taped grid.'},
-
-        # --- Activity · Find the neighbors, one piece at a time ---
-        {'kind': 'bullets', 'title': 'Activity · Find the neighbors', 'tag': 'Activity',
-         'bullets': [
-             'Grow `get_neighbors()` in **three** small steps',
-             'Before every run, **write down** what you expect',
-             'Run line while you work: `print(get_neighbors((0, 0)))`',
-             'The robot stays on the desk',
+             'The worksheet\'s two parts become two functions:',
+             ['`bfs_distances()` **numbers the grid** from the destination',
+              '`compute_bfs_path()` **walks downhill** from the start'],
+             'Build and test them **in that order**',
          ],
          'size': 28,
-         'notes': 'Insist on the written prediction: it is what turns "it printed something" into '
-                  '"it printed what I meant".'},
+         'callout': 'Every test prints. The robot stays on the desk.',
+         'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'Step 1 · List all four', 'tag': 'Activity',
-         'bullets': [
-             'Replace `pass`. Unpack `position` into `x, y`',
-             'Make an empty list `neighbors`',
-             'Append the four next to `(x, y)`: **left, right, down, up**',
-             'Return the list',
-         ],
-         'size': 26,
-         'callout': '**Predict:** what will `(0, 0)` print?',
+        # --- Activity · The to-visit list in Python ---
+        {'kind': 'code', 'title': 'Try it: try_to_visit()', 'tag': 'Activity',
+         'lead': 'Lesson 5-1\'s list: add to the end, take from the front. Above `RUN`; set the '
+                 'run line to `try_to_visit()`.',
+         'lead_h': 1.0,
+         'code': 'def try_to_visit():\n'
+                 '    to_visit = [(3, 3)]\n'
+                 '    to_visit.append((2, 3))\n'
+                 '    to_visit.append((3, 2))\n'
+                 '    print(to_visit)',
+         'code_size': 22,
+         'callout': '**Predict:** what prints?',
          'tone': 'orange',
-         'notes': 'Unpacking is as in Module 4. Left, right, down, up is the order Lesson 5-2\'s '
-                  'trace used, so the program\'s paths will match the paper ones.'},
-        check('Step 1 · Check your output',
-              '[(-1, 0), (1, 0), (0, -1), (0, 1)]',
-              'A corner has only 2 neighbors. **Circle** every one that isn\'t really there. What '
-              'do they have in common?',
-              notes='Wrong on purpose. The moment they circle (-1, 0) is the moment they need the '
-                    'bounds checks.', size=24),
-
-        {'kind': 'bullets', 'title': 'Step 2 · Throw out the ones off the grid', 'tag': 'Activity',
-         'bullets': [
-             'Off the grid: a number below 0, or past the last row or column',
-             'Put an `if` in front of each `append`',
-             'Each direction gets its own test; each test compares **one number**, with 0 or '
-             'with `COLS` or `ROWS`',
-         ],
-         'size': 26,
-         'callout': '**Predict:** what will `(0, 0)` print now?',
-         'tone': 'orange',
-         'notes': 'Let them write the four tests before anyone sees the answer.'},
-        check('Step 2 · Check your output',
-              '[(1, 0), (0, 1)]',
-              'These tests are called **bounds checks**', size=24),
-        {'kind': 'figure', 'title': 'Step 2 · Bounds checks', 'tag': 'Activity',
-         'figure': '/img/lesson-m5-02/bounds-checks-caps-xy.svg',
-         'caption': 'A failed check is a neighbor that would be off the grid, so it is never '
-                    'appended.'},
-
-        {'kind': 'bullets', 'title': 'Step 3 · A corner, a side and the middle', 'tag': 'Activity',
-         'bullets': [
-             'Write `test_neighbors()`',
-             'Print the neighbors of `(0, 0)`, `(0, 1)`, `(1, 1)` and `(3, 3)`, one line each',
-             'Set the run line to `test_neighbors()`',
-         ],
-         'size': 26,
-         'callout': '**Predict:** how many neighbors should each one have?',
+         'notes': 'Practice only: students delete it when done. The robot stays on the desk.'},
+        check('Step 1 · Check your output', '[(3, 3), (2, 3), (3, 2)]',
+              '`append()` puts each new one on the **end**', size=24),
+        {'kind': 'code', 'title': 'Step 2 · Take from the front', 'tag': 'Activity',
+         'lead': 'Add to the end of `try_to_visit()`:',
+         'lead_h': 0.7,
+         'code': '    current = to_visit.pop(0)\n'
+                 '    print(current)\n'
+                 '    print(to_visit)',
+         'code_size': 22,
+         'callout': '**Predict:** the two lines it prints',
          'tone': 'orange'},
-        check('Step 3 · Check your output',
-              '[(1, 0), (0, 1)]\n'
-              '[(1, 1), (0, 0), (0, 2)]\n'
-              '[(0, 1), (2, 1), (1, 0), (1, 2)]\n'
-              '[(2, 3), (3, 2)]',
-              'Corners 2, sides 3, the middle 4. (3, 3): right and up fail the checks against '
-              '`COLS` and `ROWS`',
-              notes='The finished get_neighbors() is behind the Step 3 reveal on the lesson page. '
-                    'If a student\'s differs but prints the same four lines, they keep theirs. '
-                    'Every student needs a working copy: Lesson 5-4 adds the blocked check to it '
-                    'and Lesson 5-5\'s search calls it.', size=22),
+        check('Step 2 · Check your output', '(3, 3)\n[(2, 3), (3, 2)]',
+              '`pop(0)` takes the item at index 0, the **front**, out and hands it back',
+              size=24),
+        {'kind': 'code', 'title': 'Step 3 · `pop()` with no index', 'tag': 'Activity',
+         'lead': 'Add one more line:',
+         'lead_h': 0.7,
+         'code': '    print(to_visit.pop())',
+         'code_size': 22,
+         'callout': '**Predict:** what prints?',
+         'tone': 'orange'},
+        check('Step 3 · Check your output', '(3, 2)',
+              '`pop()` takes from the **end**: the newest one',
+              notes='Add to the end with append(), take from the front with pop(0): Lesson 5-1\'s '
+                    'rule in two lines. When done, delete try_to_visit(). Break it 1 at the end of the lesson comes '
+                    'back to pop().', size=24),
+
+        {'kind': 'bullets', 'title': 'Two rules every planner follows',
+         'bullets': [
+             '**Rule 1: the planner is told where the robot is**',
+             ['It never remembers the position: the driving code owns it'],
+             '**Rule 2: the path is the intersections to drive to**',
+             ['No start: `len(path)` is the steps; "already there" is `[]`'],
+         ],
+         'size': 24,
+         'callout': 'Module 4\'s planner follows both: `compute_manhattan_path((0, 0), (0, 2))` '
+                    'returns `[(0, 1), (0, 2)]`',
+         'tone': 'teal',
+         'notes': 'Every planner looks like compute_something_path(start, destination). One owner. '
+                  'Rule 1: the driving code already knows where the robot is. If the planner kept its '
+                  'own copy, the two could disagree, and the planner would plan from the wrong place. '
+                  'Rule 2: two steps, no start. Keep these two rules on the board all module. Nothing '
+                  'later breaks them, including the class versions and Module 6.'},
 
         {'kind': 'check',
-         'question': 'On the 4×4 grid, what does `get_neighbors((3, 1))` return?',
-         'options': ['[(2, 1), (3, 0), (3, 2)]: x = 3 is the last column, so no right neighbor',
-                     '[(2, 1), (4, 1), (3, 0), (3, 2)]',
-                     '[(2, 1), (3, 2)]',
-                     '[(3, 0), (3, 2), (2, 1)]'],
+         'question': 'Why must a planner be TOLD the robot\'s position instead of remembering it?',
+         'options': ['So the planner and the driving code can never disagree about where the robot is',
+                     'Because functions cannot store values between calls',
+                     'To make the path shorter',
+                     'Because the position changes while the path is being computed'],
          'answer': 0,
-         'explanation': '(3, 1) is on the right edge. The right check, x < COLS - 1, fails, so '
-                        '(4, 1) is never appended. The other three come in the order left, down, '
-                        'up.'},
+         'explanation': 'The driving code owns the position. Two copies of the same fact is how a planner '
+                        'ends up planning from an intersection the robot left three steps ago.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
-         'cards': [
-             ('Navigation', 'Road maps',
-              'Streets as a graph: intersections are nodes, roads are edges, and a closed road '
-              'is an edge taken out.'),
-             ('Web', 'User profiles', 'A username maps to a profile, found instantly by key.'),
-             ('Games', 'Inventories', 'Item name maps to quantity: "how many potions?" with no '
-              'searching.'),
-         ]},
+        {'kind': 'code', 'title': 'Add to robot.py: BFS PLANNER',
+         'lead': 'A new section after GRID GRAPH, above `RUN`. The banner first:',
+         'lead_h': 0.7,
+         'code': '# ===== BFS PLANNER =====\n'
+                 '# The second planner. compute_bfs_path(start, destination)\n'
+                 '# has the same shape as the MANHATTAN PLANNER\'s function and\n'
+                 '# keeps the same two promises (told the position; the path\n'
+                 '# leaves the start out), but it numbers the grid as a wave\n'
+                 '# from the destination, so it routes AROUND whatever is in\n'
+                 '# BLOCKED. Pure dictionary work: every test here runs with\n'
+                 '# the robot still.',
+         'code_size': 18,
+         'notes': 'A planner is different work from a graph, so it gets its own section. Under the '
+                  'banner come two outlines and print_grid(), which is given.'},
+
+        {'kind': 'code', 'title': 'Skeleton, part 1: the numbers',
+         'code_size': 14,
+         'code': 'def bfs_distances(destination):\n'
+                 '    """Steps from every reachable intersection to\n'
+                 '    destination, as a dictionary: the wave of numbers."""\n'
+                 '    # Program only, not a step of the algorithm: return {}\n'
+                 '    # if destination is blocked.\n'
+                 '    #\n'
+                 "    # The worksheet's steps (Lesson 5-1):\n"
+                 '    # Get ready:\n'
+                 '    #   Write 0 on the destination.\n'
+                 '    #   Write the destination in the to-visit list.\n'
+                 '    # Repeat until every filled box is crossed out\n'
+                 '    # (the to-visit list is empty):\n'
+                 '    #   1. Cross out the first box: take it off the\n'
+                 '    #      front. It is the current intersection.\n'
+                 '    #   2. For each neighbor of current, skipping\n'
+                 '    #      blocked or numbered ones:\n'
+                 "    #      a. Number it: one more than current's.\n"
+                 '    #      b. Add it to the end of the to-visit list.\n'
+                 '    # Return the numbers.\n'
+                 '    pass',
+         'code_size': 14,
+         'notes': 'The outlines are deliberately the longest in the module: this is the one place '
+                  'in Module 5 where students need the hand-holding. The comments are the worksheet\'s '
+                  'steps from Lesson 5-1, word for word, not the code. Point a stuck student at the step, '
+                  'not at the answer.'},
+
+        {'kind': 'code', 'title': 'Skeleton, part 2: the walk downhill',
+         'code': 'def compute_bfs_path(start, destination):\n'
+                 '    """Shortest path from start to destination around\n'
+                 '    BLOCKED, as the list of intersections to drive to."""\n'
+                 '    # Walk downhill from the start (worksheet 2, Part A):\n'
+                 '    #  1. Number the grid: call bfs_distances(destination).\n'
+                 '    #  2. If the start has no number, there is no path.\n'
+                 '    #  3. Start with an empty path, standing on the start.\n'
+                 '    #  4. Until you are standing on the destination:\n'
+                 '    #  5.     Find the open neighbor whose number is one less\n'
+                 '    #  6.     and step onto it.\n'
+                 '    #  7.     Add where you are standing to the path.\n'
+                 '    #  8. That path is the answer.\n'
+                 '    pass',
+         'code_size': 15},
+
+        {'kind': 'bullets', 'title': 'Skeleton, part 3: print_grid()',
+         'bullets': [
+             'Formatting, not pathfinding: given, and **Module 6 uses it unchanged**',
+             '**Far row first**, so the picture lies like the grid in front of you',
+             '`"{:>3}".format(cell)`: right-aligned in three spaces',
+             'Blocked shows `X`; no entry shows `.`',
+         ],
+         'size': 20,
+         'split': 0.45,
+         'code_size': 17,
+         'code': '    for i in range(rows):\n'
+                 '        y = rows - 1 - i\n'
+                 '        line = " " + str(y) + " | "\n'
+                 '        for x in range(cols):\n'
+                 '            if (x, y) in blocked:\n'
+                 '                cell = "X"\n'
+                 '            elif (x, y) in numbers:\n'
+                 '                cell = numbers[(x, y)]\n'
+                 '            else:\n'
+                 '                cell = "."\n'
+                 '            line = line + "{:>3}".format(cell)\n'
+                 '        print(line)',
+         'notes': 'print_grid(rows, cols, blocked, numbers). The slide shows the loop that draws the '
+                  'rows; five more lines after it print the dashed line and the x numbers along the '
+                  'bottom. Students paste the whole function from the lesson page.'},
+
+        {'kind': 'bullets', 'title': 'Matching each line of code to a pencil step',
+         'bullets': [
+             'Under each comment, write the Python for that step: usually one line',
+             'Names you\'ve practiced: `distance` for the numbers, `to_visit` for the list',
+             '"Write 0 on the destination" makes `distance` with one entry: the destination, 0',
+             'Crossing out the first box is `to_visit.pop(0)`',
+             'Step 2\'s skipping: `get_neighbors(current)` never returns a blocked one, and '
+             '`if neighbor not in distance` skips the numbered ones',
+         ],
+         'size': 26},
+
+        {'kind': 'figure', 'title': 'Code on the left, pencil on the right',
+         'figure': '/img/lesson-m5-05/code-pencil-downhill.svg',
+         'caption': 'Nothing in the code is new: each line is a step you already did with a pencil.'},
+
+        {'kind': 'check',
+         'question': 'In `bfs_distances()`, what does `if neighbor not in distance:` mean in pencil '
+                     'terms?',
+         'options': ['"Only if this intersection has no number yet"',
+                     '"Only if this intersection is not blocked"',
+                     '"Only if this intersection is the destination"',
+                     '"Only if the current intersection has been crossed out"'],
+         'answer': 0,
+         'explanation': 'An intersection gets an entry in distance the first time the wave reaches '
+                        'it, so not-in-distance means not-yet-numbered. Blocked intersections never '
+                        'come up at all: `get_neighbors()` never returns them.'},
+
+        # --- Stage 1: the numbers ---
+        step('Step 1 · The numbers',
+             ['Write `bfs_distances()`',
+              'Write `test_distances()`: clear the blocked list, block `(1, 0)` and `(1, 1)`, then:',
+              ['`print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))`'],
+              'Set the run line to it'],
+             'the grid it prints. You numbered it in Lesson 5-1.',
+             notes='The numbers come first on purpose: test_distances() prints a grid students have '
+                   'already drawn by hand, so a wrong number is found before there is a walk to '
+                   'blame. Students who type the whole thing and then debug lose the mapping to the '
+                   'paper method, which is the point.'),
+        check('Step 1 · Check your grid',
+              ' 3 |   6  5  4  3\n'
+              ' 2 |   5  4  3  2\n'
+              ' 1 |   6  X  2  1\n'
+              ' 0 |   7  X  1  0\n'
+              '    -------------\n'
+              '       0  1  2  3',
+              'A wrong number? The bug is in `bfs_distances()`: there\'s no walk yet to blame',
+              size=24),
+
+        # --- Watch the to-visit list ---
+        {'kind': 'code', 'title': 'Step 2 · Watch the to-visit list', 'tag': 'Activity',
+         'lead': 'Last line **inside** the `while` loop (after the `for`). `test_worksheet()` '
+                 'clears blocked, blocks `(2, 1)` and `(2, 2)`, calls `bfs_distances((3, 1))`.',
+         'lead_h': 1.3,
+         'code': '        print(current, to_visit)',
+         'code_size': 24,
+         'callout': '**Predict:** the first three lines, from your worksheet',
+         'tone': 'orange',
+         'notes': 'This is the Lesson 5-1 worksheet grid. Have the worksheets out.'},
+        check('Step 2 · Check your output',
+              '(3, 1) [(3, 0), (3, 2)]\n'
+              '(3, 0) [(3, 2), (2, 0)]\n'
+              '(3, 2) [(2, 0), (3, 3)]\n'
+              '(2, 0) [(3, 3), (1, 0)]\n'
+              '(3, 3) [(1, 0), (2, 3)]\n'
+              '(1, 0) [(2, 3), (0, 0), (1, 1)]\n'
+              '(2, 3) [(0, 0), (1, 1), (1, 3)]\n'
+              '(0, 0) [(1, 1), (1, 3), (0, 1)]\n'
+              '(1, 1) [(1, 3), (0, 1), (1, 2)]\n'
+              '(1, 3) [(0, 1), (1, 2), (0, 3)]\n'
+              '(0, 1) [(1, 2), (0, 3), (0, 2)]\n'
+              '(1, 2) [(0, 3), (0, 2)]\n'
+              '(0, 3) [(0, 2)]\n'
+              '(0, 2) []',
+              'One pass through the steps per line. Then delete the print and `test_worksheet()`',
+              size=14),
+
+        # --- Stage 2: the walk downhill ---
+        {'kind': 'bullets', 'title': 'Step 3 · The walk downhill', 'tag': 'Activity',
+         'bullets': [
+             'Write `compute_bfs_path()`',
+             'Start has no number? The wave never reached it: **no path**',
+             ['One check covers a blocked start, a blocked destination and a wall between'],
+             'Add an intersection to the path only **after** stepping onto it',
+         ],
+         'size': 24,
+         'callout': 'So the start never goes in, and already there is `[]` for free',
+         'tone': 'teal'},
+
+        {'kind': 'bullets', 'title': 'Step 3 · A loop inside a loop', 'tag': 'Activity',
+         'bullets': [
+             'The outer `while`: keep walking until you\'re on the destination',
+             'The inner `for`: look through the neighbors for one with a number **one less**',
+             'Found it? Step onto it, and `break` to stop looking',
+             'Check it has a number first: `neighbor in distance and ...`',
+         ],
+         'size': 24,
+         'notes': 'The for with a break inside the while is the one genuinely new shape. Walk '
+                  'through it once on the board with the numbers from the Lesson 5-1 worksheet.'},
+
+        {'kind': 'check',
+         'question': 'A classmate\'s walk adds current to the path BEFORE stepping. Their test, '
+                     '(0,0) to (0,3), prints Steps: 3, but the path is [(0, 0), (0, 1), (0, 2)]. '
+                     'What\'s wrong?',
+         'options': ['The start is in the path and the destination is missing',
+                     'Nothing: 3 steps is right',
+                     'The path goes the wrong way',
+                     'A blocked intersection got into the path'],
+         'answer': 0,
+         'explanation': 'Adding before stepping writes down where you were, not where you went. The '
+                        'step count is right, which is why a test should check the list, not just '
+                        'its length.',
+         'notes': 'This is the exit ticket.'},
+
+        # --- The five paper tests ---
+        step('Run the five paper tests',
+             ['`test_bfs_open()`: start with `clear_blocked()`, then plan',
+              ['(0,0) to (3,3), (0,0) to (0,3), (2,2) to (2,2)'],
+              '`test_bfs_walls()`: block (1,0) and (1,1), plan (0,0) to (3,0)',
+              ['then block the rest of the column at x = 1 and plan again'],
+              'Print each path, its `len()`, and the step count you expect'],
+             'the step count of each. They\'re all grids you traced by hand.',
+             size=22,
+             notes='clear_blocked() first, so the test means the same whatever ran before it. '
+                   'Print the blocked list before each wall test.'),
+        check('Tests 1 to 3 · Check your output',
+              '=== Test 1: no obstacles, (0,0) to (3,3) ===\n'
+              'Path: [(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]\n'
+              'Steps: 6 (expect 6)\n'
+              '\n'
+              '=== Test 2: straight line, (0,0) to (0,3) ===\n'
+              'Path: [(0, 1), (0, 2), (0, 3)]\n'
+              'Steps: 3 (expect 3)\n'
+              '\n'
+              '=== Test 3: already there, (2,2) to (2,2) ===\n'
+              'Path: []\n'
+              'Steps: 0 (expect 0)',
+              'Step counts must match. The exact path may differ from yours and still be right',
+              size=16),
+        check('Tests 4 and 5 · Check your output',
+              '=== Test 4: wall across the grid, (0,0) to (3,0) ===\n'
+              'Blocked: [(1, 0), (1, 1)]\n'
+              'Path: [(0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 1), (3, 0)]\n'
+              'Steps: 7 (expect 7 -- around the wall)\n'
+              '\n'
+              '=== Test 5: destination walled off ===\n'
+              'Blocked: [(1, 0), (1, 1), (1, 2), (1, 3)]\n'
+              'Path: []\n'
+              'Steps: 0 (expect 0 -- no way through)',
+              'Tests 3 and 5 both return `[]`: already there, and the start never got a number',
+              notes='Next lesson\'s harness tells the two empty paths apart. The finished functions '
+                    'are behind the "Check your two functions" reveal on the lesson page.',
+              size=16),
+
+        # --- Break it on purpose ---
+        step('Break it 1 · `pop(0)` becomes `pop()`',
+             ['Once all five pass, change `pop(0)` to `pop()` in `bfs_distances()`',
+              'Run Test 4'],
+             'more steps, fewer, or the same?',
+             notes='The break-it activity is not optional: seeing pop() give a longer path is what '
+                   'makes "oldest first" stick.'),
+        {'kind': 'figure', 'title': 'Break it 1 · Check: 9 steps, not 7', 'tag': 'Activity',
+         'figure': '/img/lesson-m5-05/bfs-vs-dfs-downhill-xy.svg',
+         'caption': '`pop()` takes the newest, so the numbers stop being shortest distances. The '
+                    'walk is only as good as its numbers.',
+         'notes': 'Have them run test_distances() too and compare the grid with theirs. On Test 1\'s '
+                  'open grid, pop() happens to give 6 steps too: a test can pass by luck, which is '
+                  'why you keep more than one case. Taking the newest makes the list a stack (last '
+                  'in, first out), and a search done that way dives deep before it goes wide: '
+                  'depth-first. Put pop(0) back before the next break.'},
+
+        {'kind': 'check',
+         'question': 'You change `pop(0)` to `pop()` and Test 4 prints Steps: 9 instead of 7. What '
+                     'changed?',
+         'options': ['Newest-first writes numbers that are not shortest distances, and the walk '
+                     'follows them on a longer route',
+                     'The graph lost some neighbors',
+                     'The walk downhill went the wrong way',
+                     'Nothing: 9 is also a shortest path'],
+         'answer': 0,
+         'explanation': 'Oldest first (a queue) moves the wave out one step at a time, so each number '
+                        'is the fewest steps. Newest first (a stack) numbers along whatever route it '
+                        'dives down.'},
+
+        step('Break it 2 · Delete one line',
+             ['Delete `if neighbor not in distance:`',
+              'Keep the two lines under it, one indent level out',
+              'Run Test 1'],
+             'what happens?'),
+        {'kind': 'bullets', 'title': 'Break it 2 · Check: it never finishes', 'tag': 'Activity',
+         'bullets': [
+             'Every neighbor goes back on the list **every time**',
+             'The list never empties: the program hangs, or stops with a `MemoryError`',
+             'Still running? Press **Ctrl-C** or Stop',
+         ],
+         'size': 28,
+         'callout': 'That one line is the numbered-once rule',
+         'tone': 'green',
+         'notes': 'Seeing the program hang (or run out of memory) is what makes "numbered once" stick. Put the line back. '
+                  'Keep 999999 and "closest first" out of the room; a student who asks about roads '
+                  'that take longer gets "Module 6."'},
+
+        # --- Activity · Stop the wave at the start ---
+        {'kind': 'bullets', 'title': 'Could the wave stop early?', 'tag': 'Discuss',
+         'bullets': [
+             'Lesson 5-1 asked: could the wave stop as soon as S has a number?',
+             'Which numbers does the walk downhill from S use?',
+             'When have they all been written?',
+         ],
+         'size': 28,
+         'notes': 'Let the class answer from their Lesson 5-1 grids before the next slide. The '
+                  'walk only steps to a number one less, so it never needs a number bigger than '
+                  'S\'s.'},
+        {'kind': 'bullets', 'title': 'Yes: stop when S comes off the list', 'tag': 'Discuss',
+         'bullets': [
+             'The walk from S only uses numbers **smaller** than S\'s',
+             'The wave writes all of those **before** S comes off the front of the list',
+         ],
+         'size': 28,
+         'callout': 'So that is where the program stops',
+         'tone': 'green',
+         'notes': 'Why stop when the start comes off the list: stopping when S gets its number '
+                  'would work too, for BFS. Stopping when it comes off the list is one if, right '
+                  'after the pop(0), and it is the version Module 6 keeps: there a cheaper route '
+                  'can still lower a number after it is written, but never after it comes off '
+                  'the list.'},
+        {'kind': 'bullets', 'title': 'Stop the wave · Steps 1 and 2', 'tag': 'Activity',
+         'bullets': [
+             'Give `bfs_distances()` a `start` parameter: `def bfs_distances(start, destination):`',
+             'In `compute_bfs_path()`, call `bfs_distances(start, destination)`',
+             'Right after `current = to_visit.pop(0)`, add the `if` on the right',
+             '`break` ends the `while`, as it ended the `for` in the walk',
+         ],
+         'size': 22,
+         'split': 0.55,
+         'code': '        if current == start:\n'
+                 '            break',
+         'code_size': 20},
+        step('Stop the wave · Step 3',
+             ['In `test_distances()`, change the call to `bfs_distances((0, 0), (3, 0))`',
+              'Add a second `print_grid()` line with `bfs_distances((3, 2), (3, 0))`'],
+             'both grids.'),
+        check('Stop the wave · Check your second grid',
+              ' 3 |   .  .  .  .\n'
+              ' 2 |   .  .  3  2\n'
+              ' 1 |   .  X  2  1\n'
+              ' 0 |   .  X  1  0\n'
+              '    -------------\n'
+              '       0  1  2  3',
+              '(3,2) came off the list with a 3 still waiting behind it: the walk has all it needs',
+              notes='Everything the walk from (3,2) needs is there: 2, 1 and 0 were all written '
+                    'before (3,2) came off the front.',
+              size=24),
+        {'kind': 'bullets', 'title': 'Stop the wave · Last checks', 'tag': 'Activity',
+         'bullets': [
+             'The first grid is the same as before: (0,0) is the farthest, so it comes off the '
+             'list **last**',
+             'Run the five paper tests again',
+         ],
+         'size': 28,
+         'callout': 'The **same five paths**',
+         'tone': 'green'},
+
+        # --- Optional extension ---
+        {'kind': 'bullets', 'title': 'Optional: the BFS class',
+         'tag': 'Optional extension',
+         'bullets': [
+             '`BFS` has setup to hold: grid size and blocked list',
+             '`Manhattan` got a class in Lesson 4-3 **only** to have the same shape, so one main '
+             'program and one test harness work with either: that is **the swap**',
+             'Neither remembers the robot\'s position (Rule 1)',
+             '**From here on, use your class**',
+         ],
+         'size': 24,
+         'callout': '`compute_bfs_path(...)` becomes `planner.compute_path(...)`',
+         'tone': 'teal',
+         'notes': 'Optional extension. In code: planner = BFS(), then planner.add_blocked((1, 1)), '
+                  'then path = planner.compute_path((0, 0), (3, 3)). The same four changes as every '
+                  'extension so far: functions, get_neighbors() too, move inside class BFS and gain self; shared variables '
+                  'move into __init__ as self.rows, self.cols, self.blocked; inside methods they gain '
+                  'self.; outside, calls go through the object. Manhattan also gets add_blocked() '
+                  'and clear_blocked() methods that deliberately do nothing, so next lesson\'s '
+                  'harness can call them on either planner. Delete the planner = Manhattan() line '
+                  'and change Lesson 4-3\'s run_test() to call Manhattan().compute_path(...). Then '
+                  'test_two_planners(): BFS goes around the wall, Manhattan drives straight through.'},
+
+        {'kind': 'code', 'title': 'Optional: the class-track skeleton (1 of 2)',
+         'tag': 'Optional extension',
+         'code': 'class BFS:\n'
+                 '    def __init__(self, rows=4, cols=4):\n'
+                 '        self.rows = rows\n'
+                 '        self.cols = cols\n'
+                 '        self.blocked = []\n'
+                 '\n'
+                 '    def get_neighbors(self, position):\n'
+                 '        # your function, with self.cols, self.rows and\n'
+                 '        # self.blocked for COLS, ROWS and BLOCKED\n'
+                 '        pass\n'
+                 '\n'
+                 '    def add_blocked(self, intersection):\n'
+                 '        # your function, with self.blocked for BLOCKED\n'
+                 '        pass',
+         'code_size': 16,
+         'notes': 'Paste it in place of the BFS PLANNER banner, bfs_distances() and '
+                  'compute_bfs_path(), and delete get_neighbors(), BLOCKED, add_blocked() and '
+                  'clear_blocked() from GRID GRAPH: they live inside the object now. ROWS, COLS, '
+                  'print_grid() and your tests stay.'},
+
+        {'kind': 'code', 'title': 'Optional: the class-track skeleton (2 of 2)',
+         'tag': 'Optional extension',
+         'code': '    def clear_blocked(self):\n'
+                 '        # self.blocked = []  -- a method assigns to an\n'
+                 '        # attribute freely; no global, no pop loop\n'
+                 '        pass\n'
+                 '\n'
+                 '    def bfs_distances(self, start, destination):\n'
+                 '        # your function, with self.blocked for BLOCKED and\n'
+                 '        # self.get_neighbors(current)\n'
+                 '        pass\n'
+                 '\n'
+                 '    def compute_path(self, start, destination):\n'
+                 '        # your compute_bfs_path(), with\n'
+                 '        # self.bfs_distances(start, destination) and\n'
+                 '        # self.get_neighbors(current)\n'
+                 '        pass\n'
+                 '\n'
+                 'planner = BFS()',
+         'code_size': 15,
+         'notes': 'Tests change the usual way: planner.get_neighbors(, planner.add_blocked(, '
+                  'planner.clear_blocked(), planner.compute_path(, planner.bfs_distances(, and '
+                  'planner.blocked where they read BLOCKED. Run all three tests again: same five '
+                  'paths, same grid. The finished methods are in a reveal on the lesson page.'},
 
         {'kind': 'wrapup',
          'questions': [
-             'What two things does the program have to remember about every intersection?',
-             'Why does it write down the numbers but work out the neighbors?',
-             'Why keep the numbers in a dictionary, not a list?',
-             'What does `(2, 2) in distance` ask?',
-             'Why does `get_neighbors((0, 0))` return only two intersections?',
+             'Which line is "take the oldest one"? What would `pop()` do?',
+             'Which line is "numbered once"?',
+             'Why add an intersection only after stepping onto it?',
+             'Two cases return `[]`. What are they?',
+             'When can the wave stop?',
          ],
-         'next': 'the blocked list, and get_neighbors() leaves blocked intersections out',
-         'notes': 'Answers: its number and its neighbors. A number comes from the wave; the '
-                  'neighbors come from x and y, any time. It looks them up by intersection, not '
-                  'by position. Does (2,2) have a number yet? Left and down fail their bounds '
-                  'checks: they would be off the grid. Exit ticket: write a dictionary with two '
-                  'entries: (3, 3) is 0 steps from the destination, and (3, 2) is 1 step. '
-                  '(distance = {(3, 3): 0, (3, 2): 1}.)'},
+         'next': 'test it properly, and swap in Manhattan',
+         'notes': 'Answers: to_visit.pop(0); pop() is newest first, not shortest. if neighbor not in '
+                  'distance. So the start is never in the path: Rule 2. Already there, and the start '
+                  'never got a number. When the start comes off the front of the list: every number the '
+                  'walk needs is written by then. Formative: the line-to-pencil mapping, the grid and five '
+                  'tests passing in order, the two breakages explained, not just observed. Next '
+                  'lesson: on an open grid there are many shortest paths, so the harness checks what '
+                  'must be true of any correct answer, then runs against Manhattan, which fails the '
+                  'wall tests on screen.'},
     ],
 }

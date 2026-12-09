@@ -93,17 +93,17 @@ found, so the next run starts knowing them: your **Run 2** should beat your **Ru
 
 Keep this to the destination and the three pieces. Two things the page deliberately
 doesn't do: it doesn't say *how* the planner searches (students work it out themselves
-in Lessons 5-1 and 5-2, from "I just looked" to an algorithm a computer can follow), and its figure
+in Lesson 5-1, from "I just looked" to an algorithm a computer can follow), and its figure
 uses a different grid from Lesson 5-1's detour activity, so it doesn't give that answer
 away either. If students ask how the robot finds the way around, the answer is
-"Lessons 5-1 and 5-2, with a pencil, before any code."
+"Lesson 5-1, with a pencil, before any code."
 
-**Materials:** the 4 × 4 grid from Modules 3 and 4, and from Lesson 5-7 a few flat,
-firm boxes the rangefinder can see, sized to sit on an intersection. Lessons 5-1 to 5-6
+**Materials:** the 4 × 4 grid from Modules 3 and 4, and from Lesson 5-5 a few flat,
+firm boxes the rangefinder can see, sized to sit on an intersection. Lessons 5-1 to 5-4
 never put a robot on the floor (the code runs and prints, but nothing drives), which is
 a good stretch to catch up on charging and repairs.
 
-**Pacing:** about four weeks, with the capstone (5-9) running over more than one period.
+**Pacing:** about four weeks, with the capstone (5-7) running over more than one period.
 The course is complete at the end of this module; Module 6 is optional.
 
 </TeacherNote>
@@ -112,18 +112,16 @@ The course is complete at the end of this module; Module 6 is optional.
 
 | Lesson | What happens |
 |---|---|
-| **5-1 · Finding a Way Around** | Find a way around a blocked intersection by eye, see that each intersection's steps to the destination are all a plan needs, then work out how to number them. No code. |
-| **5-2 · Finding the Path** | Write the walk down as the robot's path, work out how a computer numbers the grid, and number one by hand on a worksheet, step by step. No code. |
-| **5-3 · Pencil to Program** | Find what the program must write down (the numbers, in a dictionary) and what it can work out (the neighbors, with `get_neighbors()`). The GRID GRAPH section opens. |
-| **5-4 · Pathfinding Functions** | Keep a shared list of blocked intersections, so a blocked intersection is nobody's neighbor. The BFS PLANNER section opens. |
-| **5-5 · compute_bfs_path()** | The pencil method, line for line, in Python, tested after every stage. |
-| **5-6 · Testing and Swapping** | Test any planner without a robot, then swap Manhattan out by changing one name. |
-| **5-7 · Obstacle Detection** | The rangefinder looks before each block; if something is there, plan again. The OBSTACLES section opens. |
-| **5-8 · Remembering Obstacles Between Runs** | Keep re-planning until the robot arrives, and start the next run knowing what this one found. |
-| **5-9 · Capstone Project** | Several destinations, obstacles found and avoided, and a second run that does better. |
+| **5-1 · Finding the Path by Hand** | Find a way around a blocked intersection by eye, see that each intersection's steps to the destination are all a plan needs, work out how a computer numbers the grid, and number one by hand on a worksheet. No code. |
+| **5-2 · Numbers and Neighbors in Python** | Walk downhill on a second worksheet, keep the numbers in a dictionary, write `get_neighbors()`, and keep a shared list of blocked intersections so a blocked one is nobody's neighbor. The GRID GRAPH section opens. |
+| **5-3 · compute_bfs_path()** | The two rules every planner keeps, then the pencil method, line for line, in Python, tested after every stage. The BFS PLANNER section opens. |
+| **5-4 · Testing and Swapping** | Test any planner without a robot, then swap Manhattan out by changing one name. |
+| **5-5 · Obstacle Detection** | The rangefinder looks before each block; if something is there, plan again. The OBSTACLES section opens. |
+| **5-6 · Remembering Obstacles Between Runs** | Keep re-planning until the robot arrives, and start the next run knowing what this one found. |
+| **5-7 · Capstone Project** | Several destinations, obstacles found and avoided, and a second run that does better. |
 
 The capstone needs little new code: almost all of it calls sections you've already written
-and tested, as in Modules 2, 3 and 4. (Lessons 5-5 and 5-6 also have optional class
+and tested, as in Modules 2, 3 and 4. (Lessons 5-3 and 5-4 also have optional class
 versions.)
 
 ## Wrap-up
@@ -134,9 +132,9 @@ versions.)
 
 <TeacherNote title="Teaching note">
 
-Come back to the figure in Lesson 5-6, when the swap happens: the same test, one name
+Come back to the figure in Lesson 5-4, when the swap happens: the same test, one name
 changed, and the route that ran into the obstacle goes around it. That moment is the payoff
-of four modules of reusable code, and from Lesson 5-7 the robot drives it for real. Both
+of four modules of reusable code, and from Lesson 5-5 the robot drives it for real. Both
 tracks get there the same way.
 
 </TeacherNote>

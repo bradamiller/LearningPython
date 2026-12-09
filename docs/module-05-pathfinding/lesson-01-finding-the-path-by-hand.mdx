@@ -1,13 +1,13 @@
 ---
-title: "Lesson 5-1 · Finding a Way Around"
-sidebar_label: "5-1 · Finding a Way Around"
+title: "Lesson 5-1 · Finding the Path by Hand"
+sidebar_label: "5-1 · Finding the Path by Hand"
 sidebar_position: 1
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-1 · Finding a Way Around"
-  meta={['50–55 min', 'No coding', 'The idea first']}
+  title="Lesson 5-1 · Finding the Path by Hand"
+  meta={['80–90 min', 'No coding', 'The idea first']}
 />
 
 <TeacherBanner>
@@ -17,21 +17,22 @@ to preview the student view.
 
 Your Manhattan robot has no way around a **blocked** intersection. Today you find a way
 around one by eye, then work out, as a class, what a planner needs to know to find the
-shortest way around, and how to work it out. The method is called **breadth-first
-search**. No code today, just paper.
+shortest way around, and how to work it out. Last, you number a grid exactly the way a
+computer does, on a worksheet. The method is called **breadth-first search**. No code
+today, just paper; in Lesson 5-3 the worksheet's steps become Python.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
 - Explain why the Manhattan algorithm can't handle a blocked intersection
-- Find a shortest path when every intersection is numbered with its distance to the destination
-- Number every intersection with its distance to the destination, one step further out at a time, around blocked intersections
-- Explain why the number on the start is the shortest path length
+- Number every intersection with its distance to the destination, around blocked intersections, and explain why the start's number is the shortest path length
+- Walk downhill from the start and write the walk as a path that leaves the start out
+- Number a grid exactly as the computer does, taking the next current intersection from the front of a to-visit list
 
 </Objectives>
 
-<QuizLink id="module-05-pathfinding/lesson-01-finding-a-way-around" />
+<QuizLink id="module-05-pathfinding/lesson-01-finding-the-path-by-hand" />
 
 ## Why Manhattan isn't enough
 
@@ -71,7 +72,7 @@ idea is the one you'll write.
 ## Plan first, then drive
 
 In the end, the robot will spot an obstacle while it drives and have to find a new path.
-That comes in Lesson 5-7. First, a simpler problem: suppose we know where every blocked
+That comes in Lesson 5-5. First, a simpler problem: suppose we know where every blocked
 intersection is before the robot moves, the way a map shows a closed road. Then the
 planner can work out the whole shortest path first, and the robot just drives it, as in
 Module 4.
@@ -122,7 +123,7 @@ Here is a bigger grid with a wall: (1,0) and (1,1) are blocked, the destination 
   alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked. S is (0, 0) and D is (3, 0), across the bottom row. No numbers yet."
 />
 
-<TeacherNote title="Leading the discussion (10 min)">
+<TeacherNote title="Leading the discussion (12 min)">
 
 Draw the grid big on the board, without numbers. Write the numbers on it only after
 Answer 1. If anyone doubts a number, have them count it: (3,2) is 2 steps from D, (0,2)
@@ -198,10 +199,32 @@ step of its own shortest way to D.
 
 </TeacherNote>
 
-**Question 4.** To plan that path, what did you need to know? Did you need to look at the
-wall, or at where D is?
+**Question 4.** On the way, at (2,2), the 3, two neighbors are both 2: (3,2) to the right
+and (2,1) below. Which do you step to?
 
 <Reveal title="Answer 4" hint="discuss first">
+
+**Either one.** Both lead down to 0 in the same number of steps. There can be several
+shortest paths; the number of steps is the same.
+
+<Figure
+  src="/img/lesson-m5-02/path-tie-xy.svg"
+  alt="The walk from S, with a second, dashed route where (2, 2), a 3, has two neighbors numbered 2: one goes right then down, the other down the x = 2 column. Both reach D in 7 steps."
+/>
+
+</Reveal>
+
+<TeacherNote title="Question 4">
+
+Students often think one of them must be "the" answer. Count both routes on the board:
+7 steps either way. The program will pick whichever neighbor it checks first.
+
+</TeacherNote>
+
+**Question 5.** To plan that path, what did you need to know? Did you need to look at the
+wall, or at where D is?
+
+<Reveal title="Answer 5" hint="discuss first">
 
 **Only the numbers.** The walk never looked at the wall or at D: it stepped to one less
 until it reached 0. **If every intersection has its steps to D, planning the path is
@@ -209,12 +232,38 @@ easy.** So the real job is working out those numbers.
 
 </Reveal>
 
-<TeacherNote title="Question 4">
+<TeacherNote title="Question 5">
 
-Write the bold sentence on the board. The rest of the lesson works out the numbers;
-Lesson 5-2 writes the walk down as the list the robot drives.
+Write the bold sentence on the board. Next, write the walk down as the list the robot
+drives; then the rest of the lesson works out the numbers.
 
 </TeacherNote>
+
+## Writing the walk as a path
+
+Each step of the walk is an intersection the robot drives *to*. Written down in order,
+they are the path. One answer for the wall grid is
+
+```python
+[(0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 1), (3, 0)]
+```
+
+The start is left out because the robot is already on it, as in Module 4's
+`compute_manhattan_path`, so `len(path)` is the number of steps: 7. A classmate who picked
+differently at a tie might have `[..., (2, 2), (2, 1), (2, 0), (3, 0)]`: also 7 steps,
+also right. In Lesson 5-4 you'll test the planner by checking what must be true of any
+correct answer, not by comparing against one list.
+
+<KnowledgeCheck
+  question="Walking downhill, you are on an intersection numbered 4. Its open neighbors are numbered 3, 3 and 5. Where can you step?"
+  options={[
+    {text: 'To either 3: both lead down to the destination in 3 more steps', correct: true},
+    {text: 'Only to the first 3 you check'},
+    {text: 'To the 5, because it is further from the destination'},
+    {text: 'Nowhere: two 3s means there is no path'},
+  ]}
+  explanation="Any neighbor with one less works. Two choices just means two different shortest paths, both correct."
+/>
 
 ## Discuss · How far away is everything?
 
@@ -324,8 +373,22 @@ the numbers flow around it. S gets a 7. You can now make the numbers the walk ne
 Cover the numbered grid from the start of the lesson, and give them a couple of minutes
 to number this one on paper. Then point at the numbers next to S: the smaller one is
 *up*, away from D. "This method never looked at where S is. Is that a weakness or a
-strength?" A strength: a rule that heads toward D gets stuck behind this wall. Keep this
-numbered grid on the board; Lesson 5-2 starts from it.
+strength?" A strength: a rule that heads toward D gets stuck behind this wall.
+
+</TeacherNote>
+**Question 5.** Why number the grid starting from D, and not from S?
+
+<Reveal title="Answer 5" hint="discuss first">
+
+**So the walk starts where the robot is and goes forward to D.** The path comes out in
+driving order. And the numbers from D give the way from *any* start, not just this one.
+
+</Reveal>
+
+<TeacherNote title="Question 5">
+
+Ask what would happen had we numbered from S: you would walk downhill from D back to S,
+and then have to turn the list around.
 
 </TeacherNote>
 
@@ -387,11 +450,172 @@ it goes deep).
 <TeacherNote title="Why the animation keeps going">
 
 Only to show the wave's whole shape. When the robot finds a new blocked intersection
-(Lesson 5-7), it plans again from scratch, so numbers past S would be out of date anyway.
-The program in Lesson 5-5 lets the wave finish because the loop is simpler, then stops it
+(Lesson 5-5), it plans again from scratch, so numbers past S would be out of date anyway.
+The program in Lesson 5-3 lets the wave finish because the loop is simpler, then stops it
 at the start as a last activity.
 
 </TeacherNote>
+
+## Discuss · How a computer numbers the grid
+
+Earlier you found all the 2s at once, by looking at the neighbors of the 1s. A
+computer does it one intersection at a time. It picks one intersection, the **current
+intersection**, and checks its open neighbors: each neighbor with no number yet gets one
+more than the current intersection's number.
+
+<Figure
+  src="/img/lesson-m5-02/current-d-xy.svg"
+  alt="The 4 by 4 grid with S at (0, 0) and D at (3, 3), numbered 0. D has been the current intersection: its open neighbors (2, 3) and (3, 2) got a 1 and are circled."
+  caption="D is the current intersection: its two open neighbors get a 1."
+/>
+
+<TeacherNote title="Leading the discussion (5 min)">
+
+This is where students usually get stuck: they can do it by hand, but can't see what a
+program would *do*. Write the rule on the board when it's found and leave it up; the
+steps, the animation and the worksheet are all built on it.
+
+</TeacherNote>
+
+Use the open 4×4 grid from earlier: S at (0,0), D at (3,3). D has been
+the current intersection, then the 1 at (2,3), which gave a 2 to (1,3) and (2,2).
+
+<Figure
+  src="/img/lesson-m5-02/which-current-xy.svg"
+  alt="D and the 1 at (2, 3) have already been the current intersection and are gray. Three intersections are numbered and waiting, circled: the 1 at (3, 2) and the 2s at (1, 3) and (2, 2)."
+  caption="Gray: done, already the current intersection. Blue: numbered, waiting."
+/>
+
+**Question.** Three intersections are numbered and waiting: (3,2), (1,3) and (2,2). Which
+one should be the next current intersection, and why?
+
+<Reveal title="Answer" hint="discuss first">
+
+**(3,2), the other 1, because it got its number first.** Both 1s take their turn before
+any 2, so the wave moves out one step at a time, just as on paper.
+
+To keep that order, the computer writes the waiting intersections in a list, the
+**to-visit list**. A newly numbered one goes on the **end**; the next current one comes
+off the **front**. A list used this way is a **queue**: first in, first out, like a line
+at a store.
+
+<Figure
+  src="/img/lesson-m5-02/to-visit-list-v2-xy.svg"
+  alt="The grid after (3, 2) has been the current intersection, with the to-visit list before, (3, 2), (1, 3), (2, 2), and after, (1, 3), (2, 2), (3, 1): (3, 2) came off the front and (3, 1) went on the end."
+/>
+
+</Reveal>
+
+<TeacherNote title="Question">
+
+Listen for "the other 1" or "the one numbered first". If someone picks a 2, follow it:
+make (2,2) current, then its new 3s, and keep going deep; (3,1) can end up with a 4 when
+it is only 2 steps from D. To act out the queue: students in a line, the one at the front
+sits down and sends any unnumbered neighbors to the back.
+
+</TeacherNote>
+
+## The steps
+
+Here is the whole method, built on that rule. The animation and the worksheet below, and
+the program in Lesson 5-3, all follow these exact steps.
+
+**Get ready**
+
+- Write 0 on the destination.
+- Write the destination in the first box of the to-visit list.
+
+**Repeat until every filled box is crossed out**
+
+1. Cross out the first box that isn't crossed out. Its intersection is now the current
+   intersection.
+2. For each neighbor of the current intersection, skipping blocked or numbered ones:
+   - **a.** Write a number on it: one more than the current intersection's number.
+   - **b.** Write its coordinates in the next empty box of the to-visit list.
+
+**Then walk downhill**
+
+- If the start has no number, there is no path.
+- Otherwise, from the start, keep stepping to a neighbor one less until you reach 0. The
+  intersections you step onto, in order, are the path.
+
+## Watch the computer do it
+
+Here are those steps on a 3×3 grid with the center blocked, from S at (0,0) to D at (2,2). Press **Step** to see what it does next and why.
+
+<StepFigure
+  src="/img/lesson-m5-03/bfs-worksheet-steps-xy.svg"
+  maxWidth={880}
+  alt="A step-by-step animation of breadth-first search on the 3 by 3 grid with the center blocked, from S at (0, 0) to D at (2, 2), with the numbers written from D. Beside the grid are the worksheet's steps, and the step being done is highlighted in bold. Get ready: D gets 0 and (2, 2) goes in the first box of the to-visit list. Then, for each intersection in turn, step 1 crosses out the first box that isn't crossed out and its intersection becomes the current intersection, and step 2 gives each open neighbor without a number one more than the current intersection's number and writes it in the next empty box. (1, 2) and (2, 1) get 1; (0, 2) and (2, 0) get 2; (0, 1) and (1, 0) get 3; S gets 4. When every filled box is crossed out the search stops; S has a number, so the walk downhill from S goes to (1, 0), (2, 0), (2, 1) and D, so the path is [(1, 0), (2, 0), (2, 1), (2, 2)]. The last step explains why it is the shortest: every 1 was written before any 2 and every 2 before any 3, so S's 4 is the fewest steps."
+  caption="The highlighted step is the one being done. Each intersection takes two presses: step 1, then step 2."
+/>
+
+<KnowledgeCheck
+  question="Why does the computer take the next current intersection from the FRONT of the to-visit list?"
+  options={[
+    {text: 'The front holds the oldest, so everything 1 step away takes its turn before anything 2 steps away', correct: true},
+    {text: 'So the search heads toward the start'},
+    {text: "It doesn't matter: any order gives the right numbers"},
+    {text: 'So blocked intersections are skipped'},
+  ]}
+  explanation="New intersections go on the end, so the front is always the oldest. Oldest first means the wave front moves out one step at a time, which is what makes every number a shortest distance."
+/>
+
+## Activity · Number a grid the computer's way
+
+Print the [wave worksheet](/printables/lesson-5-1-wave-worksheet.pdf), or copy its grid: a
+4×4 with (2,1) and (2,2) blocked, S at (0,1) and D at (3,1). Follow the steps exactly, one
+box at a time, with no shortcuts by eye. Check neighbors in the order left, right, down,
+up. Then draw the path and answer the questions at the bottom.
+
+<Reveal title="Check your worksheet" hint="finish the worksheet first">
+
+```text
+ 3 |   5  4  3  2
+ 2 |   6  5  X  1
+ 1 |   5  4  X  0
+ 0 |   4  3  2  1
+    -------------
+       0  1  2  3
+```
+
+S is a **5**. One path is `[(1, 1), (1, 0), (2, 0), (3, 0), (3, 1)]`; going down to (0,0)
+first is just as right. **(0,2)** got a 6, bigger than S: the wave doesn't look for S, it
+numbers everything it can reach.
+
+</Reveal>
+
+<TeacherNote title="The worksheet">
+
+The [answer key](/printables/lesson-5-1-wave-worksheet-key.pdf) lists the current
+intersection and what it numbered for all 14 rows, and the finished to-visit list. The
+usual mistakes: numbering a neighbor that already has a number (step 2 skips it), and
+taking the next current intersection from the end of the list instead of the front.
+Pairs work well: one does the steps, the other reads them aloud and checks that nothing
+is done by eye.
+
+</TeacherNote>
+
+<TeacherNote title="Optional: the demonstration program">
+
+The [Module 5 sample programs](/teacher-guide/sample-programs/module-5) have a plain
+Python program (no robot, no XRPLib) that runs the worksheet's steps and prints each
+current intersection, the to-visit list and the finished grid. Project it rather than
+handing it out, and don't walk through its code: students write it themselves in
+Lesson 5-3. Nothing goes into `robot.py` in this lesson.
+
+</TeacherNote>
+
+<KnowledgeCheck
+  question="On the worksheet grid, suppose (2,0) and (2,3) were blocked too, so the whole column x = 2 is blocked. What happens?"
+  options={[
+    {text: 'Every filled box gets crossed out before S gets a number, so there is no path', correct: true},
+    {text: 'The wave goes around the wall, so S still gets a number'},
+    {text: 'The steps never stop'},
+    {text: 'S gets a 0'},
+  ]}
+  explanation="Only the column x = 3 gets numbers. The list runs out without reaching S, so the start has no number and there is no path. The program will hand back an empty list, []."
+/>
 
 ## Real-world connections
 
@@ -399,8 +623,8 @@ at the start as a last activity.
   <InfoCard tag="Maps" title="GPS routing">
     Rerouting around a closed road is this problem. Route planners spread a wave of distances through the street map, just like your numbers.
   </InfoCard>
-  <InfoCard tag="Social" title="Degrees of separation">
-    "Friends of friends" are the people two steps out in a breadth-first search over a friend network.
+  <InfoCard tag="Robotics" title="Wavefront planners">
+    Many robots plan exactly this way: spread a wave of numbers out from the goal, then drive downhill from wherever they are.
   </InfoCard>
   <InfoCard tag="Games" title="Enemy AI">
     Game characters find their way around walls with graph search, many times a second.
@@ -411,9 +635,10 @@ at the start as a last activity.
 
 - Why can't Manhattan handle a blocked intersection? (One fixed route, no idea of obstacles.)
 - What does a planner need to know to find the path? (Every intersection's steps to the destination. Then, from the start, keep stepping to a neighbor one less.)
-- What does the number on an intersection mean? (Its distance to the destination, in steps.)
-- Do blocked intersections need a special rule? (No: they never get a number, and the wave flows around them.)
+- Why does the wave start at the destination? (So the walk starts where the robot is and the path comes out in driving order.)
 - Why is the number on the start the shortest distance? (Everything closer to the destination was numbered first.)
+- Why does the next current intersection come from the front of the list? (The front is the oldest, so the wave front moves out one step at a time.)
+- What happens when the start is walled off? (The list empties without reaching it; there is no path.)
 
 <TeacherNote title="Make Manhattan's failure vivid, then let them find the rule">
 
@@ -423,31 +648,44 @@ stuck. Draw big grids on the board; have students come up, cross out blocked
 intersections, and trace detours with markers. Let them struggle to state a rule; that
 struggle is what makes the wave worth having.
 
-The one habit that matters is **number everything at one distance before anything further out**. Resist
-introducing a `distances` table or "infinity" here. BFS doesn't need them, and they're
-exactly what Module 6 adds for a reason. If a student asks about slow roads, "good
-question, Module 6."
+The one habit that matters is **number everything at one distance before anything further
+out**. Resist introducing a `distances` table or "infinity" here. BFS doesn't need them,
+and they're exactly what Module 6 adds for a reason. If a student asks about slow roads,
+"good question, Module 6."
 
-Don't bring in the to-visit list today. Students number everything at one distance at once, by eye,
-and that's right for now: Lesson 5-2 turns "look at the neighbors of the 1s" into steps a
-program can follow, one intersection at a time.
-
-Obstacles found while driving wait for Lesson 5-7. If a student asks what happens when the
+Obstacles found while driving wait for Lesson 5-5. If a student asks what happens when the
 robot finds a box on the way: "It adds the box to the map and works out the numbers again.
-That's Lesson 5-7."
+That's Lesson 5-5."
 
-Words like *graph*, *node* and *dictionary* wait until Lesson 5-3, when the program needs
+Words like *graph*, *node* and *dictionary* wait until Lesson 5-2, when the program needs
 them. "Intersection" and "neighbor" are enough today.
+
+</TeacherNote>
+
+<TeacherNote title="Pacing">
+
+This is a long lesson, about two periods. A natural break is after the wave: day one is
+everything up to and including the pond and the 8 by 6 animation (about 45 minutes); day
+two is how a computer numbers the grid, the steps, the step-through and the worksheet
+(about 40 minutes). If time is short, keep the step-through and the worksheet.
+
+The worksheet's steps are the program. Lesson 5-3's skeleton labels its comments with the
+same steps, so a student who can do the worksheet without looking ahead can write the
+code; a student who numbered it by eye is translating a picture.
 
 </TeacherNote>
 
 <TeacherNote title="Assessment & next lesson">
 
 **Formative:** can students say the rule in their own words, and explain *why* the
-start's number is the shortest length? **Exit ticket:** "An intersection already
-has a 2. You reach it again from a 3. What do you write?" (Nothing.) **Preview:** next
-lesson writes the walk down as the list the robot drives, then works out how a computer
-numbers the grid, one intersection at a time.
+start's number is the shortest length? On the worksheet, check that the to-visit list is
+taken from the front and no intersection is numbered twice. **Exit tickets:** "An
+intersection already has a 2. You reach it again from a 3. What do you write?" (Nothing.)
+"What would go wrong if the computer took the next current intersection from the *end*
+of the list?" (The wave would no longer move out one step at a time, so the numbers
+might not be shortest distances.) **Preview:** next lesson starts with a second worksheet
+on the walk and the neighbors, then asks where the program keeps the numbers you wrote,
+and which intersections are next to each other.
 
 </TeacherNote>
 

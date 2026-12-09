@@ -9,7 +9,7 @@ import ModuleFiles from './_module-5-files.mdx';
 <LessonHeader
   eyebrow="Teacher guide · Sample programs"
   title="Module 5 · Pathfinding Around Obstacles"
-  meta={['Teacher mode', 'Function track', 'Class track', 'Lesson 5-2 demonstration']}
+  meta={['Teacher mode', 'Function track', 'Class track', 'Lesson 5-1 demonstration']}
 />
 
 <TeacherBanner>
@@ -36,9 +36,9 @@ your rangefinder and obstacle.
 
 </TeacherNote>
 
-## Lesson 5-2 · Finding the Path
+## Lesson 5-1 · Finding the Path by Hand
 
-<TeacherNote title="5-2 demonstration program (project it, don't hand it out)">
+<TeacherNote title="5-1 demonstration program (project it, don't hand it out)">
 
 The program the lesson promises: it runs the wave worksheet's grid (4×4, (2, 1) and
 (2, 2) blocked, S at (0, 1), D at (3, 1)), numbering from the destination. It prints each
@@ -60,10 +60,10 @@ The two calls at the bottom, commented out, run the 4×4 wall (the start is 7, a
 Lesson 5-1's answers) and the blocked column (no path).
 
 ```python title="lesson_5_2_finding_the_path.py"
-# Lesson 5-2 demonstration: breadth-first search on the wave
+# Lesson 5-1 demonstration: breadth-first search on the wave
 # worksheet's grid, from (0, 1) to (3, 1), step by step.
 # Plain Python: no robot, no XRPLib. Project it; don't hand it
-# out (students write bfs_distances() and the walk in 5-5).
+# out (students write bfs_distances() and the walk in 5-3).
 
 def get_neighbors(position, rows, cols, blocked):
     """Return the intersections next to position that are on
@@ -155,12 +155,12 @@ trace(4, 4, [(2, 1), (2, 2)], (0, 1), (3, 1))
 
 </TeacherNote>
 
-<TeacherNote title="Lessons 5-1 and 5-3">
+<TeacherNote title="Lessons 5-1 and 5-2">
 
-Lesson 5-1 is paper only, and its route is in the student reveal. Lesson 5-3's
-`get_neighbors()` is in its own teacher copy; Lesson 5-4 adds the blocked check
-to each `if`, which is what the files below hold. The 5-2 demonstration above
-numbers the whole grid, as the lesson's worksheet does; Lesson 5-5 adds the
+Lesson 5-1 is paper only, and its route is in the student reveal. Lesson 5-2's
+`get_neighbors()` is in its own teacher copy; later in Lesson 5-2 the blocked check goes
+to each `if`, which is what the files below hold. The 5-1 demonstration above
+numbers the whole grid, as the lesson's worksheet does; Lesson 5-3 adds the
 stop when the start comes off the list.
 
 </TeacherNote>

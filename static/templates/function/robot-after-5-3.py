@@ -381,15 +381,98 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
 def get_neighbors(position):
     """Return the intersections next to position that are on
-    the grid, in the order left, right, down, up."""
+    the grid and not blocked, in the order left, right, down, up."""
     pass
+
+# --- Lesson 5-2: the blocked list ---
+# BLOCKED is the one record of where the robot must not go.
+# add_blocked() is the one way in: tests, the rangefinder and
+# you all use it. get_neighbors() reads it on every call, so a
+# blocked intersection is never anyone's neighbor.
+BLOCKED = []             # intersections the robot must not drive through
+
+def add_blocked(intersection):
+    """Record intersection in BLOCKED, once, even if told twice."""
+    pass
+
+def clear_blocked():
+    """Empty BLOCKED in place, so a test can start fresh."""
+    pass
+
+
+# ===== BFS PLANNER =====
+# The second planner. compute_bfs_path(start, destination)
+# has the same shape as the MANHATTAN PLANNER's function and
+# keeps the same two promises (told the position; the path
+# leaves the start out), but it numbers the grid as a wave
+# from the destination, so it routes AROUND whatever is in
+# BLOCKED. Pure dictionary work: every test here runs with
+# the robot still.
+
+def bfs_distances(destination):
+    """Steps from every reachable intersection to
+    destination, as a dictionary: the wave of numbers."""
+    # Program only, not a step of the algorithm: return {}
+    # if destination is blocked.
+    #
+    # The worksheet's steps (Lesson 5-1):
+    # Get ready:
+    #   Write 0 on the destination.
+    #   Write the destination in the to-visit list.
+    # Repeat until every filled box is crossed out
+    # (the to-visit list is empty):
+    #   1. Cross out the first box: take it off the
+    #      front. It is the current intersection.
+    #   2. For each neighbor of current, skipping
+    #      blocked or numbered ones:
+    #      a. Number it: one more than current's.
+    #      b. Add it to the end of the to-visit list.
+    # Return the numbers.
+    pass
+
+def compute_bfs_path(start, destination):
+    """Shortest path from start to destination around
+    BLOCKED, as the list of intersections to drive to."""
+    # Walk downhill from the start (worksheet 2, Part A):
+    #  1. Number the grid: call bfs_distances(destination).
+    #  2. If the start has no number, there is no path.
+    #  3. Start with an empty path, standing on the start.
+    #  4. Until you are standing on the destination:
+    #  5.     Find the open neighbor whose number is one less
+    #  6.     and step onto it.
+    #  7.     Add where you are standing to the path.
+    #  8. That path is the answer.
+    pass
+
+def print_grid(rows, cols, blocked, numbers):
+    """Draw the grid the way it lies in front of you: the top
+    line is the far row, y = 0 is the bottom line. Each
+    intersection shows its entry in numbers, X if it is
+    blocked, . if it has no entry."""
+    for i in range(rows):
+        y = rows - 1 - i
+        line = " " + str(y) + " | "
+        for x in range(cols):
+            if (x, y) in blocked:
+                cell = "X"
+            elif (x, y) in numbers:
+                cell = numbers[(x, y)]
+            else:
+                cell = "."
+            line = line + "{:>3}".format(cell)
+        print(line)
+    print("    " + "-" * (3 * cols + 1))
+    footer = "     "
+    for x in range(cols):
+        footer = footer + "{:>3}".format(x)
+    print(footer)
 
 # ===== RUN =====
 board.wait_for_button()

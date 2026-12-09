@@ -24,9 +24,10 @@ checks, and a teacher-notes toggle.
   same pages with teacher-only notes toggled on.
 - **Status (current, 2026-10-15):** **ALL SIX MODULES ARE BUILT.** Module 1 (13:
   kickoff lesson-00-what-is-a-robot + lessons 1–12), Module 2 (11: overview + lessons
-  1–10), Module 3 (5: overview + lessons 1–4), Module 4 (10: overview + lessons 1–9),
-  Module 5 (10: overview + lessons 1–9, BFS pathfinding), Module 6 (6: overview +
-  lessons 1–5, Dijkstra, optional) — 50 numbered lessons + 5 overviews = 55 pages
+  1–10), Module 3 (5: overview + lessons 1–4), Module 4 (7: overview + lessons 1–6),
+  Module 5 (8: overview + lessons 1–7, BFS pathfinding; was 1–9 until the 2026-12-09
+  three-lesson rework), Module 6 (6: overview + lessons 1–5, Dijkstra, optional) — 45
+  numbered lessons + 5 overviews = 50 pages
   (the 2-0, 3-0 and 5-0 overviews were added 2026-11-05). Site builds clean (`npm run build`).
   `docs/module-01-driving/lesson-01-meet-the-xrp.mdx` is the canonical template.
 - **Evaluation pass in progress (Brad, since 2026-09-15).** Conversion is done;
@@ -79,7 +80,7 @@ LearningPython/                            # repo root — the site itself
 │   ├── module-02-line-tracking/          # lesson-00-overview + 10 lessons (all Python) — DONE
 │   ├── module-03-grid-driving/           # lesson-00-overview + 4 lessons — DONE
 │   ├── module-04-manhattan/              # lesson-00-overview + lessons 1–7 (top-down, 2026-11-15)
-│   ├── module-05-pathfinding/            # lesson-00-overview + lessons 1–9 — BFS as the required planner — DONE
+│   ├── module-05-pathfinding/            # lesson-00-overview + lessons 1–7 — BFS as the required planner — DONE
 │   └── module-06-dijkstra/               # OPTIONAL — lesson-00-overview + lessons 1–5 — DONE
 ├── src/
 │   ├── components/
@@ -868,6 +869,29 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   sample-programs demo traces the worksheet grid. Also 2026-12-08 (Brad: "Do all of it"): 5-3's discussion merges its first two
   questions (4 questions, 10 min), and 5-5 dropped its queue re-explanation paragraph and the
   "Before you type" slide.
+- **2026-12-09: MODULE 5's BFS IS THREE LESSONS, NOT FIVE (Brad: his own BFS is 66 lines;
+  "I don't want to sacrifice any learning").** Draft on branch `claude/project-thread-meqksx`
+  until Brad says to make it live. Old 5-1 to 5-5 became:
+  **5-1 Finding the Path by Hand** (`lesson-01-finding-the-path-by-hand`, 80–90 min: the old
+  5-1 discussions and wave, then old 5-2's "How a computer numbers the grid", the steps, the
+  step-through and worksheet 1, `lesson-5-1-wave-worksheet{,-key}.pdf`, no code);
+  **5-2 Numbers and Neighbors in Python** (`lesson-02-numbers-and-neighbors`, 90–100 min:
+  worksheet 2 Part A walk downhill, the dictionary and `try_distance()`, the grid as a graph,
+  worksheet 2 Part B find the neighbors, GRID GRAPH with `get_neighbors()`, then BLOCKED,
+  `add_blocked()`/`clear_blocked()` and the blocked check in each `if`);
+  **5-3 Implementing compute_bfs_path()** (`lesson-03-compute-bfs-path`, 60–70 min: the
+  to-visit list in Python, the two planner rules, BFS PLANNER with `bfs_distances()` and the
+  walk downhill, the five tests and both break-its). Worksheet 2 is
+  `lesson-5-2-walk-and-neighbors-worksheet{,-key}.pdf` from
+  `scripts/printables/lesson_5_2_walk_neighbors_worksheet.py`. Old 5-6 to 5-9 are now 5-4 to
+  5-7 (testing-and-swapping, obstacle-detection, building-experience, capstone-project).
+  No redirects (Brad: one person uses the course). Image folders `lesson-m5-0N` keep their
+  names, so folder numbers no longer match lesson numbers. `g54.py` writes
+  `blocked-list-3.svg` (renamed: the redraw says Lesson 5-2). Decks `decks/m5/l00`–`l07`
+  rebuilt; l08/l09 deleted. Earlier entries' 5-N numbers mean the old numbering.
+  **The deck fonts (Caveat, Patrick Hand, Fira Mono) install fine from fonts.gstatic.com
+  into ~/.fonts**, and cairosvg is installable, so a full deck rebuild works in a cloud
+  session; no stub cairosvg needed.
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher

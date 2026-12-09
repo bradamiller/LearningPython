@@ -4,12 +4,14 @@
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
 from XRPLib.board import Board
+from XRPLib.rangefinder import Rangefinder
 import time
 import random
 
 reflectance = Reflectance.get_default_reflectance()
 drivetrain = DifferentialDrive.get_default_differential_drive()
 board = Board.get_default_board()
+rangefinder = Rangefinder.get_default_rangefinder()
 
 
 # ===== LINE SENSOR (Lesson 2-7, class version) =====
@@ -326,6 +328,32 @@ class Navigator:
         # the final position instead of returning it
         pass
 
+    def navigate_with_detection(self, destination, rangefinder, obstacle_cm):
+        """Drive from self.position (facing self.heading) to
+        destination, re-planning around every obstacle the
+        rangefinder finds; return (step_count, reroute_count)."""
+        # the 5-6 function as a method: self.position and
+        # self.heading replace the parameters; the driving
+        # goes through self.line_track, self.get_desired_heading()
+        # and self.turn_to(); planner calls stay on planner
+        # step_count = 0 ; reroute_count = 0
+        # arrived = False
+        # while not arrived:
+        #     plan from self.position; print the path
+        #     if the path is empty: say "No path"; return both
+        #     rerouted = False
+        #     for each next_pos in path:      -- Lesson 5-5
+        #         face it
+        #         look ahead with rangefinder.distance()
+        #         if closer than obstacle_cm:
+        #             planner.add_blocked(next_pos); count it
+        #             rerouted = True ; break
+        #         else:
+        #             arrive; self.position = next_pos; count
+        #     if not rerouted: arrived = True
+        # return step_count, reroute_count
+        pass
+
 navigator = Navigator((0, 0), 0)
 
 def test_headings():
@@ -362,8 +390,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -430,7 +458,7 @@ def print_grid(rows, cols, blocked, numbers):
         footer = footer + "{:>3}".format(x)
     print(footer)
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -513,6 +541,51 @@ def navigate(planner, position, destination):
     path = planner.compute_path(position, destination)
     print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))
     return destination
+
+
+# ===== OBSTACLES =====
+# The robot fills BLOCKED itself. Before each step of a path
+# the rangefinder looks at the intersection ahead; if there is
+# something, add_blocked() tells the BFS PLANNER (the call the
+# 5-4 harness made) and a new path is planned from where the
+# robot stands. Facing and driving are the NAVIGATOR's job.
+OBSTACLE_CM = 15                         # closer than this = blocked
+SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
+
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    pass
+
+def test_detect_once():
+    # the navigator at (0, 0) facing North; destination (3, 3)
+    # plan the path, print it, wait for the button
+    # for each next_pos in path:
+    #     face it: navigator.get_desired_heading(), then
+    #         navigator.turn_to()
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
+    #          next_pos) for now; rangefinder.distance() later
+    #     print navigator.position, its heading, the distance
+    #     if ahead_cm < OBSTACLE_CM:
+    #         tell the planner: planner.add_blocked(next_pos)
+    #         new path from HERE: planner.compute_path(
+    #             navigator.position, destination); print it;
+    #             then break
+    #     else:
+    #         arrive: navigator.line_track.
+    #             track_to_intersection();
+    #         navigator.position = next_pos
+    # print the blocked list, planner.blocked
+    pass
+
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
+# plan, follow, and if something got in the way, plan again
+# from here, until a whole path is driven with no reroute. It
+# hands back position and heading, as drive_path() does, plus
+# the step and reroute counts. KNOWN_OBSTACLES is what the
+# last run found, typed in by you: memory between runs.
+KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
 
 # ===== RUN =====
 board.wait_for_button()

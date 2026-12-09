@@ -440,8 +440,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -466,7 +466,7 @@ def test_neighbors():
     print(get_neighbors((1, 1)))     # the middle: 4
     print(get_neighbors((3, 3)))     # the far corner: 2
 
-# --- Lesson 5-4: the blocked list ---
+# --- Lesson 5-2: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
 # you all use it. get_neighbors() reads it on every call, so a
@@ -484,13 +484,13 @@ def clear_blocked():
         BLOCKED.pop()
 
 def test_blocked_neighbors():
+    clear_blocked()
     add_blocked((1, 1))
     print("Blocked:", BLOCKED)
     print("Neighbors of (0,1):", get_neighbors((0, 1)))   # (1,1) gone
     print("Neighbors of (1,0):", get_neighbors((1, 0)))   # (1,1) gone
     add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", BLOCKED)
-    print("Path:", compute_bfs_path((0, 0), (3, 3)))
 
 
 # ===== BFS PLANNER =====
@@ -595,7 +595,7 @@ def test_bfs_walls():
     print("Path:", path)
     print("Steps:", len(path), "(expect 0 -- no way through)")
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -713,7 +713,7 @@ def test_swap():
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -749,15 +749,15 @@ def test_detect_once():
             print("Obstacle at", next_pos, "! Rerouting...")
             path = compute_bfs_path(current_position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
         else:
             track_to_intersection()
             current_position = next_pos
             print("Drove to", current_position)
     print("All known obstacles:", BLOCKED)
 
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -821,7 +821,7 @@ def test_navigate():
     print("Steps:", steps, " Reroutes:", reroutes)
     print("All known obstacles:", BLOCKED)
 
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -942,7 +942,7 @@ def test_cost_check():
 # intersection, not the oldest, and count the WEIGHTED GRAPH's
 # weight() instead of one step, keeping the cheaper total
 # when an intersection is reached twice.
-# Same shape, same promises; the 5-6 harness tests all three.
+# Same shape, same promises; the 5-4 harness tests all three.
 
 def closest(intersections, distance):
     """Return the entry of intersections with the smallest
@@ -1544,8 +1544,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -1556,13 +1556,13 @@ def test_neighbors():
     print(planner.get_neighbors((3, 3)))     # the far corner: 2
 
 def test_blocked_neighbors():
+    planner.clear_blocked()
     planner.add_blocked((1, 1))
     print("Blocked:", planner.blocked)
     print("Neighbors of (0,1):", planner.get_neighbors((0, 1)))   # (1,1) gone
     print("Neighbors of (1,0):", planner.get_neighbors((1, 0)))   # (1,1) gone
     planner.add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", planner.blocked)
-    print("Path:", planner.compute_path((0, 0), (3, 3)))
 
 
 # ===== BFS PLANNER (class version) =====
@@ -1701,7 +1701,7 @@ def test_two_planners():
     print("Manhattan:", manhattan.compute_path((0, 0), (3, 0)))   # straight through
     print("BFS:      ", bfs.compute_path((0, 0), (3, 0)))         # around
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -1841,7 +1841,7 @@ def test_swap():
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -1876,15 +1876,15 @@ def test_detect_once():
             print("Obstacle at", next_pos, "! Rerouting...")
             path = planner.compute_path(navigator.position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
         else:
             navigator.line_track.track_to_intersection()
             navigator.position = next_pos
             print("Drove to", navigator.position)
     print("All known obstacles:", planner.blocked)
 
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -1907,7 +1907,7 @@ def test_navigate():
     print("Steps:", steps, " Reroutes:", reroutes)
     print("All known obstacles:", planner.blocked)
 
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -2025,7 +2025,7 @@ def test_cost_check():
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
 # Lesson 6-3 changes inside its two planning methods. Same
-# names as the function version, with planner. in front; the 5-6 class
+# names as the function version, with planner. in front; the 5-4 class
 # harness tests all three planners without naming one.
 
 def closest(intersections, distance):

@@ -1,520 +1,327 @@
-"""Module 5, Lesson 5-5 · Implementing compute_bfs_path().
-
-Same order as the lesson page: the two outlines, every line a pencil step, then the two
-stages (the numbers, then the walk downhill), each a slide to predict on and a slide to
-check against, the five paper tests, the break-it activity, and stopping the wave at the
-start. Teacher notes from the page are in the slide notes.
-"""
-
-
-def step(title, bullets, predict, notes=None, size=24):
-    s = {'kind': 'bullets', 'title': title, 'tag': 'Activity', 'bullets': bullets,
-         'size': size, 'callout': '**Predict:** ' + predict, 'tone': 'orange'}
-    if notes:
-        s['notes'] = notes
-    return s
-
-
-def check(title, output, says, notes=None, size=20):
-    s = {'kind': 'code', 'title': title, 'tag': 'Activity', 'code': output,
-         'code_size': size, 'callout': says, 'tone': 'green'}
-    if notes:
-        s['notes'] = notes
-    return s
-
-
 DECK = {
     'module': 5, 'lesson': 5,
-    'doc': 'module-05-pathfinding/lesson-05-compute-bfs-path',
-    'title': 'compute_bfs_path()',
+    'doc': 'module-05-pathfinding/lesson-05-obstacle-detection',
+    'title': 'Obstacle Detection',
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Use `append()` and `pop(0)` to add to the end of a list and take from the front',
-             'Match each line of `bfs_distances()` and `compute_bfs_path()` to a step of the '
-             'worksheet',
-             'Explain why `to_visit.pop(0)` (oldest first) matters, and what `pop()` would do '
-             'instead',
-             'Explain why `if neighbor not in distance` is the whole "numbered once" rule',
-             'Write the walk downhill so the path leaves the start out, and return `[]` when the '
-             'start can\'t be reached',
-             'Stop the wave once the start comes off the to-visit list',
+             'Add the **rangefinder** to the start of `robot.py` and read a distance',
+             'Explain how an ultrasonic rangefinder measures distance',
+             'Use a **threshold** to decide whether the intersection ahead is blocked',
+             'Say which intersection a reading refers to, and why the path already tells you',
+             'Write a driving test: Module 4\'s `drive_path()` loop plus **one rangefinder check** that re-plans',
          ],
-         'notes': '55 to 65 minutes. The heart of Module 5: the steps from Lesson 5-2\'s worksheet '
-                  'become about twenty lines of Python, each a step students have done with a '
-                  'pencil. Have their Lesson 5-1 grids and 5-2 worksheets on the desk.'},
+         'notes': '60 minutes, robot required. The planner was tested on screen in Lesson 5-4 and '
+                  'nothing about it changes today. The only new thing is detection: look before '
+                  'you drive, and if something is there, call add_blocked() and ask for a new '
+                  'path. The last objective on the page adds: first with a simulated sensor, then '
+                  'the real one.'},
 
-        {'kind': 'bullets', 'title': 'From pencil to Python',
+        {'kind': 'bullets', 'title': 'The robot fills in the blocked list',
          'bullets': [
-             'The worksheet\'s two parts become two functions:',
-             ['`bfs_distances()` **numbers the grid** from the destination',
-              '`compute_bfs_path()` **walks downhill** from the start'],
-             'Build and test them **in that order**',
+             'Since Lesson 5-1 the planner knew every blocked intersection up front',
+             'You filled the list in **by hand**, in a test',
+             'Today the robot does it, with the **ultrasonic rangefinder**',
+             'Something there? Call `add_blocked()` and re-plan: work out the numbers again',
+             'The planner doesn\'t change',
          ],
-         'size': 28,
-         'callout': 'Every test prints. The robot stays on the desk.',
+         'callout': 'New, last section of `robot.py`: **OBSTACLES**',
+         'tone': 'teal',
+         'notes': 'add_blocked() is the same call the students\' tests made. The only new thing '
+                  'today is detection.'},
+
+        {'kind': 'bullets', 'title': 'The rangefinder',
+         'bullets': [
+             'Sends a **sound pulse**, too high for us to hear',
+             'Times the **echo**',
+             'Round-trip time gives the distance, in **centimeters**',
+         ],
+         'callout': 'The sensor does the physics. You just read a number.',
          'tone': 'teal'},
 
-        # --- Activity · The to-visit list in Python ---
-        {'kind': 'code', 'title': 'Try it: try_to_visit()', 'tag': 'Activity',
-         'lead': 'Lesson 5-2\'s list: add to the end, take from the front. Above `RUN`; set the '
-                 'run line to `try_to_visit()`.',
-         'lead_h': 1.0,
-         'code': 'def try_to_visit():\n'
-                 '    to_visit = [(3, 3)]\n'
-                 '    to_visit.append((2, 3))\n'
-                 '    to_visit.append((3, 2))\n'
-                 '    print(to_visit)',
-         'code_size': 22,
-         'callout': '**Predict:** what prints?',
-         'tone': 'orange',
-         'notes': 'Practice only: students delete it when done. The robot stays on the desk.'},
-        check('Step 1 · Check your output', '[(3, 3), (2, 3), (3, 2)]',
-              '`append()` puts each new one on the **end**', size=24),
-        {'kind': 'code', 'title': 'Step 2 · Take from the front', 'tag': 'Activity',
-         'lead': 'Add to the end of `try_to_visit()`:',
-         'lead_h': 0.7,
-         'code': '    current = to_visit.pop(0)\n'
-                 '    print(current)\n'
-                 '    print(to_visit)',
-         'code_size': 22,
-         'callout': '**Predict:** the two lines it prints',
-         'tone': 'orange'},
-        check('Step 2 · Check your output', '(3, 3)\n[(2, 3), (3, 2)]',
-              '`pop(0)` takes the item at index 0, the **front**, out and hands it back',
-              size=24),
-        {'kind': 'code', 'title': 'Step 3 · `pop()` with no index', 'tag': 'Activity',
-         'lead': 'Add one more line:',
-         'lead_h': 0.7,
-         'code': '    print(to_visit.pop())',
-         'code_size': 22,
-         'callout': '**Predict:** what prints?',
-         'tone': 'orange'},
-        check('Step 3 · Check your output', '(3, 2)',
-              '`pop()` takes from the **end**: the newest one',
-              notes='Add to the end with append(), take from the front with pop(0): Lesson 5-2\'s '
-                    'rule in two lines. When done, delete try_to_visit(). Break it 1 at the end of the lesson comes '
-                    'back to pop().', size=24),
+        {'kind': 'code', 'title': 'Reading it takes three lines',
+         'code': 'from XRPLib.rangefinder import Rangefinder\n'
+                 '\n'
+                 'rangefinder = Rangefinder.get_default_rangefinder()\n'
+                 'ahead_cm = rangefinder.distance()      # float, in cm',
+         'code_size': 24,
+         'callout': 'The first two lines go in the **start block**: the import under the other '
+                    '`XRPLib` imports, the object under `board = ...`',
+         'tone': 'teal',
+         'notes': 'Putting rangefinder in the start block means every function can use it the way '
+                  'it uses drivetrain. It is the first new object in the start block since Lesson '
+                  '2-1 (the only other change was import random in 2-4).'},
 
-        {'kind': 'code', 'title': 'Skeleton, part 1: the numbers',
-         'lead': 'In BFS PLANNER, replace the placeholder with two outlines. The first:',
-         'lead_h': 0.7,
-         'code': 'def bfs_distances(destination):\n'
-                 '    """Steps from every reachable intersection to\n'
-                 '    destination, as a dictionary: the wave of numbers."""\n'
-                 '    # Program only, not a step of the algorithm: return {}\n'
-                 '    # if destination is blocked.\n'
-                 '    #\n'
-                 "    # The worksheet's steps (Lesson 5-2):\n"
-                 '    # Get ready:\n'
-                 '    #   Write 0 on the destination.\n'
-                 '    #   Write the destination in the to-visit list.\n'
-                 '    # Repeat until every filled box is crossed out\n'
-                 '    # (the to-visit list is empty):\n'
-                 '    #   1. Cross out the first box: take it off the\n'
-                 '    #      front. It is the current intersection.\n'
-                 '    #   2. For each neighbor of current, skipping\n'
-                 '    #      blocked or numbered ones:\n'
-                 "    #      a. Number it: one more than current's.\n"
-                 '    #      b. Add it to the end of the to-visit list.\n'
-                 '    # Return the numbers.\n'
-                 '    pass',
-         'code_size': 14,
-         'notes': 'The outlines are deliberately the longest in the module: this is the one place '
-                  'in Module 5 where students need the hand-holding. The comments are the worksheet\'s '
-                  'steps from Lesson 5-2, word for word, not the code. Point a stuck student at the step, '
-                  'not at the answer.'},
+        {'kind': 'check',
+         'question': 'How does an ultrasonic rangefinder measure distance?',
+         'options': ['It uses a camera to estimate size',
+                     'It sends a sound pulse and times how long the echo takes to return',
+                     'It counts wheel rotations',
+                     'It reads a GPS signal'],
+         'answer': 1,
+         'explanation': 'Sound pulse out, echo back, time it: that round-trip time converts to a '
+                        'distance. The XRP returns it in centimeters.'},
 
-        {'kind': 'code', 'title': 'Skeleton, part 2: the walk downhill',
-         'code': 'def compute_bfs_path(start, destination):\n'
-                 '    """Shortest path from start to destination around\n'
-                 '    BLOCKED, as the list of intersections to drive to."""\n'
-                 '    # Walk downhill from the start (the worksheet\'s path):\n'
-                 '    #  1. Number the grid: call bfs_distances(destination).\n'
-                 '    #  2. If the start has no number, there is no path.\n'
-                 '    #  3. Start with an empty path, standing on the start.\n'
-                 '    #  4. Until you are standing on the destination:\n'
-                 '    #  5.     Find the open neighbor whose number is one less\n'
-                 '    #  6.     and step onto it.\n'
-                 '    #  7.     Add where you are standing to the path.\n'
-                 '    #  8. That path is the answer.\n'
-                 '    pass',
-         'code_size': 15},
-
-        {'kind': 'bullets', 'title': 'Skeleton, part 3: print_grid()',
+        {'kind': 'bullets', 'title': 'Choosing a threshold',
          'bullets': [
-             'Formatting, not pathfinding: given, and **Module 6 uses it unchanged**',
-             '**Far row first**, so the picture lies like the grid in front of you',
-             '`"{:>3}".format(cell)`: right-aligned in three spaces',
-             'Blocked shows `X`; no entry shows `.`',
+             'Readings are **noisy**, so use a **threshold**, not an exact distance',
+             'Measure **blocked** (~12 cm) and **clear** (~50 cm)',
+             'Pick a cutoff **between** them',
+         ],
+         'split': 0.52,
+         'code': 'if ahead_cm < OBSTACLE_CM:\n'
+                 '    print("OBSTACLE DETECTED")\n'
+                 'else:\n'
+                 '    print("Path is clear")',
+         'code_size': 20,
+         'callout': 'Not `THRESHOLD`: the file already has the reflectance one (Lesson 2-2)',
+         'notes': 'Two settings with one name is a bug waiting to happen. Calibrate the threshold ahead of class and have a value ready: it depends on grid '
+                  'spacing, obstacle material and the sensor. Soft or angled surfaces read '
+                  'inconsistently, which is a good real-world-sensor talking point.'},
+
+        {'kind': 'check',
+         'question': 'Why use a threshold instead of checking for an exact distance?',
+         'options': ['Exact distances are illegal',
+                     'Sensor readings vary slightly (noise), so a cutoff is more reliable than an exact match',
+                     'To make the robot slower',
+                     'Thresholds use less memory'],
+         'answer': 1,
+         'explanation': 'Readings vary with angle, surface and noise. A threshold ("closer than '
+                        '15 cm = blocked") absorbs that; an exact match would fail constantly.'},
+
+        {'kind': 'code', 'title': 'Add to robot.py: the OBSTACLES section',
+         'lead': 'Above `RUN`, after the BFS PLANNER section. It drives, so its tests wait for '
+                 'the button **twice**.',
+         'lead_h': 0.95,
+         'code': '# ===== OBSTACLES =====\n'
+                 '# The robot fills BLOCKED itself. Before each step of a path\n'
+                 '# the rangefinder looks at the intersection ahead; if there is\n'
+                 '# something, add_blocked() tells the BFS PLANNER (the call the\n'
+                 '# 5-4 harness made) and a new path is planned from where the\n'
+                 '# robot stands. Facing and driving are the NAVIGATOR\'s job.\n'
+                 'OBSTACLE_CM = 15                         # closer than this = blocked\n'
+                 'SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run\n'
+                 '\n'
+                 'def simulate_rangefinder(next_pos):\n'
+                 '    """Stand-in for rangefinder.distance(): 8.0 if next_pos is\n'
+                 '    in SIMULATED_OBSTACLES, otherwise 50.0."""\n'
+                 '    pass',
+         'code_size': 17,
+         'notes': 'It is the file\'s last section. Like the NAVIGATOR, it drives. Two tests go under it, both the students\' to '
+                  'write: test_rangefinder() in Step 1, and test_detect_once(), whose outline is '
+                  'two slides on.'},
+
+        {'kind': 'code', 'title': 'Which intersection is blocked?',
+         'lead': 'The one **directly in front** of the robot, and the loop already knows it:',
+         'lead_h': 0.95,
+         'code': 'for next_pos in path:\n'
+                 '    desired_heading = get_desired_heading(current_position, next_pos)\n'
+                 '    current_heading = turn_to(current_heading, desired_heading)\n'
+                 '    track_to_intersection()\n'
+                 '    current_position = next_pos',
+         'code_size': 22,
+         'callout': 'After `turn_to()`, the robot **faces** `next_pos`. A short reading then means '
+                    '`next_pos` is blocked.',
+         'tone': 'teal',
+         'notes': 'This is Module 4\'s drive_path() loop. The path already told you which '
+                  'intersection is blocked. Facing next_pos is what turning to the desired heading '
+                  'means, so no new code is needed to know which intersection is blocked. "Which intersection is blocked" '
+                  'used to confuse students when it was computed from the heading. Demonstrate the '
+                  'new reasoning physically: stand on an intersection, turn to face the next one on '
+                  'the path, point at it.'},
+
+        {'kind': 'figure', 'title': 'Parked, and facing next_pos',
+         'figure': '/img/lesson-m5-07/rangefinder-ahead-xy-v2.svg',
+         'caption': 'The robot is parked and facing `next_pos`, so a short reading can only mean '
+                    '`next_pos`.',
+         'notes': 'Left: the robot on (1, 0), turned east toward next_pos (2, 0), where an obstacle sits. '
+                  'Right: the reading scale with the cutoff at OBSTACLE_CM = 15. An obstacle on the next '
+                  'intersection reads about 12 cm, nothing there about 50 cm.'},
+
+        {'kind': 'check',
+         'question': 'The robot is at (2,1), has just turned to face the next step on its path, '
+                     '(1,1), and the rangefinder reads 8 cm. Which intersection is blocked?',
+         'options': ['(2,1): where the robot is',
+                     '(1,1): the next step on the path, which the robot is now facing',
+                     '(3,1)',
+                     'It depends on the heading number'],
+         'answer': 1,
+         'explanation': '`turn_to(current_heading, desired_heading)` pointed the robot at `next_pos`. Whatever the '
+                        'sensor sees now is at `next_pos`. The robot sits on a clear intersection; '
+                        'the obstacle is the one it faces.'},
+
+        {'kind': 'code', 'title': 'The driving loop with a look-ahead check',
+         'code': 'def test_detect_once():\n'
+                 '    # robot at (0, 0) facing North; destination (3, 3)\n'
+                 '    # plan the path, print it, wait for the button\n'
+                 '    # for each next_pos in path:\n'
+                 '    #     face it: get_desired_heading(), then turn_to()\n'
+                 '    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(\n'
+                 '    #          next_pos) for now; rangefinder.distance() later\n'
+                 '    #     print current_position, HEADING_NAMES[current_heading], the distance\n'
+                 '    #     if ahead_cm < OBSTACLE_CM:\n'
+                 '    #         tell the planner: add_blocked(next_pos); say so\n'
+                 '    #         new path from HERE: compute_bfs_path(current_position,\n'
+                 '    #             destination); print it; then break\n'
+                 '    #     else:\n'
+                 '    #         arrive: track_to_intersection();\n'
+                 '    #         current_position = next_pos\n'
+                 '    # print the blocked list\n'
+                 '    pass',
+         'code_size': 16,
+         'notes': 'Students write it as test_detect_once() under the skeleton. Today\'s driving test is drive_path()\'s loop with exactly one step added, '
+                  'between turning and driving: look ahead. Everything else is Module 4\'s drive_path().'},
+
+        {'kind': 'code', 'title': 'The new branch',
+         'lead': 'The one piece that isn\'t Module 4\'s `drive_path()`:',
+         'lead_h': 0.65,
+         'code': '        if ahead_cm < OBSTACLE_CM:\n'
+                 '            add_blocked(next_pos)\n'
+                 '            print("Obstacle at", next_pos, "! Rerouting...")\n'
+                 '            path = compute_bfs_path(current_position, destination)\n'
+                 '            print("New path:", path)\n'
+                 '            break      # Lesson 5-6 keeps going instead',
+         'code_size': 20,
+         'callout': 'The `break` ends the loop: today the robot re-plans **once** and stops',
+         'tone': 'teal',
+         'notes': 'Lesson 5-6 replaces that break with "follow the new path, and keep going until '
+                  'you arrive."'},
+
+        {'kind': 'bullets', 'title': 'Three things to notice',
+         'bullets': [
+             '`add_blocked(next_pos)` is **the same call** as the Lesson 5-4 harness',
+             ['Pass those tests, and it re-plans correctly'],
+             'Re-planning is **one line**, from where the robot is',
+             ['`get_neighbors()` reads `BLOCKED` every call'],
+             'The robot is **parked** when it re-plans',
+         ],
+         'size': 24,
+         'notes': 'The planner can\'t tell a test script from a sensor. The re-plan is '
+                  'compute_bfs_path(current_position, destination), Rule 1 from Lesson 5-3. get_neighbors() reads '
+                  'BLOCKED every time it is called, so there is no "update the planner" step to forget. Every track ends with the robot\'s center on '
+                  'the cross, so the robot is still on the intersection it re-planned from. '
+                  'Nothing moves the robot during a re-plan. Class track: if students built the '
+                  'LineTrack or Navigator class, the driving calls are tracker. or '
+                  'navigator.line_track. calls, as in Lesson 4-6, and the planner calls are '
+                  'planner.add_blocked() and planner.compute_path().'},
+
+        {'kind': 'check',
+         'question': 'When the robot detects a new obstacle, what does it do to reroute?',
+         'options': ['Stops permanently',
+                     'Calls `add_blocked(next_pos)`, then `compute_bfs_path(current_position, destination)` from where it is',
+                     'Reverses back to the start',
+                     'Ignores it and drives through'],
+         'answer': 1,
+         'explanation': 'Detecting an obstacle means reroute, not stop. `add_blocked` tells the '
+                        'planner; `compute_bfs_path` from the current position returns a path around '
+                        'it, because `get_neighbors()` reads `BLOCKED` on every call.'},
+
+        {'kind': 'check',
+         'question': 'Why does the robot not need a separate "update the planner" step after '
+                     '`add_blocked()`?',
+         'options': ['Because `get_neighbors()` reads `BLOCKED` every time it is called',
+                     'Because obstacles are checked while driving, not while planning',
+                     'Because `add_blocked()` re-plans the path itself',
+                     'It does need one: the code above is missing it'],
+         'answer': 0,
+         'explanation': 'Lesson 5-2 had `get_neighbors()` read `BLOCKED` on every call, so a wall '
+                        'found on the third move is already nobody\'s neighbor when the robot '
+                        'plans for the fourth.'},
+
+        {'kind': 'code', 'title': 'Print the planned path before driving',
+         'lead': 'A new habit: plan and **print** the path, then wait for the button before the '
+                 'robot moves.',
+         'lead_h': 0.95,
+         'code': '    path = compute_bfs_path(current_position, destination)\n'
+                 '    print("Planned path:", path)\n'
+                 '\n'
+                 '    board.wait_for_button()',
+         'code_size': 22,
+         'callout': 'Path right, robot wrong? The bug is in the **driving**.',
+         'tone': 'teal',
+         'notes': 'Read it before pressing the button: is it what you expected? Printing the plan '
+                  'before you drive is a paper test built into every run, and the first diagnostic. '
+                  'That makes two presses per driving test: the one in RUN starts the test and '
+                  'prints the plan; the one in the test is go.'},
+
+        {'kind': 'steps', 'title': 'Step 1 · The sensor',
+         'steps': [
+             'Add the import and the object to the **start block**',
+             'Write `test_rangefinder()`: print `rangefinder.distance()` 50 times, 0.1 s apart',
+             'Run it. Hold an obstacle at the next intersection\'s distance, then remove it',
+             'Check `OBSTACLE_CM` sits **between** the readings',
          ],
          'size': 20,
-         'split': 0.45,
-         'code_size': 17,
-         'code': '    for i in range(rows):\n'
-                 '        y = rows - 1 - i\n'
-                 '        line = " " + str(y) + " | "\n'
-                 '        for x in range(cols):\n'
-                 '            if (x, y) in blocked:\n'
-                 '                cell = "X"\n'
-                 '            elif (x, y) in numbers:\n'
-                 '                cell = numbers[(x, y)]\n'
-                 '            else:\n'
-                 '                cell = "."\n'
-                 '            line = line + "{:>3}".format(cell)\n'
-                 '        print(line)',
-         'notes': 'print_grid(rows, cols, blocked, numbers). The slide shows the loop that draws the '
-                  'rows; five more lines after it print the dashed line and the x numbers along the '
-                  'bottom. Students paste the whole function from the lesson page.'},
+         'notes': 'test_rangefinder() works the way test_sensors() did in Lesson 2-1. Students '
+                  'write both readings down and change OBSTACLE_CM if it is not between them. Have '
+                  'your own calibrated value ready to compare against.'},
 
-        {'kind': 'bullets', 'title': 'Matching each line of code to a pencil step',
-         'bullets': [
-             'Under each comment, write the Python for that step: usually one line',
-             'Names you\'ve practiced: `distance` for the numbers, `to_visit` for the list',
-             '"Write 0 on the destination" makes `distance` with one entry: the destination, 0',
-             'Crossing out the first box is `to_visit.pop(0)`',
-             'Step 2\'s skipping: `get_neighbors(current)` never returns a blocked one, and '
-             '`if neighbor not in distance` skips the numbered ones',
+        {'kind': 'steps', 'title': 'Step 2 · Simulate the sensor',
+         'steps': [
+             'Write `simulate_rangefinder()`: `8.0` if `next_pos` is in `SIMULATED_OBSTACLES`, else `50.0`',
+             'Write `test_detect_once()`, with the **simulated** sensor',
+             'Robot at `(0, 0)` facing North, **empty** grid',
+             'It should drive to `(1, 0)`, "see" `(2, 0)`, re-plan, and stop',
          ],
-         'size': 26},
-
-        {'kind': 'figure', 'title': 'Code on the left, pencil on the right',
-         'figure': '/img/lesson-m5-05/code-pencil-downhill.svg',
-         'caption': 'Nothing in the code is new: each line is a step you already did with a pencil.'},
-
-        {'kind': 'check',
-         'question': 'In `bfs_distances()`, what does `if neighbor not in distance:` mean in pencil '
-                     'terms?',
-         'options': ['"Only if this intersection has no number yet"',
-                     '"Only if this intersection is not blocked"',
-                     '"Only if this intersection is the destination"',
-                     '"Only if the current intersection has been crossed out"'],
-         'answer': 0,
-         'explanation': 'An intersection gets an entry in distance the first time the wave reaches '
-                        'it, so not-in-distance means not-yet-numbered. Blocked intersections never '
-                        'come up at all: `get_neighbors()` never returns them.'},
-
-        # --- Stage 1: the numbers ---
-        step('Step 1 · The numbers',
-             ['Write `bfs_distances()`',
-              'Write `test_distances()`: clear the blocked list, block `(1, 0)` and `(1, 1)`, then:',
-              ['`print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))`'],
-              'Set the run line to it'],
-             'the grid it prints. You numbered it in Lesson 5-1.',
-             notes='The numbers come first on purpose: test_distances() prints a grid students have '
-                   'already drawn by hand, so a wrong number is found before there is a walk to '
-                   'blame. Students who type the whole thing and then debug lose the mapping to the '
-                   'paper method, which is the point.'),
-        check('Step 1 · Check your grid',
-              ' 3 |   6  5  4  3\n'
-              ' 2 |   5  4  3  2\n'
-              ' 1 |   6  X  2  1\n'
-              ' 0 |   7  X  1  0\n'
-              '    -------------\n'
-              '       0  1  2  3',
-              'A wrong number? The bug is in `bfs_distances()`: there\'s no walk yet to blame',
-              size=24),
-
-        # --- Watch the to-visit list ---
-        {'kind': 'code', 'title': 'Step 2 · Watch the to-visit list', 'tag': 'Activity',
-         'lead': 'Last line **inside** the `while` loop (after the `for`). `test_worksheet()` '
-                 'clears blocked, blocks `(2, 1)` and `(2, 2)`, calls `bfs_distances((3, 1))`.',
-         'lead_h': 1.3,
-         'code': '        print(current, to_visit)',
-         'code_size': 24,
-         'callout': '**Predict:** the first three lines, from your worksheet',
-         'tone': 'orange',
-         'notes': 'This is the Lesson 5-2 worksheet grid. Have the worksheets out.'},
-        check('Step 2 · Check your output',
-              '(3, 1) [(3, 0), (3, 2)]\n'
-              '(3, 0) [(3, 2), (2, 0)]\n'
-              '(3, 2) [(2, 0), (3, 3)]\n'
-              '(2, 0) [(3, 3), (1, 0)]\n'
-              '(3, 3) [(1, 0), (2, 3)]\n'
-              '(1, 0) [(2, 3), (0, 0), (1, 1)]\n'
-              '(2, 3) [(0, 0), (1, 1), (1, 3)]\n'
-              '(0, 0) [(1, 1), (1, 3), (0, 1)]\n'
-              '(1, 1) [(1, 3), (0, 1), (1, 2)]\n'
-              '(1, 3) [(0, 1), (1, 2), (0, 3)]\n'
-              '(0, 1) [(1, 2), (0, 3), (0, 2)]\n'
-              '(1, 2) [(0, 3), (0, 2)]\n'
-              '(0, 3) [(0, 2)]\n'
-              '(0, 2) []',
-              'One pass through the steps per line. Then delete the print and `test_worksheet()`',
-              size=14),
-
-        # --- Stage 2: the walk downhill ---
-        {'kind': 'bullets', 'title': 'Step 3 · The walk downhill', 'tag': 'Activity',
-         'bullets': [
-             'Write `compute_bfs_path()`',
-             'Start has no number? The wave never reached it: **no path**',
-             ['One check covers a blocked start, a blocked destination and a wall between'],
-             'Add an intersection to the path only **after** stepping onto it',
-         ],
-         'size': 24,
-         'callout': 'So the start never goes in, and already there is `[]` for free',
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'Step 3 · A loop inside a loop', 'tag': 'Activity',
-         'bullets': [
-             'The outer `while`: keep walking until you\'re on the destination',
-             'The inner `for`: look through the neighbors for one with a number **one less**',
-             'Found it? Step onto it, and `break` to stop looking',
-             'Check it has a number first: `neighbor in distance and ...`',
-         ],
-         'size': 24,
-         'notes': 'The for with a break inside the while is the one genuinely new shape. Walk '
-                  'through it once on the board with the numbers from the Lesson 5-2 worksheet.'},
-
-        {'kind': 'check',
-         'question': 'A classmate\'s walk adds current to the path BEFORE stepping. Their test, '
-                     '(0,0) to (0,3), prints Steps: 3, but the path is [(0, 0), (0, 1), (0, 2)]. '
-                     'What\'s wrong?',
-         'options': ['The start is in the path and the destination is missing',
-                     'Nothing: 3 steps is right',
-                     'The path goes the wrong way',
-                     'A blocked intersection got into the path'],
-         'answer': 0,
-         'explanation': 'Adding before stepping writes down where you were, not where you went. The '
-                        'step count is right, which is why a test should check the list, not just '
-                        'its length.',
-         'notes': 'This is the exit ticket.'},
-
-        # --- The five paper tests ---
-        step('Run the five paper tests',
-             ['`test_bfs_open()`: start with `clear_blocked()`, then plan',
-              ['(0,0) to (3,3), (0,0) to (0,3), (2,2) to (2,2)'],
-              '`test_bfs_walls()`: block (1,0) and (1,1), plan (0,0) to (3,0)',
-              ['then block the rest of the column at x = 1 and plan again'],
-              'Print each path, its `len()`, and the step count you expect'],
-             'the step count of each. They\'re all grids you traced by hand.',
-             size=22,
-             notes='clear_blocked() first, so the test means the same whatever ran before it. '
-                   'Print the blocked list before each wall test.'),
-        check('Tests 1 to 3 · Check your output',
-              '=== Test 1: no obstacles, (0,0) to (3,3) ===\n'
-              'Path: [(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]\n'
-              'Steps: 6 (expect 6)\n'
-              '\n'
-              '=== Test 2: straight line, (0,0) to (0,3) ===\n'
-              'Path: [(0, 1), (0, 2), (0, 3)]\n'
-              'Steps: 3 (expect 3)\n'
-              '\n'
-              '=== Test 3: already there, (2,2) to (2,2) ===\n'
-              'Path: []\n'
-              'Steps: 0 (expect 0)',
-              'Step counts must match. The exact path may differ from yours and still be right',
-              size=16),
-        check('Tests 4 and 5 · Check your output',
-              '=== Test 4: wall across the grid, (0,0) to (3,0) ===\n'
-              'Blocked: [(1, 0), (1, 1)]\n'
-              'Path: [(0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 1), (3, 0)]\n'
-              'Steps: 7 (expect 7 -- around the wall)\n'
-              '\n'
-              '=== Test 5: destination walled off ===\n'
-              'Blocked: [(1, 0), (1, 1), (1, 2), (1, 3)]\n'
-              'Path: []\n'
-              'Steps: 0 (expect 0 -- no way through)',
-              'Tests 3 and 5 both return `[]`: already there, and the start never got a number',
-              notes='Next lesson\'s harness tells the two empty paths apart. The finished functions '
-                    'are behind the "Check your two functions" reveal on the lesson page.',
-              size=16),
-
-        # --- Break it on purpose ---
-        step('Break it 1 · `pop(0)` becomes `pop()`',
-             ['Once all five pass, change `pop(0)` to `pop()` in `bfs_distances()`',
-              'Run Test 4'],
-             'more steps, fewer, or the same?',
-             notes='The break-it activity is not optional: seeing pop() give a longer path is what '
-                   'makes "oldest first" stick.'),
-        {'kind': 'figure', 'title': 'Break it 1 · Check: 9 steps, not 7', 'tag': 'Activity',
-         'figure': '/img/lesson-m5-05/bfs-vs-dfs-downhill-xy.svg',
-         'caption': '`pop()` takes the newest, so the numbers stop being shortest distances. The '
-                    'walk is only as good as its numbers.',
-         'notes': 'Have them run test_distances() too and compare the grid with theirs. On Test 1\'s '
-                  'open grid, pop() happens to give 6 steps too: a test can pass by luck, which is '
-                  'why you keep more than one case. Taking the newest makes the list a stack (last '
-                  'in, first out), and a search done that way dives deep before it goes wide: '
-                  'depth-first. Put pop(0) back before the next break.'},
-
-        {'kind': 'check',
-         'question': 'You change `pop(0)` to `pop()` and Test 4 prints Steps: 9 instead of 7. What '
-                     'changed?',
-         'options': ['Newest-first writes numbers that are not shortest distances, and the walk '
-                     'follows them on a longer route',
-                     'The graph lost some neighbors',
-                     'The walk downhill went the wrong way',
-                     'Nothing: 9 is also a shortest path'],
-         'answer': 0,
-         'explanation': 'Oldest first (a queue) moves the wave out one step at a time, so each number '
-                        'is the fewest steps. Newest first (a stack) numbers along whatever route it '
-                        'dives down.'},
-
-        step('Break it 2 · Delete one line',
-             ['Delete `if neighbor not in distance:`',
-              'Keep the two lines under it, one indent level out',
-              'Run Test 1'],
-             'what happens?'),
-        {'kind': 'bullets', 'title': 'Break it 2 · Check: it never finishes', 'tag': 'Activity',
-         'bullets': [
-             'Every neighbor goes back on the list **every time**',
-             'The list never empties: the program hangs, or stops with a `MemoryError`',
-             'Still running? Press **Ctrl-C** or Stop',
-         ],
-         'size': 28,
-         'callout': 'That one line is the numbered-once rule',
-         'tone': 'green',
-         'notes': 'Seeing the program hang (or run out of memory) is what makes "numbered once" stick. Put the line back. '
-                  'Keep 999999 and "closest first" out of the room; a student who asks about roads '
-                  'that take longer gets "Module 6."'},
-
-        # --- Activity · Stop the wave at the start ---
-        {'kind': 'bullets', 'title': 'Could the wave stop early?', 'tag': 'Discuss',
-         'bullets': [
-             'Lesson 5-1 asked: could the wave stop as soon as S has a number?',
-             'Which numbers does the walk downhill from S use?',
-             'When have they all been written?',
-         ],
-         'size': 28,
-         'notes': 'Let the class answer from their Lesson 5-1 grids before the next slide. The '
-                  'walk only steps to a number one less, so it never needs a number bigger than '
-                  'S\'s.'},
-        {'kind': 'bullets', 'title': 'Yes: stop when S comes off the list', 'tag': 'Discuss',
-         'bullets': [
-             'The walk from S only uses numbers **smaller** than S\'s',
-             'The wave writes all of those **before** S comes off the front of the list',
-         ],
-         'size': 28,
-         'callout': 'So that is where the program stops',
-         'tone': 'green',
-         'notes': 'Why stop when the start comes off the list: stopping when S gets its number '
-                  'would work too, for BFS. Stopping when it comes off the list is one if, right '
-                  'after the pop(0), and it is the version Module 6 keeps: there a cheaper route '
-                  'can still lower a number after it is written, but never after it comes off '
-                  'the list.'},
-        {'kind': 'bullets', 'title': 'Stop the wave · Steps 1 and 2', 'tag': 'Activity',
-         'bullets': [
-             'Give `bfs_distances()` a `start` parameter: `def bfs_distances(start, destination):`',
-             'In `compute_bfs_path()`, call `bfs_distances(start, destination)`',
-             'Right after `current = to_visit.pop(0)`, add the `if` on the right',
-             '`break` ends the `while`, as it ended the `for` in the walk',
-         ],
-         'size': 22,
-         'split': 0.55,
-         'code': '        if current == start:\n'
-                 '            break',
-         'code_size': 20},
-        step('Stop the wave · Step 3',
-             ['In `test_distances()`, change the call to `bfs_distances((0, 0), (3, 0))`',
-              'Add a second `print_grid()` line with `bfs_distances((3, 2), (3, 0))`'],
-             'both grids.'),
-        check('Stop the wave · Check your second grid',
-              ' 3 |   .  .  .  .\n'
-              ' 2 |   .  .  3  2\n'
-              ' 1 |   .  X  2  1\n'
-              ' 0 |   .  X  1  0\n'
-              '    -------------\n'
-              '       0  1  2  3',
-              '(3,2) came off the list with a 3 still waiting behind it: the walk has all it needs',
-              notes='Everything the walk from (3,2) needs is there: 2, 1 and 0 were all written '
-                    'before (3,2) came off the front.',
-              size=24),
-        {'kind': 'bullets', 'title': 'Stop the wave · Last checks', 'tag': 'Activity',
-         'bullets': [
-             'The first grid is the same as before: (0,0) is the farthest, so it comes off the '
-             'list **last**',
-             'Run the five paper tests again',
-         ],
-         'size': 28,
-         'callout': 'The **same five paths**',
-         'tone': 'green'},
-
-        # --- Optional extension ---
-        {'kind': 'bullets', 'title': 'Optional: the BFS class',
-         'tag': 'Optional extension',
-         'bullets': [
-             '`BFS` has setup to hold: grid size and blocked list',
-             '`Manhattan` got a class in Lesson 4-3 **only** to have the same shape, so one main '
-             'program and one test harness work with either: that is **the swap**',
-             'Neither remembers the robot\'s position (Rule 1)',
-             '**From here on, use your class**',
-         ],
-         'size': 24,
-         'callout': '`compute_bfs_path(...)` becomes `planner.compute_path(...)`',
+         'size': 20,
+         'callout': 'Check: the blocked list **grew**; the new path goes **around**',
          'tone': 'teal',
-         'notes': 'Optional extension. In code: planner = BFS(), then planner.add_blocked((1, 1)), '
-                  'then path = planner.compute_path((0, 0), (3, 3)). The same four changes as every '
-                  'extension so far: functions, get_neighbors() too, move inside class BFS and gain self; shared variables '
-                  'move into __init__ as self.rows, self.cols, self.blocked; inside methods they gain '
-                  'self.; outside, calls go through the object. Manhattan also gets add_blocked() '
-                  'and clear_blocked() methods that deliberately do nothing, so next lesson\'s '
-                  'harness can call them on either planner. Delete the planner = Manhattan() line '
-                  'and change Lesson 4-3\'s run_test() to call Manhattan().compute_path(...). Then '
-                  'test_two_planners(): BFS goes around the wall, Manhattan drives straight through.'},
+         'notes': 'Before the second press, check that (2, 0) is on the planned path. The robot '
+                  'faces East, drives to (1, 0), faces (2, 0), sees the pretend obstacle, prints the new '
+                  'path, and stops. Only the sensor is simulated. The planner needs no simulation: it was tested in '
+                  'Lesson 5-4. Have everyone run this before touching an obstacle: the robot still '
+                  'drives, but the obstacle is pretend, so a wrong reroute is a logic bug and '
+                  'nothing else. Separating software bugs from hardware bugs saves enormous '
+                  'frustration.'},
 
-        {'kind': 'code', 'title': 'Optional: the class-track skeleton (1 of 2)',
-         'tag': 'Optional extension',
-         'code': 'class BFS:\n'
-                 '    def __init__(self, rows=4, cols=4):\n'
-                 '        self.rows = rows\n'
-                 '        self.cols = cols\n'
-                 '        self.blocked = []\n'
-                 '\n'
-                 '    def get_neighbors(self, position):\n'
-                 '        # your function, with self.cols, self.rows and\n'
-                 '        # self.blocked for COLS, ROWS and BLOCKED\n'
-                 '        pass\n'
-                 '\n'
-                 '    def add_blocked(self, intersection):\n'
-                 '        # your function, with self.blocked for BLOCKED\n'
-                 '        pass',
-         'code_size': 16,
-         'notes': 'Paste it in place of the BFS PLANNER banner, bfs_distances() and '
-                  'compute_bfs_path(), and delete get_neighbors(), BLOCKED, add_blocked() and '
-                  'clear_blocked() from GRID GRAPH: they live inside the object now. ROWS, COLS, '
-                  'print_grid() and your tests stay.'},
+        {'kind': 'steps', 'title': 'Step 3 · The real sensor',
+         'steps': [
+             'Change the look-ahead line to `rangefinder.distance()`',
+             'Put an obstacle on the printed path: `(2, 0)` again works',
+             'Press the button. It should stop, print "Rerouting..." and the new path',
+         ],
+         'callout': 'Taking the new path is next lesson',
+         'tone': 'teal',
+         'notes': 'Place real obstacles on the printed path so the reroute is visible and dramatic. '
+                  'Hardware note: the driving functions are Module 4\'s, unchanged: turns end on a sensor, '
+                  'and track_to_intersection() parks the robot\'s center on each intersection. If the robot '
+                  'overshoots or misses a turn here, it did in Module 4 too; tune there. The lesson '
+                  'page has a closed reveal with a finished test_detect_once() for students to '
+                  'check against after they run it; it is not on the slides.'},
 
-        {'kind': 'code', 'title': 'Optional: the class-track skeleton (2 of 2)',
-         'tag': 'Optional extension',
-         'code': '    def clear_blocked(self):\n'
-                 '        # self.blocked = []  -- a method assigns to an\n'
-                 '        # attribute freely; no global, no pop loop\n'
-                 '        pass\n'
-                 '\n'
-                 '    def bfs_distances(self, start, destination):\n'
-                 '        # your function, with self.blocked for BLOCKED and\n'
-                 '        # self.get_neighbors(current)\n'
-                 '        pass\n'
-                 '\n'
-                 '    def compute_path(self, start, destination):\n'
-                 '        # your compute_bfs_path(), with\n'
-                 '        # self.bfs_distances(start, destination) and\n'
-                 '        # self.get_neighbors(current)\n'
-                 '        pass\n'
-                 '\n'
-                 'planner = BFS()',
-         'code_size': 15,
-         'notes': 'Tests change the usual way: planner.get_neighbors(, planner.add_blocked(, '
-                  'planner.clear_blocked(), planner.compute_path(, planner.bfs_distances(, and '
-                  'planner.blocked where they read BLOCKED. Run all three tests again: same five '
-                  'paths, same grid. The finished methods are in a reveal on the lesson page.'},
+        {'kind': 'check',
+         'question': 'Why test with a simulated rangefinder before using the real one?',
+         'options': ['The real sensor never works',
+                     'To verify the reroute logic in software first, separating code bugs from hardware bugs',
+                     'Simulation is required by Python',
+                     'To avoid writing the loop'],
+         'answer': 1,
+         'explanation': 'A simulated sensor proves the detection logic on screen. After that, '
+                        'real-sensor problems are hardware, not logic. The planner was already '
+                        'proven in Lesson 5-4.'},
+
+        {'kind': 'cards', 'title': 'Real-world connections',
+         'cards': [
+             ('Cars', 'Self-driving', 'Radar and LIDAR detect obstacles; the planner reroutes in '
+                                      'real time.'),
+             ('Warehouses', 'Fulfillment robots', 'Robots sense blocked aisles and replan on the fly.'),
+             ('Space', 'Mars rovers', 'Rovers scan the terrain ahead and reroute around rocks.'),
+         ],
+         'notes': 'Sense, decide, act is the loop behind every autonomous machine.'},
 
         {'kind': 'wrapup',
          'questions': [
-             'Which line is "take the oldest one"? What would `pop()` do?',
-             'Which line is "numbered once"?',
-             'Why add an intersection only after stepping onto it?',
-             'Two cases return `[]`. What are they?',
-             'When can the wave stop?',
+             'What three lines read the rangefinder?',
+             'Which intersection does an obstacle reading refer to?',
+             'What is the one line that tells the planner?',
+             'Why is there no "update the planner" step?',
          ],
-         'next': 'test it properly, and swap in Manhattan',
-         'notes': 'Answers: to_visit.pop(0); pop() is newest first, not shortest. if neighbor not in '
-                  'distance. So the start is never in the path: Rule 2. Already there, and the start '
-                  'never got a number. When the start comes off the front of the list: every number the '
-                  'walk needs is written by then. Formative: the line-to-pencil mapping, the grid and five '
-                  'tests passing in order, the two breakages explained, not just observed. Next '
-                  'lesson: on an open grid there are many shortest paths, so the harness checks what '
-                  'must be true of any correct answer, then runs against Manhattan, which fails the '
-                  'wall tests on screen.'},
+         'next': 'keep going until you arrive, and remember what you found',
+         'notes': 'Answers: the import, get_default_rangefinder(), .distance(). next_pos: the robot '
+                  'just turned to face it. add_blocked(next_pos), the same call the tests used. '
+                  'get_neighbors() reads BLOCKED on every call. Exit ticket: "Why can the '
+                  'planner not tell a sensor from a test script?" (Both call add_blocked().) '
+                  'Preview: the break becomes a while loop that keeps re-planning until the robot '
+                  'arrives, and the robot prints what it found so the next run starts out knowing it.'},
     ],
 }

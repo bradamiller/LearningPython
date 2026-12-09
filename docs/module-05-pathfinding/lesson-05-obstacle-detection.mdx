@@ -1,12 +1,12 @@
 ---
-title: "Lesson 5-7 · Obstacle Detection with the Rangefinder"
-sidebar_label: "5-7 · Obstacle Detection"
-sidebar_position: 7
+title: "Lesson 5-5 · Obstacle Detection with the Rangefinder"
+sidebar_label: "5-5 · Obstacle Detection"
+sidebar_position: 5
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-7 · Obstacle Detection with the Rangefinder"
+  title="Lesson 5-5 · Obstacle Detection with the Rangefinder"
   meta={['60 min', 'Sensor integration', 'Robot required']}
 />
 
@@ -33,7 +33,7 @@ By the end of this lesson you will be able to:
 
 </Objectives>
 
-<QuizLink id="module-05-pathfinding/lesson-07-obstacle-detection" />
+<QuizLink id="module-05-pathfinding/lesson-05-obstacle-detection" />
 
 ## The rangefinder
 
@@ -102,7 +102,7 @@ NAVIGATOR, it drives, so its tests wait for the button twice.
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -182,22 +182,22 @@ And the new branch, the one piece that isn't Module 4's `drive_path()`:
             print("Obstacle at", next_pos, "! Rerouting...")
             path = compute_bfs_path(current_position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
 ```
 
 Three things to notice.
 
-- **`add_blocked(next_pos)` is the same call your Lesson 5-6 harness made.** The
+- **`add_blocked(next_pos)` is the same call your Lesson 5-4 harness made.** The
   planner can't tell a sensor from a test script, so passing those tests means the robot
   will re-plan correctly.
 - **Re-planning is one line, from where the robot is:** `compute_bfs_path(current_position,
-  destination)`, Rule 1 from Lesson 5-4. `get_neighbors()` reads `BLOCKED` every time
+  destination)`, Rule 1 from Lesson 5-3. `get_neighbors()` reads `BLOCKED` every time
   it is called, so there is no "update the planner" step to forget.
 - **The robot is parked when it re-plans.** Every track ends with its center on the
   cross, so it is still on the intersection it re-planned from.
 
 The `break` ends the loop once a new path is planned: today the robot re-plans once and
-stops. Lesson 5-8 replaces it with "follow the new path until you arrive."
+stops. Lesson 5-6 replaces it with "follow the new path until you arrive."
 
 If you built the `LineTrack` or `Navigator` class, the driving calls in the outline
 are `tracker.` or `navigator.line_track.` calls, as in Lesson 4-6, and the planner
@@ -222,7 +222,7 @@ calls are `planner.add_blocked()` and `planner.compute_path()`.
     {text: 'Because add_blocked() re-plans the path itself'},
     {text: 'It does need one — the code above is missing it'},
   ]}
-  explanation="Lesson 5-4 had get_neighbors() read BLOCKED on every call, so a wall found on the third move is already nobody's neighbor when the robot plans for the fourth."
+  explanation="Lesson 5-2 had get_neighbors() read BLOCKED on every call, so a wall found on the third move is already nobody's neighbor when the robot plans for the fourth."
 />
 
 ## Print the planned path before driving
@@ -263,7 +263,7 @@ is in the driving, not the planner. That makes two presses per driving test: the
 4. It should face East, drive to `(1, 0)`, face `(2, 0)`, "see" the pretend obstacle, print the
    new path, and stop. Check that the blocked list has grown and the new path goes around.
 
-Only the sensor is simulated; the planner was already tested in Lesson 5-6. So a wrong
+Only the sensor is simulated; the planner was already tested in Lesson 5-4. So a wrong
 reroute here is a code bug, not a hardware bug.
 
 ### Step 3 · The real sensor
@@ -301,7 +301,7 @@ def test_detect_once():
             print("Obstacle at", next_pos, "! Rerouting...")
             path = compute_bfs_path(current_position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
         else:
             track_to_intersection()
             current_position = next_pos
@@ -322,13 +322,13 @@ def test_detect_once():
     {text: 'Simulation is required by Python'},
     {text: 'To avoid writing the loop'},
   ]}
-  explanation="A simulated sensor proves the detection logic on screen. After that, real-sensor problems are hardware, not logic. The planner was already proven in Lesson 5-6."
+  explanation="A simulated sensor proves the detection logic on screen. After that, real-sensor problems are hardware, not logic. The planner was already proven in Lesson 5-4."
 />
 
 <TeacherNote title="Solution (teacher copy)">
 
 The OBSTACLES section of `robot.py` as this lesson leaves it, plus the two start-block
-lines and the run block; the rest of the file is as the Lesson 5-6 teacher copy left
+lines and the run block; the rest of the file is as the Lesson 5-4 teacher copy left
 it. The whole file at the end of the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
 
 ```python
@@ -339,7 +339,7 @@ rangefinder = Rangefinder.get_default_rangefinder()   # start block, under board
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -375,7 +375,7 @@ def test_detect_once():
             print("Obstacle at", next_pos, "! Rerouting...")
             path = compute_bfs_path(current_position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
         else:
             track_to_intersection()
             current_position = next_pos

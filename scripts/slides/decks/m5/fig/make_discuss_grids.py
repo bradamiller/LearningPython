@@ -1,4 +1,4 @@
-"""Slide-only grids for the Module 5 discussions (Lessons 5-1 and 5-2).
+"""Slide-only grids for the Module 5 discussions (Lessons 5-1 and 5-2; since 2026-12-09 all in the 5-1 deck except the dictionary grids, in 5-2).
 
 Each question slide shows the grid as it stands when the question is asked;
 each answer slide shows what the class has just written, new numbers circled.
@@ -215,7 +215,7 @@ draw('dc-walk', 'Walking downhill needs only the numbers', S, D, upto=6,
 draw('dc-full', 'Every intersection numbered', S, D, upto=6,
      desc='The 4 by 4 grid numbered from D: each intersection holds its steps from D. S, at (0, 0), is 6.')
 
-# Lesson 5-3: the numbers in a dictionary
+# Lesson 5-2: the numbers in a dictionary
 draw('d53-distance', 'The numbers in a dictionary', S, D, upto=1,
      table=[((3, 3), 0), ((2, 3), 1), ((3, 2), 1)],
      desc='The 4 by 4 grid with D, (3, 3), numbered 0 and (2, 3) and (3, 2) numbered 1. Beside it, the dictionary distance: key (3, 3) gives value 0, key (2, 3) gives 1, key (3, 2) gives 1.')

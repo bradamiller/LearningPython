@@ -1,4 +1,4 @@
-"""Lesson 5-2: breadth-first search from the destination, one step at a time, for <StepFigure>.
+"""Lesson 5-1: breadth-first search from the destination, one step at a time, for <StepFigure>.
 
 Brad (2026-12-08): bigger, and with the worksheet's steps listed beside the grid, the
 step being done shown bold and highlighted on each Step press, so it looks like the
@@ -12,7 +12,7 @@ intersection takes two presses: step 1 (cross out, it becomes current), then ste
 walk downhill from S one step per press, and why the path is the shortest.
 
 Output: out/bfs-worksheet-steps.svg -> static/img/lesson-m5-03/bfs-worksheet-steps-xy.svg
-(replaces bfs-downhill-current-xy.svg). The 5-2 deck shows one slide per step.
+(replaces bfs-downhill-current-xy.svg). The 5-1 deck shows one slide per step.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

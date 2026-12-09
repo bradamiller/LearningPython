@@ -48,7 +48,7 @@ helper, the cost wave, the planner, and one given printer.
 # intersection, not the oldest, and count the WEIGHTED GRAPH's
 # weight() instead of one step, keeping the cheaper total
 # when an intersection is reached twice.
-# Same shape, same promises; the 5-6 harness tests all three.
+# Same shape, same promises; the 5-4 harness tests all three.
 
 def closest(intersections, distance):
     """Return the entry of intersections with the smallest
@@ -86,14 +86,14 @@ def compare(start, destination):
 ```
 
 `compare()` is given — it's a print, not a planner. Its `for` line unpacks each pair in
-the list as it loops, as in Lesson 5-4: a label, and the planner function to call with
+the list as it loops, as in Lesson 6-2: a label, and the planner function to call with
 it. The `"{:<9}".format(name)` is
 "this name, left-aligned in nine spaces," the same trick as `print_grid()`'s
 `"{:>3}"`.
 
 ## Adding a cost test to the harness
 
-Before you copy anything, give the Lesson 5-6 harness its seventh case, so that it can
+Before you copy anything, give the Lesson 5-4 harness its seventh case, so that it can
 tell the three planners apart. Three edits to `run_all_tests()` in the BFS PLANNER
 section — none of them touches the six cases it already runs:
 
@@ -122,7 +122,7 @@ Copy the body of your `bfs_distances()` into `dijkstra_distances()` and the body
 `compute_bfs_path()` into `compute_dijkstra_path()`, in place of `pass` and under the
 comments — the comments are your checklist for what to change. In the copied walk, call
 `dijkstra_distances(start, destination)`. Don't change anything else yet. Write a test —
-`test_three_planners()` — that is Lesson 5-6's `test_harness()` with a third line, and
+`test_three_planners()` — that is Lesson 5-4's `test_harness()` with a third line, and
 set the run line to it:
 
 ```python
@@ -306,10 +306,10 @@ ways past the wall. Both waves start at D and stop when S comes off the list.
   alt="An animation on a grid of 8 by 6 intersections. A wall of four blocked intersections at x = 3 leaves two ways past it: the top row, where the two blocks either side of the wall are a slow road costing 5 each, and the bottom row. S is (0, 4) and D is (7, 4). Two buttons. BFS numbers each intersection with its steps to D; the wave spreads evenly from D, crosses the slow road as if it were normal, and the walk downhill from S goes over the top: 9 steps, cost 17. Dijkstra numbers each intersection with its cheapest cost to D as it finishes it; the wave races along the bottom but crawls through the slow road, and the walk downhill from S goes around the bottom: 15 steps, cost 15."
   caption="Press BFS, then Dijkstra. BFS spreads by steps, so the slow road looks like any other street. Dijkstra spreads by cost, so its wave slows down where the road is slow, and the walk from S follows the cheaper way." />
 
-If you built the `BFS` class in Lesson 5-5, the copy you make is of the *class*: Lesson
+If you built the `BFS` class in Lesson 5-3, the copy you make is of the *class*: Lesson
 6-5 is this lesson's class-track version, with the same two changes inside its
 `dijkstra_distances()` and `compute_path()`, and you can do it now in place of the
-function version. Your harness lines are the object ones from Lesson 5-6's extension.
+function version. Your harness lines are the object ones from Lesson 5-4's extension.
 
 <Reveal title="Check your Dijkstra" hint="7 of 7 and the cost grid first">
 
@@ -369,12 +369,12 @@ passes 7 of 7 and draws the grid above, keep yours.
 <TeacherNote title="Solution (teacher copy)">
 
 The DIJKSTRA PLANNER section of `robot.py` as this lesson leaves it, the edited
-`run_all_tests()` in the 5-6 part of BFS PLANNER, and the run block; the rest of the
+`run_all_tests()` in the 5-4 part of BFS PLANNER, and the run block; the rest of the
 file is as the Lesson 6-2 teacher copy left it. The whole file at
 the end of the module is in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6).
 
 ```python
-# in the 5-6 part of BFS PLANNER: the harness, now 7 cases
+# in the 5-4 part of BFS PLANNER: the harness, now 7 cases
 def run_all_tests(name, planner):
     """The seven cases, through whichever planner is handed
     in: four open, the wall, walled off, and the slow grid."""
@@ -413,7 +413,7 @@ def run_all_tests(name, planner):
 # intersection, not the oldest, and count the WEIGHTED GRAPH's
 # weight() instead of one step, keeping the cheaper total
 # when an intersection is reached twice.
-# Same shape, same promises; the 5-6 harness tests all three.
+# Same shape, same promises; the 5-4 harness tests all three.
 
 def closest(intersections, distance):
     """Return the entry of intersections with the smallest

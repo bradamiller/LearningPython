@@ -9,15 +9,13 @@
 
 | Lesson | Adds | Changes or removes | Tests it adds |
 |---|---|---|---|
-| 5-1 · Finding a Way Around | No change to `robot.py` | | |
-| 5-2 · Finding the Path | No change to `robot.py` | | |
-| 5-3 · From Pencil to Program | `ROWS`, `COLS`, `get_neighbors()` |  | `test_neighbors()` |
-| 5-4 · The Pathfinding Functions | `BLOCKED`, `add_blocked()`, `clear_blocked()`, `compute_bfs_path()` | `get_neighbors()` changed | `test_blocked_neighbors()` |
-| 5-5 · Implementing compute_bfs_path() | `bfs_distances()`, `print_grid()` | `compute_bfs_path()` changed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()` |
-| 5-6 · Testing and Swapping | `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
-| 5-7 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
-| 5-8 · Remembering Obstacles Between Runs | `KNOWN_OBSTACLES`, `navigate_with_detection()` |  | `test_navigate()` |
-| 5-9 · Capstone Project | `CAPSTONE_DESTINATIONS` |  | `test_capstone_paper()`, `test_capstone()` |
+| 5-1 · Finding the Path by Hand | No change to `robot.py` | | |
+| 5-2 · Numbers and Neighbors in Python | `ROWS`, `COLS`, `get_neighbors()`, `BLOCKED`, `add_blocked()`, `clear_blocked()` |  | `test_neighbors()`, `test_blocked_neighbors()` |
+| 5-3 · Implementing compute_bfs_path() | `bfs_distances()`, `compute_bfs_path()`, `print_grid()` |  | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()` |
+| 5-4 · Testing and Swapping | `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
+| 5-5 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
+| 5-6 · Remembering Obstacles Between Runs | `KNOWN_OBSTACLES`, `navigate_with_detection()` |  | `test_navigate()` |
+| 5-7 · Capstone Project | `CAPSTONE_DESTINATIONS` |  | `test_capstone_paper()`, `test_capstone()` |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
 them: set the call in the `RUN` block to the test you want. A driving test that
@@ -29,7 +27,7 @@ plans first prints the plan, then waits for a second button press.
 
 ```python title="robot.py · function track · end of Module 5"
 # robot.py, COMPLETE, as the teacher copies leave it after
-# Lesson 5-9 (function track). Answers: not for students.
+# Lesson 5-7 (function track). Answers: not for students.
 
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
@@ -444,8 +442,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -470,7 +468,7 @@ def test_neighbors():
     print(get_neighbors((1, 1)))     # the middle: 4
     print(get_neighbors((3, 3)))     # the far corner: 2
 
-# --- Lesson 5-4: the blocked list ---
+# --- Lesson 5-2: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
 # you all use it. get_neighbors() reads it on every call, so a
@@ -488,13 +486,13 @@ def clear_blocked():
         BLOCKED.pop()
 
 def test_blocked_neighbors():
+    clear_blocked()
     add_blocked((1, 1))
     print("Blocked:", BLOCKED)
     print("Neighbors of (0,1):", get_neighbors((0, 1)))   # (1,1) gone
     print("Neighbors of (1,0):", get_neighbors((1, 0)))   # (1,1) gone
     add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", BLOCKED)
-    print("Path:", compute_bfs_path((0, 0), (3, 3)))
 
 
 # ===== BFS PLANNER =====
@@ -599,7 +597,7 @@ def test_bfs_walls():
     print("Path:", path)
     print("Steps:", len(path), "(expect 0 -- no way through)")
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -711,7 +709,7 @@ def test_swap():
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -747,15 +745,15 @@ def test_detect_once():
             print("Obstacle at", next_pos, "! Rerouting...")
             path = compute_bfs_path(current_position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
         else:
             track_to_intersection()
             current_position = next_pos
             print("Drove to", current_position)
     print("All known obstacles:", BLOCKED)
 
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -819,7 +817,7 @@ def test_navigate():
     print("Steps:", steps, " Reroutes:", reroutes)
     print("All known obstacles:", BLOCKED)
 
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -878,15 +876,13 @@ board.wait_for_button()
 
 | Lesson | Adds | Changes or removes | Tests it adds |
 |---|---|---|---|
-| 5-1 · Finding a Way Around | No change to `robot.py` | | |
-| 5-2 · Finding the Path | No change to `robot.py` | | |
-| 5-3 · From Pencil to Program | `ROWS`, `COLS`, `get_neighbors()` |  | `test_neighbors()` |
-| 5-4 · The Pathfinding Functions | `BLOCKED`, `add_blocked()`, `clear_blocked()`, `compute_bfs_path()` | `get_neighbors()` changed | `test_blocked_neighbors()` |
-| 5-5 · Implementing compute_bfs_path() | `BFS` class, `print_grid()` | `Manhattan` class changed, `run_test()` changed, `test_neighbors()` changed, `test_blocked_neighbors()` changed, `get_neighbors()` removed, `BLOCKED` removed, `add_blocked()` removed, `clear_blocked()` removed, `compute_bfs_path()` removed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()`, `test_two_planners()` |
-| 5-6 · Testing and Swapping | `HARNESS_BLOCKED`, `block()`, `clear()`, `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
-| 5-7 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
-| 5-8 · Remembering Obstacles Between Runs | `KNOWN_OBSTACLES` | `Navigator` class changed | `test_navigate()` |
-| 5-9 · Capstone Project | `CAPSTONE_DESTINATIONS` |  | `test_capstone_paper()`, `test_capstone()` |
+| 5-1 · Finding the Path by Hand | No change to `robot.py` | | |
+| 5-2 · Numbers and Neighbors in Python | `ROWS`, `COLS`, `get_neighbors()`, `BLOCKED`, `add_blocked()`, `clear_blocked()` |  | `test_neighbors()`, `test_blocked_neighbors()` |
+| 5-3 · Implementing compute_bfs_path() | `BFS` class, `print_grid()` | `Manhattan` class changed, `run_test()` changed, `test_neighbors()` changed, `test_blocked_neighbors()` changed, `get_neighbors()` removed, `BLOCKED` removed, `add_blocked()` removed, `clear_blocked()` removed | `test_distances()`, `test_bfs_open()`, `test_bfs_walls()`, `test_two_planners()` |
+| 5-4 · Testing and Swapping | `HARNESS_BLOCKED`, `block()`, `clear()`, `manhattan_distance()`, `is_neighbor()`, `check_path()`, `run_path_test()`, `run_no_path_test()`, `run_all_tests()`, `navigate()` |  | `test_harness()`, `test_swap()` |
+| 5-5 · Obstacle Detection with the Rangefinder | `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `simulate_rangefinder()` |  | `test_rangefinder()`, `test_detect_once()` |
+| 5-6 · Remembering Obstacles Between Runs | `KNOWN_OBSTACLES` | `Navigator` class changed | `test_navigate()` |
+| 5-7 · Capstone Project | `CAPSTONE_DESTINATIONS` |  | `test_capstone_paper()`, `test_capstone()` |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
 them: set the call in the `RUN` block to the test you want. A driving test that
@@ -900,7 +896,7 @@ Where the table says something was removed, that lesson replaced or renamed it, 
 
 ```python title="robot.py · class track · end of Module 5"
 # robot.py, COMPLETE, as the teacher copies leave it after
-# Lesson 5-9 (class track). Answers: not for students.
+# Lesson 5-7 (class track). Answers: not for students.
 
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
@@ -1365,8 +1361,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -1377,13 +1373,13 @@ def test_neighbors():
     print(planner.get_neighbors((3, 3)))     # the far corner: 2
 
 def test_blocked_neighbors():
+    planner.clear_blocked()
     planner.add_blocked((1, 1))
     print("Blocked:", planner.blocked)
     print("Neighbors of (0,1):", planner.get_neighbors((0, 1)))   # (1,1) gone
     print("Neighbors of (1,0):", planner.get_neighbors((1, 0)))   # (1,1) gone
     planner.add_blocked((1, 1))
     print("Blocked after adding (1,1) again:", planner.blocked)
-    print("Path:", planner.compute_path((0, 0), (3, 3)))
 
 
 # ===== BFS PLANNER (class version) =====
@@ -1518,7 +1514,7 @@ def test_two_planners():
     print("Manhattan:", manhattan.compute_path((0, 0), (3, 0)))   # straight through
     print("BFS:      ", bfs.compute_path((0, 0), (3, 0)))         # around
 
-# --- Lesson 5-6: the property harness ---
+# --- Lesson 5-4: the property harness ---
 # Tests any planner by what must be true of its path, not by
 # one expected list, because BFS has many right answers.
 # run_all_tests() is handed a planner FUNCTION and runs the
@@ -1644,7 +1640,7 @@ def test_swap():
 # The robot fills BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
 # something, add_blocked() tells the BFS PLANNER (the call the
-# 5-6 harness made) and a new path is planned from where the
+# 5-4 harness made) and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -1679,15 +1675,15 @@ def test_detect_once():
             print("Obstacle at", next_pos, "! Rerouting...")
             path = planner.compute_path(navigator.position, destination)
             print("New path:", path)
-            break      # Lesson 5-8 keeps going instead
+            break      # Lesson 5-6 keeps going instead
         else:
             navigator.line_track.track_to_intersection()
             navigator.position = next_pos
             print("Drove to", navigator.position)
     print("All known obstacles:", planner.blocked)
 
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -1710,7 +1706,7 @@ def test_navigate():
     print("Steps:", steps, " Reroutes:", reroutes)
     print("All known obstacles:", planner.blocked)
 
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this

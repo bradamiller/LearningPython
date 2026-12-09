@@ -285,7 +285,7 @@ DECK = {
                     'optional one in the middle would leave no way to tell where the `6` goes.',
          'callout_size': 21,
          'tone': 'teal',
-         'notes': 'Defaults come back in the planner classes: BFS(rows=4, cols=4) in Lesson 5-5\'s '
+         'notes': 'Defaults come back in the planner classes: BFS(rows=4, cols=4) in Lesson 5-3\'s '
                   'class extension and again in Lesson 6-5. Nearly every grid is 4 by 4, so it is '
                   'almost always made as plain BFS(), while a different grid is one argument away. '
                   'Watch for students reading = in a def line as an assignment that runs. Settle '

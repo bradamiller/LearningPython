@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="680" height="310" role="img" aria-labelledby="fT fD">
   <title id="fT">One blocked list, three ways in</title>
-  <desc id="fD">Three sources, a paper test in Lesson 5-6, the rangefinder in Lesson 5-7 and you typing in a list in Lesson 5-8, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call, so a wall found a moment ago is already out of every plan.</desc>
+  <desc id="fD">Three sources, a paper test in Lesson 5-4, the rangefinder in Lesson 5-5 and you typing in a list in Lesson 5-6, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call, so a wall found a moment ago is already out of every plan.</desc>
   <style>
     .h   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #22527B; }
     .n   { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #343A40; }
@@ -78,15 +78,15 @@
   <rect width="680" height="310" fill="#FFFFFF"/>
   <rect x="12" y="40" width="150" height="48" rx="8" fill="#F8F9FA" stroke="#ADB5BD" stroke-width="1.8"/>
   <text class="nb" x="87.0" y="61" text-anchor="middle">a paper test</text>
-  <text class="sm" x="87.0" y="79" text-anchor="middle">Lesson 5-6</text>
+  <text class="sm" x="87.0" y="79" text-anchor="middle">Lesson 5-4</text>
   <path d="M 164 64 C 200 64, 200 120, 226 120" fill="none" stroke="#495057" stroke-width="1.8" marker-end="url(#aG)"/>
   <rect x="12" y="106" width="150" height="48" rx="8" fill="#F8F9FA" stroke="#ADB5BD" stroke-width="1.8"/>
   <text class="nb" x="87.0" y="127" text-anchor="middle">the rangefinder</text>
-  <text class="sm" x="87.0" y="145" text-anchor="middle">Lesson 5-7</text>
+  <text class="sm" x="87.0" y="145" text-anchor="middle">Lesson 5-5</text>
   <path d="M 164 130 C 200 130, 200 120, 226 120" fill="none" stroke="#495057" stroke-width="1.8" marker-end="url(#aG)"/>
   <rect x="12" y="172" width="150" height="48" rx="8" fill="#F8F9FA" stroke="#ADB5BD" stroke-width="1.8"/>
   <text class="nb" x="87.0" y="193" text-anchor="middle">you, typing in</text>
-  <text class="sm" x="87.0" y="211" text-anchor="middle">Lesson 5-8</text>
+  <text class="sm" x="87.0" y="211" text-anchor="middle">Lesson 5-6</text>
   <path d="M 164 196 C 200 196, 200 120, 226 120" fill="none" stroke="#495057" stroke-width="1.8" marker-end="url(#aG)"/>
   <rect x="230" y="96" width="150" height="48" rx="8" fill="#F1F6FB" stroke="#22527B" stroke-width="1.8"/>
   <text class="m" x="305.0" y="117" text-anchor="middle">add_blocked(x)</text>

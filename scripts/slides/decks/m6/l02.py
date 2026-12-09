@@ -139,12 +139,12 @@ DECK = {
              'equals the **cheapest possible**',
              'For now you work out the cheapest by hand, trace the routes and add them up, and type '
              'the number in. The next lesson writes the planner that finds it.',
-             '`check_cost()` is shaped like Lesson 5-6\'s `run_no_path_test()`: a PASS or FAIL line in '
+             '`check_cost()` is shaped like Lesson 5-4\'s `run_no_path_test()`: a PASS or FAIL line in '
              'the same format, and `True` on a pass, so the harness can count it',
              'One difference: it is handed the **path**, not the planner, so you can point it at any '
              'planner\'s answer',
          ],
-         'notes': 'check_cost() prints in the 5-6 format and returns True for a reason: next lesson it '
+         'notes': 'check_cost() prints in the 5-4 format and returns True for a reason: next lesson it '
                   'becomes the seventh case inside run_all_tests(), and the count line becomes "of 7". '
                   'clear_slow_edges() exists for the same reason: the harness has to run its open-grid '
                   'cases with no slow edges.'},
@@ -201,7 +201,7 @@ DECK = {
          'callout': 'Not a crash, not a wrong turn on the floor: a FAIL line with the path printed. '
                     'BFS drove the slow road, because it counts steps and 3 is less than 5.',
          'tone': 'orange',
-         'notes': 'This is Lesson 5-6\'s idea doing its job: the failure is found at a desk, not a '
+         'notes': 'This is Lesson 5-4\'s idea doing its job: the failure is found at a desk, not a '
                   'robot taking the long way while everyone wonders.'},
 
         {'kind': 'check',

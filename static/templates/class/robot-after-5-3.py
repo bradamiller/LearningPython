@@ -267,12 +267,19 @@ class Manhattan:
         # it needs self., because the planner holds nothing
         pass
 
-planner = Manhattan()
+    def add_blocked(self, intersection):
+        # Manhattan cannot route around obstacles. This exists
+        # so every planner can be tested the same way. It
+        # deliberately does nothing.
+        pass
+
+    def clear_blocked(self):
+        pass
 
 def run_test(test_name, start, destination, expected):
     """Plan start -> destination and compare the result
     with expected; print test_name with PASS or FAIL."""
-    actual = planner.compute_path(start, destination)
+    actual = Manhattan().compute_path(start, destination)
     if actual == expected:
         print(test_name, "- PASS")
     else:
@@ -355,15 +362,73 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
-def get_neighbors(position):
-    """Return the intersections next to position that are on
-    the grid, in the order left, right, down, up."""
-    pass
+
+# ===== BFS PLANNER (class version) =====
+# One BFS object holds the grid size and ITS OWN blocked list
+# and plans around it: get_neighbors() reads self.blocked on
+# every call. It holds NO position (Rule 1).
+# Same names as the function version, with planner. in front.
+
+class BFS:
+    def __init__(self, rows=4, cols=4):
+        self.rows = rows
+        self.cols = cols
+        self.blocked = []
+
+    def get_neighbors(self, position):
+        # your function, with self.cols, self.rows and
+        # self.blocked for COLS, ROWS and BLOCKED
+        pass
+
+    def add_blocked(self, intersection):
+        # your function, with self.blocked for BLOCKED
+        pass
+
+    def clear_blocked(self):
+        # self.blocked = []  -- a method assigns to an
+        # attribute freely; no global, no pop loop
+        pass
+
+    def bfs_distances(self, start, destination):
+        # your function, with self.blocked for BLOCKED and
+        # self.get_neighbors(current)
+        pass
+
+    def compute_path(self, start, destination):
+        # your compute_bfs_path(), with
+        # self.bfs_distances(start, destination) and
+        # self.get_neighbors(current)
+        pass
+
+planner = BFS()
+
+def print_grid(rows, cols, blocked, numbers):
+    """Draw the grid the way it lies in front of you: the top
+    line is the far row, y = 0 is the bottom line. Each
+    intersection shows its entry in numbers, X if it is
+    blocked, . if it has no entry."""
+    for i in range(rows):
+        y = rows - 1 - i
+        line = " " + str(y) + " | "
+        for x in range(cols):
+            if (x, y) in blocked:
+                cell = "X"
+            elif (x, y) in numbers:
+                cell = numbers[(x, y)]
+            else:
+                cell = "."
+            line = line + "{:>3}".format(cell)
+        print(line)
+    print("    " + "-" * (3 * cols + 1))
+    footer = "     "
+    for x in range(cols):
+        footer = footer + "{:>3}".format(x)
+    print(footer)
 
 # ===== RUN =====
 board.wait_for_button()

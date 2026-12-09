@@ -381,8 +381,8 @@ def test_delivery():
 # The grid as a graph: every intersection is a node, joined to
 # the intersections left, right, below and above it.
 # get_neighbors() works them out whenever the BFS PLANNER
-# asks. Starts with the open grid; Lesson 5-4 adds the blocked
-# list, so a blocked intersection is never anyone's neighbor.
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
 
@@ -391,7 +391,7 @@ def get_neighbors(position):
     the grid and not blocked, in the order left, right, down, up."""
     pass
 
-# --- Lesson 5-4: the blocked list ---
+# --- Lesson 5-2: the blocked list ---
 # BLOCKED is the one record of where the robot must not go.
 # add_blocked() is the one way in: tests, the rangefinder and
 # you all use it. get_neighbors() reads it on every call, so a
@@ -416,11 +416,137 @@ def clear_blocked():
 # BLOCKED. Pure dictionary work: every test here runs with
 # the robot still.
 
+def bfs_distances(destination):
+    """Steps from every reachable intersection to
+    destination, as a dictionary: the wave of numbers."""
+    # Program only, not a step of the algorithm: return {}
+    # if destination is blocked.
+    #
+    # The worksheet's steps (Lesson 5-1):
+    # Get ready:
+    #   Write 0 on the destination.
+    #   Write the destination in the to-visit list.
+    # Repeat until every filled box is crossed out
+    # (the to-visit list is empty):
+    #   1. Cross out the first box: take it off the
+    #      front. It is the current intersection.
+    #   2. For each neighbor of current, skipping
+    #      blocked or numbered ones:
+    #      a. Number it: one more than current's.
+    #      b. Add it to the end of the to-visit list.
+    # Return the numbers.
+    pass
+
 def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
-    print("compute_bfs_path is not written yet!")
-    return []
+    # Walk downhill from the start (worksheet 2, Part A):
+    #  1. Number the grid: call bfs_distances(destination).
+    #  2. If the start has no number, there is no path.
+    #  3. Start with an empty path, standing on the start.
+    #  4. Until you are standing on the destination:
+    #  5.     Find the open neighbor whose number is one less
+    #  6.     and step onto it.
+    #  7.     Add where you are standing to the path.
+    #  8. That path is the answer.
+    pass
+
+def print_grid(rows, cols, blocked, numbers):
+    """Draw the grid the way it lies in front of you: the top
+    line is the far row, y = 0 is the bottom line. Each
+    intersection shows its entry in numbers, X if it is
+    blocked, . if it has no entry."""
+    for i in range(rows):
+        y = rows - 1 - i
+        line = " " + str(y) + " | "
+        for x in range(cols):
+            if (x, y) in blocked:
+                cell = "X"
+            elif (x, y) in numbers:
+                cell = numbers[(x, y)]
+            else:
+                cell = "."
+            line = line + "{:>3}".format(cell)
+        print(line)
+    print("    " + "-" * (3 * cols + 1))
+    footer = "     "
+    for x in range(cols):
+        footer = footer + "{:>3}".format(x)
+    print(footer)
+
+# --- Lesson 5-4: the property harness ---
+# Tests any planner by what must be true of its path, not by
+# one expected list, because BFS has many right answers.
+# run_all_tests() is handed a planner FUNCTION and runs the
+# six cases through it: one program tests Manhattan and BFS.
+# Module 4's run_test() stays; exact match is right there.
+
+def manhattan_distance(a, b):
+    """Steps between a and b with nothing in the way."""
+    pass
+
+def is_neighbor(a, b):
+    """True when a and b are one step apart."""
+    pass
+
+def check_path(path, start, destination):
+    """Return a list of everything wrong with path as a route
+    from start to destination; [] means it is good."""
+    # problems = []
+    # an empty path is fine only if already there; return
+    # 1. first step next to the start?
+    # 2. last step the destination?
+    # 3. every step next to the one before it?
+    # 4. no step in BLOCKED?
+    # return problems
+    pass
+
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    """Ask planner for a path, check the five properties, print
+    PASS or FAIL with the path; return True on a pass."""
+    # path = planner(start, destination)
+    # problems from check_path(), plus 5. the step count
+    # no problems: print "  PASS ", test_name, "", path
+    # otherwise: print "  FAIL " the same way, then each
+    # problem on its own line, "          - " in front
+    pass
+
+def run_no_path_test(test_name, planner, start, destination):
+    """For a walled-off destination the only right answer is
+    []; print PASS or FAIL and return True on a pass."""
+    pass
+
+def run_all_tests(name, planner):
+    """The six cases, through whichever planner is handed in:
+    four on the open grid, the wall, and walled off."""
+    print("==========", name, "==========")
+    passed = 0
+    clear_blocked()
+    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
+        passed = passed + 1
+    if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
+        passed = passed + 1
+    if run_path_test("open (2, 1) to (0, 3)", planner, (2, 1), (0, 3), 4):
+        passed = passed + 1
+    if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
+        passed = passed + 1
+    add_blocked((1, 0))
+    add_blocked((1, 1))
+    if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
+        passed = passed + 1
+    add_blocked((1, 2))
+    add_blocked((1, 3))
+    if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
+        passed = passed + 1
+    clear_blocked()
+    print(name + ":", passed, "of 6 passed")
+
+def navigate(planner, position, destination):
+    """Plan with planner and print the path; return
+    destination, where the robot would be after driving it."""
+    path = planner(position, destination)
+    print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))
+    return destination
 
 # ===== RUN =====
 board.wait_for_button()

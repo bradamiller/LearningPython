@@ -1,12 +1,12 @@
 ---
-title: "Lesson 5-9 · Capstone Project"
-sidebar_label: "5-9 · Capstone Project"
-sidebar_position: 9
+title: "Lesson 5-7 · Capstone Project"
+sidebar_label: "5-7 · Capstone Project"
+sidebar_position: 7
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-9 · Capstone Project"
+  title="Lesson 5-7 · Capstone Project"
   meta={['Multi-day', 'Full integration', 'Your graduation project']}
 />
 
@@ -31,14 +31,14 @@ By the end of this project you will be able to:
 
 </Objectives>
 
-<QuizLink id="module-05-pathfinding/lesson-09-capstone-project" />
+<QuizLink id="module-05-pathfinding/lesson-07-capstone-project" />
 
 ## The project
 
 Your robot is an autonomous delivery vehicle. It visits four or more grid destinations
 in order. For each leg it plans a path, drives it while watching for obstacles, and
 reroutes whenever the rangefinder finds one. Everything you need is already in
-`robot.py`, from Lessons 5-4 to 5-8. Today you connect them.
+`robot.py`, from Lessons 5-2 to 5-6. Today you connect them.
 
 You'll demonstrate with **two runs**:
 
@@ -66,7 +66,7 @@ one setting, a paper test that prints every leg's path without moving the robot,
 project itself, which is a test function like every program in this course.
 
 ```python
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -88,7 +88,7 @@ def test_capstone():
     # 3. print the plan for leg 1; wait for the button
     # 4. for each destination, with its leg number:
     #        navigate_with_detection() -- plan, follow,
-    #        re-plan until arrived (Lesson 5-8)
+    #        re-plan until arrived (Lesson 5-6)
     #        ... keeping position and heading up to date
     #        add its steps and reroutes to the totals
     # 5. print the blocked list -- what you type in next run
@@ -123,9 +123,9 @@ from.
 
 ## The destination loop
 
-`navigate_with_detection()` (Lesson 5-8) already handles one trip. The new code is a
+`navigate_with_detection()` (Lesson 5-6) already handles one trip. The new code is a
 loop that calls it once per destination, feeding each trip's end pose into the next.
-The call is the one from your Lesson 5-8 test, with the leg's destination:
+The call is the one from your Lesson 5-6 test, with the leg's destination:
 
 ```python
         position, heading, steps, reroutes = navigate_with_detection(
@@ -179,7 +179,7 @@ piece. Build up, one test on the run line at a time:
    whatever is in `KNOWN_OBSTACLES`. On Run 1 that list is empty; type in a pretend
    one and run again to see the legs bend around it.
 2. **Dry run on the grid.** Write `test_capstone()` from its outline. Put the simulated
-   sensor in `navigate_with_detection()`'s look-ahead line (Lesson 5-8, step 1) and
+   sensor in `navigate_with_detection()`'s look-ahead line (Lesson 5-6, step 1) and
    set `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, three intersections the paper
    paths cross. No obstacles on the grid. Check that paths compute, pretend obstacles
    register, the blocked list grows across all four legs, and the final list is the one
@@ -229,12 +229,12 @@ steps.
 <TeacherNote title="Solution (teacher copy)">
 
 This lesson's addition to the OBSTACLES section of `robot.py`, plus the run block;
-the rest of the file is as the Lesson 5-8 teacher copy left it. The whole file is
+the rest of the file is as the Lesson 5-6 teacher copy left it. The whole file is
 in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5). `test_capstone()` is the graded
 work, and there is no student reveal for it; the paper test has one.
 
 ```python
-# --- Lesson 5-9: capstone, the delivery run ---
+# --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
 # the last run found (KNOWN_OBSTACLES) and printing what this
@@ -302,7 +302,7 @@ You're graded on the integrated system, component by component:
 
 | Category | Points | What it takes |
 |---|---|---|
-| BFS pathfinding | 10 | Correct shortest paths; the Lesson 5-6 tests pass |
+| BFS pathfinding | 10 | Correct shortest paths; the Lesson 5-4 tests pass |
 | Driving integration | 10 | Robot physically drives the computed paths, leg after leg |
 | Obstacle detection | 10 | Rangefinder detects and `add_blocked()` updates the list |
 | Re-planning | 10 | Reroutes correctly around discovered obstacles |

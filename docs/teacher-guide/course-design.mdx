@@ -88,12 +88,12 @@ theory belong to a later course and are **not taught here**, even in extensions.
 | 2-9 | `LineTrack` | One object holding another (`self.sensor = LineSensor()`), shown by example. "Composition" is not taught as a vocabulary word. From here on, class-track students use their objects. |
 | 4-3 | `Manhattan` | A class only so it has the same shape as the planners after it; the lesson says so plainly. |
 | 4-6 | `Navigator` | The one class with a *felt* reason: it owns `position` and `heading`, so the functions version's passing of both in and out of `drive_path()` disappears. The first constructor with parameters, taught with the picture of a house's address as `self`. |
-| 5-5 | `BFS` | Has setup to hold (its blocked list). |
-| 5-6 | The class harness | The planner swap with objects: the same tests run against `Manhattan()` and `BFS()` by changing one name. |
+| 5-3 | `BFS` | Has setup to hold (its blocked list). |
+| 5-4 | The class harness | The planner swap with objects: the same tests run against `Manhattan()` and `BFS()` by changing one name. |
 | 6-5 | `Dijkstra` | Three planners through one harness (optional module). |
 
 Module 3 has no extension: it only *uses* the Module 2 toolkit. Projects (2-10,
-4-6, 5-9) add no new class; class-track students build them on their objects and
+4-6, 5-7) add no new class; class-track students build them on their objects and
 are graded the same way.
 
 ## D3. The planner interface
@@ -149,7 +149,7 @@ asked for a path (D3.1).
 
 Module 4 is built on screen-first testing: every part starts as a printing stub, the
 planner is tested in 4-3, and the whole run is checked on screen before the robot drives
-in 4-6. Lesson 5-6 tests on screen again, and the rest of the course is built so that the
+in 4-6. Lesson 5-4 tests on screen again, and the rest of the course is built so that the
 habit sticks:
 
 - **Module 4 prints every leg's path as it plans it, and from Module 5 on every driving
@@ -162,7 +162,7 @@ habit sticks:
 - **The rangefinder and the paper test call the same `add_blocked()`.** In a test
   the obstacle comes from the test; on the robot it comes from the rangefinder.
   Nothing downstream knows which, so the test exercises exactly the code the robot
-  will run. Rerouting is debugged on screen in 5-6, and 5-7 is only about detection:
+  will run. Rerouting is debugged on screen in 5-4, and 5-5 is only about detection:
   two hard things, one at a time.
 - **Check what must be true, once there's more than one right answer.** Manhattan's
   answer is unique, so Lesson 4-3 compares against an exact expected list. BFS and
@@ -212,7 +212,7 @@ so Lesson 2-7 teaches `global`: it is needed only when a function *reassigns* a
 module-level name, never when it only reads one or changes a list in place. Its
 awkwardness is the honest reason for `self.threshold` in the `LineSensor`
 extension, where no keyword is needed. Nothing else in the course needs `global`,
-and D3.3 was shaped so that `add_blocked()` doesn't either. Lesson 5-4 comes back to
+and D3.3 was shaped so that `add_blocked()` doesn't either. Lesson 5-2 comes back to
 the distinction with a knowledge check.
 
 ## D8. Names match across the two tracks, and the build checks it
@@ -232,7 +232,7 @@ The swap can't live only in the extension, or most students never see it. In the
 function track it is done by **passing the planner function as an argument**:
 `run_all_tests("Manhattan", compute_manhattan_path)`, then
 `run_all_tests("BFS", compute_bfs_path)`. Passing a function to a function is the
-one new Python idea in Lesson 5-6. On the class track the same harness takes a
+one new Python idea in Lesson 5-4. On the class track the same harness takes a
 planner object. An earlier version used a dispatch function that picked an
 algorithm by name; it worked, but it hid the point.
 

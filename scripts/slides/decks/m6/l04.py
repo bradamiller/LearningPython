@@ -57,7 +57,7 @@ DECK = {
                  '    else:\n'
                  '        planner = compute_bfs_path',
          'code_size': 22,
-         'callout': '`planner = compute_dijkstra_path` is the Lesson 5-6 swap: a function handed around '
+         'callout': '`planner = compute_dijkstra_path` is the Lesson 5-4 swap: a function handed around '
                     'by name, with **no parentheses**',
          'tone': 'teal'},
 

@@ -1,12 +1,12 @@
 ---
-title: "Lesson 5-8 · Remembering Obstacles Between Runs"
-sidebar_label: "5-8 · Remembering Obstacles Between Runs"
-sidebar_position: 8
+title: "Lesson 5-6 · Remembering Obstacles Between Runs"
+sidebar_label: "5-6 · Remembering Obstacles Between Runs"
+sidebar_position: 6
 ---
 
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
-  title="Lesson 5-8 · Remembering Obstacles Between Runs"
+  title="Lesson 5-6 · Remembering Obstacles Between Runs"
   meta={['50 min', 'Better data, same algorithm', 'The robot learns']}
 />
 
@@ -14,7 +14,7 @@ sidebar_position: 8
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-In Lesson 5-7 the robot re-planned once, then a `break` stopped the loop. Two things
+In Lesson 5-5 the robot re-planned once, then a `break` stopped the loop. Two things
 are missing:
 
 - The robot should *keep going*: follow the new path, re-plan at each new wall, and
@@ -28,7 +28,7 @@ knowing what Run 1 found.
 
 By the end of this lesson you will be able to:
 
-- Write `navigate_with_detection()`: Lesson 5-7's detect-and-reroute step inside a `while` loop that runs until the robot arrives
+- Write `navigate_with_detection()`: Lesson 5-5's detect-and-reroute step inside a `while` loop that runs until the robot arrives
 - Explain why remembering obstacles improves navigation
 - Start a run with obstacles already known, so the planner avoids them from the first path
 - Compare Run 1 and Run 2 with metrics (steps, reroutes)
@@ -36,7 +36,7 @@ By the end of this lesson you will be able to:
 
 </Objectives>
 
-<QuizLink id="module-05-pathfinding/lesson-08-building-experience" />
+<QuizLink id="module-05-pathfinding/lesson-06-building-experience" />
 
 ## This lesson's skeleton
 
@@ -44,8 +44,8 @@ Paste this at the end of the OBSTACLES section, under `test_detect_once()`: one
 setting, and the function the capstone is built from.
 
 ```python
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -64,7 +64,7 @@ def navigate_with_detection(current_position, current_heading,
     #     plan from current_position; print the path
     #     if the path is empty: say "No path"; return the four
     #     rerouted = False
-    #     for each next_pos in path:          -- Lesson 5-7
+    #     for each next_pos in path:          -- Lesson 5-5
     #         face it
     #         look ahead with rangefinder.distance()
     #         if closer than obstacle_cm:
@@ -79,17 +79,17 @@ def navigate_with_detection(current_position, current_heading,
 
 ## Replanning until the robot arrives
 
-Lesson 5-7's loop broke out as soon as it re-planned. Now put that `for` loop inside a
+Lesson 5-5's loop broke out as soon as it re-planned. Now put that `for` loop inside a
 `while` that ends only when the `for` runs all the way through without a reroute:
 **plan, follow, and if something got in the way, plan again from here.**
 
-- The inner `for` is Lesson 5-7's, except the re-plan moves to the top of the `while`.
+- The inner `for` is Lesson 5-5's, except the re-plan moves to the top of the `while`.
   The `break` only has to get out of the `for`.
 - The `rerouted` flag tells the `while` how the `for` ended. It is `False` before the
   `for` and set `True` in the obstacle branch. After the `for`, "not rerouted" means the
   whole path was driven: arrived.
 - The function returns the new `current_position` and `current_heading`, because the *next* trip is
-  planned from there. Lesson 5-9 chains several trips.
+  planned from there. Lesson 5-7 chains several trips.
 
 <Figure
   src="/img/lesson-m5-08/until-arrive-v2.svg"
@@ -99,10 +99,10 @@ Lesson 5-7's loop broke out as soon as it re-planned. Now put that `for` loop in
 
 `rangefinder` and `obstacle_cm` are already in the file, but passing them in makes the
 `def` line say what the function needs, and lets a test hand in a different cutoff. For
-the dry run, swap the one look-ahead line, as in Lesson 5-7.
+the dry run, swap the one look-ahead line, as in Lesson 5-5.
 
 The empty-path check matters now. A boxed-in robot gets `[]` from `compute_bfs_path()`
-(Lesson 5-5). Without the check, the `for` runs zero times, `rerouted` stays `False`, and
+(Lesson 5-3). Without the check, the `for` runs zero times, `rerouted` stays `False`, and
 the robot declares itself arrived at the wrong intersection.
 
 <KnowledgeCheck
@@ -124,7 +124,7 @@ the robot declares itself arrived at the wrong intersection.
     {text: 'To reset them to (0, 0) and 0'},
     {text: 'For the print statement only'},
   ]}
-  explanation="The pose (position and heading) is local to the function. The caller learns the new pose only if the function hands it back, and Lesson 5-9 needs it to chain destinations."
+  explanation="The pose (position and heading) is local to the function. The caller learns the new pose only if the function hands it back, and Lesson 5-7 needs it to chain destinations."
 />
 
 If you built the `Navigator` class in Lesson 4-6, this function wants to be a method
@@ -187,7 +187,7 @@ look-ahead line for now. Then write `test_navigate()`, which the rest of the les
 Robot at `(0, 0)` facing North on an empty grid, run line set to it, both presses.
 With `SIMULATED_OBSTACLES` still `[(2, 0), (2, 2)]`, the robot should reach `(1, 0)`,
 "see" `(2, 0)`, print a new path, *take it*, and arrive at `(3, 3)` with one reroute.
-(Lesson 5-7 stopped at the reroute.)
+(Lesson 5-5 stopped at the reroute.)
 
 ### Step 2 · The real sensor
 
@@ -267,7 +267,7 @@ fourth, the printed list has four entries, ready for Run 3.
 
 **You are the memory.** The robot found the obstacles, you carried them to the next
 run, and the algorithm never changed. The planner has now heard about walls three
-ways (a test in 5-6, the rangefinder in 5-7, you here), and each was a call to
+ways (a test in 5-4, the rangefinder in 5-5, you here), and each was a call to
 `add_blocked()`. A real system would save and reload the list itself, but *what* it
 carries is exactly what you just did by hand.
 
@@ -310,13 +310,13 @@ Your numbers will depend on your grid and where the obstacles sit.
 <TeacherNote title="Solution (teacher copy)">
 
 This lesson's addition to the OBSTACLES section of `robot.py`, plus the run block;
-the rest of the file is as the Lesson 5-7 teacher copy left it. The whole file at
+the rest of the file is as the Lesson 5-5 teacher copy left it. The whole file at
 the end of the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5). The look-ahead line is
 the real sensor here; step 1 uses `simulate_rangefinder(next_pos)` in its place.
 
 ```python
-# --- Lesson 5-8: re-plan until you arrive ---
-# navigate_with_detection() is the 5-7 loop inside a while:
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
@@ -423,7 +423,7 @@ Systems that accumulate and reuse experience are everywhere:
 
 ## Wrap-up
 
-- What turns Lesson 5-7's single reroute into "drive until you arrive"? (A `while not arrived` loop around the `for`, with a `rerouted` flag.)
+- What turns Lesson 5-5's single reroute into "drive until you arrive"? (A `while not arrived` loop around the `for`, with a `rerouted` flag.)
 - What actually changes between Run 1 and Run 2? (The data, the blocked list, not the algorithm.)
 - How do you show Run 2 is better? (Measure steps and reroutes.)
 - What has to happen between runs for the robot to keep what it learned? (The list has to be handed back to `add_blocked()`: a variable doesn't survive the program ending.)
@@ -439,7 +439,7 @@ is the lesson, the typing is theirs.
 Then frame memory with Waze — students get it instantly ("what if Waze forgot every
 traffic report when you closed the app?"). Set up the grid so Run 1 has 2–3 reroutes;
 the contrast with a zero-reroute Run 2 is the "aha." The dry run in step 1 proves the
-loop with Lesson 5-7's `simulate_rangefinder()` before any obstacle goes on the grid.
+loop with Lesson 5-5's `simulate_rangefinder()` before any obstacle goes on the grid.
 Insist on recorded numbers — steps, reroutes — the quantitative comparison convinces
 far more than "it felt faster."
 

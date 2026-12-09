@@ -15,7 +15,7 @@ Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
 This lesson is for students who built the `Manhattan` and `BFS` classes in Lessons 4-3
-and 5-5. It adds the third one, `Dijkstra`, and runs all three as objects through the
+and 5-3. It adds the third one, `Dijkstra`, and runs all three as objects through the
 Module 5 class harness. The harness never finds out which one it is holding. That
 property has a name — **polymorphism** — and this is the cleanest place in the course
 to see it. If you did Lesson 6-3 as a function, this lesson replaces that function with
@@ -50,7 +50,7 @@ the blocks.
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
 # Lesson 6-3 changes inside its two planning methods. Same
-# names as the function version, with planner. in front; the 5-6 class
+# names as the function version, with planner. in front; the 5-4 class
 # harness tests all three planners without naming one.
 class Dijkstra:
     def __init__(self, rows=4, cols=4):
@@ -97,14 +97,14 @@ planner = Dijkstra()
 
 ## The Dijkstra class
 
-`BFS` from Lesson 5-5 holds its blocked list in `self.blocked` and exposes
+`BFS` from Lesson 5-3 holds its blocked list in `self.blocked` and exposes
 `add_blocked()`, `clear_blocked()` and `compute_path(start, destination)`. `Dijkstra`
 is a copy of it with one more list and the two changes. Same shape as the other two:
 `compute_path(start, destination)`, told the start every call, returning a path
 that excludes the start. The slow list is the planner's own data, as the blocked list
 already was, so nothing outside the object reaches in to change it.
 
-The name under the class is the Lesson 5-5 rule again: one object called `planner`,
+The name under the class is the Lesson 5-3 rule again: one object called `planner`,
 and it is your newest planner. Delete `planner = BFS()`, and everything in Module 5
 that said `planner.` now plans by cost — on a grid with no slow edges, it gives the
 same answers as before, which you can prove by running any Module 5 test.
@@ -117,12 +117,12 @@ same answers as before, which you can prove by running any Module 5 test.
     {text: 'Inside the harness'},
     {text: 'In the Navigator'},
   ]}
-  explanation="A class keeps its data with the methods that use it. The blocked list moved inside BFS in Lesson 5-5 for the same reason; the slow list follows it."
+  explanation="A class keeps its data with the methods that use it. The blocked list moved inside BFS in Lesson 5-3 for the same reason; the slow list follows it."
 />
 
 ## Testing three planners with one harness
 
-The Lesson 5-6 class harness is handed an object and calls its methods:
+The Lesson 5-4 class harness is handed an object and calls its methods:
 
 ```python
 run_all_tests("Manhattan", Manhattan())
@@ -136,7 +136,7 @@ seventh case needs one more helper of the `block()` kind — `slow(planner, a, b
 tells the planner about a slow edge *and* records it in `SLOW_EDGES`, so that
 `path_cost()` adds up the true weights whichever planner is being tested — and
 `clear()` has to forget the slow edges as well as the blocks, on both sides. Paste
-these under `clear()` in the 5-6 part of the file, and make the three edits:
+these under `clear()` in the 5-4 part of the file, and make the three edits:
 
 ```python
 def slow(planner, a, b, cost):
@@ -192,7 +192,7 @@ slow(planner, (0, 1), (0, 2), 5)
 
 Three classes, one set of method names, one harness that works on any of them. That is
 polymorphism: code written against a *shape* — the names a planner answers to — rather
-than against one particular class. You have been using it since Lesson 5-6, where the
+than against one particular class. You have been using it since Lesson 5-4, where the
 harness was handed a function. Objects make the shape explicit: it is the list of
 methods.
 
@@ -234,7 +234,7 @@ Expected, on the slow grid:
 ```
 
 Each planner fails exactly the tests that describe what it cannot do, and the harness
-that showed you that is the one you wrote in Lesson 5-6, with one case added.
+that showed you that is the one you wrote in Lesson 5-4, with one case added.
 
 4. Last, the swap on the floor. In `test_drive_slow_grid()`, `PLANNER_NAME` now
    chooses an *object* — `planner = Dijkstra()` or `planner = BFS()` — which is told
@@ -311,7 +311,7 @@ that showed you that is the one you wrote in Lesson 5-6, with one case added.
         return path
 ```
 
-And in the 5-6 part of BFS PLANNER:
+And in the 5-4 part of BFS PLANNER:
 
 ```python
 def slow(planner, a, b, cost):
@@ -337,11 +337,11 @@ def clear(planner):
 The DIJKSTRA PLANNER section of `robot.py` as the class track leaves it, the harness
 helpers and the edited `run_all_tests()` and `compare()`, the two no-op methods, and
 the tests with their object prefixes; the rest of the file is as the Lesson 6-4
-teacher copy and the Lesson 5-6 class add-on left it. The whole file is
+teacher copy and the Lesson 5-4 class add-on left it. The whole file is
 in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6), on its class track.
 
 ```python
-# in the Manhattan class (Lesson 4-3) and the BFS class (5-5):
+# in the Manhattan class (Lesson 4-3) and the BFS class (5-3):
     def add_slow_edge(self, a, b, cost):
         pass        # does not plan by cost; accepts the call
 
@@ -349,7 +349,7 @@ in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6), on i
         pass
 
 
-# in the 5-6 part of BFS PLANNER, under clear():
+# in the 5-4 part of BFS PLANNER, under clear():
 def slow(planner, a, b, cost):
     """Tell planner about the slow edge AND note it in
     SLOW_EDGES, so path_cost() can see it."""
@@ -401,7 +401,7 @@ def run_all_tests(name, planner):
 # list and ITS OWN slow list, and plans by cost around both:
 # the BFS class with the slow-list methods added and the two
 # Lesson 6-3 changes inside its two planning methods. Same
-# names as the function version, with planner. in front; the 5-6 class
+# names as the function version, with planner. in front; the 5-4 class
 # harness tests all three planners without naming one.
 
 def closest(intersections, distance):
@@ -552,7 +552,7 @@ With the `Navigator` class, the three driving lines of `test_drive_slow_grid()` 
 <TeacherNote title="Polymorphism, named once, after students have used it twice">
 
 The word is introduced here because students have now *done* the thing three times:
-the Lesson 5-6 function swap, the Lesson 5-6 class extension, and this. Name it, point
+the Lesson 5-4 function swap, the Lesson 5-4 class extension, and this. Name it, point
 at the harness, and move on; a lecture on OOP terminology would undo the lightness that
 made the class track work.
 
@@ -563,7 +563,7 @@ cannot use the slow list is still *told* it, and nothing checks which one it is.
 
 Everything else is Lesson 6-3 with `self.` in front. Students who did 6-3 carefully
 finish this in half an hour. The one trap is `planner = BFS()` left in the file below
-the Dijkstra one, which silently puts the old planner back; the Lesson 5-5 rule — one
+the Dijkstra one, which silently puts the old planner back; the Lesson 5-3 rule — one
 object called `planner` — is worth repeating.
 
 </TeacherNote>

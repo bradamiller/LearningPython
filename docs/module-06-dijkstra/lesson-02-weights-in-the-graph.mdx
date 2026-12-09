@@ -137,7 +137,7 @@ equals the cheapest possible. For now you work out the cheapest by hand — trac
 routes on the grid and add them up — and type the number in; the next lesson writes
 the planner that finds it.
 
-`check_cost()` is shaped like Lesson 5-6's `run_no_path_test()`: it prints a PASS
+`check_cost()` is shaped like Lesson 5-4's `run_no_path_test()`: it prints a PASS
 line or a FAIL line in the same format and returns `True` on a pass, so that the
 harness can count it. The one difference is that it is handed the *path*, not the
 planner, so you can point it at any planner's answer. A PASS line and a FAIL line as
@@ -244,7 +244,7 @@ def check_cost(test_name, start, destination, path, expected_cost):
 ```
 
 The `for` line unpacks each three-part entry into the segment's two ends, `end1` and
-`end2`, and its `cost` as the loop goes: the unpacking in a `for` line from Lesson 5-4, done once per
+`end2`, and its `cost` as the loop goes: unpacking, as in Lesson 4-1, done once per
 pass. The parentheses around the three names are optional; Python reads the line the
 same way without them. (They are not called `x` and `y`: those are the two numbers
 *inside* one intersection, and each end here is a whole intersection.) If yours differs and
@@ -255,7 +255,7 @@ both tests give the numbers above, keep yours.
 <TeacherNote title="Solution (teacher copy)">
 
 The WEIGHTED GRAPH section of `robot.py` as this lesson leaves it, plus the run block;
-the rest of the file is as the Lesson 5-9 teacher copy left it. The whole file at
+the rest of the file is as the Lesson 5-7 teacher copy left it. The whole file at
 the end of the module is in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6).
 
 ```python
@@ -335,7 +335,7 @@ test_cost_check()
 
 <TeacherNote title="On paper, with the path printed — that is the pedagogy">
 
-This is Lesson 5-6's idea doing its job: the failure is a FAIL line with the offending
+This is Lesson 5-4's idea doing its job: the failure is a FAIL line with the offending
 path, found at a desk, not a robot taking the long way while everyone wonders. Make
 students write the expected cost by hand before they run the check; if they let the
 program tell them what to expect, the test tests nothing (Lesson 4-3's point).
@@ -346,7 +346,7 @@ plant. And `path_cost()` must start from `position`, not from `path[0]`; student
 start at `path[0]` miss the first segment and get costs one too small (step 2 of the
 activity is written to catch exactly that).
 
-`check_cost()` prints in the 5-6 harness's format and returns `True` on a pass for a
+`check_cost()` prints in the 5-4 harness's format and returns `True` on a pass for a
 reason: next lesson it becomes the seventh case inside `run_all_tests()` (the sixth
 property, checked on the slow grid), and the count line becomes "of 7". `clear_slow_edges()` exists for the same reason — the
 harness has to run its open-grid cases with no slow edges, or Dijkstra's five-step
