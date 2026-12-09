@@ -1,6 +1,6 @@
-"""Lesson 5-2 worksheet: number a grid from D the computer's way, with a to-visit list.
-Writes static/printables/lesson-5-2-wave-worksheet.pdf (student sheet) and
-lesson-5-2-wave-worksheet-key.pdf (answer key). The key is computed by running
+"""Lesson 5-1 worksheet 1: number a grid from D the computer's way, with a to-visit list.
+Writes static/printables/lesson-5-1-wave-worksheet.pdf (student sheet) and
+lesson-5-1-wave-worksheet-key.pdf (answer key). The key is computed by running
 the same steps the sheet gives, so the two can't disagree. Needs reportlab."""
 import os
 from reportlab.lib.pagesizes import letter
@@ -179,8 +179,8 @@ class Sheet:
 
 
 def student():
-    s = Sheet(os.path.join(OUT_DIR, 'lesson-5-2-wave-worksheet.pdf'), 'Lesson 5-2 · The wave, the computer\'s way')
-    s.text(M, H - 58, 'Lesson 5-2 · The wave, the computer\'s way', 'Helvetica-Bold', 17)
+    s = Sheet(os.path.join(OUT_DIR, 'lesson-5-1-wave-worksheet.pdf'), 'Lesson 5-1 · The wave, the computer\'s way')
+    s.text(M, H - 58, 'Lesson 5-1 · The wave, the computer\'s way', 'Helvetica-Bold', 17)
     s.text(M, H - 82, 'Name: ________________________________', size=10)
     s.text(W - M - 160, H - 82, 'Date: ______________', size=10)
     s.text(M, H - 106, 'Number every intersection with its steps to D, one intersection at a time.', size=10.5)
@@ -202,8 +202,8 @@ def student():
 
 
 def key():
-    s = Sheet(os.path.join(OUT_DIR, 'lesson-5-2-wave-worksheet-key.pdf'), 'Lesson 5-2 · Wave worksheet answer key')
-    s.text(M, H - 58, 'Lesson 5-2 · The wave, the computer\'s way', 'Helvetica-Bold', 17)
+    s = Sheet(os.path.join(OUT_DIR, 'lesson-5-1-wave-worksheet-key.pdf'), 'Lesson 5-1 · Wave worksheet answer key')
+    s.text(M, H - 58, 'Lesson 5-1 · The wave, the computer\'s way', 'Helvetica-Bold', 17)
     s.text(W - M - 96, H - 58, 'ANSWER KEY', 'Helvetica-Bold', 12, RED)
     s.text(M, H - 82, 'Every intersection numbered from D, with the path from S in red.', size=10.5)
     s.grid(M + 48, H - 380, 72, numbers=NUMBER, path=PATH)
