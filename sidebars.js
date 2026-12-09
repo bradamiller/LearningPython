@@ -15,7 +15,7 @@ const sidebars = {
     {
       type: 'category',
       label: 'Module 1 · Learning to Drive',
-      collapsed: false,
+      collapsed: true,
       items: [
         'module-01-driving/lesson-00-what-is-a-robot',
         'module-01-driving/lesson-01-meet-the-xrp',
