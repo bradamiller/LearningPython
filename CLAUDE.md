@@ -870,8 +870,8 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   questions (4 questions, 10 min), and 5-5 dropped its queue re-explanation paragraph and the
   "Before you type" slide.
 - **2026-12-09: MODULE 5's BFS IS THREE LESSONS, NOT FIVE (Brad: his own BFS is 66 lines;
-  "I don't want to sacrifice any learning").** Draft on branch `claude/project-thread-meqksx`
-  until Brad says to make it live. Old 5-1 to 5-5 became:
+  "I don't want to sacrifice any learning").** Live on main (161449b)
+  since Brad said make it live, 2026-12-09. Old 5-1 to 5-5 became:
   **5-1 Finding the Path by Hand** (`lesson-01-finding-the-path-by-hand`, 80–90 min: the old
   5-1 discussions and wave, then old 5-2's "How a computer numbers the grid", the steps, the
   step-through and worksheet 1, `lesson-5-1-wave-worksheet{,-key}.pdf`, no code);
