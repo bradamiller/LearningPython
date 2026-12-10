@@ -43,7 +43,7 @@ DECK = {
         {'kind': 'bullets', 'title': 'What stays the same from Module 5',
          'bullets': [
              'It is not a new kind of programming: there is **no new Python syntax** in it',
-             '`get_neighbors()`, `add_blocked()`, the wave from the destination, the walk downhill '
+             '`get_neighbors()`, the `BLOCKED` list, the wave from the destination, the walk downhill '
              'and the harness are all the ones you built in Module 5, in the same `robot.py`',
              'The harness gains **one case**',
              'The file gains two sections above `RUN`: **WEIGHTED GRAPH** and **DIJKSTRA PLANNER**',
@@ -108,7 +108,7 @@ DECK = {
          'notes': 'Answers: the fewest steps, which is the fastest path only when every block takes '
                   'the same time. Closest first instead of oldest first; count the weight instead of '
                   'one step, in the wave and in the walk, and keep the cheaper total. '
-                  'get_neighbors(), add_blocked(), the wave from the destination, the walk downhill, '
+                  'get_neighbors(), the BLOCKED list, the wave from the destination, the walk downhill, '
                   'the harness and robot.py itself. Before Lesson 6-1, re-tape the '
                   'slow segment on the grid.'},
     ],

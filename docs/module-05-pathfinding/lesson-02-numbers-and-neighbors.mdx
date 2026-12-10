@@ -7,7 +7,7 @@ sidebar_position: 2
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
   title="Lesson 5-2 · Numbers and Neighbors in Python"
-  meta={['90–100 min', 'Dictionaries and graphs', 'The grid in code']}
+  meta={['80–90 min', 'Dictionaries and graphs', 'The grid in code']}
 />
 
 <TeacherBanner>
@@ -27,7 +27,7 @@ By the end of this lesson you will be able to:
 - Walk downhill on a numbered grid, and tell from the start's number when there is no path
 - Create a dictionary, store and look up a value by key, check for a key with `in`, and loop over its keys
 - Describe the grid as a graph, and write `get_neighbors(position)` with a bounds check and a blocked check for each direction
-- Write `add_blocked()` and `clear_blocked()`, and explain why neither needs `global`
+- Keep the known blocked intersections in one list, `BLOCKED`, that `get_neighbors()` reads every time
 
 </Objectives>
 
@@ -525,93 +525,23 @@ If yours differs but prints the same four lines, keep yours.
   explanation="(3, 1) is on the right edge. The right check, x < COLS - 1, fails, so (4, 1) is never appended. The other three are added in the order left, down, up."
 />
 
-## Blocked intersections: where does the robot keep them?
+## Blocked intersections: where does the program keep them?
 
-In Lesson 5-5 the robot will see an obstacle with its rangefinder while driving,
-and have to plan around it. Where does it write down that the obstacle is there?
-
-"Pass the blocked list to the function" is half right. The robot learns about obstacles
-*one at a time, while driving*, so the list has to last between one path and the next.
-It goes at the top of the section, where every function can see it, like `ROWS` and
-`COLS`:
+For now the planner knows every blocked intersection before the robot moves: plan first,
+then drive. So the blocked intersections are a setting, like `ROWS` and `COLS`. Add one
+line under `COLS`:
 
 ```python
-BLOCKED = []     # intersections the robot must not drive through
-```
-
-Capitals, like `THRESHOLD`, because it is a setting. It grows only through one
-function.
-
-<Figure
-  src="/img/lesson-m5-04/blocked-list-3.svg"
-  alt="Three sources, a paper test in Lesson 5-4, the rangefinder in Lesson 5-5 and you typing in a list in Lesson 5-6, all call add_blocked(x), which appends to one list, BLOCKED, at the top of the GRID GRAPH section. get_neighbors() reads BLOCKED on every call."
-  caption="One list, three ways in, one way out: every plan reads BLOCKED as it stands right now."
-/>
-
-## The blocked list skeleton
-
-Paste this at the end of GRID GRAPH, under `test_neighbors()`:
-
-```python
-# --- Lesson 5-2: the blocked list ---
-# BLOCKED is the one record of where the robot must not go.
-# add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. get_neighbors() reads it on every call, so a
-# blocked intersection is never anyone's neighbor.
 BLOCKED = []             # intersections the robot must not drive through
-
-def add_blocked(intersection):
-    """Record intersection in BLOCKED, once, even if told twice."""
-    pass
-
-def clear_blocked():
-    """Empty BLOCKED in place, so a test can start fresh."""
-    pass
 ```
 
-The change to `get_neighbors()` is Step 2.
+An empty list: nothing is blocked yet. Capitals, like `THRESHOLD`, because it is a
+setting. To plan around obstacles, you list them here. In Lesson 5-5 the robot finds
+obstacles while it drives and adds them to this list itself.
 
-## Activity · Build the blocked toolkit
+## Activity · Leave out blocked intersections
 
-### Step 1 · `add_blocked()`
-
-The one way to tell the planner about an obstacle: an `if` and an `append` that add
-the intersection to `BLOCKED` *only if it isn't already there*. The robot may see the
-same wall twice.
-
-Does this need `global BLOCKED`? In Lesson 2-7, `set_threshold()` needed
-`global THRESHOLD`. The difference is what each function does to the name:
-
-```python
-    THRESHOLD = new_value              # Lesson 2-7: REASSIGNS the name -- needs global
-    BLOCKED.append(intersection)       # today: CHANGES the list -- no global needed
-```
-
-`global` is only for *reassigning* a module-level name. `append` changes the list
-`BLOCKED` already names. `clear_blocked()` empties the list *in place*, with `pop()`
-until `len(BLOCKED)` is zero, so tests can start fresh. `BLOCKED = []` inside it would
-reassign the name and need `global`.
-
-<Figure
-  src="/img/lesson-m5-04/append-vs-assign.svg"
-  alt="Left, BLOCKED.append((1, 1)): the name BLOCKED still points at the same list, which now has one more item, so no global is needed. Right, BLOCKED = [] inside a function: this makes a new local name pointing at a new empty list, gone when the function returns, while the real BLOCKED list is untouched; that is the case that needs global."
-  caption="append changes the list the name points at. = points a name at something else, and inside a function that name is a new local."
-/>
-
-Write both bodies. Step 3 gives you the test.
-
-<KnowledgeCheck
-  question="Why does add_blocked() not need `global BLOCKED`, when set_threshold() in Lesson 2-7 needed `global THRESHOLD`?"
-  options={[
-    {text: 'append changes the list in place; set_threshold reassigns the name', correct: true},
-    {text: 'Lists are always global'},
-    {text: 'BLOCKED is in capital letters'},
-    {text: 'It does need it — the code above is wrong'},
-  ]}
-  explanation="`global` is needed only to reassign a module-level name. Appending to a list changes the list that BLOCKED already names; the name itself is untouched."
-/>
-
-### Step 2 · `get_neighbors()` — blocked intersections are nobody's neighbor
+### Step 1 · Blocked intersections are nobody's neighbor
 
 A blocked intersection is **removed** from the graph: the node *and* all its edges.
 Block (1,1) on a 3×3 grid, and (0,1), (1,0), (1,2) and (2,1) each lose a neighbor.
@@ -664,33 +594,28 @@ on a blocked destination, is a single `if` in Lesson 5-3.
   explanation="Left (0, 2), right (2, 2) and up (1, 3) are on the grid and open. Down is (1, 1): on the grid, but in BLOCKED, so its if fails and it is never appended."
 />
 
-### Step 3 · Test with a blocked intersection
+### Step 2 · Test with a blocked intersection
 
-Why not work out every intersection's neighbors once, at the top of the file, and keep
-them? Because a wall found on the third move must be out of the plan for the fourth.
-`get_neighbors()` reads `BLOCKED` every time it is called, so a new wall counts at once:
-no "forgot to update" bug.
+Change the line under `COLS` to block (1, 1):
 
-Now write `test_blocked_neighbors()` to exercise all three functions, and set the run
-line to it. Call `clear_blocked()` first so the test starts fresh, then:
+```python
+BLOCKED = [(1, 1)]       # intersections the robot must not drive through
+```
 
-1. Block `(1, 1)` with `add_blocked()`.
-2. Print the blocked list, then the neighbors of `(0, 1)` and of `(1, 0)`.
-3. Call `add_blocked((1, 1))` again and print the list.
-
-It should show:
+Then write `test_blocked_neighbors()`: print the blocked list, then the neighbors of
+`(0, 1)` and of `(1, 0)`. Set the run line to it. It should show:
 
 ```text
 Blocked: [(1, 1)]
 Neighbors of (0,1): [(0, 0), (0, 2)]
 Neighbors of (1,0): [(0, 0), (2, 0)]
-Blocked after adding (1,1) again: [(1, 1)]
 ```
 
-Check: `(1, 1)` gone from both lists of neighbors, and the blocked list still one entry
-long after the second `add_blocked()`.
+Check: `(1, 1)` is gone from both lists of neighbors. You changed one line and nothing
+else: `get_neighbors()` reads `BLOCKED` every time it is called. Lesson 5-5 counts on
+that, when the robot adds to the list while it drives.
 
-<Reveal title="Check your three functions" hint="run test_blocked_neighbors() first">
+<Reveal title="Check get_neighbors()" hint="run test_blocked_neighbors() first">
 
 ```python
 def get_neighbors(position):
@@ -707,16 +632,6 @@ def get_neighbors(position):
     if y < ROWS - 1 and (x, y + 1) not in BLOCKED:
         neighbors.append((x, y + 1))     # up
     return neighbors
-
-def add_blocked(intersection):
-    """Record intersection in BLOCKED, once, even if told twice."""
-    if intersection not in BLOCKED:
-        BLOCKED.append(intersection)
-
-def clear_blocked():
-    """Empty BLOCKED in place, so a test can start fresh."""
-    while len(BLOCKED) > 0:
-        BLOCKED.pop()
 ```
 
 Each neighbor check now asks two things: is it on the grid, *and* is it open?
@@ -740,6 +655,7 @@ each `if`. `try_distance()` was practice and is deleted by the end of the lesson
 # Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
+BLOCKED = [(1, 1)]       # intersections the robot must not drive through
 
 def get_neighbors(position):
     """Return the intersections next to position that are on
@@ -762,55 +678,37 @@ def test_neighbors():
     print(get_neighbors((1, 1)))     # the middle: 4
     print(get_neighbors((3, 3)))     # the far corner: 2
 
-# --- Lesson 5-2: the blocked list ---
-# BLOCKED is the one record of where the robot must not go.
-# add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. get_neighbors() reads it on every call, so a
-# blocked intersection is never anyone's neighbor.
-BLOCKED = []             # intersections the robot must not drive through
-
-def add_blocked(intersection):
-    """Record intersection in BLOCKED, once, even if told twice."""
-    if intersection not in BLOCKED:
-        BLOCKED.append(intersection)
-
-def clear_blocked():
-    """Empty BLOCKED in place, so a test can start fresh."""
-    while len(BLOCKED) > 0:
-        BLOCKED.pop()
-
 def test_blocked_neighbors():
-    clear_blocked()
-    add_blocked((1, 1))
     print("Blocked:", BLOCKED)
     print("Neighbors of (0,1):", get_neighbors((0, 1)))   # (1,1) gone
     print("Neighbors of (1,0):", get_neighbors((1, 0)))   # (1,1) gone
-    add_blocked((1, 1))
-    print("Blocked after adding (1,1) again:", BLOCKED)
 
 # ===== RUN =====
 board.wait_for_button()
 test_blocked_neighbors()
 ```
 
-Note that `BLOCKED` is defined *below* `get_neighbors()`, which reads it. That is fine:
-Python only needs a name to exist by the time a line *runs*, and the run block is last.
+`test_neighbors()`'s comments count neighbors on the open grid; with (1, 1) blocked, its
+second line prints two.
 
 </TeacherNote>
 
 <TeacherNote title="What to listen for">
 
-The thing to listen for during the blocked toolkit is a blocked check missing from one of
-the four `if`s: the search then walks into a wall in that one direction, and only in
-Lesson 5-3. Catch it here: `test_blocked_neighbors()`'s two neighbor lines each check a
-different direction. The exit ticket is the `global` question; students who can explain
-reassign-vs-change-in-place have the whole idea.
+The thing to listen for is a blocked check missing from one of the four `if`s: the search
+then walks into a wall in that one direction, and only in Lesson 5-3. Catch it here:
+`test_blocked_neighbors()`'s two neighbor lines each check a different direction. The
+exit ticket is the `get_neighbors((1, 2))` question above.
 
-**Challenge for students who finish early:** `add_blocked((1, 0))`,
-`add_blocked((1, 1))`, and print the neighbors of every intersection in the left column
-(x = 0). Which of them can still reach the column at x = 2, and through what? Then:
-"Using only `get_neighbors()` and the wave idea, write `is_reachable(a, b)`." They'll
-write most of Lesson 5-3 a day early, which is fine.
+Keep `add_blocked()` and `clear_blocked()` out of the room. While every obstacle is known
+before the robot moves, a list typed into the program is all the planner needs; the
+function that adds to it arrives in Lesson 5-5, when the robot finds obstacles itself.
+
+**Challenge for students who finish early:** set `BLOCKED = [(1, 0), (1, 1)]` and print
+the neighbors of every intersection in the left column (x = 0). Which of them can still
+reach the column at x = 2, and through what? Then: "Using only `get_neighbors()` and the
+wave idea, write `is_reachable(a, b)`." They'll write most of Lesson 5-3 a day early,
+which is fine.
 
 </TeacherNote>
 
@@ -836,7 +734,7 @@ write most of Lesson 5-3 a day early, which is fine.
 - Why does it keep the numbers in a dictionary, not a list? (It looks them up by intersection, not by position.)
 - Why does `get_neighbors((0, 0))` return only two intersections? (Left and down fail their bounds checks: they would be off the grid.)
 - What does blocking an intersection remove? (The intersection and all its edges, so it is nobody's neighbor.)
-- Why no `global` in `add_blocked()`? (Appending changes the list; it doesn't reassign the name.)
+- Why does changing the `BLOCKED` line change the neighbors, with nothing else to update? (`get_neighbors()` reads `BLOCKED` every time it is called.)
 
 <TeacherNote title="The order is the point">
 
@@ -860,7 +758,7 @@ Lesson 5-3's search calls it.
 
 About two periods. A natural break is after the neighbors activity: day one is Part A,
 the discussion, the dictionary activity and the graph (about 50 minutes); day two is
-Part B, `get_neighbors()` and the blocked toolkit (about 45 minutes). The hashing
+Part B, `get_neighbors()` and the blocked check (about 35 minutes). The hashing
 extension is the first thing to skip.
 
 </TeacherNote>
@@ -871,8 +769,8 @@ extension is the first thing to skip.
 discussion; `try_distance()` predictions written before each run; `test_neighbors()`
 printing 2, 3, 4 and 2 neighbors; `test_blocked_neighbors()` matching. **Exit tickets:**
 "Write a dictionary with two entries: (3, 3) is 0 steps from the destination, and (3, 2)
-is 1 step." (`distance = {(3, 3): 0, (3, 2): 1}`.) "Why doesn't `add_blocked()` need
-`global`?" **Preview:** next lesson writes the planner: the wave of numbers from the
+is 1 step." (`distance = {(3, 3): 0, (3, 2): 1}`.) "(1, 1) is blocked: what does
+`get_neighbors((1, 2))` return?" **Preview:** next lesson writes the planner: the wave of numbers from the
 destination, then the walk downhill from Part A, in about twenty lines.
 
 </TeacherNote>

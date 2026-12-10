@@ -66,14 +66,14 @@ DECK = {
          'code': '# --- Lesson 5-7: capstone, the delivery run ---\n'
                  '# The module project: visit CAPSTONE_DESTINATIONS in order,\n'
                  '# each leg with navigate_with_detection(), starting from what\n'
-                 '# the last run found (KNOWN_OBSTACLES) and printing what this\n'
-                 '# run found for the next one. Nothing new is defined; the\n'
+                 '# the last run found (typed into BLOCKED) and printing what\n'
+                 '# this run found for the next one. Nothing new is defined; the\n'
                  '# sections above did the work, and this test connects them.\n'
                  'CAPSTONE_DESTINATIONS = [(1, 3), (3, 3), (3, 0), (0, 0)]\n'
                  '\n'
                  'def test_capstone_paper():\n'
-                 '    # no robot: hand KNOWN_OBSTACLES to add_blocked(), then\n'
-                 '    # from (0, 0) plan each leg with the BFS planner, print it\n'
+                 '    # no robot: from (0, 0), with BLOCKED as typed in at\n'
+                 '    # the top, plan each leg with the BFS planner, print it\n'
                  '    # with its step count, and move position on to that\n'
                  '    # destination for the next leg\n'
                  '    pass',
@@ -88,32 +88,33 @@ DECK = {
                  'program:',
          'lead_h': 0.95,
          'code': 'def test_capstone():\n'
-                 '    # 1. hand KNOWN_OBSTACLES to add_blocked()\n'
-                 '    #    (empty on Run 1, last run\'s list on Run 2)\n'
-                 '    # 2. position (0, 0), heading 0; both totals at 0\n'
-                 '    # 3. print the plan for leg 1; wait for the button\n'
-                 '    # 4. for each destination, with its leg number:\n'
+                 '    # BLOCKED at the top: empty on Run 1, last run\'s list on Run 2\n'
+                 '    # 1. position (0, 0), heading 0; both totals at 0\n'
+                 '    # 2. print the plan for leg 1; wait for the button\n'
+                 '    # 3. for each destination, with its leg number:\n'
                  '    #        navigate_with_detection() -- plan, follow,\n'
                  '    #        re-plan until arrived (Lesson 5-6)\n'
                  '    #        ... keeping position and heading up to date\n'
                  '    #        add its steps and reroutes to the totals\n'
-                 '    # 5. print the blocked list -- what you type in next run\n'
-                 '    # 6. print the totals: steps, reroutes\n'
+                 '    # 4. print the blocked list -- what you type in next run\n'
+                 '    # 5. print the totals: steps, reroutes\n'
                  '    pass',
          'code_size': 17},
 
         {'kind': 'bullets', 'title': 'The blocked list is the thread',
          'bullets': [
-             'Step 1 **fills** it',
+             'You **type** last run\'s list into the `BLOCKED` line',
              'The planner **reads** it on every call',
-             'Detection **adds** to it',
-             'Step 5 **hands** it to the next run',
+             'Detection **adds** to it with `add_blocked()`',
+             'Step 4 **prints** it for the next run',
          ],
-         'callout': 'Every addition goes through `add_blocked()`: the planner never knows the source.',
-         'tone': 'teal'},
+         'callout': 'The planner reads only `BLOCKED`: it never knows whether an entry came from you or the rangefinder.',
+         'tone': 'teal',
+         'notes': 'Class track: type last run\'s list in as planner.blocked = [...] under planner = '
+                  'BFS(), and print planner.blocked at the end.'},
 
         {'kind': 'figure', 'title': 'One list, leg by leg',
-         'figure': '/img/lesson-m5-09/capstone-thread-xy-v2.svg',
+         'figure': '/img/lesson-m5-09/capstone-thread-xy-v3.svg',
          'caption': 'The dry run with `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`. One list '
                     'grows across the run and starts the next.',
          'notes': 'Left: the robot at home, the four destinations numbered in order, and the three '
@@ -157,7 +158,8 @@ DECK = {
                   'hasn\'t found yet. Class track: with the Navigator class there is no position, heading line to get '
                   'wrong. navigate_with_detection() is a method that updates navigator.position '
                   'and navigator.heading itself and returns the two counts. With the BFS class, the '
-                  'planner calls are planner.compute_path() and planner.add_blocked(), and the list '
+                  'planner calls are planner.compute_path() and planner.add_blocked(), you type last '
+                  'run\'s list in as planner.blocked = [...] under planner = BFS(), and the list '
                   'printed at the end is planner.blocked.'},
 
         {'kind': 'check',
@@ -188,12 +190,12 @@ DECK = {
          'lead': 'Do **not** jump straight to the full run. One test on the run line at a time:',
          'lead_h': 0.65,
          'steps': [
-             '**Planner alone.** `test_capstone_paper()`: four paths and step counts. Then try a '
-             'pretend `KNOWN_OBSTACLES`',
+             '**Planner alone.** `test_capstone_paper()`: four paths and step counts. Then type a '
+             'pretend list into `BLOCKED`',
              '**Dry run.** `test_capstone()`, simulated sensor, `SIMULATED_OBSTACLES = [(1, 0), (2, 2), '
              '(3, 1)]`, no obstacles. Does the list grow?',
-             '**The real thing.** Real sensor, obstacles. Run 1 with `KNOWN_OBSTACLES = []`, then Run 2 '
-             'with the printed list',
+             '**The real thing.** Real sensor, obstacles. Run 1 with `BLOCKED = []`, then Run 2 '
+             'with the printed list typed into the `BLOCKED` line',
          ],
          'size': 20,
          'notes': 'If something breaks in the full run, you won\'t know which piece. Level 1 is Module '
@@ -209,9 +211,9 @@ DECK = {
         {'kind': 'bullets', 'title': 'Watch for the classic integration bugs',
          'bullets': [
              'The blocked list **reset** between legs',
-             ['Never call `clear_blocked()` between legs'],
+             ['One `BLOCKED` serves the whole run: never set it back to `[]` between legs'],
              '`position` and `heading` **not assigned** from the return value',
-             'A destination that is in `KNOWN_OBSTACLES`',
+             'A destination that is itself in `BLOCKED`',
              ['`[]` comes back: the leg is skipped with "No path"'],
          ],
          'size': 26,
@@ -240,7 +242,7 @@ DECK = {
          'rows': [
              ['BFS pathfinding', '10', 'Correct shortest paths; the Lesson 5-4 tests pass'],
              ['Driving integration', '10', 'Robot physically drives the computed paths, leg after leg'],
-             ['Obstacle detection', '10', 'Rangefinder detects and `add_blocked()` updates the list'],
+             ['Obstacle detection', '10', 'Rangefinder detects and `add_blocked()` adds to `BLOCKED`'],
              ['Re-planning', '10', 'Reroutes correctly around discovered obstacles'],
              ['Experience', '10', 'Run 1 prints what it found; Run 2 starts from that list'],
              ['Demonstration', '5', 'Run 1 discovers & reroutes; Run 2 avoids known obstacles'],

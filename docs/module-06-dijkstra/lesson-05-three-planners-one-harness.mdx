@@ -26,7 +26,7 @@ the class; if you skipped ahead from 6-3, this is where you write it.
 By the end of this lesson you will be able to:
 
 - Write the `Dijkstra` class by copying `BFS` and making the same two changes as Lesson 6-3
-- Give it `add_slow_edge()`, `clear_slow_edges()` and `weight()` as methods, with the slow list inside the object
+- Give it a `self.slow_edges` list and a `weight()` method, with the slow list inside the object
 - Run `Manhattan()`, `BFS()` and `Dijkstra()` through one harness and read the results
 - Explain why the harness can treat three different classes the same way
 
@@ -48,7 +48,7 @@ the blocks.
 # ===== DIJKSTRA PLANNER (class version) =====
 # One Dijkstra object holds the grid size, ITS OWN blocked
 # list and ITS OWN slow list, and plans by cost around both:
-# the BFS class with the slow-list methods added and the two
+# the BFS class with a slow list and weight() added and the two
 # Lesson 6-3 changes inside its two planning methods. Same
 # names as the function version, with planner. in front; the 5-4 class
 # harness tests all three planners without naming one.
@@ -65,16 +65,6 @@ class Dijkstra:
 
     def add_blocked(self, intersection):
         # as in BFS
-        pass
-
-    def clear_blocked(self):
-        pass
-
-    def add_slow_edge(self, a, b, cost):
-        # your function, with self.slow_edges for SLOW_EDGES
-        pass
-
-    def clear_slow_edges(self):
         pass
 
     def weight(self, a, b):
@@ -97,12 +87,15 @@ planner = Dijkstra()
 
 ## The Dijkstra class
 
-`BFS` from Lesson 5-3 holds its blocked list in `self.blocked` and exposes
-`add_blocked()`, `clear_blocked()` and `compute_path(start, destination)`. `Dijkstra`
-is a copy of it with one more list and the two changes. Same shape as the other two:
-`compute_path(start, destination)`, told the start every call, returning a path
-that excludes the start. The slow list is the planner's own data, as the blocked list
-already was, so nothing outside the object reaches in to change it.
+`BFS` holds its blocked list in `self.blocked` and has `add_blocked()` (Lesson 5-5)
+and `compute_path(start, destination)`. `Dijkstra` is a copy of it with one more list,
+`weight()`, and the two changes. Same shape as the other two: `compute_path(start,
+destination)`, told the start every call, returning a path that excludes the start.
+You set the slow list the way you set the blocked list:
+
+```python
+planner.slow_edges = [((0, 1), (0, 2), 5)]
+```
 
 The name under the class is the Lesson 5-3 rule again: one object called `planner`,
 and it is your newest planner. Delete `planner = BFS()`, and everything in Module 5
@@ -113,7 +106,7 @@ same answers as before, which you can prove by running any Module 5 test.
   question="Where does the slow-edge list live in the class version, and why?"
   options={[
     {text: 'In a global SLOW_EDGES, as in Lesson 6-2'},
-    {text: 'Inside the Dijkstra object as self.slow_edges, like self.blocked — it is the planner\'s own knowledge of the grid, reached only through add_slow_edge()', correct: true},
+    {text: 'Inside the Dijkstra object as self.slow_edges, like self.blocked — it is the planner\'s own knowledge of the grid', correct: true},
     {text: 'Inside the harness'},
     {text: 'In the Navigator'},
   ]}
@@ -130,41 +123,31 @@ run_all_tests("BFS",       BFS())
 run_all_tests("Dijkstra",  Dijkstra())
 ```
 
-Inside, every line is `planner.compute_path(start, destination)`,
-`block(planner, ...)` or `clear(planner)`. Nothing in the harness names a class. The
-seventh case needs one more helper of the `block()` kind — `slow(planner, a, b, cost)`
-tells the planner about a slow edge *and* records it in `SLOW_EDGES`, so that
-`path_cost()` adds up the true weights whichever planner is being tested — and
-`clear()` has to forget the slow edges as well as the blocks, on both sides. Paste
-these under `clear()` in the 5-4 part of the file, and make the three edits:
+Inside, every line is `planner.compute_path(start, destination)` or sets
+`planner.blocked`. Nothing in the harness names a class. The seventh case also sets the
+slow list, and it has to set it in two places: on the planner, so it can plan by cost,
+and in `SLOW_EDGES`, so that `path_cost()` adds up the true weights whichever planner
+is being tested. Two names, one list, as `HARNESS_BLOCKED` and `planner.blocked` are.
+Three edits:
 
-```python
-def slow(planner, a, b, cost):
-    """Tell planner about the slow edge AND note it in
-    SLOW_EDGES, so path_cost() can see it."""
-    pass
-```
-
-1. `clear(planner)` also calls `planner.clear_slow_edges()` and `clear_slow_edges()`.
-2. In `run_all_tests()`, the seventh case: `slow(planner, (0, 1), (0, 2), 5)` where it
-   said `add_slow_edge(...)`, `planner.compute_path(...)` for the plan, and
-   `clear(planner)` for both clears.
+1. `run_all_tests()` says `global SLOW_EDGES` too, and next to the first
+   `planner.blocked = HARNESS_BLOCKED` it sets `SLOW_EDGES = []` and
+   `planner.slow_edges = SLOW_EDGES`.
+2. The seventh case sets `SLOW_EDGES = [((0, 1), (0, 2), 5)]` and
+   `planner.slow_edges = SLOW_EDGES`, plans with `planner.compute_path((0, 0), (0, 3))`,
+   and sets `SLOW_EDGES = []` after its check.
 3. `compare()` makes a fresh `BFS()` and a fresh `Dijkstra()`, and a fresh object knows
-   nothing — so before it plans, each one is told every entry in `SLOW_EDGES` with
-   `p.add_slow_edge(a, b, cost)`. Two lines, and `BFS` ignores them.
+   nothing, so each one gets `p.slow_edges = SLOW_EDGES` before it plans. `BFS` never
+   reads it.
 
-That `slow()` call, and `clear()`'s, mean `Manhattan` and `BFS` need an
-`add_slow_edge()` and a `clear_slow_edges()` too, even though they ignore them,
-exactly as `Manhattan.add_blocked()` did nothing in Module 5:
+That means `Manhattan` and `BFS` need a `slow_edges` list too, one they never read,
+exactly as `Manhattan` got a `blocked` list in Lesson 5-3:
 
 ```python
 class BFS:
-    # ...
-    def add_slow_edge(self, a, b, cost):
-        pass        # BFS does not plan by cost; it accepts the call and ignores it
-
-    def clear_slow_edges(self):
-        pass
+    def __init__(self, rows=4, cols=4):
+        # ...
+        self.slow_edges = []    # never read: BFS does not plan by cost
 ```
 
 <SideBySide left="Functions (6-3)" right="Objects (6-5)">
@@ -174,7 +157,7 @@ class BFS:
 run_all_tests("Dijkstra", compute_dijkstra_path)
 
 path = planner(position, destination)
-add_slow_edge((0, 1), (0, 2), 5)
+SLOW_EDGES = [((0, 1), (0, 2), 5)]
 ```
 
 </div>
@@ -184,44 +167,45 @@ add_slow_edge((0, 1), (0, 2), 5)
 run_all_tests("Dijkstra", Dijkstra())
 
 path = planner.compute_path(start, destination)
-slow(planner, (0, 1), (0, 2), 5)
+SLOW_EDGES = [((0, 1), (0, 2), 5)]
+planner.slow_edges = SLOW_EDGES
 ```
 
 </div>
 </SideBySide>
 
-Three classes, one set of method names, one harness that works on any of them. That is
+Three classes, one shape, one harness that works on any of them. That is
 polymorphism: code written against a *shape* — the names a planner answers to — rather
 than against one particular class. You have been using it since Lesson 5-4, where the
-harness was handed a function. Objects make the shape explicit: it is the list of
-methods.
+harness was handed a function. Objects make the shape explicit: the same method and the
+same lists on every planner.
 
-<Figure src="/img/lesson-m6-05/three-planners.svg"
-  alt="The harness at the top calls planner.compute_path and never names a class. Manhattan, BFS and Dijkstra objects each have the same five methods; the ones a planner cannot use are pass. Results: 4, 6 and 7 of 7."
-  caption="One shape, three classes. The methods a planner cannot use are still there, doing nothing, so the harness can call them on any of the three." />
+<Figure src="/img/lesson-m6-05/three-planners-2.svg"
+  alt="The harness at the top calls planner.compute_path and never names a class. Manhattan, BFS and Dijkstra objects each have compute_path, a blocked list and a slow_edges list; the lists a planner cannot use are gray and never read. Results: 4, 6 and 7 of 7."
+  caption="One shape, three classes. The lists a planner cannot use are still there, never read, so the harness can set them on any of the three." />
 
 <KnowledgeCheck
-  question="Why must BFS have an add_slow_edge() method that does nothing?"
+  question="Why does BFS get a slow_edges list it never reads?"
   options={[
-    {text: 'Python requires every class to have the same methods'},
-    {text: 'So the harness can call planner.add_slow_edge() on whichever planner it holds without checking which one — the same reason Manhattan has an add_blocked() that does nothing', correct: true},
+    {text: 'Python requires every class to have the same attributes'},
+    {text: 'So every planner has the same shape, and the harness can set planner.slow_edges on whichever one it holds without checking — the same reason Manhattan has a blocked list it never reads', correct: true},
     {text: 'Because BFS secretly uses weights'},
     {text: 'It does not; the harness skips BFS'},
   ]}
-  explanation="The harness is written against the shape. A planner that cannot use a piece of information still has to accept it, or the harness would need an if for every class — which is exactly what polymorphism avoids."
+  explanation="The harness is written against the shape. A planner that cannot use a piece of information still has a place for it, so the harness needs no if for each class, which is exactly what polymorphism avoids."
 />
 
 ## Activity · Build it, test it, read the results
 
-1. Fill in the `Dijkstra` methods: `get_neighbors()` and the two blocked methods as in
-   `BFS`, the three slow ones from your WEIGHTED GRAPH functions with `self.slow_edges`
-   in place of `SLOW_EDGES`, and `dijkstra_distances()` and `compute_path()` from your
-   Lesson 6-3 bodies with the `self.` changes in their comments. Delete
-   `planner = BFS()`.
-2. Give `Manhattan` and `BFS` the two methods that do nothing.
-3. Write `slow()` and make the three harness edits. Then the tests, the usual way:
+1. Fill in the `Dijkstra` methods: `get_neighbors()` and `add_blocked()` as in `BFS`,
+   `weight()` from your WEIGHTED GRAPH function with `self.slow_edges` in place of
+   `SLOW_EDGES`, and `dijkstra_distances()` and `compute_path()` from your Lesson 6-3
+   bodies with the `self.` changes in their comments. Delete `planner = BFS()`.
+2. Give `Manhattan` and `BFS` a `self.slow_edges = []` they never read.
+3. Make the three harness edits. Then the tests, the usual way:
    `test_three_planners()` hands in `Manhattan()`, `BFS()` and `Dijkstra()`;
-   `test_cost_grid()` says `slow(planner, ...)` and draws
+   `test_cost_grid()` sets `SLOW_EDGES`, empties `planner.blocked`, sets
+   `planner.slow_edges = SLOW_EDGES`, and draws
    `planner.dijkstra_distances((0, 0), (0, 3))` with `planner.blocked`. Set the run
    line to `test_three_planners()`.
 
@@ -237,8 +221,8 @@ Each planner fails exactly the tests that describe what it cannot do, and the ha
 that showed you that is the one you wrote in Lesson 5-4, with one case added.
 
 4. Last, the swap on the floor. In `test_drive_slow_grid()`, `PLANNER_NAME` now
-   chooses an *object* — `planner = Dijkstra()` or `planner = BFS()` — which is told
-   the slow segment with `slow(planner, ...)` and asked for the path with
+   chooses an *object* — `planner = Dijkstra()` or `planner = BFS()` — which gets
+   `planner.slow_edges = SLOW_EDGES` and is asked for the path with
    `planner.compute_path()`. With the `Navigator` class, the drive is
    `navigator.drive_path(path)`. Run both planners as in Lesson 6-4: same test
    program, and the only line that changes is the class name.
@@ -262,15 +246,6 @@ that showed you that is the one you wrote in Lesson 5-4, with one case added.
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
-
-    def clear_blocked(self):
-        self.blocked = []
-
-    def add_slow_edge(self, a, b, cost):
-        self.slow_edges.append((a, b, cost))
-
-    def clear_slow_edges(self):
-        self.slow_edges = []
 
     def weight(self, a, b):
         for (end1, end2, cost) in self.slow_edges:
@@ -311,66 +286,46 @@ that showed you that is the one you wrote in Lesson 5-4, with one case added.
         return path
 ```
 
-And in the 5-4 part of BFS PLANNER:
+And the harness's seventh case:
 
 ```python
-def slow(planner, a, b, cost):
-    """Tell planner about the slow edge AND note it in
-    SLOW_EDGES, so path_cost() can see it."""
-    planner.add_slow_edge(a, b, cost)
-    add_slow_edge(a, b, cost)
-
-def clear(planner):
-    """Tell planner to forget its blocks and slow edges,
-    and forget ours."""
-    planner.clear_blocked()
-    planner.clear_slow_edges()
-    while len(HARNESS_BLOCKED) > 0:
-        HARNESS_BLOCKED.pop()
-    clear_slow_edges()
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
+    planner.slow_edges = SLOW_EDGES
+    path = planner.compute_path((0, 0), (0, 3))
+    if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):
+        passed = passed + 1
+    SLOW_EDGES = []
 ```
 
 </Reveal>
 
 <TeacherNote title="Solution (teacher copy)">
 
-The DIJKSTRA PLANNER section of `robot.py` as the class track leaves it, the harness
-helpers and the edited `run_all_tests()` and `compare()`, the two no-op methods, and
-the tests with their object prefixes; the rest of the file is as the Lesson 6-4
+The DIJKSTRA PLANNER section of `robot.py` as the class track leaves it, the edited
+`run_all_tests()` and `compare()`, the two never-read lists, and the tests with their
+object prefixes; the rest of the file is as the Lesson 6-4
 teacher copy and the Lesson 5-4 class add-on left it. The whole file is
 in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6), on its class track.
 
 ```python
-# in the Manhattan class (Lesson 4-3) and the BFS class (5-3):
-    def add_slow_edge(self, a, b, cost):
-        pass        # does not plan by cost; accepts the call
-
-    def clear_slow_edges(self):
-        pass
+# in the __init__ of the Manhattan and BFS classes (Lesson 5-3):
+        self.slow_edges = []    # never read: does not plan by cost
 
 
-# in the 5-4 part of BFS PLANNER, under clear():
-def slow(planner, a, b, cost):
-    """Tell planner about the slow edge AND note it in
-    SLOW_EDGES, so path_cost() can see it."""
-    planner.add_slow_edge(a, b, cost)
-    add_slow_edge(a, b, cost)
-
-def clear(planner):
-    """Tell planner to forget its blocks and slow edges,
-    and forget ours."""
-    planner.clear_blocked()
-    planner.clear_slow_edges()
-    while len(HARNESS_BLOCKED) > 0:
-        HARNESS_BLOCKED.pop()
-    clear_slow_edges()
-
+# in the 5-4 part of BFS PLANNER:
 def run_all_tests(name, planner):
     """The seven cases, through whichever planner is handed
     in: four open, the wall, walled off, and the slow grid."""
+    global HARNESS_BLOCKED
+    global SLOW_EDGES
     print("==========", name, "==========")
     passed = 0
-    clear(planner)
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
+    SLOW_EDGES = []
+    planner.slow_edges = SLOW_EDGES
     if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
         passed = passed + 1
     if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
@@ -379,27 +334,29 @@ def run_all_tests(name, planner):
         passed = passed + 1
     if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
         passed = passed + 1
-    block(planner, (1, 0))
-    block(planner, (1, 1))
+    HARNESS_BLOCKED = [(1, 0), (1, 1)]
+    planner.blocked = HARNESS_BLOCKED
     if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
         passed = passed + 1
-    block(planner, (1, 2))
-    block(planner, (1, 3))
+    HARNESS_BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
+    planner.blocked = HARNESS_BLOCKED
     if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
         passed = passed + 1
-    clear(planner)
-    slow(planner, (0, 1), (0, 2), 5)
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
+    planner.slow_edges = SLOW_EDGES
     path = planner.compute_path((0, 0), (0, 3))
     if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):
         passed = passed + 1
-    clear(planner)
+    SLOW_EDGES = []
     print(name + ":", passed, "of 7 passed")
 
 
 # ===== DIJKSTRA PLANNER (class version) =====
 # One Dijkstra object holds the grid size, ITS OWN blocked
 # list and ITS OWN slow list, and plans by cost around both:
-# the BFS class with the slow-list methods added and the two
+# the BFS class with a slow list and weight() added and the two
 # Lesson 6-3 changes inside its two planning methods. Same
 # names as the function version, with planner. in front; the 5-4 class
 # harness tests all three planners without naming one.
@@ -436,15 +393,6 @@ class Dijkstra:
     def add_blocked(self, intersection):
         if intersection not in self.blocked:
             self.blocked.append(intersection)
-
-    def clear_blocked(self):
-        self.blocked = []
-
-    def add_slow_edge(self, a, b, cost):
-        self.slow_edges.append((a, b, cost))
-
-    def clear_slow_edges(self):
-        self.slow_edges = []
 
     def weight(self, a, b):
         for (end1, end2, cost) in self.slow_edges:
@@ -490,8 +438,7 @@ def compare(start, destination):
     """Print BFS's and Dijkstra's answers for one trip:
     steps, cost and path, one line each."""
     for (name, p) in [("BFS", BFS()), ("Dijkstra", Dijkstra())]:
-        for (a, b, cost) in SLOW_EDGES:        # a fresh object knows nothing
-            p.add_slow_edge(a, b, cost)
+        p.slow_edges = SLOW_EDGES      # a fresh object knows nothing
         path = p.compute_path(start, destination)
         print(" ", "{:<9}".format(name), "steps:", len(path),
               " cost:", path_cost(start, path), " ", path)
@@ -502,8 +449,10 @@ def test_three_planners():
     run_all_tests("Dijkstra",  Dijkstra())
 
 def test_cost_grid():
-    clear(planner)
-    slow(planner, (0, 1), (0, 2), 5)
+    global SLOW_EDGES
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
+    planner.blocked = []
+    planner.slow_edges = SLOW_EDGES
     print("=== (0,0) to (0,3), slow edge (0,1)-(0,2) weight 5 ===")
     compare((0, 0), (0, 3))
     print("=== cost to (0,3), until (0,0) comes off the list ===")
@@ -519,12 +468,13 @@ SLOW_SEGMENT = ((0, 1), (0, 2), 5)   # what you measured in 6-1
 PLANNER_NAME = "BFS"                  # or "Dijkstra"
 
 def test_drive_slow_grid():
+    global SLOW_EDGES
+    SLOW_EDGES = [SLOW_SEGMENT]
     if PLANNER_NAME == "Dijkstra":
         planner = Dijkstra()
     else:
         planner = BFS()
-    clear(planner)
-    slow(planner, SLOW_SEGMENT[0], SLOW_SEGMENT[1], SLOW_SEGMENT[2])
+    planner.slow_edges = SLOW_EDGES
     position = (0, 0)
     heading = 0
     destination = (0, 3)
@@ -556,10 +506,11 @@ the Lesson 5-4 function swap, the Lesson 5-4 class extension, and this. Name it,
 at the harness, and move on; a lecture on OOP terminology would undo the lightness that
 made the class track work.
 
-The `add_slow_edge()` that does nothing is the teaching moment. Ask why it has to exist
-and let students find the `if planner is BFS` they'd otherwise need in the harness.
-`compare()`'s two new lines make the same point from the other side: a planner that
-cannot use the slow list is still *told* it, and nothing checks which one it is.
+The `slow_edges` list that `BFS` never reads is the teaching moment. Ask why it is
+there. Python would let the harness set `planner.slow_edges` on any object anyway; the
+line in `__init__` writes the shape down, so a reader of the class sees every planner
+has one. `compare()`'s new line makes the same point from the other side: a planner
+that cannot use the slow list is still *given* it, and nothing checks which one it is.
 
 Everything else is Lesson 6-3 with `self.` in front. Students who did 6-3 carefully
 finish this in half an hour. The one trap is `planner = BFS()` left in the file below
@@ -570,15 +521,15 @@ object called `planner` — is worth repeating.
 
 ## Wrap-up
 
-- What does `Dijkstra` add to `BFS`? (A slow list with three methods, and the two changes.)
+- What does `Dijkstra` add to `BFS`? (A slow list, a `weight()` method, and the two changes.)
 - Why can one harness test three classes? (They answer to the same method names.)
 - What is that called? (Polymorphism.)
 
 <TeacherNote title="Assessment & the end of the course">
 
-**Formative:** the three-planner harness output; an explanation of the empty
-`add_slow_edge()`. **Exit ticket:** "What would the harness need if `BFS` lacked
-`add_slow_edge()`?" (An `if` per class — the thing polymorphism removes.) This is the
+**Formative:** the three-planner harness output; an explanation of the `slow_edges`
+list `BFS` never reads. **Exit ticket:** "What would the harness need if only `Dijkstra`
+could take a slow list?" (An `if` per class — the thing polymorphism removes.) This is the
 last lesson in the course. Students have a robot that follows lines, drives a grid,
 plans around obstacles, and now plans by time — and three planners they can swap with
 one name, in one `robot.py` that has grown with them since Lesson 2-1.

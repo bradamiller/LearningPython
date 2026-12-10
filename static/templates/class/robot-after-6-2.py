@@ -262,20 +262,17 @@ class Manhattan:
     """
 
     def __init__(self):
+        # Manhattan cannot route around obstacles. This list
+        # exists so every planner can be tested the same way.
+        # compute_path() deliberately never reads it.
+        self.blocked = []
+
+    def __init__(self):
         pass        # nothing to set up
 
     def compute_path(self, start, destination):
         # your compute_manhattan_path(), unchanged: nothing in
         # it needs self., because the planner holds nothing
-        pass
-
-    def add_blocked(self, intersection):
-        # Manhattan cannot route around obstacles. This exists
-        # so every planner can be tested the same way. It
-        # deliberately does nothing.
-        pass
-
-    def clear_blocked(self):
         pass
 
 def run_test(test_name, start, destination, expected):
@@ -417,11 +414,6 @@ class BFS:
         # your function, with self.blocked for BLOCKED
         pass
 
-    def clear_blocked(self):
-        # self.blocked = []  -- a method assigns to an
-        # attribute freely; no global, no pop loop
-        pass
-
     def bfs_distances(self, start, destination):
         # your function, with self.blocked for BLOCKED and
         # self.get_neighbors(current)
@@ -466,15 +458,6 @@ def print_grid(rows, cols, blocked, numbers):
 # Module 4's run_test() stays; exact match is right there.
 HARNESS_BLOCKED = []
 
-def block(planner, intersection):
-    """Tell planner about intersection AND note it in
-    HARNESS_BLOCKED, so check_path() can see it."""
-    pass
-
-def clear(planner):
-    """Tell planner to forget its blocks, and forget ours."""
-    pass
-
 def manhattan_distance(a, b):
     """Steps between a and b with nothing in the way."""
     pass
@@ -513,9 +496,11 @@ def run_no_path_test(test_name, planner, start, destination):
 def run_all_tests(name, planner):
     """The six cases, through whichever planner is handed in:
     four on the open grid, the wall, and walled off."""
+    global HARNESS_BLOCKED
     print("==========", name, "==========")
     passed = 0
-    clear(planner)
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
     if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
         passed = passed + 1
     if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
@@ -524,15 +509,16 @@ def run_all_tests(name, planner):
         passed = passed + 1
     if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
         passed = passed + 1
-    block(planner, (1, 0))
-    block(planner, (1, 1))
+    HARNESS_BLOCKED = [(1, 0), (1, 1)]
+    planner.blocked = HARNESS_BLOCKED
     if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
         passed = passed + 1
-    block(planner, (1, 2))
-    block(planner, (1, 3))
+    HARNESS_BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
+    planner.blocked = HARNESS_BLOCKED
     if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
         passed = passed + 1
-    clear(planner)
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
     print(name + ":", passed, "of 6 passed")
 
 def navigate(planner, position, destination):
@@ -544,10 +530,10 @@ def navigate(planner, position, destination):
 
 
 # ===== OBSTACLES =====
-# The robot fills BLOCKED itself. Before each step of a path
+# The robot adds to BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
-# something, add_blocked() tells the BFS PLANNER (the call the
-# 5-4 harness made) and a new path is planned from where the
+# something, add_blocked() puts it in BLOCKED, which the BFS
+# PLANNER reads, and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
@@ -583,37 +569,36 @@ def test_detect_once():
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
-# the step and reroute counts. KNOWN_OBSTACLES is what the
-# last run found, typed in by you: memory between runs.
-KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
+# the step and reroute counts. Memory between runs is the
+# BLOCKED line at the top: you type in what the last run found.
 
 # --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
-# the last run found (KNOWN_OBSTACLES) and printing what this
-# run found for the next one. Nothing new is defined; the
+# the last run found (typed into BLOCKED) and printing what
+# this run found for the next one. Nothing new is defined; the
 # sections above did the work, and this test connects them.
 CAPSTONE_DESTINATIONS = [(1, 3), (3, 3), (3, 0), (0, 0)]
 
 def test_capstone_paper():
-    # no robot: hand KNOWN_OBSTACLES to planner.add_blocked(), then
-    # from (0, 0) plan each leg with the BFS planner, print it
+    # no robot: from (0, 0), with planner.blocked as typed in at
+    # the top, plan each leg with the BFS planner, print it
     # with its step count, and move position on to that
     # destination for the next leg
     pass
 
 def test_capstone():
-    # 1. hand KNOWN_OBSTACLES to planner.add_blocked()
-    #    (empty on Run 1, last run's list on Run 2)
-    # 2. the navigator starts at (0, 0) heading 0; totals at 0
-    # 3. print the plan for leg 1; wait for the button
-    # 4. for each destination, with its leg number:
+    # planner.blocked at the top: empty on Run 1, last
+    # run's list on Run 2
+    # 1. the navigator starts at (0, 0) heading 0; totals at 0
+    # 2. print the plan for leg 1; wait for the button
+    # 3. for each destination, with its leg number:
     #        navigator.navigate_with_detection() -- plan,
     #        follow, re-plan until arrived (Lesson 5-6); the
     #        navigator keeps position and heading itself
     #        add its steps and reroutes to the totals
-    # 5. print planner.blocked -- what you type in next run
-    # 6. print the totals: steps, reroutes
+    # 4. print planner.blocked -- what you type in next run
+    # 5. print the totals: steps, reroutes
     pass
 
 
@@ -625,14 +610,6 @@ def test_capstone():
 # path_cost() adds a route up; check_cost() is a sixth
 # property for the BFS PLANNER's harness, and BFS fails it.
 SLOW_EDGES = []          # (a, b, cost), one per slow segment
-
-def add_slow_edge(a, b, cost):
-    """Record the segment between a and b as costing cost."""
-    pass
-
-def clear_slow_edges():
-    """Empty SLOW_EDGES in place, as planner.clear_blocked() does."""
-    pass
 
 def weight(a, b):
     """Cost of driving from a to b: the slow cost if that

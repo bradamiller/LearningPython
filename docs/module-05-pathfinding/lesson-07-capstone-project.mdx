@@ -69,44 +69,43 @@ project itself, which is a test function like every program in this course.
 # --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
-# the last run found (KNOWN_OBSTACLES) and printing what this
-# run found for the next one. Nothing new is defined; the
+# the last run found (typed into BLOCKED) and printing what
+# this run found for the next one. Nothing new is defined; the
 # sections above did the work, and this test connects them.
 CAPSTONE_DESTINATIONS = [(1, 3), (3, 3), (3, 0), (0, 0)]
 
 def test_capstone_paper():
-    # no robot: hand KNOWN_OBSTACLES to add_blocked(), then
-    # from (0, 0) plan each leg with the BFS planner, print it
+    # no robot: from (0, 0), with BLOCKED as typed in at
+    # the top, plan each leg with the BFS planner, print it
     # with its step count, and move position on to that
     # destination for the next leg
     pass
 
 def test_capstone():
-    # 1. hand KNOWN_OBSTACLES to add_blocked()
-    #    (empty on Run 1, last run's list on Run 2)
-    # 2. position (0, 0), heading 0; both totals at 0
-    # 3. print the plan for leg 1; wait for the button
-    # 4. for each destination, with its leg number:
+    # BLOCKED at the top: empty on Run 1, last run's list on Run 2
+    # 1. position (0, 0), heading 0; both totals at 0
+    # 2. print the plan for leg 1; wait for the button
+    # 3. for each destination, with its leg number:
     #        navigate_with_detection() -- plan, follow,
     #        re-plan until arrived (Lesson 5-6)
     #        ... keeping position and heading up to date
     #        add its steps and reroutes to the totals
-    # 5. print the blocked list -- what you type in next run
-    # 6. print the totals: steps, reroutes
+    # 4. print the blocked list -- what you type in next run
+    # 5. print the totals: steps, reroutes
     pass
 ```
 
 The name is `CAPSTONE_DESTINATIONS` because Module 4's `test_delivery()` still reads
 `DELIVERY_STOPS`, and a finished section is not edited from another one.
 
-The **blocked list is the thread** tying it together: step 1 fills it, the planner
-reads it on every call, detection adds to it, and step 5 hands it to the next run. Every
-addition goes through `add_blocked()`, so the planner never knows which source it came
-from.
+The **blocked list is the thread** tying it together: you type last run's list into the
+`BLOCKED` line, the planner reads it on every call, detection adds to it with
+`add_blocked()`, and step 4 prints it for the next run. The planner reads only `BLOCKED`,
+so it never knows whether an entry came from you or from the rangefinder.
 
 <Figure
-  src="/img/lesson-m5-09/capstone-thread-xy-v2.svg"
-  alt="Left: the 4 by 4 grid with the robot at home, the four capstone destinations numbered in order, (1, 3), (3, 3), (3, 0) and (0, 0), and three pretend obstacles at (1, 0), (2, 2) and (3, 1). Right: Run 1 starts with an empty blocked list; leg 1 adds (1, 0), leg 3 adds (3, 1) and (2, 2). Run 1 totals 20 steps and 3 reroutes and prints the list, which you type into KNOWN_OBSTACLES; Run 2 starts with all three and takes 18 steps with 0 reroutes."
+  src="/img/lesson-m5-09/capstone-thread-xy-v3.svg"
+  alt="Left: the 4 by 4 grid with the robot at home, the four capstone destinations numbered in order, (1, 3), (3, 3), (3, 0) and (0, 0), and three pretend obstacles at (1, 0), (2, 2) and (3, 1). Right: Run 1 starts with an empty blocked list; leg 1 adds (1, 0), leg 3 adds (3, 1) and (2, 2). Run 1 totals 20 steps and 3 reroutes and prints the list, which you type into the BLOCKED line; Run 2 starts with all three and takes 18 steps with 0 reroutes."
   caption="The dry run with SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)], leg by leg. One list grows across the run and starts the next."
 />
 
@@ -144,7 +143,8 @@ Two details are easy to get wrong:
 With the `Navigator` class there is no `position, heading, ... =` line: the method
 updates `navigator.position` and `navigator.heading` itself and returns the two counts.
 With the `BFS` class, the planner calls are `planner.compute_path()` and
-`planner.add_blocked()`, and you print `planner.blocked` at the end.
+`planner.add_blocked()`, you type last run's list in as `planner.blocked = [...]` under
+`planner = BFS()`, and you print `planner.blocked` at the end.
 
 <KnowledgeCheck
   question="Why can the program print the plan for leg 1 before the button, but not for legs 2 to 4?"
@@ -176,8 +176,8 @@ piece. Build up, one test on the run line at a time:
 1. **Planner alone (no robot).** Write `test_capstone_paper()` from its outline and
    set the run line to it. It is Module 4's on-screen run on today's destinations with
    the BFS planner: the four paths on screen, with their step counts, planned around
-   whatever is in `KNOWN_OBSTACLES`. On Run 1 that list is empty; type in a pretend
-   one and run again to see the legs bend around it.
+   whatever is in `BLOCKED`. On Run 1 that list is empty; type in a pretend one and
+   run again to see the legs bend around it.
 2. **Dry run on the grid.** Write `test_capstone()` from its outline. Put the simulated
    sensor in `navigate_with_detection()`'s look-ahead line (Lesson 5-6, step 1) and
    set `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, three intersections the paper
@@ -185,23 +185,21 @@ piece. Build up, one test on the run line at a time:
    register, the blocked list grows across all four legs, and the final list is the one
    to start the next run with.
 3. **The real thing.** Put the look-ahead line back to `rangefinder.distance()`, put
-   obstacles on the grid, and run twice: Run 1 with `KNOWN_OBSTACLES = []`, then Run 2
-   with the printed list typed in.
+   obstacles on the grid, and run twice: Run 1 with `BLOCKED = []`, then Run 2 with
+   the printed list typed into the `BLOCKED` line.
 
 Watch for the classic integration bugs:
 
 - The blocked list reset between destinations. One `BLOCKED` serves the whole run: never
-  call `clear_blocked()` between legs.
+  set it back to `[]` between legs.
 - `position` and `heading` not assigned from the return value.
-- A destination that is itself in `KNOWN_OBSTACLES`: the planner returns `[]` and the leg
+- A destination that is itself in `BLOCKED`: the planner returns `[]` and the leg
   is skipped with "No path".
 
 <Reveal title="Check your paper test" hint="write and run it first">
 
 ```python
 def test_capstone_paper():
-    for intersection in KNOWN_OBSTACLES:
-        add_blocked(intersection)
     position = (0, 0)
     for dest in CAPSTONE_DESTINATIONS:
         path = compute_bfs_path(position, dest)
@@ -237,14 +235,12 @@ work, and there is no student reveal for it; the paper test has one.
 # --- Lesson 5-7: capstone, the delivery run ---
 # The module project: visit CAPSTONE_DESTINATIONS in order,
 # each leg with navigate_with_detection(), starting from what
-# the last run found (KNOWN_OBSTACLES) and printing what this
-# run found for the next one. Nothing new is defined; the
+# the last run found (typed into BLOCKED) and printing what
+# this run found for the next one. Nothing new is defined; the
 # sections above did the work, and this test connects them.
 CAPSTONE_DESTINATIONS = [(1, 3), (3, 3), (3, 0), (0, 0)]
 
 def test_capstone_paper():
-    for intersection in KNOWN_OBSTACLES:
-        add_blocked(intersection)
     position = (0, 0)
     for dest in CAPSTONE_DESTINATIONS:
         path = compute_bfs_path(position, dest)
@@ -252,8 +248,6 @@ def test_capstone_paper():
         position = dest
 
 def test_capstone():
-    for intersection in KNOWN_OBSTACLES:
-        add_blocked(intersection)
     position = (0, 0)
     heading = 0                      # 0 = N, 1 = E, 2 = S, 3 = W
     total_steps = 0
@@ -287,7 +281,7 @@ test_capstone()
 
 With the simulated sensor and `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, Run 1
 prints 20 steps and 3 reroutes and discovers all three; Run 2 with that list typed
-into `KNOWN_OBSTACLES` prints 18 steps and 0 reroutes. Useful numbers to have in your
+into the `BLOCKED` line prints 18 steps and 0 reroutes. Useful numbers to have in your
 pocket when a team's dry run looks off.
 
 **Class track:** the loop body is `steps, reroutes =
@@ -304,7 +298,7 @@ You're graded on the integrated system, component by component:
 |---|---|---|
 | BFS pathfinding | 10 | Correct shortest paths; the Lesson 5-4 tests pass |
 | Driving integration | 10 | Robot physically drives the computed paths, leg after leg |
-| Obstacle detection | 10 | Rangefinder detects and `add_blocked()` updates the list |
+| Obstacle detection | 10 | Rangefinder detects and `add_blocked()` adds to `BLOCKED` |
 | Re-planning | 10 | Reroutes correctly around discovered obstacles |
 | Experience | 10 | Run 1 prints what it found; Run 2 starts from that list |
 | Demonstration | 5 | Run 1 discovers & reroutes; Run 2 avoids known obstacles |

@@ -40,8 +40,8 @@ By the end of this lesson you will be able to:
 
 ## This lesson's skeleton
 
-Paste this at the end of the OBSTACLES section, under `test_detect_once()`: one
-setting, and the function the capstone is built from.
+Paste this at the end of the OBSTACLES section, under `test_detect_once()`: the
+function the capstone is built from.
 
 ```python
 # --- Lesson 5-6: re-plan until you arrive ---
@@ -49,9 +49,8 @@ setting, and the function the capstone is built from.
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
-# the step and reroute counts. KNOWN_OBSTACLES is what the
-# last run found, typed in by you: memory between runs.
-KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
+# the step and reroute counts. Memory between runs is the
+# BLOCKED line at the top: you type in what the last run found.
 
 def navigate_with_detection(current_position, current_heading,
                             destination, rangefinder, obstacle_cm):
@@ -148,7 +147,7 @@ Run 2: pre-loaded list     -> plan around known obstacles      -> few or no rero
 information.
 
 <Figure
-  src="/img/lesson-m5-08/run1-run2-xy-v2.svg"
+  src="/img/lesson-m5-08/run1-run2-xy-v3.svg"
   alt="Two runs from S at (0, 0) to D at (3, 3) with obstacles at (2, 0), (2, 2) and (3, 1). Run 1 starts with an empty list and finds each obstacle only when it faces it: 8 steps and 3 reroutes, backing up once. Run 2 starts with the three obstacles typed in and plans around them from the start: 6 steps and 0 reroutes."
   caption="One example with three obstacles. Your numbers will depend on your grid; the shape of the difference won't."
 />
@@ -171,11 +170,10 @@ information.
 Write the body from the outline, with `simulate_rangefinder(next_pos)` in the
 look-ahead line for now. Then write `test_navigate()`, which the rest of the lesson uses:
 
-1. Hand each entry of `KNOWN_OBSTACLES` to `add_blocked()` (a two-line `for` loop).
-2. Set position `(0, 0)`, heading `0`, destination `(3, 3)`. Plan the path, print it,
+1. Set position `(0, 0)`, heading `0`, destination `(3, 3)`. Plan the path, print it,
    and wait for the button.
-3. Call the function and **assign all four return values** (below).
-4. Print where the robot arrived and the step and reroute counts, then, on its own line,
+2. Call the function and **assign all four return values** (below).
+3. Print where the robot arrived and the step and reroute counts, then, on its own line,
    `"All known obstacles:"` and `BLOCKED`.
 
 ```python
@@ -184,7 +182,8 @@ look-ahead line for now. Then write `test_navigate()`, which the rest of the les
     )
 ```
 
-Robot at `(0, 0)` facing North on an empty grid, run line set to it, both presses.
+`BLOCKED = []` at the top, robot at `(0, 0)` facing North on an empty grid, run line
+set to it, both presses.
 With `SIMULATED_OBSTACLES` still `[(2, 0), (2, 2)]`, the robot should reach `(1, 0)`,
 "see" `(2, 0)`, print a new path, *take it*, and arrive at `(3, 3)` with one reroute.
 (Lesson 5-5 stopped at the reroute.)
@@ -255,31 +254,35 @@ You tell it. Your test prints the list at the end of the run:
 All known obstacles: [(1, 2), (2, 2), (3, 0)]
 ```
 
-Type that list into `KNOWN_OBSTACLES`, and the first two lines of your test hand each
-intersection to the planner:
+Type that list into the `BLOCKED` line at the top of the program, the same line you
+have been setting by hand since Lesson 5-2:
 
 ```python
-KNOWN_OBSTACLES = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered
+BLOCKED = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered
 ```
+
+If you built the `BFS` class, there is no `BLOCKED` line: type the list in as
+`planner.blocked = [...]`, right under `planner = BFS()`, and print `planner.blocked`
+at the end of the test.
 
 Run it again. The robot plans around all three from its first path. If it finds a
 fourth, the printed list has four entries, ready for Run 3.
 
 **You are the memory.** The robot found the obstacles, you carried them to the next
-run, and the algorithm never changed. The planner has now heard about walls three
-ways (a test in 5-4, the rangefinder in 5-5, you here), and each was a call to
-`add_blocked()`. A real system would save and reload the list itself, but *what* it
+run, and the algorithm never changed. The planner has now been told about walls three
+ways (your tests, the rangefinder, and you here), and every one ended up in `BLOCKED`,
+the one list it reads. A real system would save and reload the list itself, but *what* it
 carries is exactly what you just did by hand.
 
 <KnowledgeCheck
   question="Run 1 finishes and prints [(1,2), (2,2)]. What has to happen for Run 2 to start out knowing about those two obstacles?"
   options={[
     {text: 'Nothing — the robot remembers them automatically'},
-    {text: 'That list has to be handed to add_blocked() again at the start of Run 2, because a variable does not survive the program ending', correct: true},
+    {text: 'That list has to be typed into the BLOCKED line before Run 2, because a variable does not survive the program ending', correct: true},
     {text: 'Run 2 has to drive the same route as Run 1'},
     {text: 'compute_bfs_path has to be rewritten'},
   ]}
-  explanation="A list lives only while the program runs, and Run 2 knows only what it is handed. So you print the list at the end of one run and type it into KNOWN_OBSTACLES at the start of the next."
+  explanation="A list lives only while the program runs, and Run 2 knows only what it is handed. So you print the list at the end of one run and type it into the BLOCKED line before the next."
 />
 
 ## Activity · Measure the improvement
@@ -320,9 +323,8 @@ the real sensor here; step 1 uses `simulate_rangefinder(next_pos)` in its place.
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
-# the step and reroute counts. KNOWN_OBSTACLES is what the
-# last run found, typed in by you: memory between runs.
-KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
+# the step and reroute counts. Memory between runs is the
+# BLOCKED line at the top: you type in what the last run found.
 
 def navigate_with_detection(current_position, current_heading,
                             destination, rangefinder, obstacle_cm):
@@ -364,8 +366,6 @@ def navigate_with_detection(current_position, current_heading,
     return current_position, current_heading, step_count, reroute_count
 
 def test_navigate():
-    for intersection in KNOWN_OBSTACLES:
-        add_blocked(intersection)
     position = (0, 0)
     heading = 0
     destination = (3, 3)
@@ -426,7 +426,7 @@ Systems that accumulate and reuse experience are everywhere:
 - What turns Lesson 5-5's single reroute into "drive until you arrive"? (A `while not arrived` loop around the `for`, with a `rerouted` flag.)
 - What actually changes between Run 1 and Run 2? (The data, the blocked list, not the algorithm.)
 - How do you show Run 2 is better? (Measure steps and reroutes.)
-- What has to happen between runs for the robot to keep what it learned? (The list has to be handed back to `add_blocked()`: a variable doesn't survive the program ending.)
+- What has to happen between runs for the robot to keep what it learned? (The list has to be typed into the `BLOCKED` line: a variable doesn't survive the program ending.)
 
 <TeacherNote title="The Waze analogy lands; make Run 1 vs Run 2 dramatic">
 
@@ -444,7 +444,7 @@ Insist on recorded numbers — steps, reroutes — the quantitative comparison c
 far more than "it felt faster."
 
 **Carrying the list by hand is the point, not a shortcut.** Typing Run 1's discoveries
-into `KNOWN_OBSTACLES` makes the "same algorithm, better data" claim something
+into the `BLOCKED` line makes the "same algorithm, better data" claim something
 students do with their own fingers, and it keeps the lesson about navigation instead
 of about file formats. If someone asks why the robot can't save it itself — good
 question, that is exactly what a real one does, and it changes nothing about *what*

@@ -260,20 +260,17 @@ class Manhattan:
     """
 
     def __init__(self):
+        # Manhattan cannot route around obstacles. This list
+        # exists so every planner can be tested the same way.
+        # compute_path() deliberately never reads it.
+        self.blocked = []
+
+    def __init__(self):
         pass        # nothing to set up
 
     def compute_path(self, start, destination):
         # your compute_manhattan_path(), unchanged: nothing in
         # it needs self., because the planner holds nothing
-        pass
-
-    def add_blocked(self, intersection):
-        # Manhattan cannot route around obstacles. This exists
-        # so every planner can be tested the same way. It
-        # deliberately does nothing.
-        pass
-
-    def clear_blocked(self):
         pass
 
 def run_test(test_name, start, destination, expected):
@@ -385,15 +382,6 @@ class BFS:
         # self.blocked for COLS, ROWS and BLOCKED
         pass
 
-    def add_blocked(self, intersection):
-        # your function, with self.blocked for BLOCKED
-        pass
-
-    def clear_blocked(self):
-        # self.blocked = []  -- a method assigns to an
-        # attribute freely; no global, no pop loop
-        pass
-
     def bfs_distances(self, start, destination):
         # your function, with self.blocked for BLOCKED and
         # self.get_neighbors(current)
@@ -438,15 +426,6 @@ def print_grid(rows, cols, blocked, numbers):
 # Module 4's run_test() stays; exact match is right there.
 HARNESS_BLOCKED = []
 
-def block(planner, intersection):
-    """Tell planner about intersection AND note it in
-    HARNESS_BLOCKED, so check_path() can see it."""
-    pass
-
-def clear(planner):
-    """Tell planner to forget its blocks, and forget ours."""
-    pass
-
 def manhattan_distance(a, b):
     """Steps between a and b with nothing in the way."""
     pass
@@ -485,9 +464,11 @@ def run_no_path_test(test_name, planner, start, destination):
 def run_all_tests(name, planner):
     """The six cases, through whichever planner is handed in:
     four on the open grid, the wall, and walled off."""
+    global HARNESS_BLOCKED
     print("==========", name, "==========")
     passed = 0
-    clear(planner)
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
     if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
         passed = passed + 1
     if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
@@ -496,15 +477,16 @@ def run_all_tests(name, planner):
         passed = passed + 1
     if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
         passed = passed + 1
-    block(planner, (1, 0))
-    block(planner, (1, 1))
+    HARNESS_BLOCKED = [(1, 0), (1, 1)]
+    planner.blocked = HARNESS_BLOCKED
     if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
         passed = passed + 1
-    block(planner, (1, 2))
-    block(planner, (1, 3))
+    HARNESS_BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
+    planner.blocked = HARNESS_BLOCKED
     if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
         passed = passed + 1
-    clear(planner)
+    HARNESS_BLOCKED = []
+    planner.blocked = HARNESS_BLOCKED
     print(name + ":", passed, "of 6 passed")
 
 def navigate(planner, position, destination):

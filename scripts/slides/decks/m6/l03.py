@@ -44,7 +44,7 @@ DECK = {
              'BFS fails the cost check because it **never looks at a weight**',
              'The fix is your BFS, **copied**, **renamed**, and changed in **two places**',
              'Everything else stays exactly as you wrote it in Module 5: `get_neighbors()`, '
-             '`add_blocked()`, the wave from the destination, the walk downhill',
+             'the `BLOCKED` list, the wave from the destination, the walk downhill',
              'The result is **Dijkstra\'s algorithm**',
          ],
          'callout': 'By the end of the lesson: three planners running through one harness',
@@ -109,24 +109,27 @@ DECK = {
                   'print_grid()\'s "{:>3}".'},
 
         {'kind': 'code', 'title': 'Adding a cost test to the harness',
-         'lead': 'Three edits to `run_all_tests()` in the BFS PLANNER section. None of them touches '
+         'lead': 'Four edits to `run_all_tests()` in the BFS PLANNER section. None of them touches '
                  'the six cases it already runs.',
          'lead_h': 1.0,
-         'code': '    clear_blocked()\n'
-                 '    clear_slow_edges()                      # 1. open grid, no slow edges\n'
+         'code': '    global BLOCKED\n'
+                 '    global SLOW_EDGES                       # 1. a second list to set\n'
+                 '    ...\n'
+                 '    BLOCKED = []\n'
+                 '    SLOW_EDGES = []                         # 2. open grid, no slow edges\n'
                  '    ...                                     #    the six cases, as they are\n'
-                 '    clear_blocked()\n'
-                 '    add_slow_edge((0, 1), (0, 2), 5)        # 2. the seventh case: slow grid\n'
+                 '    BLOCKED = []\n'
+                 '    SLOW_EDGES = [((0, 1), (0, 2), 5)]      # 3. the seventh case: slow grid\n'
                  '    path = planner((0, 0), (0, 3))\n'
                  '    if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):\n'
                  '        passed = passed + 1\n'
-                 '    clear_slow_edges()\n'
-                 '    print(name + ":", passed, "of 7 passed")   # 3. seven now',
-         'code_size': 17,
+                 '    SLOW_EDGES = []\n'
+                 '    print(name + ":", passed, "of 7 passed")   # 4. seven now',
+         'code_size': 15,
          'callout': 'Run Module 5\'s `test_harness()`: Manhattan drops to **4 of 7** and BFS to **6 of '
                     '7**, each failing the new case',
          'tone': 'orange',
-         'notes': 'The slow edge is cleared at the start as well as the end for the same reason the '
+         'notes': 'The slow list is emptied at the start as well as the end for the same reason the '
                   'blocked list is: a harness has to set up its own grid, not trust whatever ran '
                   'before. The harness edit comes first deliberately: a copy that fails 6 of 7 '
                   'exactly as BFS does is the proof that the copy is faithful.'},

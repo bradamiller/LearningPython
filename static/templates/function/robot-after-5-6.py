@@ -387,25 +387,11 @@ def test_delivery():
 # Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
+BLOCKED = []             # intersections the robot must not drive through
 
 def get_neighbors(position):
     """Return the intersections next to position that are on
     the grid and not blocked, in the order left, right, down, up."""
-    pass
-
-# --- Lesson 5-2: the blocked list ---
-# BLOCKED is the one record of where the robot must not go.
-# add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. get_neighbors() reads it on every call, so a
-# blocked intersection is never anyone's neighbor.
-BLOCKED = []             # intersections the robot must not drive through
-
-def add_blocked(intersection):
-    """Record intersection in BLOCKED, once, even if told twice."""
-    pass
-
-def clear_blocked():
-    """Empty BLOCKED in place, so a test can start fresh."""
     pass
 
 
@@ -521,9 +507,10 @@ def run_no_path_test(test_name, planner, start, destination):
 def run_all_tests(name, planner):
     """The six cases, through whichever planner is handed in:
     four on the open grid, the wall, and walled off."""
+    global BLOCKED
     print("==========", name, "==========")
     passed = 0
-    clear_blocked()
+    BLOCKED = []
     if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
         passed = passed + 1
     if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
@@ -532,15 +519,13 @@ def run_all_tests(name, planner):
         passed = passed + 1
     if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
         passed = passed + 1
-    add_blocked((1, 0))
-    add_blocked((1, 1))
+    BLOCKED = [(1, 0), (1, 1)]
     if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
         passed = passed + 1
-    add_blocked((1, 2))
-    add_blocked((1, 3))
+    BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
     if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
         passed = passed + 1
-    clear_blocked()
+    BLOCKED = []
     print(name + ":", passed, "of 6 passed")
 
 def navigate(planner, position, destination):
@@ -552,13 +537,17 @@ def navigate(planner, position, destination):
 
 
 # ===== OBSTACLES =====
-# The robot fills BLOCKED itself. Before each step of a path
+# The robot adds to BLOCKED itself. Before each step of a path
 # the rangefinder looks at the intersection ahead; if there is
-# something, add_blocked() tells the BFS PLANNER (the call the
-# 5-4 harness made) and a new path is planned from where the
+# something, add_blocked() puts it in BLOCKED, which the BFS
+# PLANNER reads, and a new path is planned from where the
 # robot stands. Facing and driving are the NAVIGATOR's job.
 OBSTACLE_CM = 15                         # closer than this = blocked
 SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
+
+def add_blocked(intersection):
+    """Add intersection to BLOCKED, once, even if seen twice."""
+    pass
 
 def simulate_rangefinder(next_pos):
     """Stand-in for rangefinder.distance(): 8.0 if next_pos is
@@ -574,7 +563,7 @@ def test_detect_once():
     #          next_pos) for now; rangefinder.distance() later
     #     print current_position, HEADING_NAMES[current_heading], the distance
     #     if ahead_cm < OBSTACLE_CM:
-    #         tell the planner: add_blocked(next_pos); say so
+    #         add_blocked(next_pos); say so
     #         new path from HERE: compute_bfs_path(current_position,
     #             destination); print it; then break
     #     else:
@@ -588,9 +577,8 @@ def test_detect_once():
 # plan, follow, and if something got in the way, plan again
 # from here, until a whole path is driven with no reroute. It
 # hands back position and heading, as drive_path() does, plus
-# the step and reroute counts. KNOWN_OBSTACLES is what the
-# last run found, typed in by you: memory between runs.
-KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1
+# the step and reroute counts. Memory between runs is the
+# BLOCKED line at the top: you type in what the last run found.
 
 def navigate_with_detection(current_position, current_heading,
                             destination, rangefinder, obstacle_cm):

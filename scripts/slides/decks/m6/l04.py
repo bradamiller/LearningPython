@@ -5,7 +5,7 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Type a measured slow segment into the program as a setting and hand it to `add_slow_edge()`',
+             'Type a measured slow segment into the program as a setting and put it in `SLOW_EDGES`',
              'Swap the planner by changing one name, and print both planners\' paths and costs before the button',
              'Time two runs and relate the seconds to the costs the program printed',
              'Explain why the driving functions did not change',
@@ -37,7 +37,7 @@ DECK = {
 
         {'kind': 'code', 'title': 'Skeleton (2 of 2): the driving test\'s outline',
          'code': 'def test_drive_slow_grid():\n'
-                 '    # 1. clear the slow list; add SLOW_SEGMENT to it\n'
+                 '    # 1. SLOW_EDGES = a list holding just SLOW_SEGMENT\n'
                  '    # 2. position (0, 0), heading 0, destination (0, 3)\n'
                  '    # 3. planner = the function PLANNER_NAME names\n'
                  '    # 4. compare() both plans, so the choice is on screen\n'
@@ -48,9 +48,9 @@ DECK = {
          'code_size': 20},
 
         {'kind': 'code', 'title': 'Choosing the planner by name',
-         'lead': '`SLOW_SEGMENT` is one tuple: the two ends and the weight. Type it once, hand it to '
-                 '`add_slow_edge()` as `SLOW_SEGMENT[0]`, `SLOW_SEGMENT[1]`, `SLOW_SEGMENT[2]` (Lesson '
-                 '4-4\'s indexing). Then the test chooses its planner by name:',
+         'lead': '`SLOW_SEGMENT` is one `(a, b, cost)` entry, typed in once. The test makes it the '
+                 'whole slow list, `SLOW_EDGES = [SLOW_SEGMENT]`, with `global SLOW_EDGES` first. '
+                 'Then it chooses its planner by name:',
          'lead_h': 1.5,
          'code': '    if PLANNER_NAME == "Dijkstra":\n'
                  '        planner = compute_dijkstra_path\n'

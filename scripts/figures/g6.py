@@ -244,18 +244,18 @@ b.append('<text class="m" x="340" y="46" text-anchor="middle">run_all_tests(name
 b.append('<text class="sm" x="340" y="64" text-anchor="middle">seven cases; never names a class</text>')
 b.append('<rect x="186" y="76" width="308" height="34" rx="8" fill="#FFFFFF" stroke="#22527B" stroke-width="2" stroke-dasharray="6 4"/>')
 b.append('<text class="ms" x="340" y="98" text-anchor="middle">planner.compute_path(start, destination)</text>')
-meth=["compute_path()","add_blocked()","clear_blocked()","add_slow_edge()","clear_slow_edges()"]
-cols=[("Manhattan()",AMB,[1,0,0,0,0],"4 of 7"),("BFS()",BLU,[1,1,1,0,0],"6 of 7"),("Dijkstra()",GRN,[1,1,1,1,1],"7 of 7")]
+meth=["compute_path()","blocked","slow_edges"]
+cols=[("Manhattan()",AMB,[1,0,0],"4 of 7"),("BFS()",BLU,[1,1,0],"6 of 7"),("Dijkstra()",GRN,[1,1,1],"7 of 7")]
 for k,(n,col,use,res) in enumerate(cols):
     x=20+k*222; y=170
     b.append(f'<path d="M {x+100} {y-2} C {x+100} {y-30}, 340 {y-20}, 340 116" fill="none" stroke="{col}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aG)"/>')
-    b.append(f'<rect x="{x}" y="{y}" width="200" height="164" rx="10" fill="#FFFFFF" stroke="{col}" stroke-width="2"/>')
+    b.append(f'<rect x="{x}" y="{y}" width="200" height="120" rx="10" fill="#FFFFFF" stroke="{col}" stroke-width="2"/>')
     b.append(f'<text class="m" x="{x+100}" y="{y+24}" text-anchor="middle" style="fill:{col}">{n}</text>')
     for j,m in enumerate(meth):
-        yy=y+50+j*22
+        yy=y+54+j*24
         if use[j]: b.append(f'<text class="ms" x="{x+14}" y="{yy}">{m}</text>')
-        else: b.append(f'<text class="ms" x="{x+14}" y="{yy}" style="fill:#ADB5BD">{m}</text><text class="sm" x="{x+188}" y="{yy}" text-anchor="end" style="font-style:italic">pass</text>')
-    b.append(f'<text class="nb" x="{x+100}" y="{y+192}" text-anchor="middle" style="fill:{col}">{res} passed</text>')
-b.append('<text class="sm" x="340" y="390" text-anchor="middle">Same five method names on all three. Gray ones accept the call and do nothing.</text>')
-open(O+'three-planners.svg','w').write(svg('One harness, three planners',
- 'The run_all_tests harness at the top calls planner.compute_path and never names a class. Below, three objects plug into it: Manhattan, BFS and Dijkstra, each with the same five methods: compute_path, add_blocked, clear_blocked, add_slow_edge and clear_slow_edges. Manhattan only really uses compute_path, and its other four are pass; BFS ignores the two slow-edge methods; Dijkstra uses all five. Results: Manhattan 4 of 7, BFS 6 of 7, Dijkstra 7 of 7.',b,H=404))
+        else: b.append(f'<text class="ms" x="{x+14}" y="{yy}" style="fill:#ADB5BD">{m}</text><text class="sm" x="{x+188}" y="{yy}" text-anchor="end" style="font-style:italic">never read</text>')
+    b.append(f'<text class="nb" x="{x+100}" y="{y+148}" text-anchor="middle" style="fill:{col}">{res} passed</text>')
+b.append('<text class="sm" x="340" y="346" text-anchor="middle">Same shape on all three: compute_path() and two lists. Gray ones are there but never read.</text>')
+open(O+'three-planners-2.svg','w').write(svg('One harness, three planners',
+ 'The run_all_tests harness at the top calls planner.compute_path and never names a class. Below, three objects plug into it: Manhattan, BFS and Dijkstra, each with the same shape: a compute_path method and two lists, blocked and slow_edges, which the harness sets. Manhattan reads neither list; BFS reads blocked but never slow_edges; Dijkstra reads both. Results: Manhattan 4 of 7, BFS 6 of 7, Dijkstra 7 of 7.',b,H=360))

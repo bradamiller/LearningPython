@@ -23,7 +23,7 @@ fewer steps. Dijkstra arrives first. Nothing about the driving changes — it is
 
 By the end of this lesson you will be able to:
 
-- Type a measured slow segment into the program as a setting and hand it to `add_slow_edge()`
+- Type a measured slow segment into the program as a setting and put it in `SLOW_EDGES`
 - Swap the planner by changing one name, and print both planners' paths and costs before the button
 - Time two runs and relate the seconds to the costs the program printed
 - Explain why the driving functions did not change
@@ -48,7 +48,7 @@ SLOW_SEGMENT = ((0, 1), (0, 2), 5)   # what you measured in 6-1
 PLANNER_NAME = "BFS"                  # or "Dijkstra"
 
 def test_drive_slow_grid():
-    # 1. clear the slow list; add SLOW_SEGMENT to it
+    # 1. SLOW_EDGES = a list holding just SLOW_SEGMENT
     # 2. position (0, 0), heading 0, destination (0, 3)
     # 3. planner = the function PLANNER_NAME names
     # 4. compare() both plans, so the choice is on screen
@@ -60,10 +60,9 @@ def test_drive_slow_grid():
 
 ## Choosing the planner by name
 
-`SLOW_SEGMENT` is one tuple holding the two ends and the weight, so it can be typed in
-once and handed to `add_slow_edge()` as `SLOW_SEGMENT[0]`, `SLOW_SEGMENT[1]`,
-`SLOW_SEGMENT[2]` — the same indexing as Lesson 4-4's positions. Then the test chooses
-its planner by name:
+`SLOW_SEGMENT` is one `(a, b, cost)` entry, typed in once with the number you measured.
+The test makes it the whole slow list, `SLOW_EDGES = [SLOW_SEGMENT]`, with
+`global SLOW_EDGES` first. Then it chooses its planner by name:
 
 ```python
     if PLANNER_NAME == "Dijkstra":
@@ -136,8 +135,8 @@ same story: more steps, fewer seconds.
 
 ```python
 def test_drive_slow_grid():
-    clear_slow_edges()
-    add_slow_edge(SLOW_SEGMENT[0], SLOW_SEGMENT[1], SLOW_SEGMENT[2])
+    global SLOW_EDGES
+    SLOW_EDGES = [SLOW_SEGMENT]
     position = (0, 0)
     heading = 0
     destination = (0, 3)
@@ -198,8 +197,8 @@ SLOW_SEGMENT = ((0, 1), (0, 2), 5)   # what you measured in 6-1
 PLANNER_NAME = "BFS"                  # or "Dijkstra"
 
 def test_drive_slow_grid():
-    clear_slow_edges()
-    add_slow_edge(SLOW_SEGMENT[0], SLOW_SEGMENT[1], SLOW_SEGMENT[2])
+    global SLOW_EDGES
+    SLOW_EDGES = [SLOW_SEGMENT]
     position = (0, 0)
     heading = 0
     destination = (0, 3)

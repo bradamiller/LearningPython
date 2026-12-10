@@ -893,12 +893,32 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   `scripts/printables/lesson_5_2_walk_neighbors_worksheet.py`. Old 5-6 to 5-9 are now 5-4 to
   5-7 (testing-and-swapping, obstacle-detection, building-experience, capstone-project).
   No redirects (Brad: one person uses the course). Image folders `lesson-m5-0N` keep their
-  names, so folder numbers no longer match lesson numbers. `g54.py` writes
-  `blocked-list-3.svg` (renamed: the redraw says Lesson 5-2). Decks `decks/m5/l00`–`l07`
+  names, so folder numbers no longer match lesson numbers. `g54.py` wrote
+  `blocked-list-3.svg`, deleted 2026-12-10 when `add_blocked()` moved to 5-5 (5-5 uses
+  `append-vs-assign.svg`). Decks `decks/m5/l00`–`l07`
   rebuilt; l08/l09 deleted. Earlier entries' 5-N numbers mean the old numbering.
   **The deck fonts (Caveat, Patrick Hand, Fira Mono) install fine from fonts.gstatic.com
   into ~/.fonts**, and cairosvg is installable, so a full deck rebuild works in a cloud
   session; no stub cairosvg needed.
+- **2026-12-10: THE BLOCKED LIST IS SET IN THE PROGRAM UNTIL THE ROBOT FINDS ITS OWN (Brad:
+  "just have them statically assign them ... until they need to add intersections
+  dynamically").** Live. Function track: 5-2 adds `BLOCKED = []` under COLS (Step 2 makes
+  it `[(1, 1)]`); tests set a layout with `global BLOCKED` then `BLOCKED = [...]`; there is
+  no `clear_blocked()` anywhere. `add_blocked()` first appears in 5-5's OBSTACLES skeleton
+  (append inside an `if`, no `global`, and 5-5 asks why), tested by `test_add_blocked()`.
+  5-6/5-7 have no `KNOWN_OBSTACLES`: Run 2 types the printed list into the `BLOCKED` line.
+  Class track: `BFS.__init__(self, rows=4, cols=4)` sets `self.blocked = []`; tests set
+  `planner.blocked = [...]`; `Manhattan` gets `__init__` with a never-read
+  `self.blocked = []` in 5-3; `BFS.add_blocked()` arrives in 5-5 (prose only on the page,
+  `build_templates.py` has it as `BFS_ADD_BLOCKED_*`). 5-4 class harness: `run_all_tests`
+  sets `HARNESS_BLOCKED = [...]` then `planner.blocked = HARNESS_BLOCKED`; `check_path`
+  reads `HARNESS_BLOCKED`; no `block`/`clear`/`slow` helpers. Module 6 the same way:
+  `SLOW_EDGES` is a list tests set with `global SLOW_EDGES` (no `add_slow_edge`/
+  `clear_slow_edges`); `Dijkstra` methods are get_neighbors, add_blocked, weight,
+  dijkstra_distances, compute_path; Manhattan and BFS `__init__` gain a never-read
+  `self.slow_edges = []` in 6-5; the harness does `planner.slow_edges = SLOW_EDGES`.
+  Figures renamed `run1-run2-xy-v3.svg`, `capstone-thread-xy-v3.svg`, `three-planners-2.svg`;
+  `blocked-list-3.svg` deleted. Harness results unchanged (4/7, 6/7, 7/7).
 - **2026-11-28: 5-1 check on stopping the wave at S (Brad: leave the animation, "add a knowledge
   review question about cutting it off as soon as the start is reached").** New last check on 5-1,
   after "The wave on a bigger grid" (answer: yes, numbers after S are never used), with a teacher
@@ -2517,20 +2537,19 @@ goes further):
     expected_steps)` + `run_no_path_test(...)`, wrapped by `run_all_tests(name,
     planner)` — the polymorphism demo. Module 6 adds `clear_slow_edges()` and a
     seventh "slow row" case inside `run_all_tests()` (Manhattan 4/7, BFS 6/7,
-    Dijkstra 7/7). Class track: `HARNESS_BLOCKED`, `block(planner, x)`,
-    `clear(planner)`, `slow(planner, a, b, cost)`; `Manhattan`/`BFS` got no-op
-    `add_slow_edge()`/`clear_slow_edges()` so one harness fits all three.
+    Dijkstra 7/7). Class track: `HARNESS_BLOCKED` (see the 2026-12-10 static-list entry
+    in §9; the `block`/`clear`/`slow` helpers and the slow-edge no-op methods are gone).
   - **In-place rewrites are taught as such** (like `get_error()` in 2-6): 4-5 renames
     `compute_path` → `compute_manhattan_path` and has students watch the old tests fail
     with NameError; 5-4 rewrites `build_grid_graph` → `build_graph(rows, cols,
-    blocked)` (since the 2026-11 rewrite there is no `remove_blocked()`); 5-5 adds `add_blocked()`/`clear_blocked()`
-    to the 4-5 `Manhattan` class rather than defining a second class; on the class track
+    blocked)` (since the 2026-11 rewrite there is no `remove_blocked()`); `Manhattan`
+    gets a never-read `self.blocked` in 5-3 rather than a second class; on the class track
     `planner = BFS()` replaces `planner = Manhattan()` in 5-5.
   - **Names introduced by the pass** (not renames): `drive_intersections(count)` and
     `SIDE` (M3); `HEADING_NAMES`, `DESTINATIONS` (4-9) vs `CAPSTONE_DESTINATIONS`
     (5-9); `ROWS`/`COLS`, `BLOCKED`, `bfs_distances()`, `print_grid(rows, cols, blocked,
-    numbers)`; `OBSTACLE_CM`, `SIMULATED_OBSTACLES`, `KNOWN_OBSTACLES`;
-    `clear_slow_edges()`, `dijkstra_distances()`, `compare()`, `SLOW_SEGMENT`,
+    numbers)`; `OBSTACLE_CM`, `SIMULATED_OBSTACLES`;
+    `dijkstra_distances()`, `compare()`, `SLOW_SEGMENT`,
     `PLANNER_NAME`. Rangefinder import/object join the start block in 5-7.
   - Python-concept lessons (4-2 tuples, 4-3 lists, 5-2 dictionaries) keep their
     snippets as scratch demos and say so; nothing from them is pasted into `robot.py`

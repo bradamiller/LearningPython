@@ -139,16 +139,17 @@ DECK = {
          'code': 'def run_all_tests(name, planner):\n'
                  '    """The six cases, through whichever planner is handed in:\n'
                  '    four on the open grid, the wall, and walled off."""\n'
+                 '    global BLOCKED\n'
                  '    print("==========", name, "==========")\n'
                  '    passed = 0\n'
-                 '    clear_blocked()\n'
+                 '    BLOCKED = []\n'
                  '    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):\n'
                  '        passed = passed + 1',
          'code_size': 18,
          'callout': 'It ends by printing how many of the 6 passed',
          'tone': 'teal',
          'notes': 'The rest of run_all_tests() is five more cases in the same pattern (next slide), with '
-                  'add_blocked() calls before the wall cases, then clear_blocked() and the count. '
+                  'BLOCKED set to the wall before the wall cases, then back to [] and the count. '
                   'navigate() is the last given function; it comes up in the swap activity.'},
 
         {'kind': 'table', 'title': 'The six cases in run_all_tests()',
@@ -163,8 +164,8 @@ DECK = {
              ['walled off', '`(0, 0)` to `(3, 0)`', 'the whole column at x = 1', '`[]`'],
          ],
          'notes': 'The first five go through run_path_test(); the walled-off case goes through '
-                  'run_no_path_test(). The harness blocks the wall itself with add_blocked() and clears '
-                  'the list before and after.'},
+                  'run_no_path_test(). The harness sets BLOCKED itself before each group of cases '
+                  '(it says global BLOCKED) and sets it back to [] at the end.'},
 
         {'kind': 'steps', 'title': 'Step 1 · Two helpers',
          'steps': [
@@ -364,8 +365,8 @@ DECK = {
          'tag': 'Optional extension',
          'bullets': [
              'With Lesson 5-3\'s classes, the harness gets an **object** and calls its methods',
-             'Both have the same three methods, so it never needs to know which',
-             '`Manhattan()` correctly fails the same two tests',
+             'Both have a `blocked` list and `compute_path()`, so it never needs to know which',
+             '`Manhattan()` never reads its list, so it correctly fails the same two tests',
          ],
          'size': 20,
          'split': 0.45,
@@ -374,40 +375,43 @@ DECK = {
                  '\n'
                  '# inside the harness:\n'
                  'path = planner.compute_path(start, destination)\n'
-                 'block(planner, (1, 0))\n'
-                 'clear(planner)',
+                 'HARNESS_BLOCKED = [(1, 0)]\n'
+                 'planner.blocked = HARNESS_BLOCKED',
          'code_size': 16,
-         'notes': 'Optional extension for the class track. Both classes have add_blocked(), '
-                  'clear_blocked() and compute_path(). Manhattan.add_blocked() does nothing, so '
-                  'Manhattan() fails the same two tests for the same reason, which is the correct result. '
-                  'The four edits: run_path_test() and '
+         'notes': 'Optional extension for the class track. The four edits: run_path_test() and '
                   'run_no_path_test() call planner.compute_path(start, destination); run_all_tests() '
-                  'calls block(planner, ...) and clear(planner); check_path()\'s property 4 reads '
+                  'says global HARNESS_BLOCKED, and where it set BLOCKED it sets HARNESS_BLOCKED and '
+                  'then planner.blocked = HARNESS_BLOCKED; check_path()\'s property 4 reads '
                   'HARNESS_BLOCKED; test_harness() hands in Manhattan() and BFS(). test_swap() gets the '
-                  'same treatment. The whole class-track file at the end of the module is in the '
-                  'Teacher Guide: learningpython.bradhouse.com/teacher-guide/sample-programs/module-5 (teacher mode).'},
+                  'same treatment: navigate() calls planner.compute_path(...), and the test sets '
+                  'blocked on Manhattan() and on planner. The whole class-track file at the end of the '
+                  'module is in the Teacher Guide: '
+                  'learningpython.bradhouse.com/teacher-guide/sample-programs/module-5 (teacher mode).'},
 
-        {'kind': 'code', 'title': 'Optional: the harness keeps its own record',
+        {'kind': 'code', 'title': 'Optional: the harness keeps its own copy',
          'tag': 'Optional extension',
          'lead': 'Property 4 needs what\'s blocked, which now lives **inside** the planner. Paste above '
                  '`manhattan_distance()`:',
          'lead_h': 1.2,
-         'code': '# class track: the harness\'s own record of what it blocked\n'
-                 'HARNESS_BLOCKED = []\n'
-                 '\n'
-                 'def block(planner, intersection):\n'
-                 '    """Tell planner about intersection AND note it in\n'
-                 '    HARNESS_BLOCKED, so check_path() can see it."""\n'
-                 '    pass\n'
-                 '\n'
-                 'def clear(planner):\n'
-                 '    """Tell planner to forget its blocks, and forget ours."""\n'
-                 '    pass',
+         'code': '# class track: the harness\'s copy of the blocked list it hands the planner\n'
+                 'HARNESS_BLOCKED = []',
          'code_size': 18,
-         'notes': 'Why not read planner.blocked directly? Manhattan has no such attribute, and the harness '
-                  'is not supposed to know what is inside a planner: it only uses the three shared '
-                  'methods. That is the lesson\'s optional check question. The finished helpers are in a '
-                  'reveal on the lesson page and are not shown here.'},
+         'callout': 'The harness hands the planner the **same list**: two names, one list (Lesson 4-2)',
+         'tone': 'teal',
+         'notes': 'check_path() is handed the path, the start and the destination, not the planner, '
+                  'so it can\'t read planner.blocked. It reads HARNESS_BLOCKED, the harness\'s own name '
+                  'for the same list.'},
+
+        {'kind': 'check',
+         'question': 'On the class track, why does `check_path()` read `HARNESS_BLOCKED` instead of '
+                     '`planner.blocked`?',
+         'options': ['`check_path()` is handed the path, the start and the destination, not the planner',
+                     'Objects cannot have lists',
+                     '`planner.blocked` is always empty',
+                     '`HARNESS_BLOCKED` and `planner.blocked` are different lists'],
+         'answer': 0,
+         'explanation': 'The planner never reaches check_path(). The harness keeps its own name for the '
+                        'same list it handed the planner, and check_path() reads that.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
@@ -437,8 +441,9 @@ DECK = {
                   'blocked step, Manhattan-distance length on an open grid. check_path can\'t tell it from '
                   'a broken planner\'s []. The function itself. Exact match is right for a planner with one '
                   'answer. Formative: the five properties from memory, the no-parentheses explanation, '
-                  'Manhattan\'s FAIL lines read and explained. Next lesson the rangefinder loop calls '
-                  'add_blocked() exactly as this harness did, so passing these tests means the robot will '
-                  're-plan correctly. Module 6, if you do it, adds a third planner to this same harness.'},
+                  'Manhattan\'s FAIL lines read and explained. Next lesson the rangefinder loop adds '
+                  'to BLOCKED while the robot drives; get_neighbors() reads the list on every call, so '
+                  'the planner can\'t tell a wall typed in from a wall the robot found, which is why '
+                  'passing these tests means the robot will re-plan correctly. Module 6, if you do it, adds a third planner to this same harness.'},
     ],
 }

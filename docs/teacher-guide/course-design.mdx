@@ -105,12 +105,13 @@ Every route planner, function or class, has the same shape:
 path = compute_manhattan_path(position, destination)
 path = compute_bfs_path(position, destination)
 path = compute_dijkstra_path(position, destination)   # Module 6
-add_blocked(intersection)
-clear_blocked()
+BLOCKED = [(1, 0), (1, 1)]   # set in the program (Lesson 5-2)
+add_blocked(intersection)    # added while driving (Lesson 5-5)
 
 # class track
 planner = BFS()          # or Manhattan(), or Dijkstra()
 path = planner.compute_path(position, destination)
+planner.blocked = [(1, 0), (1, 1)]
 planner.add_blocked(intersection)
 ```
 
@@ -122,14 +123,17 @@ planner.add_blocked(intersection)
 2. **The returned path leaves out the start.** From (0, 0) to (0, 2) the path is
    `[(0, 1), (0, 2)]`. The navigator is already at the start, so every item in the
    path is a place to drive to, and `len(path)` is the number of steps.
-3. **`add_blocked(intersection)` is the basic operation**, one intersection at a
-   time, because that is what the robot does: see an obstacle, record it, re-plan,
-   drive on. Blocked intersections live in one list (`BLOCKED` in the function
-   track, `self.blocked` in a class), and **`get_neighbors()` reads that list every
-   time it is called**, so the planner can never route through an intersection it
-   was just told about. Nothing about the grid is stored, so nothing goes stale.
-   It also means `add_blocked()` needs no `global`: adding to a list changes it, it
-   doesn't reassign the name.
+3. **Blocked intersections are one list, set in the program until the robot
+   finds its own** (Brad, 2026-12-10). `BLOCKED` in the function track,
+   `self.blocked` in a class, starts as a list written at the top of the program
+   (Lesson 5-2), and tests set it to the layout they need. `add_blocked(intersection)`
+   arrives in Lesson 5-5, when the rangefinder starts finding obstacles one at a
+   time: see an obstacle, record it, re-plan, drive on. **`get_neighbors()` reads
+   that list every time it is called**, so the planner can never route through an
+   intersection it was just told about. Nothing about the grid is stored, so nothing
+   goes stale. A test that sets `BLOCKED = [...]` needs `global`;
+   `add_blocked()` doesn't, because `append` changes the list without reassigning
+   the name.
 4. **Manhattan accepts obstacles and ignores them**, with a comment saying why: so
    every planner can be tested the same way. Running the blocked-intersection test
    against Manhattan is how students see, on screen, why Module 5 exists: its path
@@ -159,11 +163,11 @@ habit sticks:
 - **The diagnosis students learn:** if the printed path is right and the robot still
   goes wrong, the bug is in the driving, not the planner. That inference only holds
   because the planner has no hidden state (D3.1).
-- **The rangefinder and the paper test call the same `add_blocked()`.** In a test
-  the obstacle comes from the test; on the robot it comes from the rangefinder.
-  Nothing downstream knows which, so the test exercises exactly the code the robot
-  will run. Rerouting is debugged on screen in 5-4, and 5-5 is only about detection:
-  two hard things, one at a time.
+- **The paper test and the rangefinder change the same blocked list.** In a test
+  the obstacles are written into `BLOCKED`; on the robot `add_blocked()` adds what
+  the rangefinder finds. The planner only reads the list, so the test exercises
+  exactly the planning code the robot will run. Rerouting is debugged on screen in
+  5-4, and 5-5 is only about detection: two hard things, one at a time.
 - **Check what must be true, once there's more than one right answer.** Manhattan's
   answer is unique, so Lesson 4-3 compares against an exact expected list. BFS and
   Dijkstra have many equally short paths on an open grid, so an exact match would
@@ -211,9 +215,10 @@ The function track's `set_threshold(new_value)` reassigns a module-level setting
 so Lesson 2-7 teaches `global`: it is needed only when a function *reassigns* a
 module-level name, never when it only reads one or changes a list in place. Its
 awkwardness is the honest reason for `self.threshold` in the `LineSensor`
-extension, where no keyword is needed. Nothing else in the course needs `global`,
-and D3.3 was shaped so that `add_blocked()` doesn't either. Lesson 5-2 comes back to
-the distinction with a knowledge check.
+extension, where no keyword is needed. The function track's Module 5 and 6 tests
+use it again, to set `BLOCKED` and `SLOW_EDGES` to a test's layout, and
+`add_blocked()` (Lesson 5-5) is the counter-example: it only appends, so it needs no
+`global`, and 5-5 asks why with a knowledge check.
 
 ## D8. Names match across the two tracks, and the build checks it
 
