@@ -178,6 +178,19 @@ DECK = {
                   'drives straight into it. Then ask what one number about a neighbor would tell '
                   'you for sure that it\'s the right way. Write the numbers on the board grid once '
                   'someone says "how far it is from D".'),
+        {'kind': 'bullets', 'title': 'Try it from the robot\'s seat', 'tag': 'Try it',
+         'bullets': [
+             'Robot\'s-eye view: the same wall grid, seen from on top of the robot',
+             'Only the four intersections next to it show',
+             'Arrow keys turn and drive. Keep **Show distances** off for now',
+             'learningpython.bradhouse.com/tools/robots-eye-view.html',
+         ],
+         'notes': 'Open it from the link on the Lesson 5-1 page and project it before anyone '
+                  'answers, with distances hidden. Have a student drive from S and ask at each '
+                  'intersection which neighbor to pick and why; nothing on the screen can tell '
+                  'them. After Answer 1, press Show distances and drive again: the neighbor one '
+                  'less is always the way, which is Question 2. Keep the mini-map closed, since '
+                  'it shows the whole grid. Its Map menu also has a dead end and a long wall.'},
         answer(1, 5, ['**How many steps it is from D**',
                       'Pick the neighbor closest to D, then do it again from there',
                       'Here is the grid with those numbers'],

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot's-eye view</title>
+<meta name="description" content="An interactive grid walk for Lesson 5-1. You stand where the robot stands, see only the four neighboring intersections, and turn and drive to D. Distances start hidden so a class can first ask what the robot would want to know.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Lesson 5-1's robot's-eye view. One self-contained page, no build step:
+   the robot sits in the middle of its own intersection and sees only its four
+   neighbors. Distances start hidden (Show distances), and the north-up mini-map
+   starts closed. The BFS here numbers from D, neighbor order N, E, S, W. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1828);--ink:light-dark(#2b3138,#e6eaf0);--mute:light-dark(#5d6670,#a7b0bc);--line:light-dark(#dfe3e8,#26344a);--panel:light-dark(#f4f6f9,#16223a);--navy:#142D50;--steel:light-dark(#22527B,#7fb2e0);--red:#D1182C;--node:#4C8BF5;--green:#2E7D32;--btn:light-dark(#22527B,#2f6aa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header{background:linear-gradient(110deg,#22527B,#142D50);color:#fff;padding:12px max(3vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+header p{margin:0;max-width:62ch;color:#dbe6f3;font-weight:500}
+main{display:grid;gap:14px;padding:14px max(3vw,16px) 18px;max-width:1240px;margin:0 auto}
+.top{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.left{flex:0 1 min(54vh,62vw);display:grid;gap:12px}
+.mapcol{flex:0 1 min(46vh,34vw);display:grid;gap:10px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:start}
+.blk{display:grid;gap:8px;align-content:start}
+.view{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#eef0ec;box-shadow:inset 0 0 0 1px #d5d9d2}
+.view svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#world{transition:transform .45s ease-in-out}
+.lab{transition:transform .45s ease-in-out}
+.nd,.rd{transition:opacity .35s}
+.nb{cursor:pointer}
+.nb:hover circle.c{stroke:#142D50;stroke-width:5}
+.dir{font:700 18px Montserrat,Arial,sans-serif;fill:#3d4650;stroke:#fff;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+#robot.bump{animation:bump .35s}
+@keyframes bump{25%{transform:translate(300px,288px)}60%{transform:translate(300px,306px)}}
+.here{display:flex;gap:16px;align-items:center}
+.toggle{justify-self:start;min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--red);background:transparent;color:var(--red);font:700 15px Montserrat,Arial,sans-serif;cursor:pointer}
+.toggle[aria-pressed=true]{background:var(--red);color:#fff}
+.ask{margin:0;font-size:20px;font-weight:800;color:var(--red)}
+.ask[hidden]{display:none}
+.big{font-size:clamp(36px,4vw,48px);font-weight:800;line-height:1;color:var(--steel);font-variant-numeric:tabular-nums}
+.here b{display:block;font-size:18px}
+.here span{color:var(--mute);font-size:15px}
+.nbrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nbrs button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:0;min-height:56px;padding:6px 10px;line-height:1.2;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px Montserrat,Arial,sans-serif;cursor:pointer;text-align:left}
+.nbrs button:disabled{cursor:default;opacity:.75}
+.nbrs button:not(:disabled):hover{border-color:var(--steel)}
+.nbrs span{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.nbrs em{font-style:normal;font-weight:800;font-size:20px;color:var(--steel);white-space:nowrap}
+.nbrs em.x{font-size:16px;font-weight:700;color:var(--mute)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button,.row button,select{min-height:46px;border-radius:10px;border:0;background:var(--btn);color:#fff;font:700 15px Montserrat,Arial,sans-serif;cursor:pointer;padding:6px 10px}
+.pad button:active,.row button:active{transform:translateY(1px)}
+.pad .fw{grid-column:2;grid-row:1}
+.pad .tl{grid-column:1;grid-row:1}.pad .tr{grid-column:3;grid-row:1}.pad .ta{grid-column:2;grid-row:2}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.msg{min-height:2.6em;padding:10px 14px;border-radius:10px;background:var(--panel);font-weight:600}
+.msg.ok{background:light-dark(#e6f3e7,#173322);color:light-dark(#1f5e23,#9fe0a6)}
+.msg.warn{background:light-dark(#fdecee,#3a1820);color:light-dark(#9d1222,#ffb3bc)}
+.keys{color:var(--mute);font-size:15px;font-weight:600;margin:0}
+kbd{display:inline-block;min-width:1.8em;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--panel);color:var(--ink);font:700 14px Montserrat,Arial,sans-serif;text-align:center}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .ghost{background:transparent;color:var(--steel);border:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:46px}
+.mapbox{padding:0 12px 12px;display:grid;gap:10px}
+#map{width:100%;height:auto;max-height:42vh;display:block;background:#fff;border-radius:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;background:var(--bg)}
+.seg input{accent-color:var(--red)}
+select{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:16px}
+@media(max-width:700px){.top{flex-direction:column;align-items:stretch}.left,.mapcol{flex:none;width:100%}}
+@media(prefers-reduced-motion:reduce){#world,.lab,.nd,.rd{transition:none}#robot.bump{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Robot's-eye view</h1>
+  <p>The robot only sees the intersections next to it. Turn, look, and drive to D.</p>
+</header>
+<main>
+  <div class="top">
+  <div class="left">
+  <div class="view" aria-label="The robot's view of its own intersection and its neighbors">
+    <svg id="v" viewBox="0 0 600 600" role="img">
+      <defs>
+        <radialGradient id="fog" cx="50%" cy="50%" r="50%"><stop offset="76%" stop-color="#eef0ec" stop-opacity="0"/><stop offset="100%" stop-color="#cfd4cc" stop-opacity=".9"/></radialGradient>
+      </defs>
+      <g id="world"></g>
+      <rect width="600" height="600" fill="url(#fog)" pointer-events="none"/>
+      <text class="dir" x="300" y="26" text-anchor="middle">Ahead</text>
+      <text class="dir" x="300" y="588" text-anchor="middle">Behind</text>
+      <text class="dir" x="14" y="306">Left</text>
+      <text class="dir" x="586" y="306" text-anchor="end">Right</text>
+      <g id="compass" transform="translate(548 52)">
+        <circle r="30" fill="#fff" stroke="#c9cec6" stroke-width="2"/>
+        <g id="needle" style="transition:transform .45s ease-in-out"><path d="M0,-22 L7,2 L-7,2 Z" fill="#D1182C"/><path d="M0,22 L7,2 L-7,2 Z" fill="#9aa3ad"/><text y="-8" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Montserrat,Arial">N</text></g>
+      </g>
+      <g id="robot" style="transform:translate(300px,300px)">
+        <ellipse cx="3" cy="6" rx="30" ry="34" fill="#000" opacity=".15"/>
+        <rect x="-38" y="-22" width="12" height="40" rx="4" fill="#1d1f22"/>
+        <rect x="26" y="-22" width="12" height="40" rx="4" fill="#1d1f22"/>
+        <rect x="-27" y="-34" width="54" height="66" rx="12" fill="#D1182C"/>
+        <rect x="-27" y="-34" width="54" height="12" rx="6" fill="#e64355"/>
+        <rect x="-15" y="-12" width="30" height="26" rx="4" fill="#142D50"/>
+        <path d="M0,-30 L11,-18 L-11,-18 Z" fill="#fff"/>
+        <circle cy="26" r="4" fill="#f4f4f4"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <div class="blk">
+      <button class="toggle" id="numT" aria-pressed="false">Show distances</button>
+      <div class="here">
+      <div class="big" id="hereNum">7</div>
+      <div><b id="hereTxt">At (0, 0), facing North</b><span id="hereSub">steps from D</span></div>
+    </div>
+    </div>
+    <div class="blk">
+      <div class="nbrs" id="nbrs" aria-label="What the robot sees"></div>
+      <p class="ask" id="ask" hidden>Which way is downhill?</p>
+    </div>
+    <div class="blk wide">
+      <p class="keys"><kbd>←</kbd> <kbd>→</kbd> turn · <kbd>↑</kbd> drive · <kbd>↓</kbd> turn around · or tap a neighbor</p>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="row">
+      <span id="steps">Steps taken: 0</span>
+      <button class="ghost" id="restart">Back to S</button>
+    </div>
+    </div>
+  </div>
+  </div>
+    <div class="mapcol">
+    <details id="mapd">
+      <summary>Show the mini-map</summary>
+      <div class="mapbox">
+        <svg id="map" role="img" aria-label="North-up mini-map: S, D, blocked intersections and the robot"></svg>
+        <div class="row">
+          <label for="preset" style="font-weight:600">Map</label>
+          <select id="preset"></select>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Clicking the map">
+          <label><input type="radio" name="tool" value="look" checked> Just look</label>
+          <label><input type="radio" name="tool" value="block"> Block or unblock</label>
+          <label><input type="radio" name="tool" value="S"> Move S</label>
+          <label><input type="radio" name="tool" value="D"> Move D</label>
+        </div>
+      </div>
+    </details>
+    </div>
+  </div>
+</main>
+<script>
+{
+const PRESETS=[
+  {name:'Wall, 4×4 (Lesson 5-1)',cols:4,rows:4,S:[0,0],D:[3,0],B:[[1,0],[1,1]]},
+  {name:'Dead end, 5×5',cols:5,rows:5,S:[0,2],D:[4,2],B:[[3,1],[3,2],[3,3],[2,1],[2,3]]},
+  {name:'Long wall, 8×6',cols:8,rows:6,S:[0,4],D:[7,4],B:[[3,1],[3,2],[3,3],[3,4]]},
+  {name:'Open, 4×4',cols:4,rows:4,S:[0,0],D:[3,3],B:[]}
+];
+const NAMES=['North','East','South','West'],DX=[0,1,0,-1],DY=[1,0,-1,0];
+const SP=180,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let show=false,G,dist,pos,head,ang,steps,trail,busy=false,tool='look';
+const key=(x,y)=>x+','+y;
+const inside=(x,y)=>x>=0&&y>=0&&x<G.cols&&y<G.rows;
+const blocked=(x,y)=>G.B.some(b=>b[0]==x&&b[1]==y);
+const open=(x,y)=>inside(x,y)&&!blocked(x,y);
+
+function bfs(){
+  dist={};const q=[G.D];dist[key(...G.D)]=0;
+  while(q.length){const [x,y]=q.shift();for(let h=0;h<4;h++){const nx=x+DX[h],ny=y+DY[h];if(open(nx,ny)&&!(key(nx,ny) in dist)){dist[key(nx,ny)]=dist[key(x,y)]+1;q.push([nx,ny]);}}}
+}
+const d=(x,y)=>dist[key(x,y)];
+
+function load(p){
+  G={cols:p.cols,rows:p.rows,S:[...p.S],D:[...p.D],B:p.B.map(b=>[...b])};
+  bfs();buildWorld();reset();
+}
+function reset(){
+  pos=[...G.S];head=0;ang=0;steps=0;trail=[[...pos]];
+  place(true);say(!show?'Drive the robot to D.':d(...pos)===undefined?'No path: S has no number, so no walk downhill reaches D.':'Find the neighbor one less than where you are, and drive to it.','');
+}
+
+function buildWorld(){
+  const M=100,BW=(G.cols-1)*SP+2*M,BH=(G.rows-1)*SP+2*M;
+  let s=`<rect x="-6000" y="-6000" width="12000" height="12000" fill="#7a6650"/><rect x="${-M}" y="${-(G.rows-1)*SP-M}" width="${BW}" height="${BH}" rx="10" fill="#eef0ec" stroke="#1d1f22" stroke-width="10"/>`;
+  for(let x=0;x<G.cols;x++)for(let y=0;y<G.rows;y++){
+    if(blocked(x,y))continue;
+    for(const [nx,ny] of [[x+1,y],[x,y+1]])if(open(nx,ny))
+      s+=`<line class="rd" data-a="${key(x,y)}" data-b="${key(nx,ny)}" x1="${x*SP}" y1="${-y*SP}" x2="${nx*SP}" y2="${-ny*SP}" stroke="#1d1f22" stroke-width="22" stroke-linecap="round"/>`;
+  }
+  for(let x=0;x<G.cols;x++)for(let y=0;y<G.rows;y++){
+    const cx=x*SP,cy=-y*SP,k=key(x,y);
+    if(blocked(x,y)){
+      s+=`<g class="nd" data-k="${k}" transform="translate(${cx} ${cy})"><circle r="40" fill="#fff" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="7 6"/><path d="M-20,-20 L20,20 M20,-20 L-20,20" stroke="#D1182C" stroke-width="8" stroke-linecap="round"/><g class="lab"><text y="66" text-anchor="middle" font-size="16" font-weight="700" fill="#9d1222" font-family="Montserrat,Arial">blocked</text></g></g>`;
+      continue;
+    }
+    const n=d(x,y),isD=x==G.D[0]&&y==G.D[1],isS=x==G.S[0]&&y==G.S[1];
+    const fill=isD?'#D1182C':n===undefined?'#9aa3ad':'#4C8BF5';
+    const ring=isS?`<circle r="48" fill="none" stroke="#2E7D32" stroke-width="6"/>`:'';
+    const tag=isD?'D':isS?'S':'';
+    s+=`<g class="nd nb" data-k="${k}" transform="translate(${cx} ${cy})">${ring}<circle class="c" r="40" fill="${fill}" stroke="#fff" stroke-width="4"/><g class="lab"><text y="11" text-anchor="middle" font-size="32" font-weight="800" fill="#fff" font-family="Montserrat,Arial">${show?(n===undefined?'?':n):''}</text>${tag?`<text x="38" y="-34" font-size="20" font-weight="800" fill="${isD?'#9d1222':'#1f5e23'}" font-family="Montserrat,Arial">${tag}</text>`:''}<text y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#3d4650" font-family="Montserrat,Arial">(${x}, ${y})</text></g></g>`;
+  }
+  $('world').innerHTML=s;
+  $('world').querySelectorAll('.nb').forEach(g=>g.addEventListener('click',()=>{const [x,y]=g.dataset.k.split(',').map(Number);goTo(x,y);}));
+}
+
+function place(jump){
+  const w=$('world');
+  if(jump)w.style.transition='none';
+  w.style.transform=`translate(300px,300px) rotate(${-ang}deg) translate(${-pos[0]*SP}px,${pos[1]*SP}px)`;
+  w.querySelectorAll('.lab').forEach(l=>{if(jump)l.style.transition='none';l.style.transform=`rotate(${ang}deg)`;});
+  $('needle').style.transform=`rotate(${-ang}deg)`;
+  if(jump){w.getBoundingClientRect();w.style.transition='';w.querySelectorAll('.lab').forEach(l=>l.style.transition='');}
+  const vis=new Set([key(...pos)]);for(let h=0;h<4;h++)vis.add(key(pos[0]+DX[h],pos[1]+DY[h]));
+  w.querySelectorAll('.nd').forEach(g=>{const on=vis.has(g.dataset.k);g.style.opacity=on?1:0;g.style.pointerEvents=on&&g.dataset.k!==key(...pos)?'':'none';});
+  w.querySelectorAll('.rd').forEach(l=>{l.style.opacity=(l.dataset.a==key(...pos)||l.dataset.b==key(...pos))?1:0;});
+  panel();drawMap();
+}
+
+function seen(h){
+  const x=pos[0]+DX[h],y=pos[1]+DY[h];
+  if(!inside(x,y))return {txt:'no road',x:1};
+  if(blocked(x,y))return {txt:'blocked',x:1};
+  const n=d(x,y);return {txt:!show?'open':n===undefined?'?':String(n),x:0,go:[x,y]};
+}
+function panel(){
+  const n=d(...pos);
+  $('hereNum').textContent=n===undefined?'?':n;$('hereNum').hidden=!show;
+  $('hereTxt').textContent=`At (${pos[0]}, ${pos[1]}), facing ${NAMES[head]}`;
+  $('hereSub').textContent=n===0?'This is D':show?'steps from D':'';
+  $('steps').textContent=`Steps taken: ${steps}`+(show&&n!==undefined?` · Steps left: ${n}`:'');
+  $('ask').hidden=!(show&&n!==undefined&&n>0);
+  const rel=[['Ahead',0],['Left',3],['Right',1],['Behind',2]];
+  $('nbrs').innerHTML=rel.map(([lab,o])=>{const s=seen((head+o)%4);return `<button data-o="${o}" ${s.x?'disabled':''}><span>${lab}</span><em class="${s.x?'x':''}">${s.txt}</em></button>`;}).join('');
+  $('nbrs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const s=seen((head+Number(b.dataset.o))%4);if(s.go)goTo(...s.go);}));
+}
+function say(t,c){const m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'');}
+
+function turn(by){ if(busy)return; head=(head+by+4)%4; ang+=by*90; place(false); say(`Facing ${NAMES[head]}.`,''); }
+function forward(){
+  if(busy)return;
+  const x=pos[0]+DX[head],y=pos[1]+DY[head];
+  if(!open(x,y)){const r=$('robot');r.classList.remove('bump');r.getBoundingClientRect();r.classList.add('bump');say(inside(x,y)?'Blocked. Turn and pick another way.':'No road that way.','warn');return;}
+  const a=d(...pos),b=d(x,y);pos=[x,y];steps++;trail.push([x,y]);place(false);
+  if(!show){say(b===0?`You reached D in ${steps} steps.`:`Moved to (${x}, ${y}).`,b===0?'ok':'');}
+  else if(b===0){const best=d(...G.S);say(`You reached D in ${steps} steps.`+(best!==undefined?(steps==best?' That is the shortest.':` The shortest is ${best}.`):''),'ok');}
+  else if(a!==undefined&&b<a)say(`Downhill: ${a} to ${b}.`,'ok');
+  else if(a!==undefined)say(`Uphill: ${a} to ${b}. That step took you farther from D.`,'warn');
+  else say('Moved.','');
+}
+function goTo(x,y){
+  if(busy)return;
+  const h=[0,1,2,3].find(h=>pos[0]+DX[h]==x&&pos[1]+DY[h]==y);if(h===undefined)return;
+  const diff=(h-head+4)%4;
+  if(diff===0){forward();return;}
+  head=h;ang+=diff==3?-90:diff*90;place(false);busy=true;
+  setTimeout(()=>{busy=false;forward();},matchMedia('(prefers-reduced-motion:reduce)').matches?0:480);
+}
+
+function drawMap(){
+  const m=$('map'),c=46,pad=38,W=pad*2+(G.cols-1)*c,H=pad*2+(G.rows-1)*c;
+  m.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const px=x=>pad+x*c,py=y=>pad+(G.rows-1-y)*c;
+  let s=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+  for(let x=0;x<G.cols;x++)for(let y=0;y<G.rows;y++){if(blocked(x,y))continue;for(const [nx,ny] of [[x+1,y],[x,y+1]])if(open(nx,ny))s+=`<line x1="${px(x)}" y1="${py(y)}" x2="${px(nx)}" y2="${py(ny)}" stroke="#ADB5BD" stroke-width="3"/>`;}
+  s+=`<polyline points="${trail.map(([x,y])=>px(x)+','+py(y)).join(' ')}" fill="none" stroke="#D1182C" stroke-width="4" stroke-linejoin="round" opacity=".75"/>`;
+  for(let x=0;x<G.cols;x++)for(let y=0;y<G.rows;y++){
+    const X=px(x),Y=py(y);
+    s+=`<g data-k="${key(x,y)}" style="cursor:${tool=='look'?'default':'pointer'}"><rect x="${X-c/2}" y="${Y-c/2}" width="${c}" height="${c}" fill="transparent"/>`;
+    if(blocked(x,y))s+=`<path d="M${X-9},${Y-9}L${X+9},${Y+9}M${X+9},${Y-9}L${X-9},${Y+9}" stroke="#D1182C" stroke-width="4" stroke-linecap="round"/>`;
+    else{const isD=x==G.D[0]&&y==G.D[1],isS=x==G.S[0]&&y==G.S[1];
+      s+=isS||isD?`<circle cx="${X}" cy="${Y}" r="14" fill="${isD?'#D1182C':'#2E7D32'}"/><text x="${X}" y="${Y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Montserrat,Arial">${isD?'D':'S'}</text>`:`<circle cx="${X}" cy="${Y}" r="7" fill="#4C8BF5"/>`;}
+    s+='</g>';
+  }
+  const X=px(pos[0]),Y=py(pos[1]);
+  s+=`<g transform="translate(${X} ${Y}) rotate(${head*90})" pointer-events="none"><circle r="19" fill="none" stroke="#142D50" stroke-width="4"/><path d="M0,-33 L10,-18 L-10,-18 Z" fill="#142D50"/></g>`;
+  m.innerHTML=s;
+  m.querySelectorAll('g[data-k]').forEach(g=>g.addEventListener('click',()=>mapClick(...g.dataset.k.split(',').map(Number))));
+}
+function mapClick(x,y){
+  if(tool=='look')return;
+  const isS=x==G.S[0]&&y==G.S[1],isD=x==G.D[0]&&y==G.D[1];
+  if(tool=='block'){if(isS||isD){say('S and D can’t be blocked. Move them first.','warn');return;}
+    const i=G.B.findIndex(b=>b[0]==x&&b[1]==y);if(i>=0)G.B.splice(i,1);else G.B.push([x,y]);}
+  else if(tool=='S'){if(blocked(x,y)||isD)return;G.S=[x,y];}
+  else if(tool=='D'){if(blocked(x,y)||isS)return;G.D=[x,y];}
+  bfs();buildWorld();reset();$('preset').value='';
+}
+
+$('preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('')+'<option value="" hidden>Your own map</option>';
+$('preset').addEventListener('change',e=>{if(e.target.value!=='')load(PRESETS[+e.target.value]);});
+document.querySelectorAll('input[name=tool]').forEach(r=>r.addEventListener('change',()=>{tool=r.value;drawMap();}));
+
+$('restart').onclick=reset;
+$('numT').onclick=()=>{show=!show;$('numT').setAttribute('aria-pressed',show);$('numT').textContent=show?'Hide distances':'Show distances';buildWorld();place(true);say(show?'Each number is the steps from that intersection to D.':'Distances hidden.','');};
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('select,input'))return;
+  const f={ArrowLeft:()=>turn(-1),ArrowRight:()=>turn(1),ArrowUp:forward,ArrowDown:()=>turn(2)}[e.key];
+  if(f){e.preventDefault();f();}
+});
+load(PRESETS[0]);
+}
+</script>
+</body>
+</html>

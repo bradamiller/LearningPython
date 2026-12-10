@@ -382,3 +382,27 @@ export function StepFigure({src, alt = '', caption, maxWidth}) {
     </figure>
   );
 }
+
+/**
+ * A card that opens a small interactive page from static/ in a new tab, sized
+ * for a projector. Used for apps too big to fit the ~720 px content column,
+ * like Lesson 5-1's robot's-eye view (static/tools/robots-eye-view.html).
+ *
+ * Usage:
+ *   <AppLink src="/tools/robots-eye-view.html" title="Robot's-eye view"
+ *     label="Open the robot's-eye view">One line on what it does.</AppLink>
+ */
+export function AppLink({src, title, label = 'Open it', children}) {
+  const url = useMediaUrl(src);
+  return (
+    <div className="appLink">
+      <div className="appLink__text">
+        <div className="appLink__title">{title}</div>
+        {children && <div className="appLink__body">{children}</div>}
+      </div>
+      <a className="appLink__button" href={url} target="_blank" rel="noopener">
+        {label} ↗
+      </a>
+    </div>
+  );
+}

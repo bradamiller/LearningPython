@@ -1446,3 +1446,32 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 /* StepFigure (Media.js): an animation with Step, Back and Play buttons. */
 .stepFigure object { display: block; width: 100%; max-width: 680px; margin: 0 auto; border-radius: 12px; }
 @media print { .stepFigure .treeFigure__bar { display: none; } }
+
+/* ---------- AppLink: a card that opens an interactive page in a new tab ---------- */
+.appLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  margin: 1.4rem 0;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  border-left: 6px solid var(--xrp-red);
+  background: var(--xrp-gray-100);
+}
+[data-theme='dark'] .appLink { background: #26292d; }
+.appLink__text { flex: 1 1 18rem; }
+.appLink__title { font-weight: 700; font-size: 1.05rem; color: var(--xrp-blue); }
+[data-theme='dark'] .appLink__title { color: var(--ifm-color-primary-lightest); }
+.appLink__body { font-size: 0.95rem; margin-top: 0.2rem; }
+.appLink__button {
+  flex: 0 0 auto;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--xrp-red);
+  color: #fff !important;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.appLink__button:hover { background: var(--xrp-red-dark); }
+@media print { .appLink { display: none; } }
