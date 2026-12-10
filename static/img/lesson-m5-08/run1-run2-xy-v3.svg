@@ -76,7 +76,7 @@
     </g>
   </defs>
   <rect width="680" height="370" fill="#FFFFFF"/>
-  <text class="h" x="12" y="24">Run 1: KNOWN_OBSTACLES = []</text>
+  <text class="h" x="12" y="24">Run 1: BLOCKED = []</text>
   <text class="sm" x="12" y="42">finds each obstacle when it faces it</text>
   <rect x="30" y="48" width="232" height="232" rx="8" fill="#F3F4F6" stroke="#DEE2E6"/>
   <rect x="51.5" y="48" width="9" height="232" fill="#2B2B2B"/>

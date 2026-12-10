@@ -251,15 +251,23 @@ path and step count against your work from Lessons 5-1 and 5-2.
 
 ### Step 1 · The numbers
 
-Write `bfs_distances()`. Then write `test_distances()`: clear the blocked list, block
-`(1, 0)` and `(1, 1)`, and call
+Write `bfs_distances()`. Then the test. A test sets the blocked list it needs, so it
+means the same whatever ran before it:
 
 ```python
-print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
+def test_distances():
+    global BLOCKED
+    BLOCKED = [(1, 0), (1, 1)]
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
 ```
 
-Set the run line to it. Number this grid on paper first (Lesson 5-1's method), then
-check the program prints the same:
+`BLOCKED = ...` inside a function points the name at a new list, so the test needs
+`global BLOCKED`, as `set_threshold()` needed `global THRESHOLD` in Lesson 2-7. Without
+it, the test makes a local `BLOCKED` that `get_neighbors()` never sees. Set the line at
+the top of GRID GRAPH back to `BLOCKED = []`: from here on, each test sets its own.
+
+Set the run line to `test_distances()`. Number this grid on paper first (Lesson 5-1's
+method), then check the program prints the same:
 
 ```text
  3 |   6  5  4  3
@@ -282,8 +290,8 @@ line inside the `while` loop** (after the `for`):
         print(current, to_visit)
 ```
 
-Run it on the worksheet's grid: write `test_worksheet()`, which clears the blocked list,
-blocks `(2, 1)` and `(2, 2)`, and calls `bfs_distances((3, 1))`. Before you run it,
+Run it on the worksheet's grid: write `test_worksheet()`, which sets `BLOCKED` to
+`[(2, 1), (2, 2)]` and calls `bfs_distances((3, 1))`. Before you run it,
 predict the first three lines from your worksheet.
 
 <Reveal title="Check your output" hint="predict first">
@@ -320,7 +328,8 @@ with S, D and the blocked intersections already marked, different from your neig
 Do it on paper first, with your program out of sight: number the grid and fill in the
 to-visit list.
 
-Then change `test_worksheet()` to your grid: block your X's, and number from your D. Add
+Then change `test_worksheet()` to your grid: set `BLOCKED` to your X's, and number from
+your D. Add
 one more line at the end:
 
 ```python
@@ -386,10 +395,10 @@ differ where you had a choice of two neighbors with the same number. Then delete
 ## Run the five paper tests
 
 Five cases, all grids you traced by hand. Write `test_bfs_open()` for three open-grid
-cases: `(0, 0)` to `(3, 3)`, `(0, 0)` to `(0, 3)`, and `(2, 2)` to `(2, 2)`; start it with
-`clear_blocked()` so the test means the same whatever ran before it. Then write
-`test_bfs_walls()` for the two with walls: `add_blocked()` the two wall intersections and
-plan `(0, 0)` to `(3, 0)`; then block the rest of the column at x = 1 and plan again. Print
+cases: `(0, 0)` to `(3, 3)`, `(0, 0)` to `(0, 3)`, and `(2, 2)` to `(2, 2)`; start it by
+setting `BLOCKED` to `[]`. Then write `test_bfs_walls()` for the two with walls: set
+`BLOCKED` to the two wall intersections and plan `(0, 0)` to `(3, 0)`; then set it to the
+whole column at x = 1 and plan again. Print
 each path and `len(path)` next to the step count you expect, and the blocked list before
 each wall test. Step counts must match; the exact path may differ from yours and still be
 right.
@@ -623,14 +632,14 @@ def print_grid(rows, cols, blocked, numbers):
     print(footer)
 
 def test_distances():
-    clear_blocked()
-    add_blocked((1, 0))
-    add_blocked((1, 1))
+    global BLOCKED
+    BLOCKED = [(1, 0), (1, 1)]
     print_grid(ROWS, COLS, BLOCKED, bfs_distances((0, 0), (3, 0)))
     print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 2), (3, 0)))
 
 def test_bfs_open():
-    clear_blocked()
+    global BLOCKED
+    BLOCKED = []
     for (name, start, dest, expect) in [
             ("Test 1: no obstacles, (0,0) to (3,3)", (0, 0), (3, 3), "(expect 6)"),
             ("Test 2: straight line, (0,0) to (0,3)", (0, 0), (0, 3), "(expect 3)"),
@@ -642,17 +651,15 @@ def test_bfs_open():
         print()
 
 def test_bfs_walls():
-    clear_blocked()
-    add_blocked((1, 0))
-    add_blocked((1, 1))
+    global BLOCKED
+    BLOCKED = [(1, 0), (1, 1)]
     print("=== Test 4: wall across the grid, (0,0) to (3,0) ===")
     print("Blocked:", BLOCKED)
     path = compute_bfs_path((0, 0), (3, 0))
     print("Path:", path)
     print("Steps:", len(path), "(expect 7 -- around the wall)")
     print()
-    add_blocked((1, 2))
-    add_blocked((1, 3))
+    BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
     print("=== Test 5: destination walled off ===")
     print("Blocked:", BLOCKED)
     path = compute_bfs_path((0, 0), (3, 0))
@@ -714,10 +721,6 @@ BLOCKED = []
 def get_neighbors(position):
     ...   # four ifs: COLS, ROWS, BLOCKED
 
-def add_blocked(intersection):
-    if intersection not in BLOCKED:
-        BLOCKED.append(intersection)
-
 def bfs_distances(start, destination):
     ...   # the wave, with get_neighbors()
 
@@ -726,7 +729,7 @@ def compute_bfs_path(start, destination):
     ...   # the walk downhill
 
 
-add_blocked((1, 1))
+BLOCKED = [(1, 1)]
 path = compute_bfs_path((0, 0), (3, 3))
 ```
 
@@ -740,10 +743,6 @@ class BFS:
     def get_neighbors(self, position):
         ...   # four ifs: self.cols, self.rows, self.blocked
 
-    def add_blocked(self, intersection):
-        if intersection not in self.blocked:
-            self.blocked.append(intersection)
-
     def bfs_distances(self, start, destination):
         ...   # the wave, with self.get_neighbors()
 
@@ -752,7 +751,7 @@ class BFS:
         ...   # the walk downhill, unchanged
 
 planner = BFS()
-planner.add_blocked((1, 1))
+planner.blocked = [(1, 1)]
 path = planner.compute_path((0, 0), (3, 3))
 ```
 
@@ -764,8 +763,8 @@ The same four changes as every extension so far: the functions move inside
 from outside, calls go through the object.
 
 Paste this class-track skeleton **in place of** the BFS PLANNER banner,
-`bfs_distances()` and `compute_bfs_path()`. Delete `get_neighbors()`, `BLOCKED`,
-`add_blocked()` and `clear_blocked()` from GRID GRAPH: they live in the object now.
+`bfs_distances()` and `compute_bfs_path()`. Delete `get_neighbors()` and `BLOCKED`
+from GRID GRAPH: they live in the object now.
 `ROWS`, `COLS`, `print_grid()` and your tests stay.
 
 ```python
@@ -785,15 +784,6 @@ class BFS:
         # self.blocked for COLS, ROWS and BLOCKED
         pass
 
-    def add_blocked(self, intersection):
-        # your function, with self.blocked for BLOCKED
-        pass
-
-    def clear_blocked(self):
-        # self.blocked = []  -- a method assigns to an
-        # attribute freely; no global, no pop loop
-        pass
-
     def bfs_distances(self, start, destination):
         # your function, with self.blocked for BLOCKED and
         # self.get_neighbors(current)
@@ -809,18 +799,14 @@ planner = BFS()
 ```
 
 Two edits in the Manhattan part give both planners the same shape.
-First, give the `Manhattan` class from Lesson 4-3 an `add_blocked()` and a
-`clear_blocked()` that deliberately do nothing:
+First, give the `Manhattan` class from Lesson 4-3 a blocked list it never reads:
 
 ```python
-    def add_blocked(self, intersection):
-        # Manhattan cannot route around obstacles. This exists
-        # so every planner can be tested the same way. It
-        # deliberately does nothing.
-        pass
-
-    def clear_blocked(self):
-        pass
+    def __init__(self):
+        # Manhattan cannot route around obstacles. This list
+        # exists so every planner can be tested the same way.
+        # compute_path() deliberately never reads it.
+        self.blocked = []
 ```
 
 Second, the name. Lesson 4-3 created `planner = Manhattan()` under its class; today's
@@ -831,22 +817,21 @@ so that Module 4's exact-match suite keeps testing the planner it was written fo
 (Exact match is right for Manhattan and wrong for BFS: next lesson starts there.)
 
 Your tests change the usual way: `get_neighbors(` becomes `planner.get_neighbors(`,
-`add_blocked(` becomes `planner.add_blocked(`,
-`clear_blocked()` becomes `planner.clear_blocked()`, `compute_bfs_path(` becomes
-`planner.compute_path(`, `bfs_distances(` becomes `planner.bfs_distances(`, and where a
-test reads `BLOCKED` it reads `planner.blocked`. Run all three tests again — same five
-paths, same grid.
+`compute_bfs_path(` becomes `planner.compute_path(`, `bfs_distances(` becomes
+`planner.bfs_distances(`, and `BLOCKED` becomes `planner.blocked`, whether a test sets
+it or reads it. `planner.blocked = [(1, 0), (1, 1)]` needs no `global`: it changes the
+object's attribute, not a name in the file. Run all three tests again — same five paths,
+same grid.
 
-Why a method that does nothing? Next lesson's harness calls `planner.add_blocked(...)`
-on whatever planner it's handed. Without it, the harness would need to know which
-planner it had, and the point of the swap is that it doesn't.
+Why a list that nothing reads? Next lesson's harness sets `planner.blocked` on whatever
+planner it's handed. Without it, the harness would need to know which planner it had,
+and the point of the swap is that it doesn't.
 
-Then write `test_two_planners()`: create a `Manhattan()` and a `BFS()`, tell each
-`add_blocked((1, 0))` and `add_blocked((1, 1))`, and print each one's
-`compute_path((0, 0), (3, 0))`. `BFS` goes around; `Manhattan` drives straight
+Then write `test_two_planners()`: create a `Manhattan()` and a `BFS()`, set each one's
+`blocked` to `[(1, 0), (1, 1)]`, and print each one's `compute_path((0, 0), (3, 0))`. `BFS` goes around; `Manhattan` drives straight
 through. Same calls, different objects.
 
-<Reveal title="Check your BFS" hint="translate all five methods and run the tests first">
+<Reveal title="Check your BFS" hint="translate all three methods and run the tests first">
 
 ```python
     def get_neighbors(self, position):
@@ -861,13 +846,6 @@ through. Same calls, different objects.
         if y < self.rows - 1 and (x, y + 1) not in self.blocked:
             neighbors.append((x, y + 1))     # up
         return neighbors
-
-    def add_blocked(self, intersection):
-        if intersection not in self.blocked:
-            self.blocked.append(intersection)
-
-    def clear_blocked(self):
-        self.blocked = []
 
     def bfs_distances(self, start, destination):
         if destination in self.blocked:
@@ -905,21 +883,20 @@ asking its own object for neighbors and numbers.
 </Reveal>
 
 <KnowledgeCheck
-  question="Why is Manhattan given an add_blocked() method that does nothing?"
+  question="Why is Manhattan given a blocked list that it never reads?"
   options={[
     {text: 'So every planner has the same shape and the harness never has to know which one it holds', correct: true},
     {text: 'Because Manhattan can route around obstacles if told about them'},
-    {text: 'Python requires every class to have the same methods'},
+    {text: 'Python requires every class to have the same attributes'},
     {text: 'It is a bug'},
   ]}
-  explanation="The swap only works if every planner answers the same two calls. Manhattan ignores add_blocked, and the harness shows the consequence: it drives through the wall."
+  explanation="The swap only works if every planner can be set up the same way. Manhattan ignores its blocked list, and the harness shows the consequence: it drives through the wall."
 />
 
 **From here on, use your class.** Later lessons use the function names; yours are
-the same with `planner.` in front, and `compute_path` for `compute_bfs_path`. Where
-Lesson 5-5 says `add_blocked(next_pos)`, write `planner.add_blocked(next_pos)`; where
-it says `compute_bfs_path(position, destination)`, write
-`planner.compute_path(position, destination)`. Nothing else changes.
+the same with `planner.` in front, `planner.blocked` for `BLOCKED`, and `compute_path`
+for `compute_bfs_path`. Where Lesson 5-5 says `compute_bfs_path(position, destination)`,
+write `planner.compute_path(position, destination)`. Nothing else changes.
 
 </OptionalExtension>
 

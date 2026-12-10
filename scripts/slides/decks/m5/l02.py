@@ -65,13 +65,13 @@ DECK = {
              'and loop over its keys',
              'Describe the grid as a graph, and write `get_neighbors(position)` with a bounds '
              'check and a blocked check for each direction',
-             'Write `add_blocked()` and `clear_blocked()`, and explain why neither needs '
-             '`global`',
+             'Keep the known blocked intersections in one list, `BLOCKED`, that '
+             '`get_neighbors()` reads every time',
          ],
-         'notes': '90 to 100 minutes, about two periods, robot on the desk. A natural break is '
+         'notes': '80 to 90 minutes, about two periods, robot on the desk. A natural break is '
                   'after the neighbors activity: day one is Part A, the discussion, the '
-                  'dictionary activity and the graph; day two is Part B, get_neighbors() and the '
-                  'blocked toolkit. One discussion names what the program needs about every '
+                  'dictionary activity and the graph (about 50 minutes); day two is Part B, '
+                  'get_neighbors() and the blocked check (about 35 minutes). One discussion names what the program needs about every '
                   'intersection, a number and its neighbors, and then sorts them: the number has '
                   'to be kept, so it gets a dictionary; the neighbors follow a rule, so they get '
                   'a function. Each worksheet part does by hand just before the code does it.'},
@@ -434,128 +434,33 @@ DECK = {
                         '(4, 1) is never appended. The other three come in the order left, down, '
                         'up.'},
 
-        {'kind': 'bullets', 'title': 'Where do obstacles go?', 'tag': 'Discuss',
-         'bullets': [
-             'Three lessons from now: the robot sees an obstacle with its rangefinder '
-             '**while driving**',
-             'It has to plan around it',
-             'Where does it write down that the obstacle is there?',
-         ],
-         'size': 28,
-         'notes': 'Most students say "pass the list to the function". Agree that it is half right, then '
-                  'ask when the robot finds out about each obstacle: one at a time, in the middle of '
-                  'driving.'},
-
-        {'kind': 'bullets', 'title': 'Answer', 'tag': 'Discuss',
-         'bullets': [
-             '"Pass the list in" is **half right**',
-             'Obstacles arrive **one at a time**, while driving',
-             'So the list has to last **between** one path and the next',
-         ],
-         'size': 28,
-         'callout': 'One list at the top of the section, where every function can see it',
-         'tone': 'green'},
-
-        {'kind': 'code', 'title': 'One list at the top of the section',
-         'lead': 'At the top of GRID GRAPH, where every function can see it, like `ROWS` and `COLS`:',
+        {'kind': 'code', 'title': 'Blocked intersections: where does the program keep them?',
+         'lead': 'For now the planner knows every blocked intersection **before** the robot moves: '
+                 'plan first, then drive. Add one line under `COLS`:',
          'lead_h': 1.2,
-         'code': 'BLOCKED = []     # intersections the robot must not drive through',
-         'code_size': 24,
-         'callout': 'Capitals, like `THRESHOLD`: it is a setting. It grows only through **one function**.',
+         'code': 'BLOCKED = []             # intersections the robot must not drive through',
+         'code_size': 22,
+         'callout': 'A setting, like `ROWS` and `COLS`: capitals, like `THRESHOLD`. To plan around '
+                    'obstacles, you list them here.',
          'tone': 'teal',
-         'notes': 'A variable at the top of the section that every function can see is the same idea '
-                  'students used for the sensor toolkit in Module 2 (reflectance and THRESHOLD at the '
-                  'top of LINE SENSOR). Capitals because it is a setting, not something that changes '
-                  'in the middle of a calculation.'},
+         'notes': 'An empty list: nothing is blocked yet. In Lesson 5-5 the robot finds obstacles '
+                  'while it drives and adds them to this list itself; until then a list typed into '
+                  'the program is all the planner needs. Save the function that adds to the list '
+                  'for Lesson 5-5.'},
 
-        {'kind': 'figure', 'title': 'One list, three ways in, one way out',
-         'figure': '/img/lesson-m5-04/blocked-list-3.svg',
-         'caption': 'Every plan reads BLOCKED as it stands right now.',
-         'notes': 'Point at the three sources: a paper test in Lesson 5-4, the rangefinder in Lesson 5-5, '
-                  'and the student typing in a list in Lesson 5-6. All three call add_blocked(), and '
-                  'get_neighbors() reads BLOCKED on every call.'},
-
-        {'kind': 'code', 'title': 'Add to robot.py: the blocked list',
-         'lead': 'At the end of GRID GRAPH, under `test_neighbors()`:',
-         'lead_h': 0.7,
-         'code': '# --- Lesson 5-2: the blocked list ---\n'
-                 '# BLOCKED is the one record of where the robot must not go.\n'
-                 '# add_blocked() is the one way in: tests, the rangefinder and\n'
-                 '# you all use it. get_neighbors() reads it on every call, so a\n'
-                 '# blocked intersection is never anyone\'s neighbor.\n'
-                 'BLOCKED = []             # intersections the robot must not drive through\n'
-                 '\n'
-                 'def add_blocked(intersection):\n'
-                 '    """Record intersection in BLOCKED, once, even if told twice."""\n'
-                 '    pass\n'
-                 '\n'
-                 'def clear_blocked():\n'
-                 '    """Empty BLOCKED in place, so a test can start fresh."""\n'
-                 '    pass',
-         'code_size': 18,
-         'notes': 'One paste, then one change to get_neighbors() in Step 2. Both bodies are '
-                  'written in Step 1.'},
-
-        {'kind': 'bullets', 'title': 'Activity · Build the blocked toolkit',
+        {'kind': 'bullets', 'title': 'Activity · Leave out blocked intersections',
          'bullets': [
-             '**Step 1:** write `add_blocked()` and `clear_blocked()`',
-             '**Step 2:** add a blocked check to each of `get_neighbors()`\'s four `if`s',
-             '**Step 3:** test with a wall',
+             '**Step 1:** blocked intersections are nobody\'s neighbor',
+             '**Step 2:** test with a blocked intersection',
          ],
-         'callout': 'All paper tests: the robot stays on the desk',
+         'callout': 'Paper tests: the robot stays on the desk',
          'tone': 'teal',
-         'notes': 'The thing to listen for during the activity is a blocked check missing from one '
-                  'of the four ifs. Budget time for Step 2.'},
+         'notes': 'The thing to listen for is a blocked check missing from one of the four ifs: the '
+                  'search then walks into a wall in that one direction, and only in Lesson 5-3. '
+                  'Catch it here.'},
 
-        {'kind': 'steps', 'title': 'Step 1 · add_blocked()',
-         'notes': 'Why the if: the robot may see the same wall twice. (2, 0) in the list twice is '
-                  'harmless but untidy. Students write both bodies now and test them in Step 3. If '
-                  'anyone asks why there is no global, hold it for the next slide.',
-         'lead': 'The one way to tell the planner about an obstacle.',
-         'lead_h': 0.65,
-         'steps': [
-             'An `if` and an `append`: add it **only if not already there**',
-             'The robot may see the same wall twice',
-             '`clear_blocked()`: `pop()` until empty, **in place**',
-         ],
-         'callout': 'Write both bodies. Step 3 gives you the test.',
-         'tone': 'orange'},
-
-        {'kind': 'code', 'title': 'Does it need `global`?',
-         'lead': 'In Lesson 2-7, `set_threshold()` needed `global THRESHOLD`. What does each do to the name?',
-         'lead_h': 1.2,
-         'code': '    THRESHOLD = new_value              # Lesson 2-7: REASSIGNS the name -- needs global\n'
-                 '    BLOCKED.append(intersection)       # today: CHANGES the list -- no global needed',
-         'code_size': 18,
-         'callout': '`global` is only for **reassigning** a name. `append` changes the list '
-                    '`BLOCKED` already names.',
-         'tone': 'teal',
-         'notes': 'append reassigns nothing: BLOCKED still names the same list, which just has one more '
-                  'thing in it. clear_blocked() is the same idea the other way. Writing BLOCKED = [] '
-                  'inside it would reassign the name and need global; popping does not. This is the '
-                  'exit ticket question, so give it time.'},
-
-        {'kind': 'figure', 'title': 'Change the list, or the name?',
-         'figure': '/img/lesson-m5-04/append-vs-assign.svg',
-         'caption': '`append` changes the list the name points at. `=` points a name at something else, '
-                    'and inside a function that name is a new local.',
-         'notes': 'Right side: BLOCKED = [] inside a function makes a new local name pointing at a new '
-                  'empty list, gone when the function returns. The real BLOCKED is untouched. That is '
-                  'the case that needs global.'},
-
-        {'kind': 'check',
-         'question': 'Why does `add_blocked()` not need `global BLOCKED`, when `set_threshold()` in '
-                     'Lesson 2-7 needed `global THRESHOLD`?',
-         'options': ['`append` changes the list in place; `set_threshold` reassigns the name',
-                     'Lists are always global',
-                     '`BLOCKED` is in capital letters',
-                     'It does need it: the code above is wrong'],
-         'answer': 0,
-         'explanation': '`global` is needed only to reassign a module-level name. Appending to a list changes '
-                        'the list that BLOCKED already names; the name itself is untouched.'},
-
-        # --- Step 2 · get_neighbors(): blocked intersections are nobody's neighbor ---
-        {'kind': 'bullets', 'title': 'Step 2 · Blocking removes a node', 'tag': 'Activity',
+        # --- Step 1 · Blocked intersections are nobody's neighbor ---
+        {'kind': 'bullets', 'title': 'Step 1 · Blocking removes a node', 'tag': 'Activity',
          'bullets': [
              'A blocked intersection is **removed**: the node and all its edges',
              'Block (1,1) on a 3×3 grid',
@@ -576,22 +481,20 @@ DECK = {
          'explanation': '(0,1) used to connect to (0,0), (0,2) and (1,1). With (1,1) removed, two '
                         'remain.'},
 
-        {'kind': 'bullets', 'title': 'Step 2 · One more test in each `if`', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Step 1 · One more test in each `if`', 'tag': 'Activity',
          'bullets': [
              'Each `if` already asks: is it **on the grid**?',
              'Now it also asks: is it **open**?',
              'Add `and` and a second test: the neighbor is **not in** `BLOCKED`',
-             'Keep the order **left, right, down, up** (Lesson 5-1\'s worksheet)',
+             'Keep the order **left, right, down, up** (the worksheets\' order)',
          ],
          'size': 26,
          'callout': 'Then `get_neighbors()` never hands back a blocked intersection',
          'tone': 'teal',
          'notes': 'The change is in place, in GRID GRAPH: no new function. The order matters '
-                  'because it is why the Lesson 5-1 worksheet\'s numbers matched the key. A check '
-                  'missing from one of the four ifs only shows up in Lesson 5-3, as a search that '
-                  'walks into a wall in that one direction. Catch it today.'},
+                  'because it is why the worksheets\' numbers match the keys.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · Test it again', 'tag': 'Activity',
+        {'kind': 'steps', 'title': 'Step 1 · Test it again', 'tag': 'Activity',
          'notes': 'Nothing is blocked yet, so the new tests change nothing: the output must be '
                   'exactly what test_neighbors() printed.',
          'steps': [
@@ -612,44 +515,31 @@ DECK = {
                         '(1, 1): on the grid, but in BLOCKED, so its if fails and it is never '
                         'appended.'},
 
-        # --- Step 3 · Test with a blocked intersection ---
-        {'kind': 'bullets', 'title': 'Step 3 · Why read BLOCKED every call?', 'tag': 'Activity',
-         'notes': 'This is the fourth wrap-up question. Point back at the blocked-list figure: one '
-                  'way in, and every plan reads the list fresh. On a 4×4 grid, working out four '
-                  'neighbors costs nothing worth measuring.',
-         'lead': 'Why not work out every intersection\'s neighbors **once**, at the top of the '
-                 'file, and keep them?',
-         'lead_h': 1.0,
-         'bullets': [
-             'A wall found on the third move must be out of the plan for the fourth',
-             '`get_neighbors()` reads `BLOCKED` every time it is called',
-             'A new wall counts at once: no "forgot to update" bug',
-         ],
-         'callout': 'Every plan uses the list **as it stands right now**',
-         'tone': 'teal'},
+        # --- Step 2 · Test with a blocked intersection ---
+        {'kind': 'code', 'title': 'Step 2 · Test with a blocked intersection', 'tag': 'Activity',
+         'lead': 'Change the line under `COLS` to block (1, 1):',
+         'lead_h': 0.7,
+         'code': 'BLOCKED = [(1, 1)]       # intersections the robot must not drive through',
+         'code_size': 22,
+         'callout': 'Then write `test_blocked_neighbors()`: print the blocked list, then the '
+                    'neighbors of `(0, 1)` and of `(1, 0)`. Set the run line to it.',
+         'tone': 'orange',
+         'notes': 'The lesson page describes the test in words; students write it. The expected '
+                  'output is on the next slide.'},
 
-        {'kind': 'steps', 'title': 'Step 3 · test_blocked_neighbors()',
-         'notes': 'The lesson page describes the test in words; students write it. It exercises all '
-                  'three functions. The expected output is on the next slide.',
-         'lead': 'Write it, and set the run line to it.',
-         'lead_h': 0.65,
-         'steps': [
-             'Block `(1, 1)` with `add_blocked()`',
-             'Print the blocked list, then the neighbors of `(0, 1)` and of `(1, 0)`',
-             'Call `add_blocked((1, 1))` again and print the list',
-         ]},
-
-        {'kind': 'code', 'title': 'Step 3 · Check your output', 'tag': 'Activity',
+        {'kind': 'code', 'title': 'Step 2 · Check your output', 'tag': 'Activity',
          'code': 'Blocked: [(1, 1)]\n'
                  'Neighbors of (0,1): [(0, 0), (0, 2)]\n'
-                 'Neighbors of (1,0): [(0, 0), (2, 0)]\n'
-                 'Blocked after adding (1,1) again: [(1, 1)]',
+                 'Neighbors of (1,0): [(0, 0), (2, 0)]',
          'code_size': 22, 'width': 9,
-         'callout': 'Check: `(1, 1)` gone from both lists of neighbors, and the blocked list still '
-                    '**one** entry long',
+         'callout': '`(1, 1)` gone from both lists. You changed **one line**: `get_neighbors()` '
+                    'reads `BLOCKED` every time it is called',
          'tone': 'green',
          'notes': 'The two neighbor lines each check a different direction: (0,1) loses its right '
-                  'neighbor, (1,0) its up neighbor. A missing check shows here.'},
+                  'neighbor, (1,0) its up neighbor. A missing check shows here. Lesson 5-5 counts '
+                  'on get_neighbors() reading BLOCKED every call, when the robot adds to the list '
+                  'while it drives. Challenge for early finishers: BLOCKED = [(1, 0), (1, 1)] and '
+                  'the neighbors of every intersection in the left column.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
@@ -668,14 +558,17 @@ DECK = {
              'Why does it write down the numbers but work out the neighbors?',
              'Why keep the numbers in a dictionary, not a list?',
              'Why does `get_neighbors((0, 0))` return only two intersections?',
-             'Why no `global` in `add_blocked()`?',
+             'What does blocking an intersection remove?',
+             'Why does changing the `BLOCKED` line change the neighbors, with nothing else to update?',
          ],
          'next': 'the planner: the wave of numbers from the destination, then the walk downhill',
          'notes': 'Answers: the start has no number. Its number and its neighbors. A number comes '
                   'from the wave; the neighbors come from x and y, any time. It looks them up by '
                   'intersection, not by position. Left and down fail their bounds checks. '
-                  'Appending changes the list; it doesn\'t reassign the name. Exit ticket: write a '
+                  'The intersection and all its edges. get_neighbors() reads BLOCKED every time '
+                  'it is called. Exit ticket: write a '
                   'dictionary with two entries: (3, 3) is 0 steps from the destination, and (3, 2) '
-                  'is 1 step. (distance = {(3, 3): 0, (3, 2): 1}.)'},
+                  'is 1 step. (distance = {(3, 3): 0, (3, 2): 1}.) Second exit ticket: the '
+                  'get_neighbors((1, 2)) check with (1, 1) blocked.'},
     ],
 }

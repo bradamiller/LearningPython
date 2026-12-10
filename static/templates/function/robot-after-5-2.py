@@ -385,25 +385,11 @@ def test_delivery():
 # Lesson 5-2), so a blocked one is never anyone's neighbor.
 ROWS = 4                 # the grid is ROWS x COLS intersections
 COLS = 4
+BLOCKED = []             # intersections the robot must not drive through
 
 def get_neighbors(position):
     """Return the intersections next to position that are on
     the grid and not blocked, in the order left, right, down, up."""
-    pass
-
-# --- Lesson 5-2: the blocked list ---
-# BLOCKED is the one record of where the robot must not go.
-# add_blocked() is the one way in: tests, the rangefinder and
-# you all use it. get_neighbors() reads it on every call, so a
-# blocked intersection is never anyone's neighbor.
-BLOCKED = []             # intersections the robot must not drive through
-
-def add_blocked(intersection):
-    """Record intersection in BLOCKED, once, even if told twice."""
-    pass
-
-def clear_blocked():
-    """Empty BLOCKED in place, so a test can start fresh."""
     pass
 
 # ===== RUN =====

@@ -5,7 +5,7 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Store slow segments as `(a, b, cost)` entries and add one with `add_slow_edge()`',
+             'Store slow segments in `SLOW_EDGES` as `(a, b, cost)` entries',
              'Write `weight(a, b)` so it returns the slow cost in either direction and 1 otherwise',
              'Write `path_cost(position, path)` by walking the path and summing weights',
              'Write `check_cost()`, the cost check, and explain what its FAIL line means',
@@ -33,17 +33,9 @@ DECK = {
                  '# weight() is the one question every planner asks of it.\n'
                  '# path_cost() adds a route up; check_cost() is a sixth\n'
                  '# property for the BFS PLANNER\'s harness, and BFS fails it.\n'
-                 'SLOW_EDGES = []          # (a, b, cost), one per slow segment\n'
-                 '\n'
-                 'def add_slow_edge(a, b, cost):\n'
-                 '    """Record the segment between a and b as costing cost."""\n'
-                 '    pass\n'
-                 '\n'
-                 'def clear_slow_edges():\n'
-                 '    """Empty SLOW_EDGES in place, as clear_blocked() does."""\n'
-                 '    pass',
+                 'SLOW_EDGES = []          # (a, b, cost), one per slow segment',
          'code_size': 16,
-         'notes': 'It starts the WEIGHTED GRAPH section: one list, five function outlines, no tests '
+         'notes': 'It starts the WEIGHTED GRAPH section: one list, three function outlines, no tests '
                   'yet. One paste: the skeleton is split over two slides to fit. Students write the '
                   'tests as they go, as in Module 5.'},
 
@@ -66,15 +58,14 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'Storing slow segments in `SLOW_EDGES`',
          'bullets': [
-             'Module 5 kept what the planner knows about the grid in `BLOCKED`, fed through '
-             '`add_blocked()` and emptied by `clear_blocked()`',
-             'Slow segments get the same treatment: `SLOW_EDGES`, fed through `add_slow_edge()`, '
-             'emptied by `clear_slow_edges()`',
-             'Both are one-liners shaped like their Module 5 twins',
+             'Module 5 kept the walls in one list, `BLOCKED`, typed in as a setting and set by '
+             'each test',
+             'Slow segments get the same treatment: one list, `SLOW_EDGES`, set by a test with '
+             '`global SLOW_EDGES` first',
              'A slow segment belongs to the **edge** between two intersections, not to either one, so '
              'each entry holds both ends and the weight you measured',
          ],
-         'callout': '`add_slow_edge((0, 1), (0, 2), 5)` appends the tuple `((0, 1), (0, 2), 5)`',
+         'callout': 'One slow segment, weight 5: `SLOW_EDGES = [((0, 1), (0, 2), 5)]`',
          'tone': 'teal'},
 
         {'kind': 'bullets', 'title': '`weight(a, b)`: in either order',
@@ -146,8 +137,8 @@ DECK = {
          ],
          'notes': 'check_cost() prints in the 5-4 format and returns True for a reason: next lesson it '
                   'becomes the seventh case inside run_all_tests(), and the count line becomes "of 7". '
-                  'clear_slow_edges() exists for the same reason: the harness has to run its open-grid '
-                  'cases with no slow edges.'},
+                  'The harness also sets SLOW_EDGES = [] before its open-grid cases, for the same '
+                  'reason: they have to run with no slow edges.'},
 
         {'kind': 'code', 'title': 'A PASS line and a FAIL line',
          'lead': 'As they should look:',
@@ -163,9 +154,8 @@ DECK = {
                  'desk, and you check each line against what you predicted.',
          'lead_h': 0.95,
          'steps': [
-             '**The list and** `weight()`**.** Write `add_slow_edge()`, `clear_slow_edges()` and '
-             '`weight()`. Then write `test_weights()`: clear the slow list, add your segment from '
-             'Lesson 6-1, and print `weight()` for the slow pair in both orders and for one ordinary '
+             '**The list and** `weight()`**.** Write `weight()`. Then write `test_weights()`: set '
+             '`SLOW_EDGES` to your segment from Lesson 6-1, and print `weight()` for the slow pair in both orders and for one ordinary '
              'pair. Run it: your weight, your weight, 1.',
              '`path_cost()`**.** Write the body, and add two lines to `test_weights()`: the cost of '
              'Route A and Route B from Lesson 6-1, from `(0, 0)`, typed in as lists. Expect 7 and 5 '
@@ -181,16 +171,17 @@ DECK = {
          'bullets': [
              'Write `check_cost()`',
              'Then a second test, `test_cost_check()`, that runs it against BFS twice:',
-             ['**Open grid:** clear the blocked list **and** the slow list, plan `(0, 0)` to `(0, 3)` '
-              'with `compute_bfs_path()`, and check it against a cost of 3',
-              '**Slow grid:** add the slow segment at weight 5, plan the same trip, and check it '
+             ['**Open grid:** set `BLOCKED` **and** `SLOW_EDGES` to empty lists, plan `(0, 0)` to '
+              '`(0, 3)` with `compute_bfs_path()`, and check it against a cost of 3',
+              '**Slow grid:** set `SLOW_EDGES` to the slow segment at weight 5, plan the same trip, '
+              'and check it '
               'against 5, the cost of the detour you added up in Lesson 6-1'],
          ],
-         'callout': 'Built the `BFS` class? Plan with `planner.compute_path()` and clear with '
-                    '`planner.clear_blocked()`. The slow list is this section\'s own.',
+         'callout': 'Built the `BFS` class? Plan with `planner.compute_path()` and empty its '
+                    'blocked list with `planner.blocked = []`. The slow list is this section\'s own.',
          'tone': 'teal',
-         'notes': 'Class track: add_slow_edge() and clear_slow_edges() are called as written, '
-                  'because the slow list belongs to the WEIGHTED GRAPH section, not to the planner.'},
+         'notes': 'Class track: SLOW_EDGES is set as written, because the slow list belongs to the '
+                  'WEIGHTED GRAPH section, not to the planner.'},
 
         {'kind': 'code', 'title': 'Step 3 · There it is',
          'lead': 'Set the run line to `test_cost_check()`:',
@@ -235,13 +226,13 @@ DECK = {
 
         {'kind': 'wrapup',
          'questions': [
-             'Where does a slow segment live, and how does it get there?',
+             'Where does a slow segment live?',
              'What does `weight(a, b)` return for an ordinary segment?',
              'Why does `path_cost()` take `position`?',
              'What exactly did BFS fail?',
          ],
          'next': 'copy your BFS, change two places, and the FAIL becomes a PASS',
-         'notes': 'Answers: in SLOW_EDGES, via add_slow_edge(a, b, cost). 1. The path excludes the '
+         'notes': 'Answers: in SLOW_EDGES, as an (a, b, cost) entry. 1. The path excludes the '
                   'start. The cost check: it minimized steps, as promised. Formative: write weight() '
                   'with the or; trace path_cost() on a three-step path; read a FAIL line and say what '
                   'BFS did. Exit ticket: "Why does BFS pass the open-grid cost check and fail the '

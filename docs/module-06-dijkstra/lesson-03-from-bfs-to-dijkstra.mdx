@@ -16,7 +16,7 @@ Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 
 BFS fails the cost check because it never looks at a weight. The fix is not a new
 algorithm written from scratch. It is your BFS, copied, renamed, and changed in two
-places. Everything else — `get_neighbors()`, `add_blocked()`, the wave from the
+places. Everything else — `get_neighbors()`, the `BLOCKED` list, the wave from the
 destination, the walk downhill — stays exactly as you wrote it in Module 5. The result is
 **Dijkstra's algorithm**, and by the end of the lesson you'll have three planners
 running through one harness.
@@ -94,23 +94,26 @@ it. The `"{:<9}".format(name)` is
 ## Adding a cost test to the harness
 
 Before you copy anything, give the Lesson 5-4 harness its seventh case, so that it can
-tell the three planners apart. Three edits to `run_all_tests()` in the BFS PLANNER
+tell the three planners apart. Four edits to `run_all_tests()` in the BFS PLANNER
 section — none of them touches the six cases it already runs:
 
 ```python
-    clear_blocked()
-    clear_slow_edges()                      # 1. open grid, no slow edges
+    global BLOCKED
+    global SLOW_EDGES                       # 1. a second list to set
+    ...
+    BLOCKED = []
+    SLOW_EDGES = []                         # 2. open grid, no slow edges
     ...                                     #    the six cases, as they are
-    clear_blocked()
-    add_slow_edge((0, 1), (0, 2), 5)        # 2. the seventh case: slow grid
+    BLOCKED = []
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]      # 3. the seventh case: slow grid
     path = planner((0, 0), (0, 3))
     if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):
         passed = passed + 1
-    clear_slow_edges()
-    print(name + ":", passed, "of 7 passed")   # 3. seven now
+    SLOW_EDGES = []
+    print(name + ":", passed, "of 7 passed")   # 4. seven now
 ```
 
-The slow edge is cleared at the start as well as the end for the same reason the
+The slow list is emptied at the start as well as the end for the same reason the
 blocked list is: a harness has to set up its own grid, not trust whatever ran before.
 Set the run line to Module 5's `test_harness()` and run it. Manhattan drops to 4 of 7
 and BFS to 6 of 7, each failing the new case with the same FAIL line you saw in Lesson
@@ -235,7 +238,8 @@ Don't go on until the step's result matches.
    except cost on the slow grid; Dijkstra passes everything. On the *open* grid with
    no slow edges, all three agree on every path length.
 
-Then write a last test — `test_cost_grid()` — that adds the slow segment and calls
+Then write a last test — `test_cost_grid()` — that empties `BLOCKED`, sets `SLOW_EDGES`
+to the slow segment, and calls
 `compare((0, 0), (0, 3))`:
 
 ```text
@@ -378,10 +382,12 @@ the end of the module is in the [Module 6 sample programs](/teacher-guide/sample
 def run_all_tests(name, planner):
     """The seven cases, through whichever planner is handed
     in: four open, the wall, walled off, and the slow grid."""
+    global BLOCKED
+    global SLOW_EDGES
     print("==========", name, "==========")
     passed = 0
-    clear_blocked()
-    clear_slow_edges()
+    BLOCKED = []
+    SLOW_EDGES = []
     if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
         passed = passed + 1
     if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
@@ -390,20 +396,18 @@ def run_all_tests(name, planner):
         passed = passed + 1
     if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
         passed = passed + 1
-    add_blocked((1, 0))
-    add_blocked((1, 1))
+    BLOCKED = [(1, 0), (1, 1)]
     if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
         passed = passed + 1
-    add_blocked((1, 2))
-    add_blocked((1, 3))
+    BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
     if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
         passed = passed + 1
-    clear_blocked()
-    add_slow_edge((0, 1), (0, 2), 5)
+    BLOCKED = []
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
     path = planner((0, 0), (0, 3))
     if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):
         passed = passed + 1
-    clear_slow_edges()
+    SLOW_EDGES = []
     print(name + ":", passed, "of 7 passed")
 
 
@@ -475,9 +479,10 @@ def test_three_planners():
     run_all_tests("Dijkstra",  compute_dijkstra_path)
 
 def test_cost_grid():
-    clear_blocked()
-    clear_slow_edges()
-    add_slow_edge((0, 1), (0, 2), 5)
+    global BLOCKED
+    global SLOW_EDGES
+    BLOCKED = []
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
     print("=== (0,0) to (0,3), slow edge (0,1)-(0,2) weight 5 ===")
     compare((0, 0), (0, 3))
     print("=== cost to (0,3), until (0,0) comes off the list ===")

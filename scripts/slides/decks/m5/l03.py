@@ -239,14 +239,26 @@ DECK = {
         # --- Stage 1: the numbers ---
         step('Step 1 · The numbers',
              ['Write `bfs_distances()`',
-              'Write `test_distances()`: clear the blocked list, block `(1, 0)` and `(1, 1)`, then:',
-              ['`print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))`'],
+              'Then `test_distances()` (next slide): it sets the blocked list it needs',
               'Set the run line to it'],
              'the grid it prints. Number it on paper first, Lesson 5-1\'s way.',
              notes='The numbers come first on purpose: test_distances() prints a grid students have '
                    'already drawn by hand, so a wrong number is found before there is a walk to '
                    'blame. Students who type the whole thing and then debug lose the mapping to the '
                    'paper method, which is the point.'),
+        {'kind': 'code', 'title': 'Step 1 · A test sets its own blocked list', 'tag': 'Activity',
+         'code': 'def test_distances():\n'
+                 '    global BLOCKED\n'
+                 '    BLOCKED = [(1, 0), (1, 1)]\n'
+                 '    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))',
+         'code_size': 22,
+         'callout': '`BLOCKED = ...` points the name at a new list, so it needs `global BLOCKED`, '
+                    'like `global THRESHOLD` in Lesson 2-7. Then set the top line back to '
+                    '`BLOCKED = []`.',
+         'tone': 'teal',
+         'notes': 'Without global, the test makes a local BLOCKED that get_neighbors() never sees, '
+                  'and the grid prints with no wall. From here on, each test sets its own '
+                  'BLOCKED, so it means the same whatever ran before it.'},
         check('Step 1 · Check your grid',
               ' 3 |   6  5  4  3\n'
               ' 2 |   5  4  3  2\n'
@@ -260,7 +272,7 @@ DECK = {
         # --- Watch the to-visit list ---
         {'kind': 'code', 'title': 'Step 2 · Watch the to-visit list', 'tag': 'Activity',
          'lead': 'Last line **inside** the `while` loop (after the `for`). `test_worksheet()` '
-                 'clears blocked, blocks `(2, 1)` and `(2, 2)`, calls `bfs_distances((3, 1))`.',
+                 'sets `BLOCKED` to `[(2, 1), (2, 2)]`, calls `bfs_distances((3, 1))`.',
          'lead_h': 1.3,
          'code': '        print(current, to_visit)',
          'code_size': 24,
@@ -289,7 +301,7 @@ DECK = {
         {'kind': 'bullets', 'title': 'Step 3 · Your own grid', 'tag': 'Activity',
          'bullets': [
              'Your worksheet has its own S, D and X\'s: do it on paper first, program out of sight',
-             'Change `test_worksheet()` to your X\'s and your D',
+             'Change `test_worksheet()`: set `BLOCKED` to your X\'s, number from your D',
              'Add `print_grid(ROWS, COLS, BLOCKED, bfs_distances(...))` with your D',
              'Each printed line = one crossed-out box, in order; the grid = your numbers',
          ],
@@ -352,14 +364,15 @@ DECK = {
 
         # --- The five paper tests ---
         step('Run the five paper tests',
-             ['`test_bfs_open()`: start with `clear_blocked()`, then plan',
+             ['`test_bfs_open()`: set `BLOCKED` to `[]`, then plan',
               ['(0,0) to (3,3), (0,0) to (0,3), (2,2) to (2,2)'],
-              '`test_bfs_walls()`: block (1,0) and (1,1), plan (0,0) to (3,0)',
-              ['then block the rest of the column at x = 1 and plan again'],
+              '`test_bfs_walls()`: set `BLOCKED` to (1,0) and (1,1), plan (0,0) to (3,0)',
+              ['then set it to the whole column at x = 1 and plan again'],
               'Print each path, its `len()`, and the step count you expect'],
              'the step count of each. They\'re all grids you traced by hand.',
              size=22,
-             notes='clear_blocked() first, so the test means the same whatever ran before it. '
+             notes='Each test sets BLOCKED first (with global BLOCKED), so it means the same '
+                   'whatever ran before it. '
                    'Print the blocked list before each wall test.'),
         check('Tests 1 to 3 · Check your output',
               '=== Test 1: no obstacles, (0,0) to (3,3) ===\n'
@@ -512,15 +525,11 @@ DECK = {
          'size': 24,
          'callout': '`compute_bfs_path(...)` becomes `planner.compute_path(...)`',
          'tone': 'teal',
-         'notes': 'Optional extension. In code: planner = BFS(), then planner.add_blocked((1, 1)), '
+         'notes': 'Optional extension. In code: planner = BFS(), then planner.blocked = [(1, 1)], '
                   'then path = planner.compute_path((0, 0), (3, 3)). The same four changes as every '
-                  'extension so far: functions, get_neighbors() too, move inside class BFS and gain self; shared variables '
-                  'move into __init__ as self.rows, self.cols, self.blocked; inside methods they gain '
-                  'self.; outside, calls go through the object. Manhattan also gets add_blocked() '
-                  'and clear_blocked() methods that deliberately do nothing, so next lesson\'s '
-                  'harness can call them on either planner. Delete the planner = Manhattan() line '
-                  'and change Lesson 4-3\'s run_test() to call Manhattan().compute_path(...). Then '
-                  'test_two_planners(): BFS goes around the wall, Manhattan drives straight through.'},
+                  'extension so far: functions, get_neighbors() too, move inside class BFS and gain '
+                  'self; shared variables move into __init__ as self.rows, self.cols, self.blocked; '
+                  'inside methods they gain self.; outside, calls go through the object.'},
 
         {'kind': 'code', 'title': 'Optional: the class-track skeleton (1 of 2)',
          'tag': 'Optional extension',
@@ -533,25 +542,15 @@ DECK = {
                  '    def get_neighbors(self, position):\n'
                  '        # your function, with self.cols, self.rows and\n'
                  '        # self.blocked for COLS, ROWS and BLOCKED\n'
-                 '        pass\n'
-                 '\n'
-                 '    def add_blocked(self, intersection):\n'
-                 '        # your function, with self.blocked for BLOCKED\n'
                  '        pass',
-         'code_size': 16,
+         'code_size': 18,
          'notes': 'Paste it in place of the BFS PLANNER banner, bfs_distances() and '
-                  'compute_bfs_path(), and delete get_neighbors(), BLOCKED, add_blocked() and '
-                  'clear_blocked() from GRID GRAPH: they live inside the object now. ROWS, COLS, '
-                  'print_grid() and your tests stay.'},
+                  'compute_bfs_path(), and delete get_neighbors() and BLOCKED from GRID GRAPH: '
+                  'they live in the object now. ROWS, COLS, print_grid() and your tests stay.'},
 
         {'kind': 'code', 'title': 'Optional: the class-track skeleton (2 of 2)',
          'tag': 'Optional extension',
-         'code': '    def clear_blocked(self):\n'
-                 '        # self.blocked = []  -- a method assigns to an\n'
-                 '        # attribute freely; no global, no pop loop\n'
-                 '        pass\n'
-                 '\n'
-                 '    def bfs_distances(self, start, destination):\n'
+         'code': '    def bfs_distances(self, start, destination):\n'
                  '        # your function, with self.blocked for BLOCKED and\n'
                  '        # self.get_neighbors(current)\n'
                  '        pass\n'
@@ -563,11 +562,42 @@ DECK = {
                  '        pass\n'
                  '\n'
                  'planner = BFS()',
-         'code_size': 15,
-         'notes': 'Tests change the usual way: planner.get_neighbors(, planner.add_blocked(, '
-                  'planner.clear_blocked(), planner.compute_path(, planner.bfs_distances(, and '
-                  'planner.blocked where they read BLOCKED. Run all three tests again: same five '
-                  'paths, same grid. The finished methods are in a reveal on the lesson page.'},
+         'code_size': 16,
+         'notes': 'The finished methods are in a reveal on the lesson page.'},
+
+        {'kind': 'code', 'title': 'Optional: Manhattan gets a blocked list',
+         'tag': 'Optional extension',
+         'lead': 'In the `Manhattan` class from Lesson 4-3:',
+         'lead_h': 0.7,
+         'code': '    def __init__(self):\n'
+                 '        # Manhattan cannot route around obstacles. This list\n'
+                 '        # exists so every planner can be tested the same way.\n'
+                 '        # compute_path() deliberately never reads it.\n'
+                 '        self.blocked = []',
+         'code_size': 18,
+         'callout': 'Tests: `BLOCKED` becomes `planner.blocked`, set or read. '
+                    '`planner.blocked = [(1, 0), (1, 1)]` needs **no** `global`',
+         'tone': 'teal',
+         'notes': 'Second edit: delete the planner = Manhattan() line, one object called planner, '
+                  'and in Lesson 4-3\'s run_test() change planner.compute_path(...) to '
+                  'Manhattan().compute_path(...). Tests change the usual way: planner.get_neighbors(, '
+                  'planner.compute_path(, planner.bfs_distances(. Setting planner.blocked changes the '
+                  'object\'s attribute, not a name in the file, so no global. Run all three tests '
+                  'again: same five paths, same grid. Then test_two_planners(): a Manhattan() and a '
+                  'BFS(), each with blocked set to [(1, 0), (1, 1)]; BFS goes around, Manhattan '
+                  'drives straight through.'},
+
+        {'kind': 'check',
+         'question': 'Why is Manhattan given a blocked list that it never reads?',
+         'options': ['So every planner has the same shape and the harness never has to know which '
+                     'one it holds',
+                     'Because Manhattan can route around obstacles if told about them',
+                     'Python requires every class to have the same attributes',
+                     'It is a bug'],
+         'answer': 0,
+         'explanation': 'The swap only works if every planner can be set up the same way. Manhattan '
+                        'ignores its blocked list, and the harness shows the consequence: it drives '
+                        'through the wall.'},
 
         {'kind': 'wrapup',
          'questions': [

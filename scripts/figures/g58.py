@@ -27,7 +27,7 @@ def mp(x0,title,route,col,known,sub,rr=()):
     x,y=g.p(3,3); o.append(f'<circle cx="{x}" cy="{y}" r="10" fill="#2E7D32"/><text class="sm" x="{x}" y="{y+4}" text-anchor="middle" style="fill:#FFFFFF;font-weight:700">D</text>')
     return o
 b=[]
-b+=mp(12,"Run 1: KNOWN_OBSTACLES = []",run1,"#C77C02",[],"finds each obstacle when it faces it",rr=[((1,0),(2,0)),((2,1),(3,1)),((2,1),(2,2))])
+b+=mp(12,"Run 1: BLOCKED = []",run1,"#C77C02",[],"finds each obstacle when it faces it",rr=[((1,0),(2,0)),((2,1),(3,1)),((2,1),(2,2))])
 b+=mp(352,"Run 2: the list typed in",run2,"#2E7D32",BOX,"plans around all three from the start")
 b+=['<text class="nb" x="12" y="328" style="fill:#C77C02">8 steps, 3 reroutes (backs up once)</text>','<text class="nb" x="352" y="328" style="fill:#2E7D32">6 steps, 0 reroutes</text>',
     '<text class="n" x="340" y="358" text-anchor="middle">Same planner, same driving code. Only the blocked list it started with changed.</text>']

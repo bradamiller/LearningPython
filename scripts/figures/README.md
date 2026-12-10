@@ -106,16 +106,15 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g53.py | bfs-ripple.svg | /img/lesson-m5-03/bfs-ripple-xy.svg |
 | g53steps.py | bfs-steps.svg | /img/lesson-m5-03/bfs-steps-xy.svg (StepFigure, one sentence per step; the deck still uses bfs-ripple) |
 | g53.py | wall-problem.svg | /img/lesson-m5-03/wall-problem-xy.svg |
-| g54.py | append-vs-assign.svg | — |
-| g54.py | blocked-list-3.svg | /img/lesson-m5-04/blocked-list-3.svg (Lesson 5-2) |
+| g54.py | append-vs-assign.svg | /img/lesson-m5-04/append-vs-assign.svg (Lesson 5-5) |
 | g55.py | bfs-vs-dfs-downhill.svg | /img/lesson-m5-05/bfs-vs-dfs-downhill-xy.svg |
 | g55.py | code-pencil.svg | — |
 | g56.py | path-properties.svg | /img/lesson-m5-06/path-properties-xy.svg |
 | g56.py | planner-slot.svg | — |
 | g57.py | rangefinder-ahead.svg | /img/lesson-m5-07/rangefinder-ahead-xy-v2.svg |
-| g58.py | run1-run2.svg | /img/lesson-m5-08/run1-run2-xy-v2.svg |
+| g58.py | run1-run2.svg | /img/lesson-m5-08/run1-run2-xy-v3.svg |
 | g58.py | until-arrive.svg | — |
-| g59.py | capstone-thread.svg | /img/lesson-m5-09/capstone-thread-xy-v2.svg |
+| g59.py | capstone-thread.svg | /img/lesson-m5-09/capstone-thread-xy-v3.svg |
 | g6.py | break-even.svg | /img/lesson-m6-01/break-even-xy.svg |
 | g6.py | closest-vs-oldest.svg | /img/lesson-m6-03/closest-vs-oldest-2.svg |
 | g6.py | cost-grid.svg | /img/lesson-m6-03/cost-grid-3.svg |
@@ -123,7 +122,7 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g6.py | floor-vs-graph.svg | /img/lesson-m6-01/floor-vs-graph-xy.svg |
 | g6.py | path-cost.svg | /img/lesson-m6-02/path-cost.svg |
 | g6.py | slow-road.svg | /img/lesson-m6-00/slow-road-xy.svg |
-| g6.py | three-planners.svg | /img/lesson-m6-05/three-planners.svg |
+| g6.py | three-planners-2.svg | /img/lesson-m6-05/three-planners-2.svg |
 | grings.py | bfs-wave-from-d.svg | /img/lesson-m5-03/bfs-wave-from-d-xy.svg |
 | hill.py | effort-vs-speed-hill.svg | /img/lesson-06/effort-vs-speed-on-a-hill.svg |
 | kpanim.py | kp-tuning-v2.svg | /img/lesson-m2-05/kp-tuning-v2.svg |

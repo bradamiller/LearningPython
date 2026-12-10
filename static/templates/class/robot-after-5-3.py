@@ -260,20 +260,17 @@ class Manhattan:
     """
 
     def __init__(self):
+        # Manhattan cannot route around obstacles. This list
+        # exists so every planner can be tested the same way.
+        # compute_path() deliberately never reads it.
+        self.blocked = []
+
+    def __init__(self):
         pass        # nothing to set up
 
     def compute_path(self, start, destination):
         # your compute_manhattan_path(), unchanged: nothing in
         # it needs self., because the planner holds nothing
-        pass
-
-    def add_blocked(self, intersection):
-        # Manhattan cannot route around obstacles. This exists
-        # so every planner can be tested the same way. It
-        # deliberately does nothing.
-        pass
-
-    def clear_blocked(self):
         pass
 
 def run_test(test_name, start, destination, expected):
@@ -383,15 +380,6 @@ class BFS:
     def get_neighbors(self, position):
         # your function, with self.cols, self.rows and
         # self.blocked for COLS, ROWS and BLOCKED
-        pass
-
-    def add_blocked(self, intersection):
-        # your function, with self.blocked for BLOCKED
-        pass
-
-    def clear_blocked(self):
-        # self.blocked = []  -- a method assigns to an
-        # attribute freely; no global, no pop loop
         pass
 
     def bfs_distances(self, start, destination):

@@ -9,26 +9,27 @@ DECK = {
              'Explain how an ultrasonic rangefinder measures distance',
              'Use a **threshold** to decide whether the intersection ahead is blocked',
              'Say which intersection a reading refers to, and why the path already tells you',
+             'Write `add_blocked()`, and explain why it needs **no `global`** when your tests did',
              'Write a driving test: Module 4\'s `drive_path()` loop plus **one rangefinder check** that re-plans',
          ],
-         'notes': '60 minutes, robot required. The planner was tested on screen in Lesson 5-4 and '
-                  'nothing about it changes today. The only new thing is detection: look before '
-                  'you drive, and if something is there, call add_blocked() and ask for a new '
-                  'path. The last objective on the page adds: first with a simulated sensor, then '
-                  'the real one.'},
+         'notes': '65 to 75 minutes, robot required. The planner was tested on screen in Lesson '
+                  '5-4 and nothing about it changes today. Two new things: add_blocked(), which '
+                  'adds one intersection to BLOCKED, and detection: look before you drive, and '
+                  'if something is there, add it and ask for a new path. The last objective on '
+                  'the page adds: first with a simulated sensor, then the real one.'},
 
         {'kind': 'bullets', 'title': 'The robot fills in the blocked list',
          'bullets': [
              'Since Lesson 5-1 the planner knew every blocked intersection up front',
-             'You filled the list in **by hand**, in a test',
-             'Today the robot does it, with the **ultrasonic rangefinder**',
-             'Something there? Call `add_blocked()` and re-plan: work out the numbers again',
+             'You typed `BLOCKED` in **yourself**, at the top or in a test',
+             'Today the robot finds them, with the **ultrasonic rangefinder**',
+             'Something there? Add it to `BLOCKED` and re-plan: work out the numbers again',
              'The planner doesn\'t change',
          ],
          'callout': 'New, last section of `robot.py`: **OBSTACLES**',
          'tone': 'teal',
-         'notes': 'add_blocked() is the same call the students\' tests made. The only new thing '
-                  'today is detection.'},
+         'notes': 'Until now every blocked intersection was typed in before the robot moved. '
+                  'Today the robot adds them one at a time, with add_blocked().'},
 
         {'kind': 'bullets', 'title': 'The rangefinder',
          'bullets': [
@@ -94,22 +95,27 @@ DECK = {
                  'the button **twice**.',
          'lead_h': 0.95,
          'code': '# ===== OBSTACLES =====\n'
-                 '# The robot fills BLOCKED itself. Before each step of a path\n'
+                 '# The robot adds to BLOCKED itself. Before each step of a path\n'
                  '# the rangefinder looks at the intersection ahead; if there is\n'
-                 '# something, add_blocked() tells the BFS PLANNER (the call the\n'
-                 '# 5-4 harness made) and a new path is planned from where the\n'
+                 '# something, add_blocked() puts it in BLOCKED, which the BFS\n'
+                 '# PLANNER reads, and a new path is planned from where the\n'
                  '# robot stands. Facing and driving are the NAVIGATOR\'s job.\n'
                  'OBSTACLE_CM = 15                         # closer than this = blocked\n'
                  'SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run\n'
+                 '\n'
+                 'def add_blocked(intersection):\n'
+                 '    """Add intersection to BLOCKED, once, even if seen twice."""\n'
+                 '    pass\n'
                  '\n'
                  'def simulate_rangefinder(next_pos):\n'
                  '    """Stand-in for rangefinder.distance(): 8.0 if next_pos is\n'
                  '    in SIMULATED_OBSTACLES, otherwise 50.0."""\n'
                  '    pass',
-         'code_size': 17,
-         'notes': 'It is the file\'s last section. Like the NAVIGATOR, it drives. Two tests go under it, both the students\' to '
-                  'write: test_rangefinder() in Step 1, and test_detect_once(), whose outline is '
-                  'two slides on.'},
+         'code_size': 15,
+         'notes': 'It is the file\'s last section. Like the NAVIGATOR, it drives. Three tests go '
+                  'under it, all the students\' to write: test_rangefinder() in Step 1, '
+                  'test_add_blocked() in Step 2, and test_detect_once(), whose outline comes '
+                  'after the add_blocked() slides.'},
 
         {'kind': 'code', 'title': 'Which intersection is blocked?',
          'lead': 'The one **directly in front** of the robot, and the loop already knows it:',
@@ -150,6 +156,42 @@ DECK = {
                         'sensor sees now is at `next_pos`. The robot sits on a clear intersection; '
                         'the obstacle is the one it faces.'},
 
+        {'kind': 'code', 'title': 'Adding to the blocked list while driving',
+         'lead': 'Your tests set the whole list at once, which **reassigns** the name, so they '
+                 'needed `global BLOCKED`. The robot finds obstacles one at a time, so it **adds** one:',
+         'lead_h': 1.2,
+         'code': '    BLOCKED = [(1, 0), (1, 1)]         # REASSIGNS the name -- needs global\n'
+                 '\n'
+                 '    BLOCKED.append(intersection)       # CHANGES the list -- no global needed',
+         'code_size': 20,
+         'callout': '`global` is only for reassigning a module-level name',
+         'tone': 'teal',
+         'notes': 'Lesson 2-7\'s set_threshold() needed global for the same reason the tests '
+                  'did. append changes the list BLOCKED already names; the name itself is '
+                  'untouched. add_blocked() is that append inside an if: add the intersection '
+                  'only if it is not already there, because the robot may see the same wall twice.'},
+
+        {'kind': 'figure', 'title': 'append changes the list; = points the name elsewhere',
+         'figure': '/img/lesson-m5-04/append-vs-assign.svg',
+         'caption': 'append changes the list the name points at. = points a name at something '
+                    'else, and inside a function that name is a new local.',
+         'notes': 'Left: BLOCKED.append((1, 1)), the same list with one more item, no global. '
+                  'Right: BLOCKED = [] inside a function makes a new local name, gone when the '
+                  'function returns, while the real BLOCKED is untouched. That is the case that '
+                  'needs global.'},
+
+        {'kind': 'check',
+         'question': 'Why does `add_blocked()` not need `global BLOCKED`, when your tests that '
+                     'set `BLOCKED` did?',
+         'options': ['append changes the list in place; the tests reassign the name',
+                     'Lists are always global',
+                     'BLOCKED is in capital letters',
+                     'It does need it: the code above is wrong'],
+         'answer': 0,
+         'explanation': '`global` is needed only to reassign a module-level name. Appending to a '
+                        'list changes the list that `BLOCKED` already names; the name itself is '
+                        'untouched.'},
+
         {'kind': 'code', 'title': 'The driving loop with a look-ahead check',
          'code': 'def test_detect_once():\n'
                  '    # robot at (0, 0) facing North; destination (3, 3)\n'
@@ -160,7 +202,7 @@ DECK = {
                  '    #          next_pos) for now; rangefinder.distance() later\n'
                  '    #     print current_position, HEADING_NAMES[current_heading], the distance\n'
                  '    #     if ahead_cm < OBSTACLE_CM:\n'
-                 '    #         tell the planner: add_blocked(next_pos); say so\n'
+                 '    #         add_blocked(next_pos); say so\n'
                  '    #         new path from HERE: compute_bfs_path(current_position,\n'
                  '    #             destination); print it; then break\n'
                  '    #     else:\n'
@@ -189,21 +231,23 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'Three things to notice',
          'bullets': [
-             '`add_blocked(next_pos)` is **the same call** as the Lesson 5-4 harness',
-             ['Pass those tests, and it re-plans correctly'],
+             '`add_blocked(next_pos)` changes **the same `BLOCKED`** your Lesson 5-4 tests set',
+             ['The planner reads nothing else, so pass those tests and it re-plans correctly'],
              'Re-planning is **one line**, from where the robot is',
              ['`get_neighbors()` reads `BLOCKED` every call'],
              'The robot is **parked** when it re-plans',
          ],
          'size': 24,
-         'notes': 'The planner can\'t tell a test script from a sensor. The re-plan is '
+         'notes': 'The planner reads BLOCKED and nothing else, so it can\'t tell a test script from a sensor. The re-plan is '
                   'compute_bfs_path(current_position, destination), Rule 1 from Lesson 5-3. get_neighbors() reads '
                   'BLOCKED every time it is called, so there is no "update the planner" step to forget. Every track ends with the robot\'s center on '
                   'the cross, so the robot is still on the intersection it re-planned from. '
                   'Nothing moves the robot during a re-plan. Class track: if students built the '
                   'LineTrack or Navigator class, the driving calls are tracker. or '
                   'navigator.line_track. calls, as in Lesson 4-6, and the planner calls are '
-                  'planner.add_blocked() and planner.compute_path().'},
+                  'planner.add_blocked() and planner.compute_path(). Give the BFS class an '
+                  'add_blocked(self, intersection) method: the function, with self.blocked for '
+                  'BLOCKED.'},
 
         {'kind': 'check',
          'question': 'When the robot detects a new obstacle, what does it do to reroute?',
@@ -212,8 +256,8 @@ DECK = {
                      'Reverses back to the start',
                      'Ignores it and drives through'],
          'answer': 1,
-         'explanation': 'Detecting an obstacle means reroute, not stop. `add_blocked` tells the '
-                        'planner; `compute_bfs_path` from the current position returns a path around '
+         'explanation': 'Detecting an obstacle means reroute, not stop. `add_blocked` puts it in '
+                        '`BLOCKED`; `compute_bfs_path` from the current position returns a path around '
                         'it, because `get_neighbors()` reads `BLOCKED` on every call.'},
 
         {'kind': 'check',
@@ -256,11 +300,30 @@ DECK = {
                   'write both readings down and change OBSTACLE_CM if it is not between them. Have '
                   'your own calibrated value ready to compare against.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · Simulate the sensor',
+        {'kind': 'steps', 'title': 'Step 2 · `add_blocked()`',
+         'steps': [
+             'Write the body of `add_blocked()`',
+             'Write `test_add_blocked()`: `global BLOCKED`, then `BLOCKED = []`',
+             'Call `add_blocked((2, 0))` **twice**, then print `BLOCKED`',
+             'Set the run line to it',
+         ],
+         'size': 20,
+         'notes': 'Starting from an empty list is why the test needs global: it reassigns the '
+                  'name. add_blocked() itself does not.'},
+
+        {'kind': 'code', 'title': 'Step 2 · Check your output',
+         'lead': 'It should print:',
+         'lead_h': 0.6,
+         'code': 'Blocked: [(2, 0)]',
+         'code_size': 26,
+         'callout': 'One entry, not two. `[]`? The `append` is missing. Two? The `if` is.',
+         'tone': 'teal'},
+
+        {'kind': 'steps', 'title': 'Step 3 · Simulate the sensor',
          'steps': [
              'Write `simulate_rangefinder()`: `8.0` if `next_pos` is in `SIMULATED_OBSTACLES`, else `50.0`',
              'Write `test_detect_once()`, with the **simulated** sensor',
-             'Robot at `(0, 0)` facing North, **empty** grid',
+             'Check the top line is `BLOCKED = []`; robot at `(0, 0)` facing North, **empty** grid',
              'It should drive to `(1, 0)`, "see" `(2, 0)`, re-plan, and stop',
          ],
          'size': 20,
@@ -274,7 +337,7 @@ DECK = {
                   'nothing else. Separating software bugs from hardware bugs saves enormous '
                   'frustration.'},
 
-        {'kind': 'steps', 'title': 'Step 3 · The real sensor',
+        {'kind': 'steps', 'title': 'Step 4 · The real sensor',
          'steps': [
              'Change the look-ahead line to `rangefinder.distance()`',
              'Put an obstacle on the printed path: `(2, 0)` again works',
@@ -314,13 +377,17 @@ DECK = {
              'What three lines read the rangefinder?',
              'Which intersection does an obstacle reading refer to?',
              'What is the one line that tells the planner?',
+             'Why does `add_blocked()` need no `global`?',
              'Why is there no "update the planner" step?',
          ],
          'next': 'keep going until you arrive, and remember what you found',
          'notes': 'Answers: the import, get_default_rangefinder(), .distance(). next_pos: the robot '
-                  'just turned to face it. add_blocked(next_pos), the same call the tests used. '
+                  'just turned to face it. add_blocked(next_pos), which adds to the BLOCKED the '
+                  'tests set. append changes the list; it does not reassign the name. '
                   'get_neighbors() reads BLOCKED on every call. Exit ticket: "Why can the '
-                  'planner not tell a sensor from a test script?" (Both call add_blocked().) '
+                  'planner not tell a sensor from a test script?" (Both only change BLOCKED, and '
+                  'the planner reads nothing else.) A second one, if time: "Why does '
+                  'add_blocked() need no global?" '
                   'Preview: the break becomes a while loop that keeps re-planning until the robot '
                   'arrives, and the robot prints what it found so the next run starts out knowing it.'},
     ],

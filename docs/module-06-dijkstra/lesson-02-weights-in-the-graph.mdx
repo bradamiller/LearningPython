@@ -25,7 +25,7 @@ involved. That failure is the reason the next lesson exists.
 
 By the end of this lesson you will be able to:
 
-- Store slow segments as `(a, b, cost)` entries and add one with `add_slow_edge()`
+- Store slow segments in `SLOW_EDGES` as `(a, b, cost)` entries
 - Write `weight(a, b)` so it returns the slow cost in either direction and 1 otherwise
 - Write `path_cost(position, path)` by walking the path and summing weights
 - Write `check_cost()`, the cost check, and explain what its FAIL line means
@@ -38,7 +38,7 @@ By the end of this lesson you will be able to:
 ## This lesson's skeleton
 
 Paste this into `robot.py` above `RUN`. It starts the WEIGHTED GRAPH section: one
-list, five function outlines, no tests yet — you'll write those as you go, as you did
+list, three function outlines, no tests yet — you'll write those as you go, as you did
 in Module 5.
 
 ```python
@@ -50,14 +50,6 @@ in Module 5.
 # path_cost() adds a route up; check_cost() is a sixth
 # property for the BFS PLANNER's harness, and BFS fails it.
 SLOW_EDGES = []          # (a, b, cost), one per slow segment
-
-def add_slow_edge(a, b, cost):
-    """Record the segment between a and b as costing cost."""
-    pass
-
-def clear_slow_edges():
-    """Empty SLOW_EDGES in place, as clear_blocked() does."""
-    pass
 
 def weight(a, b):
     """Cost of driving from a to b: the slow cost if that
@@ -77,14 +69,19 @@ def check_cost(test_name, start, destination, path, expected_cost):
 
 ## Storing slow segments in `SLOW_EDGES`
 
-Module 5 kept the things the planner needs to know about the grid in one list,
-`BLOCKED`, fed through `add_blocked()` and emptied by `clear_blocked()`. Slow segments
-get the same treatment: `SLOW_EDGES`, fed through `add_slow_edge()`, emptied by
-`clear_slow_edges()`. Both of those are one-liners shaped like their Module 5 twins.
+Module 5 kept the walls in one list, `BLOCKED`, typed in as a setting and set by
+each test. Slow segments get the same treatment: one list, `SLOW_EDGES`.
 
 A slow segment is a property of the *edge* between two intersections, not of either
-intersection, so each entry holds both ends and the weight you measured:
-`add_slow_edge((0, 1), (0, 2), 5)` appends the tuple `((0, 1), (0, 2), 5)`.
+intersection, so each entry holds both ends and the weight you measured. One slow
+segment from (0, 1) to (0, 2), weight 5:
+
+```python
+SLOW_EDGES = [((0, 1), (0, 2), 5)]
+```
+
+A test sets it the way your Module 5 tests set `BLOCKED`, with `global SLOW_EDGES`
+first.
 
 Then one function answers the question every planner will ask: `weight(a, b)`. It
 loops over `SLOW_EDGES` looking for the pair, and returns 1 if it never finds it. Read
@@ -156,9 +153,9 @@ desk, and you check each line against what you predicted.
 
 ### Step 1 · The list and `weight()`
 
-Write `add_slow_edge()`, `clear_slow_edges()` and `weight()`. Then write a test — say
-`test_weights()` — that clears the slow list, adds your segment from Lesson 6-1, and
-prints `weight()` for the slow pair in both orders and for one ordinary pair. Set the
+Write `weight()`. Then write a test — say `test_weights()` — that sets `SLOW_EDGES` to
+your segment from Lesson 6-1 and prints `weight()` for the slow pair in both orders and
+for one ordinary pair. Set the
 run line to it: your weight, your weight, 1.
 
 ### Step 2 · `path_cost()`
@@ -171,9 +168,10 @@ your loop started at `path[0]` instead of `position` and missed the first segmen
 ### Step 3 · `check_cost()`, against BFS
 
 Write `check_cost()`. Then a second test — `test_cost_check()` — that runs it against
-BFS twice. First on the open grid: clear the blocked list *and* the slow list, plan
+BFS twice. First on the open grid: set `BLOCKED` *and* `SLOW_EDGES` to empty lists, plan
 `(0, 0)` to `(0, 3)` with `compute_bfs_path()`, and check it against a cost of 3.
-Then add the slow segment at weight 5, plan the same trip, and check it against 5 —
+Then set `SLOW_EDGES` to the slow segment at weight 5, plan the same trip, and check it
+against 5 —
 the cost of the detour you added up in Lesson 6-1. Set the run line to it:
 
 ```text
@@ -187,8 +185,8 @@ printed, and you can see exactly what BFS did. It drove the slow road, because i
 counts steps and 3 is less than 5.
 
 If you built the `BFS` class, the plan comes from `planner.compute_path()` and the
-blocked list is cleared with `planner.clear_blocked()`; the slow list is this section's
-own, so `add_slow_edge()` and `clear_slow_edges()` are called as written.
+blocked list is emptied with `planner.blocked = []`; the slow list is this section's
+own, so `SLOW_EDGES` is set as written.
 
 <KnowledgeCheck
   question="BFS passes every Module 5 property on the slow grid and fails only the cost check. What does that tell you?"
@@ -201,18 +199,9 @@ own, so `add_slow_edge()` and `clear_slow_edges()` are called as written.
   explanation="A property test tells you precisely which promise failed. The path is valid, connected, unblocked and shortest in steps. It is not cheapest — and nothing in BFS ever looks at a weight."
 />
 
-<Reveal title="Check your five functions" hint="run both tests first">
+<Reveal title="Check your three functions" hint="run both tests first">
 
 ```python
-def add_slow_edge(a, b, cost):
-    """Record the segment between a and b as costing cost."""
-    SLOW_EDGES.append((a, b, cost))
-
-def clear_slow_edges():
-    """Empty SLOW_EDGES in place, as clear_blocked() does."""
-    while len(SLOW_EDGES) > 0:
-        SLOW_EDGES.pop()
-
 def weight(a, b):
     """Cost of driving from a to b: the slow cost if that
     segment is in SLOW_EDGES, in either order; otherwise 1."""
@@ -268,15 +257,6 @@ the end of the module is in the [Module 6 sample programs](/teacher-guide/sample
 # property for the BFS PLANNER's harness, and BFS fails it.
 SLOW_EDGES = []          # (a, b, cost), one per slow segment
 
-def add_slow_edge(a, b, cost):
-    """Record the segment between a and b as costing cost."""
-    SLOW_EDGES.append((a, b, cost))
-
-def clear_slow_edges():
-    """Empty SLOW_EDGES in place, as clear_blocked() does."""
-    while len(SLOW_EDGES) > 0:
-        SLOW_EDGES.pop()
-
 def weight(a, b):
     """Cost of driving from a to b: the slow cost if that
     segment is in SLOW_EDGES, in either order; otherwise 1."""
@@ -307,8 +287,8 @@ def check_cost(test_name, start, destination, path, expected_cost):
     return False
 
 def test_weights():
-    clear_slow_edges()
-    add_slow_edge((0, 1), (0, 2), 5)
+    global SLOW_EDGES
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
     print("slow, forward: ", weight((0, 1), (0, 2)))     # 5
     print("slow, backward:", weight((0, 2), (0, 1)))     # 5
     print("normal block:  ", weight((1, 1), (1, 2)))     # 1
@@ -318,11 +298,13 @@ def test_weights():
     print("Route B costs", path_cost((0, 0), route_b))   # 5
 
 def test_cost_check():
-    clear_blocked()
-    clear_slow_edges()
+    global BLOCKED
+    global SLOW_EDGES
+    BLOCKED = []
+    SLOW_EDGES = []
     path = compute_bfs_path((0, 0), (0, 3))
     check_cost("open grid", (0, 0), (0, 3), path, 3)
-    add_slow_edge((0, 1), (0, 2), 5)
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]
     path = compute_bfs_path((0, 0), (0, 3))
     check_cost("slow grid", (0, 0), (0, 3), path, 5)
 
@@ -348,8 +330,8 @@ activity is written to catch exactly that).
 
 `check_cost()` prints in the 5-4 harness's format and returns `True` on a pass for a
 reason: next lesson it becomes the seventh case inside `run_all_tests()` (the sixth
-property, checked on the slow grid), and the count line becomes "of 7". `clear_slow_edges()` exists for the same reason — the
-harness has to run its open-grid cases with no slow edges, or Dijkstra's five-step
+property, checked on the slow grid), and the count line becomes "of 7". The harness also sets `SLOW_EDGES = []` before its
+open-grid cases, for the same reason: they have to run with no slow edges, or Dijkstra's five-step
 detour would fail the step-count property.
 
 Name the limitation exactly: *BFS minimizes steps; it never looks at a weight.* Don't
@@ -373,7 +355,7 @@ say BFS is wrong. Next lesson keeps 90% of it.
 
 ## Wrap-up
 
-- Where does a slow segment live, and how does it get there? (`SLOW_EDGES`, via `add_slow_edge(a, b, cost)`.)
+- Where does a slow segment live? (In `SLOW_EDGES`, as an `(a, b, cost)` entry.)
 - What does `weight(a, b)` return for an ordinary segment? (1.)
 - Why does `path_cost()` take `position`? (The path excludes the start.)
 - What exactly did BFS fail? (The cost check — it minimized steps, as promised.)

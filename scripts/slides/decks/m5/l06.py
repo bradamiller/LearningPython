@@ -27,17 +27,16 @@ DECK = {
          'tone': 'teal'},
 
         {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton',
-         'lead': 'At the end of OBSTACLES, under `test_detect_once()`: one setting, and the '
-                 'function the capstone is built from.',
+         'lead': 'At the end of OBSTACLES, under `test_detect_once()`: the function the '
+                 'capstone is built from.',
          'lead_h': 0.95,
          'code': '# --- Lesson 5-6: re-plan until you arrive ---\n'
                  '# navigate_with_detection() is the 5-5 loop inside a while:\n'
                  '# plan, follow, and if something got in the way, plan again\n'
                  '# from here, until a whole path is driven with no reroute. It\n'
                  '# hands back position and heading, as drive_path() does, plus\n'
-                 '# the step and reroute counts. KNOWN_OBSTACLES is what the\n'
-                 '# last run found, typed in by you: memory between runs.\n'
-                 'KNOWN_OBSTACLES = []     # what the last run printed; empty on Run 1\n'
+                 '# the step and reroute counts. Memory between runs is the\n'
+                 '# BLOCKED line at the top: you type in what the last run found.\n'
                  '\n'
                  'def navigate_with_detection(current_position, current_heading,\n'
                  '                            destination, rangefinder, obstacle_cm):\n'
@@ -164,7 +163,7 @@ DECK = {
                   'traffic report when you closed the app?"'},
 
         {'kind': 'figure', 'title': 'Run 1 and Run 2',
-         'figure': '/img/lesson-m5-08/run1-run2-xy-v2.svg',
+         'figure': '/img/lesson-m5-08/run1-run2-xy-v3.svg',
          'caption': 'One example with three obstacles. Your numbers will depend on your grid; the shape '
                     'of the difference won\'t.',
          'notes': 'S at (0, 0) to D at (3, 3), obstacles at (2, 0), (2, 2) and (3, 1). Run 1 starts '
@@ -184,14 +183,12 @@ DECK = {
         {'kind': 'steps', 'title': 'Activity · Step 1 · Dry run',
          'steps': [
              'Write the body, with `simulate_rangefinder(next_pos)` for now',
-             '`test_navigate()`: hand each `KNOWN_OBSTACLES` entry to `add_blocked()`',
-             'From `(0, 0)`, heading `0`, to `(3, 3)`: plan, print, wait for the button',
-             'Call it, **assign all four return values**, print the results',
+             '`test_navigate()`: from `(0, 0)`, heading `0`, to `(3, 3)`: plan, print, wait for the button',
+             'Call it, **assign all four return values**',
+             'Print where it arrived, the counts, then `"All known obstacles:"` and `BLOCKED`',
          ],
          'size': 20,
-         'notes': 'The KNOWN_OBSTACLES loop is two lines. At the end, print where the robot '
-                  'arrived, the step and reroute counts, and on its own line "All known '
-                  'obstacles:" and BLOCKED. The dry run proves the loop with Lesson 5-5\'s simulate_rangefinder() before any '
+         'notes': 'The dry run proves the loop with Lesson 5-5\'s simulate_rangefinder() before any '
                   'obstacle goes on the grid.'},
 
         {'kind': 'code', 'title': 'Assign all four return values',
@@ -205,7 +202,7 @@ DECK = {
                     'one reroute',
          'tone': 'green',
          'notes': 'With SIMULATED_OBSTACLES still [(2, 0), (2, 2)], the robot reaches (1, 0), sees '
-                  '(2, 0), prints a new path, takes it, and arrives. Robot at (0, 0) facing North on an empty grid, run line set to test_navigate(), '
+                  '(2, 0), prints a new path, takes it, and arrives. BLOCKED = [] at the top, robot at (0, 0) facing North on an empty grid, run line set to test_navigate(), '
                   'both presses. Compare with Lesson 5-5, which stopped at the reroute.'},
 
         {'kind': 'steps', 'title': 'Step 2 · The real sensor',
@@ -232,24 +229,25 @@ DECK = {
          'tone': 'orange',
          'tag': 'Activity'},
 
-        {'kind': 'code', 'title': 'Type Run 1\'s list into KNOWN_OBSTACLES',
+        {'kind': 'code', 'title': 'Type Run 1\'s list into the BLOCKED line',
          'lead': 'Your test prints `All known obstacles: [(1, 2), (2, 2), (3, 0)]`. Type that '
-                 'list in:',
+                 'list into the `BLOCKED` line at the top, the line you have set by hand since 5-2:',
          'lead_h': 1.2,
-         'code': 'KNOWN_OBSTACLES = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered',
+         'code': 'BLOCKED = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered',
          'code_size': 20,
          'callout': 'Run again: it plans around all three from the first path. A fourth goes on '
                     'the list for Run 3.',
          'tone': 'teal',
-         'notes': 'The first two lines of test_navigate() hand each intersection to the planner the '
-                  'same way everything else reaches it.'},
+         'notes': 'Class track: there is no BLOCKED line. Type the list in as planner.blocked = '
+                  '[...], right under planner = BFS(), and print planner.blocked at the end of '
+                  'the test.'},
 
         {'kind': 'bullets', 'title': 'You are the memory',
          'bullets': [
              'The robot found the obstacles, **you** carried them, the algorithm never changed',
              'The planner has heard about walls three ways:',
              ['a test in 5-4', 'the rangefinder in 5-5', 'you, here'],
-             'Each was a call to `add_blocked()`',
+             'Every one ended up in `BLOCKED`, the one list it reads',
          ],
          'callout': 'A real system saves the list itself. **What** it carries is the same.',
          'tone': 'teal',
@@ -263,13 +261,13 @@ DECK = {
          'question': 'Run 1 finishes and prints [(1,2), (2,2)]. What has to happen for Run 2 to start '
                      'out knowing about those two obstacles?',
          'options': ['Nothing: the robot remembers them automatically',
-                     'Hand the list to `add_blocked()` at the start of Run 2: a variable doesn\'t outlive the program',
+                     'Type that list into the `BLOCKED` line before Run 2: a variable doesn\'t survive the program ending',
                      'Run 2 has to drive the same route as Run 1',
                      '`compute_bfs_path` has to be rewritten'],
          'answer': 1,
          'explanation': 'A list lives only while the program runs, and Run 2 knows only what it is '
                         'handed. So you print the list at the end of one run and type it into '
-                        '`KNOWN_OBSTACLES` at the start of the next.'},
+                        'the `BLOCKED` line before the next.'},
 
         {'kind': 'table', 'title': 'Activity · Measure the improvement',
          'lead': '"It seemed faster" isn\'t evidence: **measure**. Write down each run\'s numbers.',
@@ -342,7 +340,7 @@ DECK = {
          'next': 'the capstone, one complete autonomous system',
          'notes': 'Answers: a while not arrived loop around the for, with a rerouted flag. The data '
                   '(the blocked list), not the algorithm. Measure steps and reroutes. The list has '
-                  'to be handed back to add_blocked(): a variable doesn\'t survive the program '
+                  'to be typed into the BLOCKED line: a variable doesn\'t survive the program '
                   'ending. The wrap-up quiz question follows.'},
 
         {'kind': 'check',
