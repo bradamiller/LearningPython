@@ -7,7 +7,7 @@ sidebar_position: 3
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
   title="Lesson 5-3 · Implementing compute_bfs_path()"
-  meta={['60–70 min', 'The algorithm in code', 'Build in two stages']}
+  meta={['75–85 min', 'The algorithm in code', 'Build in two stages']}
 />
 
 <TeacherBanner>
@@ -311,9 +311,49 @@ the loop.
 
 </Reveal>
 
-Then delete the print and `test_worksheet()`.
+Keep the print and `test_worksheet()` for the next step.
 
-### Step 3 · The walk downhill
+### Step 3 · Your own grid
+
+Your teacher hands you a [worksheet](/printables/lesson-5-3-your-own-wave-worksheet.pdf)
+with S, D and the blocked intersections already marked, different from your neighbor's.
+Do it on paper first, with your program out of sight: number the grid and fill in the
+to-visit list.
+
+Then change `test_worksheet()` to your grid: block your X's, and number from your D. Add
+one more line at the end:
+
+```python
+    print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 1)))
+```
+
+with your D in place of `(3, 1)`. Run it. Each printed line should match one crossed-out box
+on your sheet, in order, and the grid should match your numbers. Where they differ, find
+the first line that's different: either your paper or your code did a step wrong there.
+
+Then delete the print inside the `while` loop. Keep `test_worksheet()` for one more check.
+
+<TeacherNote title="Marking the worksheets">
+
+Print one [worksheet](/printables/lesson-5-3-your-own-wave-worksheet.pdf) per student. On
+each, fill in S and D at the top and draw a large X over two to four intersections. Vary
+them so neighbors don't share a problem; a short wall between S and D gives the best detours.
+Never block S or D. On one or two sheets, block D in completely (for example D at a corner
+with both of its neighbors blocked): those students should get "no path", and their program
+an empty walk in Step 4.
+
+There's no answer key, because every sheet is different: the student's own program is the
+check. When paper and program disagree, the first differing line of the to-visit list shows
+the step that went wrong. If the paper is right and the program isn't, check the neighbor
+order first: the numbers don't depend on it, but the to-visit list does, so
+`get_neighbors()` has to check left, right, down, up, as the sheet says.
+
+Marking takes a few minutes per class set, so do it before class. About 15 minutes of class
+time for the paper and the check.
+
+</TeacherNote>
+
+### Step 4 · The walk downhill
 
 Write `compute_bfs_path()`. If the start has no number, the wave never reached it, so
 there's no path; that one check covers a blocked start, a blocked destination and a wall
@@ -326,6 +366,11 @@ neighbor has a number before you compare it: `neighbor in distance and ...`. And
 when the start is left out: you add an intersection to the path only *after* stepping onto
 it, so the start never goes in, and "already there" comes free: when `start == destination`,
 the loop never runs and the path is `[]`.
+
+Now check it against your sheet. In `test_worksheet()`, print `compute_bfs_path()` from
+your S to your D. It should take as many steps as the path you drew. The path itself can
+differ where you had a choice of two neighbors with the same number. Then delete
+`test_worksheet()`.
 
 <KnowledgeCheck
   question="A classmate's walk adds current to the path BEFORE stepping. Their straight-line test, (0,0) to (0,3), prints Steps: 3, but the path is [(0, 0), (0, 1), (0, 2)]. What's wrong?"

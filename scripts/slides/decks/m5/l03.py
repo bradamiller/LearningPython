@@ -41,7 +41,7 @@ DECK = {
              'Write the walk downhill, and return `[]` when the start can\'t be reached',
              'Stop the wave once the start comes off the to-visit list',
          ],
-         'notes': '60 to 70 minutes. The heart of Module 5: the steps from Lesson 5-1\'s worksheet '
+         'notes': '75 to 85 minutes. The heart of Module 5: the steps from Lesson 5-1\'s worksheet '
                   'become about twenty lines of Python, each a step students have done with a '
                   'pencil. Have both worksheets on the desk.'},
 
@@ -282,11 +282,30 @@ DECK = {
               '(1, 2) [(0, 3), (0, 2)]\n'
               '(0, 3) [(0, 2)]\n'
               '(0, 2) []',
-              'One pass through the steps per line. Then delete the print and `test_worksheet()`',
+              'One pass through the steps per line. Keep the print for Step 3',
               size=14),
 
+        # --- Your own grid ---
+        {'kind': 'bullets', 'title': 'Step 3 · Your own grid', 'tag': 'Activity',
+         'bullets': [
+             'Your worksheet has its own S, D and X\'s: do it on paper first, program out of sight',
+             'Change `test_worksheet()` to your X\'s and your D',
+             'Add `print_grid(ROWS, COLS, BLOCKED, bfs_distances(...))` with your D',
+             'Each printed line = one crossed-out box, in order; the grid = your numbers',
+         ],
+         'size': 22,
+         'callout': 'Different? Find the first line that differs: paper or code did that step wrong',
+         'tone': 'orange',
+         'notes': 'Hand out the worksheets you marked before class: S and D filled in, two to '
+                  'four X\'s, different on each, never on S or D, one or two with D walled in '
+                  '(no path). There is no key: the student\'s program is the check. If the paper '
+                  'is right and the program is not, check the neighbor order first (left, right, '
+                  'down, up): the numbers do not depend on it, the to-visit list does. About 15 '
+                  'minutes. Then they delete the print inside the loop and keep test_worksheet() '
+                  'for the walk.'},
+
         # --- Stage 2: the walk downhill ---
-        {'kind': 'bullets', 'title': 'Step 3 · The walk downhill', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Step 4 · The walk downhill', 'tag': 'Activity',
          'bullets': [
              'Write `compute_bfs_path()`',
              'Start has no number? The wave never reached it: **no path**',
@@ -297,7 +316,7 @@ DECK = {
          'callout': 'So the start never goes in, and already there is `[]` for free',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'Step 3 · A loop inside a loop', 'tag': 'Activity',
+        {'kind': 'bullets', 'title': 'Step 4 · A loop inside a loop', 'tag': 'Activity',
          'bullets': [
              'The outer `while`: keep walking until you\'re on the destination',
              'The inner `for`: look through the neighbors for one with a number **one less**',
@@ -307,6 +326,15 @@ DECK = {
          'size': 24,
          'notes': 'The for with a break inside the while is the one genuinely new shape. Walk '
                   'through it once on the board with the numbers from the Lesson 5-1 worksheet.'},
+
+        {'kind': 'bullets', 'title': 'Step 4 · Check it on your sheet', 'tag': 'Activity',
+         'bullets': [
+             'In `test_worksheet()`, print `compute_bfs_path()` from your S to your D',
+             'Same number of steps as the path you drew',
+             ['The path can differ where you had two neighbors with the same number'],
+             'Then delete `test_worksheet()`',
+         ],
+         'size': 24},
 
         {'kind': 'check',
          'question': 'A classmate\'s walk adds current to the path BEFORE stepping. Their test, '
