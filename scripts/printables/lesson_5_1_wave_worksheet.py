@@ -129,16 +129,16 @@ class Sheet:
                     c.line(bx + 6, by - bh / 2 - 0.5, bx + bw - 6, by - bh / 2 - 0.5)
         return y - 2 * bh - 10
 
-    def steps_panel(self, x, y, w):
+    def steps_panel(self, x, y, w, ready=None):
         c = self.c
         h = 318
         c.setFillColor(PANEL); c.setStrokeColor(PANEL)
         c.roundRect(x, y - h, w, h, 8, stroke=0, fill=1)
         tx = x + 12
         self.text(tx, y - 20, 'Get ready', 'Helvetica-Bold', 11.5, BLUE)
-        ready = ['Write S on %s and D on %s.' % (pt(S), pt(D)),
-                 'Write 0 on D.',
-                 'Write %s in the first box of the list.' % pt(D)]
+        ready = ready or ['Write S on %s and D on %s.' % (pt(S), pt(D)),
+                          'Write 0 on D.',
+                          'Write %s in the first box of the list.' % pt(D)]
         yy = y - 38
         for s in ready:
             self.text(tx, yy, '•  ' + s, size=10); yy -= 15

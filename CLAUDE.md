@@ -879,9 +879,16 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   worksheet 2 Part A walk downhill, the dictionary and `try_distance()`, the grid as a graph,
   worksheet 2 Part B find the neighbors, GRID GRAPH with `get_neighbors()`, then BLOCKED,
   `add_blocked()`/`clear_blocked()` and the blocked check in each `if`);
-  **5-3 Implementing compute_bfs_path()** (`lesson-03-compute-bfs-path`, 60–70 min: the
-  to-visit list in Python, the two planner rules, BFS PLANNER with `bfs_distances()` and the
-  walk downhill, the five tests and both break-its). Worksheet 2 is
+  **5-3 Implementing compute_bfs_path()** (`lesson-03-compute-bfs-path`, 75–85 min since
+  2026-12-10: the to-visit list in Python, the two planner rules, BFS PLANNER with `bfs_distances()` and the
+  walk downhill, the five tests and both break-its).
+  **5-3 Step 3 "Your own grid" (Brad, 2026-12-10):** an open-grid copy of the wave worksheet,
+  `lesson-5-3-your-own-wave-worksheet.pdf` from `scripts/printables/lesson_5_3_your_own_wave_worksheet.py`
+  (reuses the 5-1 script's drawing code). The teacher writes S and D and X's two to four
+  blocked intersections by hand, different on each copy; students do it on paper, then
+  point `test_worksheet()` at their grid and check the printed to-visit list, `print_grid()`
+  and later the walk's step count. No answer key: the student's program is the check. The
+  walk is Step 4. Worksheet 2 is
   `lesson-5-2-walk-and-neighbors-worksheet{,-key}.pdf` from
   `scripts/printables/lesson_5_2_walk_neighbors_worksheet.py`. Old 5-6 to 5-9 are now 5-4 to
   5-7 (testing-and-swapping, obstacle-detection, building-experience, capstone-project).
