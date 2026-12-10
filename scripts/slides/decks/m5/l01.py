@@ -1,9 +1,10 @@
-"""Module 5, Lesson 5-1 · Finding the Path by Hand.
+"""Module 5, Lesson 5-1 · Finding the Path by Hand (the discovery version).
 
-The three discussions ("What does the planner need?", "How far away is everything?" and
-"How a computer numbers the grid") run one slide per question, then one slide with the
-answer. Each question slide's notes
-hold that step of the lesson's teacher note. Grids: fig/make_discuss_grids.py.
+Students find the method themselves: a route by eye on the trap map, what to write on each
+intersection, free numbering, then two groups' grids compared to find the rule, and a line
+of sticky notes taken from the front or the back. Each discussion runs one slide per
+question, then one slide with the answer; each question slide's notes hold that step of the
+lesson's teacher note. Figures: scripts/figures/g51discover.py (in /img/lesson-m5-01/).
 """
 
 import os
@@ -26,11 +27,16 @@ def step_through(src, title, first_notes):
             for i, t in enumerate(stops)]
 
 
-def ask(n, total, question, figure=None, notes=None):
+def fig(name):
+    """A site figure ('/img/...') as is, or a slide-only figure in decks/m5/fig."""
+    return name if name.startswith('/') else FIG + name + '.svg'
+
+
+def ask(n, total, question, figure=None, notes=None, split=0.55):
     s = {'kind': 'bullets', 'title': f'Question {n} of {total}', 'tag': 'Discuss',
          'bullets': question, 'size': 28}
     if figure:
-        s.update(figure=FIG + figure + '.svg', split=0.55)
+        s.update(figure=fig(figure), split=split)
     if notes:
         s['notes'] = notes
     return s
@@ -40,12 +46,13 @@ def answer(n, total, points, rule=None, figure=None, notes=None, split=0.55):
     s = {'kind': 'bullets', 'title': f'Answer {n} of {total}', 'tag': 'Discuss',
          'bullets': points, 'size': 28}
     if figure:
-        s.update(figure=FIG + figure + '.svg', split=split)
+        s.update(figure=fig(figure), split=split)
     if rule:
         s.update(callout=rule, tone='green')
     if notes:
         s['notes'] = notes
     return s
+
 
 DECK = {
     'module': 5, 'lesson': 1,
@@ -55,19 +62,21 @@ DECK = {
         {'kind': 'title',
          'objectives': [
              'Explain why the Manhattan algorithm can\'t handle a blocked intersection',
-             'Number every intersection with its distance to the destination, around blocked '
-             'intersections, and explain why the start\'s number is the shortest path length',
+             'Number every intersection with its steps to the destination, and explain why all '
+             'the 1s must come before any 2s',
              'Walk downhill from the start and write the walk as a path that leaves the start '
              'out',
-             'Number a grid exactly as the computer does, taking the next current intersection '
-             'from the front of a to-visit list',
+             'Number a grid the computer\'s way, taking the next current intersection from the '
+             'front of a to-visit list',
          ],
-         'notes': '80 to 90 minutes, about two periods, no coding: paper and the board. A natural '
-                  'break is after the wave (day one, about 45 minutes); day two is how a computer '
-                  'numbers the grid, the steps, the step-through and the worksheet. This lesson is '
-                  'the why for the whole module: spend real time on the hook, then let students '
-                  'struggle to state a rule. "Intersection" and "neighbor" are enough today: '
-                  'graph, node and dictionary wait for Lesson 5-2.'},
+         'notes': '120 to 130 minutes, about three periods, no coding. The method comes from the '
+                  'students: ask each question, wait for a group to find the answer, then show '
+                  'the answer slide. Works whole class (pairs report back) or in groups of three '
+                  '(stop the class at each Discuss slide). Hold back the rule (all the 1s before '
+                  'any 2s), the sticky notes taken from the front, and the name breadth-first '
+                  'search until a group finds each. Per group: the trap map (one per student), '
+                  'Who\'s right? (two pages), sticky notes, the challenge cards, the wave '
+                  'worksheet. "Intersection" and "neighbor" are enough today.'},
 
         # --- Why Manhattan isn't enough ---
         {'kind': 'bullets', 'title': 'Why Manhattan isn\'t enough',
@@ -76,7 +85,7 @@ DECK = {
              'Manhattan knows one strategy: **across, then up or down**',
              'It has no idea of an obstacle, so it drives right into one',
          ],
-         'callout': 'Today: a method that finds a way around, and never guesses',
+         'callout': 'Today: you work out a method that finds the way around',
          'tone': 'teal',
          'notes': 'Show a blocked intersection sitting on Manhattan\'s route and let students '
                   'feel that the old algorithm is stuck before you offer anything new.'},
@@ -87,15 +96,15 @@ DECK = {
          'size': 20,
          'rows': [['4', 'Manhattan',
                    'One fixed route, across then up or down, with no idea of obstacles'],
-                  ['5 (this one)', 'Breadth-first search (BFS)',
+                  ['5 (this one)', 'The planner you work out today',
                    'The **fewest steps** around blocked intersections'],
                   ['6 (optional)', 'Dijkstra\'s algorithm',
                    'The **fastest** route when some streets are slow']],
          'callout': 'Real maps apps use faster relatives of Dijkstra, A* being the best known',
          'tone': 'teal',
-         'notes': 'Manhattan is here to show what the other two fix. Real apps use faster '
-                  'relatives of Dijkstra (A* is the best known), but the core idea is the one '
-                  'students write. If a student asks about slow roads: "good question, Module 6."'},
+         'notes': 'Manhattan is here to show what the other two fix. Don\'t name today\'s planner '
+                  'yet: the class names it once they have found it. If a student asks about '
+                  'slow roads: "good question, Module 6."'},
 
         {'kind': 'figure', 'title': 'Your phone solves this too',
          'figure': '/img/lesson-m5-01/phone-route.svg',
@@ -126,114 +135,164 @@ DECK = {
                   'when the robot finds a box on the way: "It adds the box to the map and works '
                   'out the numbers again. That\'s Lesson 5-5."'},
 
-        # --- Activity · Finding a path around ---
-        {'kind': 'figure', 'title': 'Activity · Finding a path around', 'tag': 'Activity',
-         'figure': '/img/lesson-m5-01/detour-xy.svg',
-         'caption': '(1,0) is blocked. Find the shortest path from (0,0) to (2,0): trace it with '
-                    'your finger and count the steps.',
-         'notes': 'A blocked intersection is out of play: the robot can\'t stop on it or drive '
-                  'through it. Manhattan\'s straight line goes through (1,0), so it fails. Take '
-                  'answers from the room before the next slide.'},
-
-        {'kind': 'bullets', 'title': 'Check your route',
+        # --- Activity · Get past the wall ---
+        {'kind': 'bullets', 'title': 'Get past the wall', 'tag': 'Activity',
          'bullets': [
-             '(0,0) → (0,1) → (1,1) → (2,1) → (2,0): **4 steps**',
-             'Without the obstacle: 2 steps, the **Manhattan distance**',
-             '**Obstacles make paths longer**, so the Manhattan distance is only a lower bound',
+             'Trap map, Part A. A blocked intersection is out of play',
+             '**1.** Draw the shortest route from S to D',
+             '**2.** Count its steps',
+             '**3.** Write one sentence on how you found it',
          ],
-         'notes': 'Any other 4-step route around (1,0) is just as correct; there\'s usually more '
-                  'than one shortest path. The Manhattan distance is the steps across plus the '
-                  'steps up or down.'},
+         'figure': '/img/lesson-m5-01/trap-map-xy.svg', 'split': 0.5,
+         'notes': '10 minutes. Most groups find the route by trying: head for D, hit the cup, back '
+                  'up. That is fine. Write their one-sentence methods on the board and keep them '
+                  'up. Ask: "Could the robot follow your sentence? It can only see one '
+                  'intersection at a time, not the whole map." Most methods say "go toward D" '
+                  'somewhere, and the cup is where that breaks.'},
+
+        {'kind': 'bullets', 'title': 'Check your route', 'tag': 'Activity',
+         'bullets': [
+             '**9 steps**, over the top of the wall',
+             'Heading straight for D walks into the cup: a **dead end**',
+             'Without the wall: 5 steps, the **Manhattan distance**',
+         ],
+         'figure': '/img/lesson-m5-01/trap-map-route-xy.svg', 'split': 0.45,
+         'callout': '**Obstacles make paths longer**, so the Manhattan distance is only a lower '
+                    'bound',
+         'tone': 'teal',
+         'notes': 'The Manhattan distance is the steps across plus the steps up or down. Any other '
+                  '9-step route is just as right.'},
 
         {'kind': 'check',
-         'question': 'With (1,0) blocked, the shortest path from (0,0) to (2,0) is 4 steps, but '
-                     'the Manhattan distance is 2. What does that tell you?',
+         'question': 'On the trap map the shortest path is 9 steps, but the Manhattan distance '
+                     'from S to D is 5. What does that tell you?',
          'options': ['The Manhattan distance is wrong',
                      'With obstacles, the real shortest path can be longer than the Manhattan '
                      'distance',
-                     'Obstacles always add exactly 2 steps',
+                     'Obstacles always add exactly 4 steps',
                      'The destination is unreachable'],
          'answer': 1,
          'explanation': 'Manhattan distance is the shortest path with NO obstacles. Blocked '
                         'intersections can force a longer detour, so it becomes a lower bound.'},
 
-        # --- Discuss · What does the planner need to know? ---
-        {'kind': 'bullets', 'title': 'What does the planner need?', 'tag': 'Discuss',
+        # --- Discuss · What would you write on each intersection? ---
+        {'kind': 'bullets', 'title': 'What would you write on each intersection?',
+         'tag': 'Discuss',
          'bullets': [
-             'A wall: (1,0) and (1,1) blocked. D at (3,0), S at (0,0)',
-             'Answer each question before you go on to the next',
+             'Your eyes see the whole map at once',
+             'A planner looks at **one intersection at a time** and chooses a neighbor to step '
+             'to',
+             'Answer each question before you go on',
          ],
-         'split': 0.55,
-         'figure': FIG + 'd51-wall.svg',
-         'notes': 'Leading the discussion, 10 minutes. Draw the grid big on the board, without '
-                  'numbers. Write the numbers on it only after Answer 1. If anyone doubts a number, '
-                  'have them count it: (3,2) is 2 steps from D, (0,2) is 5. Where the numbers come '
-                  'from is the next discussion; for now they\'re given.'},
+         'figure': '/img/lesson-m5-01/trap-map-xy.svg', 'split': 0.5,
+         'notes': 'Leading the discussion, 10 minutes. Draw the trap map big on the board, with '
+                  'no numbers.'},
 
-        ask(1, 5, ['At every intersection the robot picks a neighbor to drive to',
-                   'Heading toward D doesn\'t always work: the wall is in the way',
-                   'What would you want to know about each neighbor to pick the right one?'],
-            'd51-wall',
-            notes='Students will first say "go toward D". Point at the wall: from S, toward D '
-                  'drives straight into it. Then ask what one number about a neighbor would tell '
-                  'you for sure that it\'s the right way. Write the numbers on the board grid once '
-                  'someone says "how far it is from D".'),
-        answer(1, 5, ['**How many steps it is from D**',
-                      'Pick the neighbor closest to D, then do it again from there',
-                      'Here is the grid with those numbers'],
-               rule='**If every intersection had its steps to D, you would always know which way to go.**',
-               figure='d51-wall-full'),
+        ask(1, 3, ['You\'re at (1,2). "Toward D" sends you into the dead end',
+                   'Each neighbor has **one number** on it that tells you for sure which way to '
+                   'go',
+                   'What is that number?'],
+            figure='/img/lesson-m5-01/trap-map-xy.svg',
+            notes='Point at (1,2): "toward D" says right, into the cup. If they\'re stuck, ask what '
+                  'you\'d want to know about (2,2) before stepping there. Listen for "how far it '
+                  'is from D", "how many steps to get there", "if it\'s a dead end".'),
+        answer(1, 3, ['**How many steps it is from there to D**',
+                      'Step to the neighbor closest to D, then do it again from there']),
 
-        ask(2, 5, ['You\'re on S, numbered 7', 'Which neighbor do you step to first? Why?'],
-            'd51-wall-full',
-            notes='Let them notice that it goes away from D, and that the numbers say so with '
-                  'complete confidence. A rule that heads toward D would walk into the wall here.'),
-        answer(2, 5, ['**Up, to (0,1), the 6**',
-                      'The only neighbor one step closer to D',
-                      'It goes **away** from D, and that\'s right: the wall is in the way'],
-               figure='d52-first-step'),
+        ask(2, 3, ['Suppose every intersection has its steps to D written on it',
+                   'You start on S. How do you choose each step?',
+                   'When do you stop?'],
+            notes='Someone may say "the smallest neighbor". That works too; one less is the same '
+                  'thing, and it is easier to check.'),
+        answer(2, 3, ['Always step to a neighbor **one less**',
+                      'Stop at **0**, which is D',
+                      'The steps you take are the path']),
 
-        ask(3, 5, ['Keep stepping', 'How do you choose each step, and when do you stop?'],
-            'd52-first-step',
-            notes='Ask why the walk can\'t get stuck: every number above 0 has a neighbor one '
-                  'less, the first step of its own shortest way to D.'),
-        answer(3, 5, ['A 5 always has a neighbor that is a 4: the first step of its shortest way',
-                      'So there is always a way down'],
-               rule='**Always step to a neighbor one less. Stop at 0, which is D.**',
-               figure='d52-walk'),
+        ask(3, 3, ['Can that walk lead you into the cup, or get stuck?'],
+            figure='/img/lesson-m5-01/trap-map-xy.svg'),
+        answer(3, 3, ['**No.** An intersection 8 steps from D always has a neighbor 7 steps from D',
+                      'The walk never needs to look at a wall'],
+               rule='**If every intersection has its steps to D, planning the path is easy.** '
+                    'The real job is the numbers',
+               notes='Write the bold sentence on the board. Then ask how to work out the numbers, '
+                     'and hand them Part B instead of answering.'),
 
-        ask(4, 5, ['On the way, at (2,2), the 3: two neighbors are both 2',
-                   'Which do you step to?'], 'd52-walk',
-            notes='Students often think one of them must be "the" answer. Count both routes on '
-                  'the board: 7 steps either way.'),
-        answer(4, 5, ['**Either one**',
-                      'Both lead down to 0 in the same number of steps',
-                      'There can be several shortest paths; the number of steps is the same'],
-               figure='d52-tie',
-               notes='The program will pick whichever neighbor it checks first.'),
+        # --- Activity · Number the map ---
+        {'kind': 'steps', 'title': 'Number the map', 'tag': 'Activity',
+         'lead': 'Trap map, Part B.',
+         'steps': [
+             'On every open intersection, write its number of steps to D',
+             'Walk from S: always step to a neighbor one less',
+             'Compare your map with another group\'s',
+         ],
+         'notes': '10 minutes. Let each group use any method, and don\'t correct anyone yet. Some '
+                  'count along one route from D and get numbers that are too big; those wrong '
+                  'numbers are what the next discussion needs. When groups compare, pair two '
+                  'that disagree.'},
 
-        ask(5, 5, ['To plan that path, what did you need to know?',
-                   'Did you need to look at the wall, or at where D is?'], 'd52-walk'),
-        answer(5, 5, ['**Only the numbers**',
-                      'The walk never looked at the wall or at D',
-                      'So the real job is **working out the numbers**'],
-               rule='**If every intersection has its steps to D, planning the path is easy.**',
-               notes='Write the bold sentence on the board. First, write the walk '
-                     'down as the list the robot drives; then work out the numbers.'),
+        # --- Discuss · Who's right? ---
+        {'kind': 'figure', 'title': 'Who\'s right?', 'tag': 'Discuss',
+         'figure': '/img/lesson-m5-01/compare-grids-xy.svg',
+         'caption': 'Jamie and Riley numbered the same grid from D. Who\'s right?, page 1.',
+         'notes': 'Leading the discussion, 15 minutes. Questions 1 to 3 go fast. Spend the time on '
+                  'Question 4.'},
+
+        ask(1, 5, ['Where do Jamie and Riley disagree?'],
+            figure='/img/lesson-m5-01/compare-grids-xy.svg', split=0.35),
+        answer(1, 5, ['On five intersections: **(2,0), (1,0), S, (0,1) and (0,2)**']),
+
+        ask(2, 5, ['Count S\'s steps to D yourself', 'Who is right about S?'],
+            figure='/img/lesson-m5-01/compare-grids-xy.svg', split=0.35),
+        answer(2, 5, ['**Jamie: 3 steps**, straight along the bottom',
+                      'Riley\'s 9 is **a** way to get there, not the fewest steps']),
+
+        ask(3, 5, ['Riley put an **11** on (2,0), right next to D', 'How did Riley number the '
+                   'grid?'],
+            figure='/img/lesson-m5-01/compare-grids-xy.svg', split=0.35),
+        answer(3, 5, ['By walking **one long route** from D and counting',
+                      'Riley\'s numbers say how far along that route, not how close to D'],
+               figure='/img/lesson-m5-01/compare-grids-diff-xy.svg', split=0.35),
+
+        ask(4, 5, ['Write a rule for numbering', 'The first number you write on an intersection '
+                   'is **always right**', 'You **never** change a number'],
+            notes='Let groups write rules and test them on the ring. "Pick the smaller number" '
+                  'fixes Riley but means changing numbers; push for a rule that never changes one. '
+                  'If a group asks how to find "the 2s", ask where the 1s\' neighbors are.'),
+        answer(4, 5, ['Each new number goes on an unnumbered neighbor of the last ones',
+                      'An intersection keeps the first number it gets: anything found later is '
+                      'further out'],
+               rule='**Number all the 1s before any 2s, all the 2s before any 3s.**',
+               notes='Underline the rule on the board and keep it up for the rest of the lesson.'),
+
+        ask(5, 5, ['Number your trap map again with the rule',
+                   'Did any of your numbers change?', 'What does S get?']),
+        answer(5, 5, ['**S gets 9**: the same count as your route in Part A',
+                      'Numbers changed? Your first method counted along a route, like Riley'],
+               figure='/img/lesson-m5-01/trap-map-numbered-xy.svg', split=0.45,
+               notes='Point at (2,2), the dead end, which also gets a 9. The walk from S, a 9, '
+                     'never steps onto another 9, so the cup can\'t catch it. A blocked '
+                     'intersection never gets a number, and the rule needs nothing extra for '
+                     'walls.'),
 
         # --- Writing the walk as a path ---
+        {'kind': 'figure', 'title': 'Writing the walk as a path',
+         'figure': '/img/lesson-m5-01/trap-map-walk-xy.svg',
+         'caption': 'From S, always to a neighbor one less. At S there are two 8s: either way is 9 '
+                    'steps.',
+         'notes': 'Each step of the walk is an intersection the robot drives to.'},
+
         {'kind': 'code', 'title': 'Writing the walk as a path',
          'lead': 'Each step is an intersection the robot drives **to**. In order, they are the '
                  'path:',
-         'code': '[(0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 1), (3, 0)]',
+         'code': '[(1, 2), (1, 3), (1, 4), (2, 4), (3, 4),\n (4, 4), (5, 4), (5, 3), (5, 2)]',
          'code_size': 22,
          'callout': 'The start is left out: the robot is already there. So `len(path)` is the '
-                    'number of steps, 7',
+                    'number of steps, 9',
          'tone': 'teal',
-         'notes': 'Same as Module 4\'s compute_manhattan_path. A classmate who picked differently '
-                  'at a tie might have [..., (2, 2), (2, 1), (2, 0), (3, 0)]: also 7 steps, also '
-                  'right. In Lesson 5-4 students test the planner by checking what must be true '
-                  'of any correct answer, not by comparing against one list.'},
+         'notes': 'Same as Module 4\'s compute_manhattan_path. A classmate who went up from S '
+                  'first might have [(0, 3), (0, 4), (1, 4), ...]: also 9 steps, also right. In '
+                  'Lesson 5-4 students test the planner by checking what must be true of any '
+                  'correct answer, not by comparing against one list.'},
 
         {'kind': 'check',
          'question': 'Walking downhill, you are on an intersection numbered 4. Its open neighbors '
@@ -246,71 +305,26 @@ DECK = {
          'explanation': 'Any neighbor with one less works. Two choices just means two different '
                         'shortest paths, both correct.'},
 
-        # --- Discuss · How far away is everything? ---
-        {'kind': 'bullets', 'title': 'How far away is everything?', 'tag': 'Discuss',
+        # --- Activity · Challenge cards ---
+        {'kind': 'figure', 'title': 'Challenge cards', 'tag': 'Activity',
+         'figure': '/img/lesson-m5-01/challenge-cards-xy.svg',
+         'caption': 'On each card: number from D with your rule, walk from S, answer the card\'s '
+                    'question.',
+         'notes': '10 minutes. Each card is a case the program in Lesson 5-3 must handle: ties, no '
+                  'path, a detour much longer than the Manhattan distance, and a trip of zero '
+                  'steps. Groups that finish early can make a card for another group. The key '
+                  'has every number.'},
+
+        {'kind': 'bullets', 'title': 'Check your cards', 'tag': 'Activity',
          'bullets': [
-             'So how do you work out the numbers? Start without a wall',
-             'Draw a 4×4 grid: S at (0,0), D at (3,3), no obstacles',
-             'Number it **from the destination**: each number is the steps to D',
+             '**1 · Two ways:** S is 6, and several 6-step routes exist. All are right',
+             '**2 · Walled in:** S never gets a number, so there is **no path**',
+             '**3 · Right next door:** 8 steps, though S and D are only 2 apart',
+             '**4 · Already there:** S is D, so its number is 0 and the path is **empty**',
          ],
-         'split': 0.55,
-         'figure': FIG + 'd51-grid.svg',
-         'notes': 'Leading the discussion, 15 to 20 minutes. Draw the grid big on the board and '
-                  'write the numbers there as the class gives them. The goal is that they say '
-                  'the rule; your job is to ask the next question.'},
+         'size': 24},
 
-        ask(1, 5, ['Forget S for a moment',
-                   'Which intersections are exactly **1** step from D? Write a 1 on each'],
-            'd51-zero',
-            notes='Easy on purpose. The real move is that the question is about distance from D, '
-                  'not about getting from S. Don\'t mention S again until question 3.'),
-        answer(1, 5, ['**(2,3) and (3,2)**', 'D itself is 0'], figure='d51-ones'),
-
-        ask(2, 5, ['Which are exactly **2** steps from D? Write a 2 on each',
-                   'How did you find them?'], 'd51-ones-q',
-            notes='Someone will say D, by going out and back. Ask: "Do we learn anything by '
-                  'writing a 2 on D? We already know it\'s 0." That is the first discovery: only '
-                  'number an intersection that has no number yet. Then press on "How did you find '
-                  'them?" until someone says you looked at the neighbors of the 1s. Generalize out '
-                  'loud and write it on the board: "Every unnumbered neighbor of a 2 gets a 3." '
-                  'That sentence is the whole method; underline it.'),
-        answer(2, 5, ['**(1,3), (2,2) and (3,1)**',
-                      'Look at the neighbors of the 1s',
-                      'Only number an intersection with **no number yet**: D stays 0'],
-               rule='**Every unnumbered neighbor of a 2 gets a 3.**', figure='d51-twos'),
-
-        ask(3, 5, ['Keep going until S gets a number',
-                   'Could there be a shorter way from S to D than S\'s number says?'], 'd51-twos-q',
-            notes='Let them argue. The convincing reason: every intersection 2 steps from D was '
-                  'numbered before any 3 was written, so if S were fewer steps away, it would '
-                  'already have a smaller number.'),
-        answer(3, 5, ['**S gets a 6. No shorter way.**',
-                      'Everything closer to D was numbered first'],
-               rule='**The number on an intersection is its shortest distance to D.**',
-               figure='d51-full'),
-
-        ask(4, 5, ['Back to the wall grid: (1,0) and (1,1) blocked, D at (3,0)',
-                   'Number it from D yourself. Do you get the numbers you were given?',
-                   'Do the blocked intersections need a rule of their own?'], 'd51-wall',
-            notes='Cover the numbered grid from the start of the lesson, and give them a couple '
-                  'of minutes to number this one on paper while you draw it on the board.'),
-        answer(4, 5, ['**The same numbers, and no new rule**',
-                      'A blocked intersection never gets a number',
-                      'The numbers flow around it: S gets a **7**'],
-               figure='d51-wall-full',
-               notes='You can now make the numbers the walk needs. Point at the numbers next to S: '
-                     'the smaller one is up, away from D. Ask: "This method never looked at where '
-                     'S is. Is that a weakness or a strength?" A strength: a rule that heads toward '
-                     'D gets stuck behind this wall.'),
-
-        ask(5, 5, ['Why did we number the grid starting from **D**, and not from S?'],
-            notes='Ask what would happen had we numbered from S: you would walk downhill from D '
-                  'back to S, and then have to turn the list around.'),
-        answer(5, 5, ['**So the walk starts where the robot is** and goes forward to D',
-                      'The path comes out in driving order',
-                      'Bonus: the numbers from D give the way from **any** start']),
-
-        # --- The wave: numbering out from the destination ---
+        # --- The wave ---
         {'kind': 'figure', 'title': 'Drop a stone in a pond',
          'figure': '/img/lesson-m5-01/pond-ripples.svg',
          'caption': 'The ripples spread out from where the stone lands, the same distance in '
@@ -319,7 +333,7 @@ DECK = {
                   'point, the same distance in every direction, and flows around anything in its '
                   'way. On the lesson page, students press Drop the stone.'},
 
-        {'kind': 'figure', 'title': 'Your numbers do the same',
+        {'kind': 'figure', 'title': 'Your numbers did the same',
          'figure': '/img/lesson-m5-03/fanout-bfs-from-d.svg',
          'caption': 'Your rule on an 8 by 6 grid with a wall. The wave spreads evenly, even away '
                     'from S.',
@@ -328,21 +342,16 @@ DECK = {
                   'is, so here it fills the whole grid. The red line at the end is the walk from '
                   'S. On the lesson page students can step through it.'},
 
-        {'kind': 'steps', 'title': 'What the wave does',
-         'steps': [
-             'Write **0** on the destination',
-             'Every open intersection next to a 0 gets a **1**',
-             'Every open intersection next to a 1 that **doesn\'t have a number yet** gets a **2**',
-             'Keep going, one step further out each time, until no intersection can get a number',
+        {'kind': 'bullets', 'title': 'A name for your method',
+         'bullets': [
+             'Your rule: all the 1s, then all the 2s, then all the 3s',
+             'Nobody\'s number ever changes',
+             'It spreads out one step at a time: wide before deep',
          ],
-         'tag': 'The method',
-         'notes': 'The method the class just worked out, written as steps. Then walk from the '
-                  'start, always to a neighbor one less. Because the wave moves out one step at a '
-                  'time, it\'s called breadth-first search: it goes wide before it goes deep. '
-                  'Don\'t bring in a distances table, "infinity" or the to-visit list today: BFS '
-                  'doesn\'t need the first two, Module 6 adds them for a reason, and the computer\'s '
-                  'way, later in this lesson, turns "look at the neighbors of the 1s" into steps a computer can follow, one '
-                  'intersection at a time.'},
+         'callout': 'It\'s called **breadth-first search**',
+         'tone': 'green',
+         'notes': 'Name it now, once the class has found it. Don\'t bring in a distances table or '
+                  '"infinity": BFS doesn\'t need them, and Module 6 adds them for a reason.'},
 
         {'kind': 'check',
          'question': 'An intersection already has a 2 on it. Later, while looking around an '
@@ -371,43 +380,48 @@ DECK = {
                   'program in Lesson 5-3 lets the wave finish because the loop is simpler, then '
                   'stops it at the start as a last activity.'},
 
-        # --- Discuss · How a computer numbers the grid ---
-        {'kind': 'bullets', 'title': 'How a computer numbers the grid', 'tag': 'Discuss',
-         'bullets': [
-             'You found all the 2s at once, from the **neighbors of the 1s**',
-             'A computer does it **one intersection at a time**',
-             'It picks one, the **current intersection**, and checks its open neighbors',
-             'Each neighbor with **no number yet** gets one more than the current one',
-         ],
-         'split': 0.55, 'size': 24,
-         'figure': FIG + 'dc-visit-d.svg',
-         'notes': 'Leading the discussion, 5 minutes. This is where students usually get stuck: '
-                  'they can do it by hand, but can\'t see what a program would do. Write the rule '
-                  'on the board when it\'s found and leave it up; the steps, the animation and '
-                  'the worksheet are all built on it. Use the open 4×4 grid from earlier: S at '
-                  '(0,0), D at (3,3). The picture: D is the current intersection, and its two open '
-                  'neighbors get a 1.'},
+        # --- Activity · Keep a line ---
+        {'kind': 'figure', 'title': 'Keep a line', 'tag': 'Activity',
+         'figure': '/img/lesson-m5-01/sticky-line.svg',
+         'caption': 'A computer looks at one intersection at a time: the current intersection. '
+                    'Which is next? Keep a line of sticky notes.',
+         'notes': 'By hand you found all the 2s at once. A computer can\'t.'},
 
-        {'kind': 'bullets', 'title': 'Question', 'tag': 'Discuss',
-         'bullets': ['Done: D, then the 1 at (2,3)',
-                     'Waiting: (3,2), (1,3) and (2,2)',
-                     'Which one should be the **next current intersection**? Why?'],
-         'size': 28, 'figure': FIG + 'dc-q1.svg', 'split': 0.55,
-         'notes': 'Gray is done (already the current intersection), blue is numbered and waiting. '
-                  'Listen for "the other 1" or "the one numbered first". If someone picks a 2, '
-                  'follow it: make (2,2) current, then its new 3s, and keep going deep; (3,1) can '
-                  'end up with a 4 when it is only 2 steps from D.'},
-        {'kind': 'bullets', 'title': 'Answer', 'tag': 'Discuss',
-         'bullets': ['**(3,2), the other 1**: it got its number first',
-                     'Waiting ones go in the **to-visit list**',
-                     'New ones on the **end**; the next current one off the **front**'],
-         'size': 28, 'figure': FIG + 'dc-a2.svg', 'split': 0.38,
-         'callout': '**Add to the end, take from the front: a queue.**', 'tone': 'green',
-         'notes': 'Both 1s take their turn before any 2, so the wave moves out one step at a time. '
-                  'A list used this way is called a queue: first in, first out, like a line at a '
-                  'store. Making (3,2) current takes it off the front and puts (3,1) on the end. '
-                  'Act it out if the room is flat: students in a line, the one at the front sits '
-                  'down and sends any unnumbered neighbors to the back.'},
+        {'kind': 'steps', 'title': 'Keep a line', 'tag': 'Activity',
+         'lead': 'Who\'s right?, page 2: the ring grid again.',
+         'steps': [
+             'Write 0 on D. Write (3, 0) on a sticky note: that is the line',
+             'Take one note from the line (**front** or **back**, as your teacher says). It is '
+             'the current intersection',
+             'Each open neighbor with no number: write one more, and add a note for it to the '
+             '**back**',
+             'Keep going until the line is empty',
+         ],
+         'size': 22,
+         'notes': '15 minutes. Half the groups take from the front, half from the back, and don\'t '
+                  'tell them which half you expect to be right. Notes go on a desk in a row so the '
+                  'whole group can see the line. The back groups get S = 9, Riley\'s mistake, '
+                  'without counting a route on purpose; that surprise is the point. In Lesson 5-3 '
+                  'the same bug is pop() in place of pop(0).'},
+
+        # --- Discuss · Front or back? ---
+        ask(1, 2, ['Compare your group\'s grid with the others',
+                   'Which end gives Jamie\'s numbers?', 'Which gives Riley\'s?'],
+            notes='Leading the discussion, 5 minutes. Put one front grid and one back grid side by '
+                  'side on the board.'),
+        answer(1, 2, ['**Front:** Jamie\'s numbers, S is 3',
+                      '**Back:** Riley\'s S of 9'],
+               figure='/img/lesson-m5-01/front-vs-back-xy.svg', split=0.35),
+
+        ask(2, 2, ['Why does the front follow your rule from "Who\'s right?"'],
+            notes='Let the class find the reason before you name anything; then give the names '
+                  'to-visit list and queue.'),
+        answer(2, 2, ['New notes go on the back, so the **front is always the oldest**',
+                      'Every 1 is taken before any 2: all the 1s before any 2s',
+                      'The back is the newest: it follows one route outward, like Riley',
+                      'This line is the **to-visit list**'],
+               rule='**Add to the back, take from the front: a queue.**',
+               notes='A queue is first in, first out, like a line at a store.'),
 
         # --- The steps ---
         {'kind': 'bullets', 'title': 'The steps: number from D',
@@ -423,7 +437,8 @@ DECK = {
              'coordinates in the next empty box',
          ],
          'size': 22,
-         'callout': 'The animation, the worksheet and Lesson 5-3\'s program all follow these steps',
+         'callout': 'Your rule plus your line of sticky notes. The worksheet and Lesson 5-3\'s '
+                    'program follow these steps',
          'tone': 'teal',
          'notes': 'Lesson 5-3\'s skeleton labels its comments with these same steps, so a student '
                   'who can do the worksheet without looking ahead can write the code.'},
@@ -449,20 +464,6 @@ DECK = {
             'current), then step 2 (number its neighbors). The last slide says why it is the '
             'shortest: every 1 was written before any 2 and every 2 before any 3, so S\'s 4 is '
             'the fewest steps.'),
-
-        {'kind': 'check',
-         'question': 'Why does the computer take the next current intersection from the FRONT of '
-                     'the to-visit list?',
-         'options': ['The front holds the oldest, so everything 1 step away takes its turn before '
-                     'anything 2 steps away',
-                     'So the search heads toward the start',
-                     'It doesn\'t matter: any order gives the right numbers',
-                     'So blocked intersections are skipped'],
-         'answer': 0,
-         'explanation': 'New intersections go on the end, so the front is always the oldest. '
-                        'Oldest first means the wave front moves out one step at a time, which is '
-                        'what makes every number a shortest distance.'},
-
         # --- Activity · Number a grid the computer's way ---
         {'kind': 'steps', 'title': 'Number a grid the computer\'s way', 'tag': 'Activity',
          'lead': 'The wave worksheet: 4×4, (2,1) and (2,2) blocked, S at (0,1), D at (3,1).',
@@ -522,25 +523,22 @@ DECK = {
         {'kind': 'wrapup',
          'questions': [
              'Why can\'t Manhattan handle a blocked intersection?',
-             'What does a planner need to know to find the path?',
-             'Why does the wave start at the destination?',
-             'Why is the number on the start the shortest distance?',
-             'Why does the next current intersection come from the front of the list?',
+             'What number on each intersection lets a planner find the path?',
+             'Why must all the 1s come before any 2s?',
+             'Why does the next current intersection come from the front of the to-visit list?',
              'What happens when the start is walled off?',
          ],
          'next': 'a second worksheet, then the numbers and the neighbors in Python',
-         'notes': 'Answers: one fixed route, no idea of obstacles. Every intersection\'s steps to '
-                  'the destination; then, from the start, keep stepping to a neighbor one less. So '
-                  'the walk starts where the robot is and the path comes out in driving order. '
-                  'Everything closer to the destination was numbered first. The front is the '
-                  'oldest, so the wave front moves out one step at a time. The list empties '
-                  'without reaching it; there is no path. Formative: the worksheet, especially '
-                  'that the to-visit list is taken from the front and no intersection is numbered '
-                  'twice. Exit tickets: "An intersection already has a 2. You reach it again from '
-                  'a 3. What do you write?" (Nothing.) "What would go wrong if the computer took '
-                  'the next current intersection from the end of the list?" (The wave would no '
-                  'longer move out one step at a time, so the numbers might not be shortest '
-                  'distances.) Preview: next lesson starts with a second worksheet on the walk and '
-                  'the neighbors, then asks where the program keeps the numbers you wrote.'},
+         'notes': 'Answers: one fixed route, no idea of obstacles. Its steps to the destination; '
+                  'then, from the start, keep stepping to a neighbor one less. Then the first '
+                  'number an intersection gets is already its fewest steps, and no number ever '
+                  'has to change. New ones go on the back, so the front is the oldest; taking from '
+                  'the back follows one long route, like Riley. The list empties without reaching '
+                  'it, so there is no path. Exit tickets: "An intersection already has a 2. You '
+                  'reach it again from a 3. What do you write?" (Nothing.) "What would go wrong if '
+                  'the computer took the next current intersection from the back of the list?" '
+                  '(It would follow one route outward, like Riley, and numbers could be too big.) '
+                  'Preview: next lesson starts with a second worksheet on the walk and the '
+                  'neighbors, then asks where the program keeps the numbers you wrote.'},
     ],
 }

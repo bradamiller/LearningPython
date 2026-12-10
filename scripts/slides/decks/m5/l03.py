@@ -242,7 +242,7 @@ DECK = {
               'Write `test_distances()`: clear the blocked list, block `(1, 0)` and `(1, 1)`, then:',
               ['`print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))`'],
               'Set the run line to it'],
-             'the grid it prints. You numbered it in Lesson 5-1.',
+             'the grid it prints. Number it on paper first, Lesson 5-1\'s way.',
              notes='The numbers come first on purpose: test_distances() prints a grid students have '
                    'already drawn by hand, so a wrong number is found before there is a walk to '
                    'blame. Students who type the whole thing and then debug lose the mapping to the '

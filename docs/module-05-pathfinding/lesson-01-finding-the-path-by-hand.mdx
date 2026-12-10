@@ -7,7 +7,7 @@ sidebar_position: 1
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
   title="Lesson 5-1 · Finding the Path by Hand"
-  meta={['80–90 min', 'No coding', 'The idea first']}
+  meta={['120–130 min', 'No coding', 'Work it out yourself']}
 />
 
 <TeacherBanner>
@@ -15,24 +15,49 @@ Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-ri
 to preview the student view.
 </TeacherBanner>
 
-Your Manhattan robot has no way around a **blocked** intersection. Today you find a way
-around one by eye, then work out, as a class, what a planner needs to know to find the
-shortest way around, and how to work it out. Last, you number a grid exactly the way a
-computer does, on a worksheet. The method is called **breadth-first search**. No code
-today, just paper; in Lesson 5-3 the worksheet's steps become Python.
+Your Manhattan robot has no way around a **blocked** intersection. Today you work out, on
+paper, how a planner can find the shortest way around one. You find a route by eye, then
+invent a method that doesn't need eyes, test it, and fix it when two groups disagree. Last,
+you run your method exactly the way a computer does. No code today; in Lesson 5-3 your
+method becomes Python.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
 - Explain why the Manhattan algorithm can't handle a blocked intersection
-- Number every intersection with its distance to the destination, around blocked intersections, and explain why the start's number is the shortest path length
+- Number every intersection with its steps to the destination, and explain why all the 1s must come before any 2s
 - Walk downhill from the start and write the walk as a path that leaves the start out
-- Number a grid exactly as the computer does, taking the next current intersection from the front of a to-visit list
+- Number a grid the computer's way, taking the next current intersection from the front of a to-visit list
 
 </Objectives>
 
 <QuizLink id="module-05-pathfinding/lesson-01-finding-the-path-by-hand" />
+
+<TeacherNote title="Two ways to run this lesson">
+
+The method should come from the students, so the page asks questions and hides each answer
+until it's found. Either way works:
+
+- **Whole class:** project the page or the slides and ask each question in order. Students
+  work the printables in pairs and report back.
+- **Small groups of three:** each group works the printables on its own. Stop the class at
+  each Discuss heading, collect what groups found, and only then open the answer.
+
+Hold three things back until a group finds them: the rule (all the 1s before any 2s), the
+line of sticky notes taken from the front, and the name breadth-first search. If nobody
+finds one, ask the next question on the page; it is written to lead there.
+
+**Per group:** the [trap map](/printables/lesson-5-1-trap-map.pdf) (one per student),
+[Who's right?](/printables/lesson-5-1-compare-grids.pdf) (two pages), a pad of sticky
+notes, the [challenge cards](/printables/lesson-5-1-challenge-cards.pdf), and the
+[wave worksheet](/printables/lesson-5-1-wave-worksheet.pdf). Answer keys:
+[trap map](/printables/lesson-5-1-trap-map-key.pdf),
+[Who's right?](/printables/lesson-5-1-compare-grids-key.pdf),
+[challenge cards](/printables/lesson-5-1-challenge-cards-key.pdf),
+[wave worksheet](/printables/lesson-5-1-wave-worksheet-key.pdf).
+
+</TeacherNote>
 
 ## Why Manhattan isn't enough
 
@@ -46,7 +71,7 @@ streets slower. Here's what each planner in this course does:
 | Module | Planner | What it does |
 |---|---|---|
 | 4 | Manhattan | One fixed route, across then up or down, with no idea of obstacles |
-| 5 (this one) | Breadth-first search (BFS) | The fewest steps around blocked intersections |
+| 5 (this one) | The planner you work out today | The fewest steps around blocked intersections |
 | 6 (optional) | Dijkstra's algorithm | The *fastest* route when some streets are slow |
 
 Real maps apps use faster relatives of Dijkstra, A\* being the best known, but the core
@@ -77,182 +102,235 @@ intersection is before the robot moves, the way a map shows a closed road. Then 
 planner can work out the whole shortest path first, and the robot just drives it, as in
 Module 4.
 
-## Activity · Finding a path around
+## Activity · Get past the wall
 
-On a 3×3 grid, block **(1,0)** and find the shortest path from (0,0) to (2,0). A blocked
-intersection is out of play: the robot can't stop on it or drive through it.
+Use Part A of the [trap map](/printables/lesson-5-1-trap-map.pdf). The robot is at S and
+has to reach D. A blocked intersection is out of play: the robot can't stop on it or drive
+through it.
 
 <Figure
-  src="/img/lesson-m5-01/detour-xy.svg"
-  alt="A 3 by 3 grid with (1, 0) blocked and its lines removed. S is (0, 0) and D is (2, 0). A red dashed arrow shows Manhattan trying to go straight across to the right through (1, 0), which is blocked."
-  caption="Straight across is closed. Find the way around before you open the answer."
+  src="/img/lesson-m5-01/trap-map-xy.svg"
+  alt="A grid of 6 by 5 intersections. S is (0, 2) on the left and D is (5, 2) on the right. Six intersections are blocked: (3, 0), (3, 1), (3, 2) and (3, 3) make a wall, and (2, 1) and (2, 3) make the sides of a cup that opens toward S. The only way past the wall is along the top row, y = 4."
+  caption="The trap map. Find the way before you open the answer."
 />
 
-Manhattan's straight line goes through (1,0), so it fails. Trace a way around with your
-finger and count the steps.
+1. Draw the shortest route from S to D.
+2. Count its steps.
+3. Write one sentence on how you found it.
 
 <Reveal title="Check your route" hint="find one by hand first">
 
-One shortest detour is (0,0) → (0,1) → (1,1) → (2,1) → (2,0): **4 steps**. Any other
-4-step route around (1,0) is just as correct; there's usually more than one shortest path.
+**9 steps**, over the top of the wall. Heading straight for D walks into the cup at (2,2),
+a dead end.
+
+<Figure
+  src="/img/lesson-m5-01/trap-map-route-xy.svg"
+  alt="The trap map with two routes. Dashed orange: heading straight toward D from S goes to (1, 2) and then into (2, 2), a dead end inside the cup. Solid red: the shortest route, 9 steps, goes from S to (1, 2), up to the top row, along it past the wall and down to D."
+/>
 
 </Reveal>
 
-Without the obstacle the path is 2 steps: the steps across plus the steps up or down.
-That count is the **Manhattan distance**. **Obstacles make paths longer**, so the
-Manhattan distance is only a lower bound.
+Without the wall, S and D are 5 apart: the steps across plus the steps up or down. That
+count is the **Manhattan distance**. **Obstacles make paths longer**, so the Manhattan
+distance is only a lower bound.
 
 <KnowledgeCheck
-  question="With (1,0) blocked, the shortest path from (0,0) to (2,0) is 4 steps, but the Manhattan distance is 2. What does that tell you?"
+  question="On the trap map the shortest path is 9 steps, but the Manhattan distance from S to D is 5. What does that tell you?"
   options={[
     {text: 'The Manhattan distance is wrong'},
     {text: 'With obstacles, the real shortest path can be longer than the Manhattan distance', correct: true},
-    {text: 'Obstacles always add exactly 2 steps'},
+    {text: 'Obstacles always add exactly 4 steps'},
     {text: 'The destination is unreachable'},
   ]}
   explanation="Manhattan distance is the shortest path with NO obstacles. Blocked intersections can force a longer detour, so it becomes a lower bound."
 />
 
-## Discuss · What does the planner need to know?
+<TeacherNote title="Get past the wall (10 min)">
 
-Here is a bigger grid with a wall: (1,0) and (1,1) are blocked, the destination D is at
-(3,0) and the start S at (0,0). Answer each question before you open its answer.
-
-<Figure
-  src="/img/lesson-m5-01/discuss-wall-blank-xy.svg"
-  alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked. S is (0, 0) and D is (3, 0), across the bottom row. No numbers yet."
-/>
-
-<TeacherNote title="Leading the discussion (12 min)">
-
-Draw the grid big on the board, without numbers. Write the numbers on it only after
-Answer 1. If anyone doubts a number, have them count it: (3,2) is 2 steps from D, (0,2)
-is 5. Where the numbers come from is the next discussion; for now they're given.
+Most groups find the route by trying: head for D, hit the cup, back up. That is fine. Write
+their one-sentence methods on the board and keep them up. Ask: "Could the robot follow your
+sentence? It can only see one intersection at a time, not the whole map." Most methods say
+"go toward D" somewhere, and the cup is where that breaks.
 
 </TeacherNote>
 
-**Question 1.** At every intersection the robot has to pick a neighbor to drive to. Heading
-toward D doesn't always work: the wall is in the way. What would you want to know about each
-neighbor to pick the right one?
+## Discuss · What would you write on each intersection?
+
+Your eyes see the whole map at once. A planner looks at one intersection at a time and has
+to choose a neighbor to step to. Answer each question before you open its answer.
+
+**Question 1.** You're at (1,2), right next to the cup. Heading toward D sends you into the
+dead end. Suppose each neighbor had one number written on it that told you for sure which
+way to go. What would that number be?
 
 <Reveal title="Answer 1" hint="discuss first">
 
-**How many steps it is from D.** Pick the neighbor that is closest to D, then do it again
-from there. If every intersection had its steps to D written on it, you would always know
-which way to go. Here is the grid with those numbers:
-
-<Figure
-  src="/img/lesson-m5-01/discuss-wall-xy.svg"
-  alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked, numbered from D at (3, 0). The numbers flow around the blocked intersections; S, at (0, 0), is 7."
-/>
+**How many steps it is from there to D.** Step to the neighbor closest to D, then do it
+again from there.
 
 </Reveal>
 
-<TeacherNote title="Question 1">
+<TeacherNote title="Leading the discussion (10 min)">
 
-Students will first say "go toward D". Point at the wall: from S, toward D drives straight
-into it. Then ask what one number about a neighbor would tell you for sure that it's the
-right way. Write the numbers on the board grid once someone says "how far it is from D".
+Draw the trap map big on the board, with no numbers. Point at (1,2): "toward D" says right,
+into the cup. If they're stuck, ask what you'd want to know about (2,2) before stepping
+there. Listen for "how far it is from D", "how many steps to get there", "if it's a dead
+end".
 
 </TeacherNote>
 
-**Question 2.** You're on S, numbered 7. Which neighbor do you step to first, and why?
+**Question 2.** Suppose every intersection had its steps to D written on it. You start on
+S. How do you choose each step, and when do you stop?
 
 <Reveal title="Answer 2" hint="discuss first">
 
-**Up, to (0,1), the 6.** It's the only neighbor one step closer to D. It goes *away*
-from D, and that's right: the wall is in the way.
-
-<Figure
-  src="/img/lesson-m5-02/path-first-step-xy.svg"
-  alt="The numbered wall grid with one step drawn from S, the 7, up to (0, 1), the 6: away from D."
-/>
+**Always step to a neighbor one less. Stop at 0, which is D.** The steps you take are the
+path.
 
 </Reveal>
 
 <TeacherNote title="Question 2">
 
-Let them notice that it goes away from D, and that the numbers say so with complete
-confidence. A rule that heads toward D would walk into the wall here.
+Someone may say "the smallest neighbor". That works too; one less is the same thing, and it
+is easier to check.
 
 </TeacherNote>
 
-**Question 3.** Keep stepping. How do you choose each step, and when do you stop?
+**Question 3.** Can that walk lead you into the cup, or get stuck?
 
 <Reveal title="Answer 3" hint="discuss first">
 
-**Always step to a neighbor one less. Stop at 0, which is D.** An intersection 5 steps
-from D always has a neighbor 4 steps from D: the first step of its shortest way there.
-So there is always a way down.
-
-<Figure
-  src="/img/lesson-m5-02/path-walk-xy.svg"
-  alt="The numbered wall grid with the walk from S: up the left column, along y = 2, down the right column to D. Each step goes to a neighbor one less: 7, 6, 5, 4, 3, 2, 1, 0."
-/>
+**No.** An intersection 8 steps from D always has a neighbor 7 steps from D: the first step
+of its own shortest way. The walk never needs to look at a wall. **If every intersection
+has its steps to D, planning the path is easy.** The real job is working out the numbers.
 
 </Reveal>
 
 <TeacherNote title="Question 3">
 
-Ask why the walk can't get stuck: every number above 0 has a neighbor one less, the first
-step of its own shortest way to D.
+Write the bold sentence on the board. Then ask how to work out the numbers, and hand them
+Part B instead of answering.
 
 </TeacherNote>
 
-**Question 4.** On the way, at (2,2), the 3, two neighbors are both 2: (3,2) to the right
-and (2,1) below. Which do you step to?
+## Activity · Number the map
 
-<Reveal title="Answer 4" hint="discuss first">
+Use Part B of the [trap map](/printables/lesson-5-1-trap-map.pdf). On every open
+intersection, write its number of steps to D. Then walk from S: always step to a neighbor
+one less. When you're done, compare your map with another group's.
 
-**Either one.** Both lead down to 0 in the same number of steps. There can be several
-shortest paths; the number of steps is the same.
+<TeacherNote title="Number the map (10 min)">
+
+Let each group use any method, and don't correct anyone yet. Some count along one route
+from D and get numbers that are too big; those wrong numbers are what the next discussion
+needs. When groups compare, pair two that disagree.
+
+</TeacherNote>
+
+## Discuss · Who's right?
+
+Two groups, Jamie's and Riley's, numbered the same grid from D. Use page 1 of
+[Who's right?](/printables/lesson-5-1-compare-grids.pdf).
 
 <Figure
-  src="/img/lesson-m5-02/path-tie-xy.svg"
-  alt="The walk from S, with a second, dashed route where (2, 2), a 3, has two neighbors numbered 2: one goes right then down, the other down the x = 2 column. Both reach D in 7 steps."
+  src="/img/lesson-m5-01/compare-grids-xy.svg"
+  alt="Two copies of a 4 by 4 grid with the four center intersections blocked, so the open intersections form a ring. D is (3, 0) and S is (0, 0). Jamie numbered it: (2, 0) 1, (3, 1) 1, (1, 0) 2, (3, 2) 2, S 3, (3, 3) 3, (0, 1) 4, (2, 3) 4, (0, 2) 5, (1, 3) 5, (0, 3) 6. Riley numbered it: (3, 1) 1, (3, 2) 2, (3, 3) 3, (2, 3) 4, (1, 3) 5, (0, 3) 6, (0, 2) 7, (0, 1) 8, S 9, (1, 0) 10, (2, 0) 11."
+/>
+
+**Question 1.** Where do they disagree?
+
+<Reveal title="Answer 1" hint="discuss first">
+
+**On five intersections:** (2,0), (1,0), S, (0,1) and (0,2).
+
+</Reveal>
+
+**Question 2.** Count S's steps to D yourself. Who is right about S?
+
+<Reveal title="Answer 2" hint="discuss first">
+
+**Jamie: 3 steps**, straight along the bottom. Riley's 9 is a way to get there, not the
+fewest steps.
+
+</Reveal>
+
+**Question 3.** Riley put an 11 on (2,0), right next to D. How did Riley number the grid?
+
+<Reveal title="Answer 3" hint="discuss first">
+
+**By walking one long route from D and counting:** up the right side, along the top, down
+the left, along the bottom. Riley's numbers say how far along that route each intersection
+is, not how close it is to D.
+
+<Figure
+  src="/img/lesson-m5-01/compare-grids-diff-xy.svg"
+  alt="The same two grids with the five intersections where they disagree circled in orange: (2, 0), (1, 0), S, (0, 1) and (0, 2). On Riley's grid a dashed orange line shows how Riley numbered: one long walk from D, up the right side, along the top, down the left side, and along the bottom, counting every step, so (2, 0), right next to D, got 11."
 />
 
 </Reveal>
 
-<TeacherNote title="Question 4">
+**Question 4.** Write a rule for numbering so the first number you write on an intersection
+is always right, and you never have to change it.
 
-Students often think one of them must be "the" answer. Count both routes on the board:
-7 steps either way. The program will pick whichever neighbor it checks first.
+<Reveal title="Answer 4" hint="discuss first">
+
+**Number all the 1s before any 2s, all the 2s before any 3s, and so on.** Each new number
+goes on an unnumbered neighbor of the last ones. An intersection keeps the first number it
+gets: anything found later is further out.
+
+</Reveal>
+
+<TeacherNote title="Leading the discussion (15 min)">
+
+Questions 1 to 3 go fast. Spend the time on Question 4: let groups write rules and test
+them on the ring. "Pick the smaller number" fixes Riley but means changing numbers; push
+for a rule that never changes one. If a group asks how to find "the 2s", ask where the 1s'
+neighbors are. Underline the rule on the board and keep it up for the rest of the lesson.
 
 </TeacherNote>
 
-**Question 5.** To plan that path, what did you need to know? Did you need to look at the
-wall, or at where D is?
+**Question 5.** Number your trap map again with the rule. Did any of your numbers change?
+What does S get?
 
 <Reveal title="Answer 5" hint="discuss first">
 
-**Only the numbers.** The walk never looked at the wall or at D: it stepped to one less
-until it reached 0. **If every intersection has its steps to D, planning the path is
-easy.** So the real job is working out those numbers.
+**S gets 9**, the same count as your route in Part A. If a group's numbers changed, its
+first method counted along a route, like Riley's.
+
+<Figure
+  src="/img/lesson-m5-01/trap-map-numbered-xy.svg"
+  alt="Every open intersection of the trap map holds its steps to D. D is 0, the numbers grow around the top of the wall, and S is 9. Inside the cup, (2, 2) is also 9."
+/>
 
 </Reveal>
 
 <TeacherNote title="Question 5">
 
-Write the bold sentence on the board. Next, write the walk down as the list the robot
-drives; then the rest of the lesson works out the numbers.
+Point at (2,2), the dead end, which also gets a 9. The walk from S, a 9, never steps onto
+another 9, so the cup can't catch it. A blocked intersection never gets a number, and the
+rule needs nothing extra for walls.
 
 </TeacherNote>
 
 ## Writing the walk as a path
 
-Each step of the walk is an intersection the robot drives *to*. Written down in order,
-they are the path. One answer for the wall grid is
+Each step of the walk is an intersection the robot drives *to*. Written down in order, they
+are the path. One answer for the trap map is
+
+<Figure
+  src="/img/lesson-m5-01/trap-map-walk-xy.svg"
+  alt="The numbered trap map with the walk from S, always to a neighbor one less: S is 9, then (1, 2) 8, (1, 3) 7, (1, 4) 6, along the top 5, 4, 3, 2, then down to (5, 3) 1 and D 0. At S, (0, 3) is also an 8: the dashed orange route goes up that way and joins the red one at (1, 4). Same number of steps."
+/>
 
 ```python
-[(0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 1), (3, 0)]
+[(1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (5, 3), (5, 2)]
 ```
 
 The start is left out because the robot is already on it, as in Module 4's
-`compute_manhattan_path`, so `len(path)` is the number of steps: 7. A classmate who picked
-differently at a tie might have `[..., (2, 2), (2, 1), (2, 0), (3, 0)]`: also 7 steps,
-also right. In Lesson 5-4 you'll test the planner by checking what must be true of any
-correct answer, not by comparing against one list.
+`compute_manhattan_path`, so `len(path)` is the number of steps: 9. At S there are two 8s,
+so a classmate might have `[(0, 3), (0, 4), (1, 4), ...]`: also 9 steps, also right. In
+Lesson 5-4 you'll test the planner by checking what must be true of any correct answer, not
+by comparing against one list.
 
 <KnowledgeCheck
   question="Walking downhill, you are on an intersection numbered 4. Its open neighbors are numbered 3, 3 and 5. Where can you step?"
@@ -265,130 +343,32 @@ correct answer, not by comparing against one list.
   explanation="Any neighbor with one less works. Two choices just means two different shortest paths, both correct."
 />
 
-## Discuss · How far away is everything?
+## Activity · Challenge cards
 
-So how do you work out the numbers? Start without a wall. Draw a 4×4 grid. Mark the
-start, S, in the bottom-left corner, (0,0), and the destination, D, in the far corner,
-(3,3). Number it **from the destination**: each number is the steps to D. Answer each
-question before you open its answer.
-
-<TeacherNote title="Leading the discussion (15–20 min)">
-
-Draw the grid big on the board and write the numbers there as the class gives them. The
-goal is that *they* say the rule; your job is to ask the next question.
-
-</TeacherNote>
-
-**Question 1.** Forget S for a moment. Which intersections are exactly **1** step from D?
-Write a 1 on each.
-
-<Reveal title="Answer 1" hint="discuss first">
-
-**(2,3) and (3,2).** D itself is 0.
+Test your rule on the four [challenge cards](/printables/lesson-5-1-challenge-cards.pdf).
+On each, number the grid from D with your rule, walk from S, and answer the card's
+question.
 
 <Figure
-  src="/img/lesson-m5-01/discuss-ones-xy.svg"
-  alt="The 4 by 4 grid with S at (0, 0) and D at (3, 3). D is numbered 0, and (2, 3) and (3, 2) are circled with a 1."
+  src="/img/lesson-m5-01/challenge-cards-xy.svg"
+  alt="Four small grids. Card 1, Two ways: 4 by 4, (1, 1) and (2, 2) blocked, S (0, 0), D (3, 3). Card 2, Walled in: 4 by 4, (1, 0), (1, 1) and (0, 2) blocked, S (0, 0), D (3, 3). Card 3, Right next door: 4 by 4, (2, 0), (2, 1) and (2, 2) blocked, S (1, 0), D (3, 0). Card 4, Already there: 3 by 3, (2, 0) blocked, S and D both (1, 1)."
 />
+
+<Reveal title="Check your cards" hint="finish all four first">
+
+1. **Two ways:** S is 6, and several 6-step routes exist. All are right.
+2. **Walled in:** S never gets a number, so there is no path. The planner should say so.
+3. **Right next door:** 8 steps, though S and D are only 2 apart in a straight line.
+4. **Already there:** S is D, so its number is 0 and the path is empty.
 
 </Reveal>
 
-<TeacherNote title="Question 1">
+<TeacherNote title="Challenge cards (10 min)">
 
-Easy on purpose. The real move is that the question is about distance *from D*, not
-about getting from S. Don't mention S again until question 3.
-
-</TeacherNote>
-
-**Question 2.** Which are exactly **2** steps from D? Write a 2 on each. How did you find
-them?
-
-<Reveal title="Answer 2" hint="discuss first">
-
-**(1,3), (2,2) and (3,1).** Look at the neighbors of the 1s, and only number an
-intersection that has no number yet: D stays 0. That is the whole method: **every
-unnumbered neighbor of a 2 gets a 3.**
-
-<Figure
-  src="/img/lesson-m5-01/discuss-twos-xy.svg"
-  alt="The 4 by 4 grid: D is 0, (2, 3) and (3, 2) are 1, and (1, 3), (2, 2) and (3, 1) are circled with a 2."
-/>
-
-</Reveal>
-
-<TeacherNote title="Question 2">
-
-Someone will say D, by going out and back. Ask: "Do we learn anything by writing a 2 on
-D? We already know it's 0." Then press on "How did you find them?" until someone says
-*you looked at the neighbors of the 1s*. Write the rule on the board and underline it.
-
-</TeacherNote>
-
-**Question 3.** Keep going until S gets a number. Could there be a shorter way from S to D
-than S's number says?
-
-<Reveal title="Answer 3" hint="discuss first">
-
-**S gets a 6, and no.** Everything closer to D was numbered first, so if S were fewer
-steps away it would already have a smaller number. **The number on an intersection is
-its shortest distance to D.**
-
-<Figure
-  src="/img/lesson-m5-01/discuss-full-xy.svg"
-  alt="The 4 by 4 grid numbered from D: each intersection holds its steps from D. S, at (0, 0), is 6."
-/>
-
-</Reveal>
-
-<TeacherNote title="Question 3">
-
-Let them argue before anyone opens the answer. The convincing reason is the order:
-every intersection 2 steps from D was numbered before any 3 was written.
-
-</TeacherNote>
-
-**Question 4.** Back to the wall grid from the start of the lesson: (1,0) and (1,1)
-blocked, D at (3,0), S at (0,0). Number it from D yourself, the same way. Do you get the
-numbers you were given? Do the blocked intersections need a rule of their own?
-
-<Figure
-  src="/img/lesson-m5-03/wall-problem-xy.svg"
-  alt="A 4 by 4 grid. S is the bottom-left intersection, (0, 0); D is (3, 0), straight across the bottom row, y = 0. Intersections (1, 0) and (1, 1) are blocked and crossed out, with their lines removed."
-/>
-
-<Reveal title="Answer 4" hint="discuss first">
-
-**The same numbers, and no new rule.** A blocked intersection never gets a number, and
-the numbers flow around it. S gets a 7. You can now make the numbers the walk needs.
-
-<Figure
-  src="/img/lesson-m5-01/discuss-wall-xy.svg"
-  alt="A 4 by 4 grid with (1, 0) and (1, 1) blocked, numbered from D at (3, 0). The numbers flow around the blocked intersections; S, at (0, 0), is 7."
-/>
-
-</Reveal>
-
-<TeacherNote title="Question 4">
-
-Cover the numbered grid from the start of the lesson, and give them a couple of minutes
-to number this one on paper. Then point at the numbers next to S: the smaller one is
-*up*, away from D. "This method never looked at where S is. Is that a weakness or a
-strength?" A strength: a rule that heads toward D gets stuck behind this wall.
-
-</TeacherNote>
-**Question 5.** Why number the grid starting from D, and not from S?
-
-<Reveal title="Answer 5" hint="discuss first">
-
-**So the walk starts where the robot is and goes forward to D.** The path comes out in
-driving order. And the numbers from D give the way from *any* start, not just this one.
-
-</Reveal>
-
-<TeacherNote title="Question 5">
-
-Ask what would happen had we numbered from S: you would walk downhill from D back to S,
-and then have to turn the list around.
+Each card is a case the program in Lesson 5-3 must handle: ties, no path, a detour much
+longer than the Manhattan distance, and a trip of zero steps. Groups that finish early can
+make a card for another group. The [key](/printables/lesson-5-1-challenge-cards-key.pdf)
+has every number.
 
 </TeacherNote>
 
@@ -405,7 +385,7 @@ way.
   caption="Press Drop the stone. Each ring is the same distance from where the stone landed, all the way round."
 />
 
-Your numbers do the same. Here is your rule on an 8 by 6 grid with a wall across the
+Your numbers did the same. Here is your rule on an 8 by 6 grid with a wall across the
 middle.
 
 <StepFigure
@@ -413,17 +393,9 @@ middle.
   alt="An animation of breadth-first search on a grid of 8 by 6 intersections with a wall of four blocked intersections at x = 3, from y = 1 to y = 4. S is (0, 4) and D is (7, 4), on the other side of the wall. The wave starts at D: each intersection lights up with its number of steps from D when the wave first reaches it, so the numbers spread out from D, flow around both ends of the wall, and fill the grid. Then the path from S is drawn in red, always stepping to a neighbor one less: up, along the top past the wall, and down to D, 9 steps."
   caption="Press Step to move the wave out one step at a time, or Play to watch it spread and bend around the wall." />
 
-Here is what the wave does:
-
-1. Write **0** on the destination.
-2. Every open intersection next to a 0 gets a **1**.
-3. Every open intersection next to a 1 that *doesn't have a number yet* gets a **2**.
-4. Keep going, one step further out each time, until no intersection can get a number.
-
-Then walk from the start, always to a neighbor one less. The wave never looks at where
-the start is, so a wall that forces you away from the destination is no problem. Because
-it moves out one step at a time, it's called **breadth-first search** (it goes wide before
-it goes deep).
+That is your rule from "Who's right?": all the 1s, then all the 2s, then all the 3s,
+and nobody's number ever changes. Because the numbers spread out one step at a time, going
+wide before going deep, the method is called **breadth-first search**.
 
 <KnowledgeCheck
   question="An intersection already has a 2 on it. Later, while looking around an intersection with a 3, you find it's a neighbor. What do you write on it?"
@@ -456,69 +428,77 @@ at the start as a last activity.
 
 </TeacherNote>
 
-## Discuss · How a computer numbers the grid
+## Activity · Keep a line
 
-Earlier you found all the 2s at once, by looking at the neighbors of the 1s. A
-computer does it one intersection at a time. It picks one intersection, the **current
-intersection**, and checks its open neighbors: each neighbor with no number yet gets one
-more than the current intersection's number.
+By hand you found all the 2s at once. A computer looks at one intersection at a time: the
+**current intersection**. It gives each unnumbered neighbor a number, one more than its own.
+Then it needs to know which intersection is next. Keep a line of sticky notes for that.
 
 <Figure
-  src="/img/lesson-m5-02/current-d-xy.svg"
-  alt="The 4 by 4 grid with S at (0, 0) and D at (3, 3), numbered 0. D has been the current intersection: its open neighbors (2, 3) and (3, 2) got a 1 and are circled."
-  caption="D is the current intersection: its two open neighbors get a 1."
+  src="/img/lesson-m5-01/sticky-line.svg"
+  alt="Three yellow sticky notes in a row, reading (3, 1), (1, 0) and (3, 2). The left end is labeled front and the right end back. A dashed empty note after the back, labeled new notes, is always added at the back. The question is which end the next note is taken from: the front, or the back."
 />
 
-<TeacherNote title="Leading the discussion (5 min)">
+Use page 2 of [Who's right?](/printables/lesson-5-1-compare-grids.pdf), the ring grid
+again. Your teacher tells your group which end to take notes from.
 
-This is where students usually get stuck: they can do it by hand, but can't see what a
-program would *do*. Write the rule on the board when it's found and leave it up; the
-steps, the animation and the worksheet are all built on it.
+1. Write 0 on D. Write (3, 0) on a sticky note: that is the line.
+2. Take one note from the line (from the front, or from the back). Its intersection is the
+   current intersection.
+3. For each open neighbor with no number yet: write a number one more than the current
+   intersection's, and add a note for it to the **back** of the line.
+4. Keep going until the line is empty.
+
+<TeacherNote title="Keep a line (15 min)">
+
+Half the groups take from the front, half from the back, and don't tell them which half
+you expect to be right. Notes go on a desk in a row so the whole group can see the line.
+The back groups get S = 9, Riley's mistake, without counting a route on purpose; that
+surprise is the point. In Lesson 5-3 the same bug is `pop()` in place of `pop(0)`.
 
 </TeacherNote>
 
-Use the open 4×4 grid from earlier: S at (0,0), D at (3,3). D has been
-the current intersection, then the 1 at (2,3), which gave a 2 to (1,3) and (2,2).
+## Discuss · Front or back?
 
 <Figure
-  src="/img/lesson-m5-02/which-current-xy.svg"
-  alt="D and the 1 at (2, 3) have already been the current intersection and are gray. Three intersections are numbered and waiting, circled: the 1 at (3, 2) and the 2s at (1, 3) and (2, 2)."
-  caption="Gray: done, already the current intersection. Blue: numbered, waiting."
+  src="/img/lesson-m5-01/front-vs-back-xy.svg"
+  alt="The ring grid numbered twice with a line of sticky notes. Left, taking the next note from the front: the same numbers as Jamie, S is 3. Right, taking the next note from the back: (2, 0) still gets 1, but the line keeps following the newest note around the long way, so (1, 0) gets 10 and S gets 9, like Riley."
+  caption="Compare your group's grid with the others."
 />
 
-**Question.** Three intersections are numbered and waiting: (3,2), (1,3) and (2,2). Which
-one should be the next current intersection, and why?
+**Question 1.** Which end gives Jamie's numbers, and which gives Riley's?
 
-<Reveal title="Answer" hint="discuss first">
+<Reveal title="Answer 1" hint="discuss first">
 
-**(3,2), the other 1, because it got its number first.** Both 1s take their turn before
-any 2, so the wave moves out one step at a time, just as on paper.
-
-To keep that order, the computer writes the waiting intersections in a list, the
-**to-visit list**. A newly numbered one goes on the **end**; the next current one comes
-off the **front**. A list used this way is a **queue**: first in, first out, like a line
-at a store.
-
-<Figure
-  src="/img/lesson-m5-02/to-visit-list-v2-xy.svg"
-  alt="The grid after (3, 2) has been the current intersection, with the to-visit list before, (3, 2), (1, 3), (2, 2), and after, (1, 3), (2, 2), (3, 1): (3, 2) came off the front and (3, 1) went on the end."
-/>
+**The front gives Jamie's** (S is 3). **The back gives Riley's** S of 9.
 
 </Reveal>
 
-<TeacherNote title="Question">
+**Question 2.** Why does the front follow your rule from "Who's right?"
 
-Listen for "the other 1" or "the one numbered first". If someone picks a 2, follow it:
-make (2,2) current, then its new 3s, and keep going deep; (3,1) can end up with a 4 when
-it is only 2 steps from D. To act out the queue: students in a line, the one at the front
-sits down and sends any unnumbered neighbors to the back.
+<Reveal title="Answer 2" hint="discuss first">
+
+**New notes go on the back, so the front is always the oldest.** Every 1 is taken before
+any 2, every 2 before any 3: all the 1s before any 2s. The back is always the newest note,
+so it keeps following one route outward, like Riley.
+
+This line is the **to-visit list**. A list used this way, add to the back and take from the
+front, is a **queue**: first in, first out, like a line at a store.
+
+</Reveal>
+
+<TeacherNote title="Leading the discussion (5 min)">
+
+Put one front grid and one back grid side by side on the board. Let the class find the
+reason before you name anything; then give the names to-visit list and queue.
 
 </TeacherNote>
 
 ## The steps
 
-Here is the whole method, built on that rule. The animation and the worksheet below, and
-the program in Lesson 5-3, all follow these exact steps.
+Here is your method written as steps a computer can follow: the rule, plus your line of
+sticky notes, now called the to-visit list. The animation and the worksheet below, and the
+program in Lesson 5-3, all follow these exact steps.
 
 **Get ready**
 
@@ -548,17 +528,6 @@ Here are those steps on a 3×3 grid with the center blocked, from S at (0,0) to 
   maxWidth={880}
   alt="A step-by-step animation of breadth-first search on the 3 by 3 grid with the center blocked, from S at (0, 0) to D at (2, 2), with the numbers written from D. Beside the grid are the worksheet's steps, and the step being done is highlighted in bold. Get ready: D gets 0 and (2, 2) goes in the first box of the to-visit list. Then, for each intersection in turn, step 1 crosses out the first box that isn't crossed out and its intersection becomes the current intersection, and step 2 gives each open neighbor without a number one more than the current intersection's number and writes it in the next empty box. (1, 2) and (2, 1) get 1; (0, 2) and (2, 0) get 2; (0, 1) and (1, 0) get 3; S gets 4. When every filled box is crossed out the search stops; S has a number, so the walk downhill from S goes to (1, 0), (2, 0), (2, 1) and D, so the path is [(1, 0), (2, 0), (2, 1), (2, 2)]. The last step explains why it is the shortest: every 1 was written before any 2 and every 2 before any 3, so S's 4 is the fewest steps."
   caption="The highlighted step is the one being done. Each intersection takes two presses: step 1, then step 2."
-/>
-
-<KnowledgeCheck
-  question="Why does the computer take the next current intersection from the FRONT of the to-visit list?"
-  options={[
-    {text: 'The front holds the oldest, so everything 1 step away takes its turn before anything 2 steps away', correct: true},
-    {text: 'So the search heads toward the start'},
-    {text: "It doesn't matter: any order gives the right numbers"},
-    {text: 'So blocked intersections are skipped'},
-  ]}
-  explanation="New intersections go on the end, so the front is always the oldest. Oldest first means the wave front moves out one step at a time, which is what makes every number a shortest distance."
 />
 
 ## Activity · Number a grid the computer's way
@@ -634,23 +603,21 @@ Lesson 5-3. Nothing goes into `robot.py` in this lesson.
 ## Wrap-up
 
 - Why can't Manhattan handle a blocked intersection? (One fixed route, no idea of obstacles.)
-- What does a planner need to know to find the path? (Every intersection's steps to the destination. Then, from the start, keep stepping to a neighbor one less.)
-- Why does the wave start at the destination? (So the walk starts where the robot is and the path comes out in driving order.)
-- Why is the number on the start the shortest distance? (Everything closer to the destination was numbered first.)
-- Why does the next current intersection come from the front of the list? (The front is the oldest, so the wave front moves out one step at a time.)
-- What happens when the start is walled off? (The list empties without reaching it; there is no path.)
+- What number on each intersection lets a planner find the path? (Its steps to the destination. Then, from the start, keep stepping to a neighbor one less.)
+- Why must all the 1s come before any 2s? (Then the first number an intersection gets is already its fewest steps, and no number ever has to change.)
+- Why does the next current intersection come from the front of the to-visit list? (New ones go on the back, so the front is the oldest. Taking from the back follows one long route, like Riley.)
+- What happens when the start is walled off? (The list empties without reaching it, so there is no path.)
 
-<TeacherNote title="Make Manhattan's failure vivid, then let them find the rule">
+<TeacherNote title="Let them find the rule">
 
-This lesson is the *why* for the whole module. Spend real time on the hook: show a blocked
-intersection sitting on Manhattan's route and let students feel that the old algorithm is
-stuck. Draw big grids on the board; have students come up, cross out blocked
-intersections, and trace detours with markers. Let them struggle to state a rule; that
-struggle is what makes the wave worth having.
+This lesson is the *why* for the whole module, and the method is the students' own. Each
+discussion asks a question whose answer a group can find on its printable; wait for it.
+A group that numbers the trap map by counting along a route is not wrong yet, it is
+Riley, and that is the conversation "Who's right?" needs.
 
-The one habit that matters is **number everything at one distance before anything further
-out**. Resist introducing a `distances` table or "infinity" here. BFS doesn't need them,
-and they're exactly what Module 6 adds for a reason. If a student asks about slow roads,
+The two habits that matter are **all the 1s before any 2s** and **never change a number**.
+Resist introducing a `distances` table or "infinity" here. BFS doesn't need them, and
+they're exactly what Module 6 adds for a reason. If a student asks about slow roads,
 "good question, Module 6."
 
 Obstacles found while driving wait for Lesson 5-5. If a student asks what happens when the
@@ -664,10 +631,16 @@ them. "Intersection" and "neighbor" are enough today.
 
 <TeacherNote title="Pacing">
 
-This is a long lesson, about two periods. A natural break is after the wave: day one is
-everything up to and including the pond and the 8 by 6 animation (about 45 minutes); day
-two is how a computer numbers the grid, the steps, the step-through and the worksheet
-(about 40 minutes). If time is short, keep the step-through and the worksheet.
+About three 45-minute periods.
+
+- **Day 1 (about 50 min):** Manhattan's failure, Get past the wall, what to write on each
+  intersection, Number the map, Who's right?
+- **Day 2 (about 45 min):** the walk as a path, the challenge cards, the wave, Keep a
+  line, Front or back?
+- **Day 3 (about 30 min):** the steps, the step-through and the wave worksheet.
+
+If time is short, cut the challenge cards and the 8 by 6 animation, never the comparison
+or the sticky notes: those are where students find the rule and the queue for themselves.
 
 The worksheet's steps are the program. Lesson 5-3's skeleton labels its comments with the
 same steps, so a student who can do the worksheet without looking ahead can write the
@@ -678,14 +651,14 @@ code; a student who numbered it by eye is translating a picture.
 <TeacherNote title="Assessment & next lesson">
 
 **Formative:** can students say the rule in their own words, and explain *why* the
-start's number is the shortest length? On the worksheet, check that the to-visit list is
-taken from the front and no intersection is numbered twice. **Exit tickets:** "An
-intersection already has a 2. You reach it again from a 3. What do you write?" (Nothing.)
-"What would go wrong if the computer took the next current intersection from the *end*
-of the list?" (The wave would no longer move out one step at a time, so the numbers
-might not be shortest distances.) **Preview:** next lesson starts with a second worksheet
-on the walk and the neighbors, then asks where the program keeps the numbers you wrote,
-and which intersections are next to each other.
+start's number is the fewest steps? On the worksheet, check that the to-visit list is taken
+from the front and no intersection is numbered twice. **Exit tickets:** "An intersection
+already has a 2. You reach it again from a 3. What do you write?" (Nothing.) "What would
+go wrong if the computer took the next current intersection from the *back* of the list?"
+(It would follow one route outward, like Riley, and numbers could be too big.)
+**Preview:** next lesson starts with a second worksheet on the walk and the neighbors, then
+asks where the program keeps the numbers you wrote, and which intersections are next to
+each other.
 
 </TeacherNote>
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 210" width="600" height="210" role="img" aria-labelledby="fT fD">
+  <title id="fT">A line of sticky notes</title>
+  <desc id="fD">Three yellow sticky notes in a row, reading (3, 1), (1, 0) and (3, 2). The left end is labeled front and the right end back. A dashed empty note after the back, labeled new notes, is always added at the back. The question is which end the next note is taken from: the front, or the back.</desc>
+  <style>
+    .ax { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #6C757D; }
+    .lb { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 800; fill: #142D50; }
+    .nm { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 19px; font-weight: 800; fill: #FFFFFF; }
+    .tt { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 800; fill: #22527B; }
+    .st { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 600; fill: #495057; }
+    .wn { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 800; fill: #C77C02; }
+    .rd { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 800; fill: #D1182C; }
+    .sn { font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #343A40; }
+  </style>
+  <defs>
+    <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22527B"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C77C02"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker>
+  </defs>
+  <rect width="600" height="210" fill="#FFFFFF"/>
+  <rect x="103" y="74" width="104" height="76" fill="#E9ECEF"/><rect x="100" y="70" width="104" height="76" fill="#FFE98A" stroke="#E0C341" stroke-width="1.5"/><text class="sn" x="152.0" y="114.0" text-anchor="middle">(3, 1)</text>
+  <rect x="225" y="74" width="104" height="76" fill="#E9ECEF"/><rect x="222" y="70" width="104" height="76" fill="#FFE98A" stroke="#E0C341" stroke-width="1.5"/><text class="sn" x="274.0" y="114.0" text-anchor="middle">(1, 0)</text>
+  <rect x="347" y="74" width="104" height="76" fill="#E9ECEF"/><rect x="344" y="70" width="104" height="76" fill="#FFE98A" stroke="#E0C341" stroke-width="1.5"/><text class="sn" x="396.0" y="114.0" text-anchor="middle">(3, 2)</text>
+  <rect x="466" y="70" width="104" height="76" fill="none" stroke="#ADB5BD" stroke-width="2" stroke-dasharray="6 5"/><text class="st" x="518.0" y="113.0" text-anchor="middle">next</text>
+  <text class="tt" x="152.0" y="52" text-anchor="middle">front</text>
+  <text class="tt" x="396.0" y="52" text-anchor="middle">back</text>
+  <text class="st" x="152.0" y="178" text-anchor="middle">take the next one</text><text class="st" x="152.0" y="196" text-anchor="middle">from the front ...</text>
+  <text class="st" x="396.0" y="178" text-anchor="middle">... or from</text><text class="st" x="396.0" y="196" text-anchor="middle">the back?</text>
+  <text class="wn" x="518.0" y="52" text-anchor="middle">new notes</text><text class="st" x="518.0" y="178" text-anchor="middle">always added</text><text class="st" x="518.0" y="196" text-anchor="middle">at the back</text>
+</svg>

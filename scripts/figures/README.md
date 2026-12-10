@@ -92,6 +92,15 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g51.py | detour.svg | /img/lesson-m5-01/detour-xy.svg |
 | g51.py | graph-3x3.svg | /img/lesson-m5-01/graph-3x3-sides-xy.svg |
 | g51.py | graph-blocked.svg | /img/lesson-m5-01/graph-blocked-xy.svg |
+| g51discover.py | trap-map-xy.svg | /img/lesson-m5-01/trap-map-xy.svg |
+| g51discover.py | trap-map-route-xy.svg | /img/lesson-m5-01/trap-map-route-xy.svg |
+| g51discover.py | trap-map-numbered-xy.svg | /img/lesson-m5-01/trap-map-numbered-xy.svg |
+| g51discover.py | trap-map-walk-xy.svg | /img/lesson-m5-01/trap-map-walk-xy.svg |
+| g51discover.py | compare-grids-xy.svg | /img/lesson-m5-01/compare-grids-xy.svg |
+| g51discover.py | compare-grids-diff-xy.svg | /img/lesson-m5-01/compare-grids-diff-xy.svg |
+| g51discover.py | sticky-line.svg | /img/lesson-m5-01/sticky-line.svg |
+| g51discover.py | front-vs-back-xy.svg | /img/lesson-m5-01/front-vs-back-xy.svg |
+| g51discover.py | challenge-cards-xy.svg | /img/lesson-m5-01/challenge-cards-xy.svg |
 | g52.py | bounds-checks-caps.svg | /img/lesson-m5-02/bounds-checks-caps-xy.svg |
 | g52.py | graph-dict.svg | /img/lesson-m5-02/graph-dict-xy.svg |
 | g53.py | bfs-ripple.svg | /img/lesson-m5-03/bfs-ripple-xy.svg |
@@ -158,3 +167,7 @@ they match the generator byte for byte. **Known stale:** the deployed
 | fanout.py | fanout-bfs-vs-dijkstra-3.svg | /img/lesson-m6-03/fanout-bfs-vs-dijkstra-3.svg |
 | g52downhill.py | bfs-worksheet-steps.svg | /img/lesson-m5-03/bfs-worksheet-steps-xy.svg (StepFigure, 880 wide: wave from D with the worksheet's steps beside it, the step being done bold and highlighted, then the walk downhill; the 5-2 deck shows one slide per step) |
 | g55.py | code-pencil-downhill.svg | /img/lesson-m5-05/code-pencil-downhill.svg |
+
+The 5-1 discovery printables (trap map, compare grids, challenge cards, each with a key)
+are made by `scripts/printables/lesson_5_1_discovery_printables.py` from the same grid data as
+`g51discover.py`, into `static/printables/lesson-5-1-*.pdf`.

@@ -14,7 +14,7 @@ DECK = {
          ],
          'notes': '15 to 20 minutes, no coding yet. Keep it to the destination and the three '
                   'pieces. Do not say how the planner searches: students work it out in Lesson '
-                  '5-1. The figure uses a different grid from Lesson 5-1\'s detour '
+                  '5-1. The figure uses a different grid from Lesson 5-1\'s trap map '
                   'activity, so it does not give that answer away. If students ask how the robot '
                   'finds the way around: "Lesson 5-1, with a pencil, before any code."'},
 
@@ -104,7 +104,7 @@ DECK = {
          'widths': [3.6, 7.8],
          'size': 18,
          'rows': [['**5-1** Finding the Path by Hand',
-                   'Find a way around by eye; how a computer numbers the grid; a worksheet. No code.'],
+                   'Work out the method yourselves: number a map, compare grids, keep a line. No code.'],
                   ['**5-2** Numbers and Neighbors',
                    'A dictionary, get_neighbors() and the blocked list. GRID GRAPH opens.'],
                   ['**5-3** compute_bfs_path()',

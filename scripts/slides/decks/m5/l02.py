@@ -125,8 +125,8 @@ DECK = {
          ],
          'split': 0.55, 'size': 26,
          'figure': FIG + 'dc-full.svg',
-         'notes': 'Leading the discussion, 10 minutes. Put Lesson 5-1\'s open 4×4 grid, '
-                  'numbered from D, and its steps back on the board. Ask each question '
+         'notes': 'Leading the discussion, 10 minutes. Put this open 4×4 grid, '
+                  'numbered from D, and Lesson 5-1\'s steps on the board. Ask each question '
                   'and wait for the class\'s answer before opening the next. The class should end '
                   'with the two things the program needs, and how it gets each: the numbers '
                   'written down in a dictionary, the neighbors worked out by a function.'},
