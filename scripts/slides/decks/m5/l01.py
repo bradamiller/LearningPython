@@ -196,6 +196,19 @@ DECK = {
             notes='Point at (1,2): "toward D" says right, into the cup. If they\'re stuck, ask what '
                   'you\'d want to know about (2,2) before stepping there. Listen for "how far it '
                   'is from D", "how many steps to get there", "if it\'s a dead end".'),
+        {'kind': 'bullets', 'title': 'Try it from the robot\'s seat', 'tag': 'Try it',
+         'bullets': [
+             'Robot\'s-eye view: the trap map, seen from on top of the robot',
+             'Only the four intersections next to it show',
+             'Arrow keys turn and drive. Keep **Show distances** off for now',
+             'learningpython.bradhouse.com/tools/robots-eye-view.html',
+         ],
+         'notes': 'Open it from the link on the Lesson 5-1 page and project it before anyone '
+                  'answers, with distances hidden. Have a student drive from S and ask at each '
+                  'intersection which neighbor to pick and why; nothing on the screen can tell '
+                  'them. After Answer 1, press Show distances and drive again: the neighbor one '
+                  'less is always the way, which is Question 2. Keep the mini-map closed, since '
+                  'it shows the whole grid. Its Map menu also has a dead end and a long wall.'},
         answer(1, 3, ['**How many steps it is from there to D**',
                       'Step to the neighbor closest to D, then do it again from there']),
 
