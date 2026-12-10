@@ -34,3 +34,4 @@ scripts/figures/__pycache__/
 scripts/slides/.figcache/
 scripts/slides/**/__pycache__/
 scripts/slides/__pycache__/
+__pycache__/
