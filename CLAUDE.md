@@ -1874,6 +1874,17 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   so figures with handwriting fonts stay as they were). Keep `Activity · ` / `Challenge · `
   prefixes on student-work h2s: the DO THIS badge keys on the heading id.
 
+## 9b. Module 5a, a draft (docs/module-05a-bfs, 2026-12-12)
+
+Brad wants to try a new way of presenting BFS, starting from scratch: "empty extra
+module 5a for now". It sits in the main sidebar right after Module 5, labeled
+"Module 5a · Draft", and holds one placeholder page (`lesson-00-overview.mdx`).
+Lesson numbers are "5a-N". It is in the checks and TODO extractors' module lists but
+left out of the pacing guide (`DRAFT_MODULES` in `extract_pacing.js`), so it adds no
+class time. `build_templates.py` and the slide decks don't know about it yet; add a
+`decks/m5a/` folder when it gets its first deck. New figures go in
+`static/img/lesson-m5a-NN/` so the live Module 5 doesn't change with it.
+
 ## 10. Where the evaluation pass has reached
 
 What Brad has corrected so far, lesson by lesson — useful both as history and as a

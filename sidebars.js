@@ -93,6 +93,14 @@ const sidebars = {
     },
     {
       type: 'category',
+      label: 'Module 5a · Draft',
+      collapsed: true,
+      items: [
+        'module-05a-bfs/lesson-00-overview',
+      ],
+    },
+    {
+      type: 'category',
       label: "Module 6 · Dijkstra's Algorithm (optional)",
       collapsed: true,
       items: [

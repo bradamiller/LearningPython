@@ -27,6 +27,10 @@ const MODULE_ORDER = [
   'module-06-dijkstra',
 ];
 
+// Draft modules are in the sidebar but not the course, so they don't count
+// toward class time.
+const DRAFT_MODULES = ['module-05a-bfs'];
+
 const MODULE_TITLES = {
   'module-01-driving': 'Module 1 · Learning to Drive',
   'module-02-line-tracking': 'Module 2 · Line Tracking',
@@ -88,7 +92,7 @@ function main() {
 
   const dirs = fs
     .readdirSync(DOCS, {withFileTypes: true})
-    .filter((d) => d.isDirectory() && d.name.startsWith('module-')) // lessons only: not docs/_partials/ or docs/teacher-guide/
+    .filter((d) => d.isDirectory() && d.name.startsWith('module-') && !DRAFT_MODULES.includes(d.name)) // lessons only: not docs/_partials/ or docs/teacher-guide/
     .map((d) => d.name)
     .sort((a, b) => {
       const ia = MODULE_ORDER.indexOf(a);

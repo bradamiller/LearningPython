@@ -23,6 +23,7 @@ const MODULE_TITLES = {
   'module-03-grid-driving': 'Module 3 · Grid Driving',
   'module-04-manhattan': "Module 4 · Manhattan Navigation",
   'module-05-pathfinding': 'Module 5 · Pathfinding Around Obstacles',
+  'module-05a-bfs': 'Module 5a · Draft',
   'module-06-dijkstra': "Module 6 · Dijkstra's Algorithm (optional)",
 };
 
