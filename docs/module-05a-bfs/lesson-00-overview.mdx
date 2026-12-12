@@ -1,15 +1,159 @@
 ---
-title: "Module 5a · Draft"
-sidebar_label: "5a-0 · Overview"
+title: "Lesson 5a-0 · What Problem Are We Solving?"
+sidebar_label: "5a-0 · The Problem"
 sidebar_position: 0
 ---
 
 <LessonHeader
   eyebrow="Module 5a · Draft"
-  title="Module 5a (draft)"
-  meta={['Draft', 'Not part of the course yet']}
+  title="Lesson 5a-0 · What Problem Are We Solving?"
+  meta={['Draft', 'Discussion', 'No coding']}
 />
 
-This module is a draft for trying a new way to teach finding a path around
-obstacles. It is empty for now. Use [Module 5](/module-05-pathfinding/lesson-00-overview)
-for the current lessons.
+In Module 4 the robot drove from S to D on an empty grid. Real floors have things in the
+way: a box, a chair, another robot. An intersection the robot can't stop on or drive
+through is **blocked**. For now, suppose you know where every blocked intersection is
+before the robot moves, the way a map shows a closed road.
+
+## Discuss · What problem are we solving?
+
+Answer each question before you open its answer.
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-one-box.svg"
+  alt="A 4 by 4 grid. S is (0, 0) and D is (3, 2). The intersection (2, 0) is blocked."
+/>
+
+**Question 1.** Your Manhattan planner plans a path from S to D on this map. Where does the
+path go, and what happens when the robot drives it?
+
+<Reveal title="Answer 1" hint="discuss first">
+
+Across first, so the path goes to (1, 0) and then (2, 0), which is blocked. The planner
+never looks at blocked intersections, so the robot drives into the box.
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-one-box-manhattan.svg"
+  alt="Manhattan's plan, a dashed red line, goes across the bottom from S and runs into the blocked intersection at (2, 0)."
+/>
+
+</Reveal>
+
+**Question 2.** Find a path from S to D that avoids the blocked intersection. How many steps
+is it?
+
+<Reveal title="Answer 2" hint="discuss first">
+
+Going up first works, in 5 steps: the same as with no box. Other 5-step paths work too,
+and any of them is fine.
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-one-box-around.svg"
+  alt="An orange path goes up from S to (0, 2), then across to D at (3, 2): 5 steps."
+/>
+
+</Reveal>
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-two-boxes.svg"
+  alt="A 4 by 4 grid. S is (0, 0) and D is (3, 2). The intersections (2, 0) and (1, 2) are blocked."
+/>
+
+**Question 3.** Here's an idea for fixing Manhattan: when across-first is blocked, try
+up-first. Does that work on this map?
+
+<Reveal title="Answer 3" hint="discuss first">
+
+No. Across-first runs into (2, 0) and up-first runs into (1, 2). A 5-step path still
+exists, but it zigzags.
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-two-boxes-around.svg"
+  alt="Across-first runs into (2, 0) and up-first runs into (1, 2), both dashed red. An orange path zigzags from S through (1, 0), (1, 1), (2, 1) and (3, 1) to D at (3, 2): 5 steps."
+/>
+
+Each new rule fixes one map and fails on the next. The planner needs one method that works
+on any map.
+
+</Reveal>
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-wall.svg"
+  alt="A 4 by 4 grid. S is (0, 0) and D is (3, 0). The intersections (1, 0), (1, 1) and (1, 2) are blocked, a wall between S and D."
+/>
+
+**Question 4.** Find the shortest path from S to D. How sure are you that no shorter path
+exists?
+
+<Reveal title="Answer 4" hint="discuss first">
+
+9 steps, around the top of the wall. With no wall it would be 3.
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-wall-around.svg"
+  alt="An orange path goes up from S to (0, 3), across the top to (2, 3), then down to (2, 0) and across to D at (3, 0): 9 steps."
+/>
+
+On a small grid you can check by eye. On a big map with many blocked intersections, you
+could easily miss a shorter path. The planner has to find the shortest path for sure, not
+just a path.
+
+</Reveal>
+
+**Question 5.** Could the planner try every path from S to D and keep the shortest one?
+
+<Reveal title="Answer 5" hint="discuss first">
+
+It would work, but there are far too many paths. Here is how many paths go from one corner
+of an open grid to the opposite corner, counting only paths that never visit an
+intersection twice:
+
+| Grid | Paths |
+|---|---|
+| 3×3 | 12 |
+| 4×4 | 184 |
+| 5×5 | 8,512 |
+| 6×6 | 1,262,816 |
+
+A 6×6 grid has only 36 intersections and over a million paths. The planner needs a
+smarter method.
+
+</Reveal>
+
+<Figure
+  src="/img/lesson-m5a-00/m5a-no-way.svg"
+  alt="A 4 by 4 grid. S is (0, 0) and D is (3, 0) in the bottom-right corner. Both of D's neighbors, (2, 0) and (3, 1), are blocked."
+/>
+
+**Question 6.** What should the planner do on this map?
+
+<Reveal title="Answer 6" hint="discuss first">
+
+There is no path: both of D's neighbors are blocked. The planner has to report that there's
+no path, so the robot doesn't drive at all. It must not guess or keep searching forever.
+
+</Reveal>
+
+**Question 7.** Module 4's driver takes the planner's path and drives it. What should the
+new planner hand the driver?
+
+<Reveal title="Answer 7" hint="discuss first">
+
+The same thing Manhattan hands it: a list of the intersections to drive to, with the start
+left out. On the first map that could be `[(0, 1), (0, 2), (1, 2), (2, 2), (3, 2)]`. Then the
+driver doesn't change at all. Only the planner does.
+
+</Reveal>
+
+## The problem
+
+Given a map with blocked intersections, the planner must:
+
+- find a **shortest** path from S to D, on any map
+- report when there is **no path**
+- return the path as the **same list** Manhattan returns, so the driver doesn't change
+
+The method this module builds to do that is called **breadth-first search** (BFS).
+
+This module is a draft. For the lessons in use now, see
+[Module 5](/module-05-pathfinding/lesson-00-overview).

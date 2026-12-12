@@ -57,6 +57,7 @@ they match the generator byte for byte. **Known stale:** the deployed
 | coords.py | naming-intersections.svg | — (removed from 4-1, 2026-11-08) |
 | coords.py, f41.py, f43.py, f44.py, fmap.py, ftrace.py, ftrace2.py, g51.py, g52.py, g53.py, g55.py, g56.py, g59.py, g6.py, grings.py, m31.py, m32.py, m33.py, m34a.py, m34b.py, m3_grid_figures.py, m43.py, m44.py, m49.py, manhattan.py, phone.py, square.py, tuples.py | grid.svg | — |
 | m4discuss.py | m4d-42-*.svg, m4d-44-*.svg (4-2 and 4-4 discussion grids) | /img/lesson-m4-discuss/ (pages and decks) |
+| g5a00.py | m5a-*.svg (5a-0 discussion grids: one box, two boxes, wall, no way) | /img/lesson-m5a-00/ |
 | dictpic.py | word-dictionary.svg | /img/lesson-m5-02/word-dictionary.svg |
 | edge.py | drive-to-line.svg | /img/lesson-m2-02/drive-to-line.svg |
 | em.py | earth-moon-mission.svg | /img/lesson-06/earth-moon-mission.svg |

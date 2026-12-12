@@ -1884,6 +1884,13 @@ left out of the pacing guide (`DRAFT_MODULES` in `extract_pacing.js`), so it add
 class time. `build_templates.py` and the slide decks don't know about it yet; add a
 `decks/m5a/` folder when it gets its first deck. New figures go in
 `static/img/lesson-m5a-NN/` so the live Module 5 doesn't change with it.
+**5a-0 is now a discussion page (Brad, 2026-12-12: "Start the module with a discussion
+about the problem that's being solved with breadth first search"; web pages only, no
+slides or teacher notes yet).** Seven questions, each with a Reveal: Manhattan drives into
+a box; find a way around; "try up-first" fails with two boxes; how sure is 9 around a wall
+the shortest; try every path (corner-to-corner counts 12, 184, 8,512, 1,262,816, computed);
+no path at all; hand the driver the same list as Manhattan. Ends with the three-line
+problem statement and names BFS. Figures from `scripts/figures/g5a00.py`.
 
 ## 10. Where the evaluation pass has reached
 
