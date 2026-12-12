@@ -125,7 +125,6 @@ export function QuizLink({id}) {
 export function QuizIndex() {
   const byModule = {};
   for (const [id, lesson] of Object.entries(CHECKS)) {
-    if (lesson.experimental) continue; // the alternate Module 5 stays off the index
     (byModule[lesson.moduleTitle] = byModule[lesson.moduleTitle] || []).push({id, lesson});
   }
   return (

@@ -1874,37 +1874,6 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   so figures with handwriting fonts stay as they were). Keep `Activity · ` / `Challenge · `
   prefixes on student-work h2s: the DO THIS badge keys on the heading id.
 
-## 9b. The alternate Module 5 (docs/experimental/module-05-alt, 2026-12-12)
-
-Brad: "Create an alternate module 5 that we can use to experiment on different ways of
-presenting the BFS content." It started as an exact copy of the live Module 5 (main at
-aed47ee) and is meant to drift: change it freely, never the live one by accident.
-
-- **Pages:** `docs/experimental/module-05-alt/`, same file names as
-  `docs/module-05-pathfinding/`, served at `/experimental/module-05-alt/<page>`. Titles
-  and numbers stay "Lesson 5-N". `<QuizLink id>` uses the experimental path.
-- **Off the student path:** its own `experimentalSidebar` (in `sidebars.js`), linked from
-  no navbar item, left out of the sitemap, the pacing guide (`extract_pacing` reads only
-  top-level `module-*`), the TODO index and the /checks index (`extract_checks` reads it
-  and flags it `experimental`, so the printable sheets exist at `/checks/experimental/...`
-  but `QuizIndex` skips them). Anyone with the URL can still open it once it is on main.
-- **Banner:** `LessonHeader` puts "Experimental draft, not part of the course. Open the
-  live version" above any page whose id starts with `experimental/`; the link goes to the
-  live page with the same file name, or the live overview if the file is new.
-  `LIVE_FOLDER` in `Lesson.js` maps the alt folder to the live one.
-- **Slides:** `scripts/slides/decks/m5alt/` (its own `fig/`), each deck with
-  `'key': 'alt5-N'` and `'doc': 'experimental/module-05-alt/...'`. Build one with
-  `python3 scripts/slides/build.py alt5-1`; `5-1` still builds only the live deck. Output
-  goes to `static/slides/experimental/module-05-alt/`.
-- **Shared, not copied:** images (`static/img/lesson-m5-*`), printables, the robot's-eye
-  view tool, templates and sample programs all still come from the live module. Put a new
-  or changed figure for the alternate in `static/img/lesson-m5alt-NN/` (and a new
-  printable under a new name) so the live pages don't change with it.
-  `build_templates.py` reads only the live module.
-- **Adopting it:** if Brad picks the alternate, copy its pages over the live ones (fix the
-  `QuizLink` ids back), move its decks into `decks/m5`, rerun `build_templates.py
-  --verify` for the skeletons, and update the teacher guide and sample programs as usual.
-
 ## 10. Where the evaluation pass has reached
 
 What Brad has corrected so far, lesson by lesson — useful both as history and as a

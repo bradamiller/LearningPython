@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import {useDoc, useAllDocsData} from '@docusaurus/plugin-content-docs/client';
+import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import slides from '@site/src/data/slides.json';
 
 /**
@@ -9,35 +9,10 @@ import slides from '@site/src/data/slides.json';
  * like the VEX lesson pages. `meta` is a list of small facts (duration,
  * module, etc.) shown as a dotted row.
  */
-/**
- * On a page under docs/experimental/<module>/ (the alternate Module 5), a strip
- * above the header says it is a draft and links the live lesson with the same
- * file name, or the live module's overview if the file is new.
- */
-const LIVE_FOLDER = {'module-05-alt': 'module-05-pathfinding'};
-
-function ExperimentalBanner({id}) {
-  const docs = useAllDocsData().default.versions[0].docs;
-  const [, folder, page] = id.split('/');
-  const live = LIVE_FOLDER[folder];
-  if (!live) return null;
-  const match = docs.find((d) => d.id === `${live}/${page}`) ||
-                docs.find((d) => d.id === `${live}/lesson-00-overview`);
-  return (
-    <div className="experimentalBanner">
-      Experimental draft, not part of the course.{' '}
-      {match && <Link to={match.path}>Open the live version</Link>}
-    </div>
-  );
-}
-
 export function LessonHeader({eyebrow, title, meta = []}) {
-  const id = useDoc().metadata.id;
-  const deck = slides[id];
+  const deck = slides[useDoc().metadata.id];
   const deckUrl = useBaseUrl(deck || '/');
   return (
-    <>
-    {id.startsWith('experimental/') && <ExperimentalBanner id={id} />}
     <header className="lessonHeader">
       {eyebrow && <div className="eyebrow">{eyebrow}</div>}
       <h1>{title}</h1>
@@ -54,7 +29,6 @@ export function LessonHeader({eyebrow, title, meta = []}) {
         </div>
       )}
     </header>
-    </>
   );
 }
 

@@ -106,27 +106,6 @@ const sidebars = {
     },
   ],
 
-  // The alternate Module 5 (docs/experimental/module-05-alt/): a copy of Module 5
-  // for trying other ways of presenting BFS. Its own sidebar, linked from no
-  // navbar item, so students never land on it from the lesson list.
-  experimentalSidebar: [
-    {
-      type: 'category',
-      label: 'Module 5 (Alternate) · experimental',
-      collapsed: false,
-      items: [
-        'experimental/module-05-alt/lesson-00-overview',
-        'experimental/module-05-alt/lesson-01-finding-the-path-by-hand',
-        'experimental/module-05-alt/lesson-02-numbers-and-neighbors',
-        'experimental/module-05-alt/lesson-03-compute-bfs-path',
-        'experimental/module-05-alt/lesson-04-testing-and-swapping',
-        'experimental/module-05-alt/lesson-05-obstacle-detection',
-        'experimental/module-05-alt/lesson-06-building-experience',
-        'experimental/module-05-alt/lesson-07-capstone-project',
-      ],
-    },
-  ],
-
   // The teacher guide (docs/teacher-guide/): planning, setup, assessment and
   // design notes that belong to no one lesson. Its own sidebar, reached from the
   // "Teacher Guide" navbar item, so it doesn't sit in the students' lesson list.

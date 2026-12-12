@@ -24,7 +24,6 @@ const MODULE_TITLES = {
   'module-04-manhattan': "Module 4 · Manhattan Navigation",
   'module-05-pathfinding': 'Module 5 · Pathfinding Around Obstacles',
   'module-06-dijkstra': "Module 6 · Dijkstra's Algorithm (optional)",
-  'experimental/module-05-alt': 'Module 5 (Alternate) · experimental',
 };
 
 /** Front matter value, e.g. title: "Lesson 1 · Meet the XRP" */
@@ -125,14 +124,7 @@ function main() {
   let total = 0;
   const problems = [];
 
-  // Experimental copies (docs/experimental/<module>/) get printable sheets too,
-  // flagged so the /checks index leaves them out.
-  const experimental = fs.existsSync(path.join(DOCS, 'experimental'))
-    ? fs.readdirSync(path.join(DOCS, 'experimental')).filter((d) => d.startsWith('module-'))
-        .sort().map((d) => `experimental/${d}`)
-    : [];
-  const moduleDirs = fs.readdirSync(DOCS).filter((d) => d.startsWith('module-')).sort();
-  for (const moduleDir of [...moduleDirs, ...experimental]) {
+  for (const moduleDir of fs.readdirSync(DOCS).filter((d) => d.startsWith('module-')).sort()) {
     const files = fs
       .readdirSync(path.join(DOCS, moduleDir))
       .filter((f) => f.endsWith('.mdx'))
@@ -164,7 +156,6 @@ function main() {
       data[lessonId(moduleDir, file)] = {
         module: moduleDir,
         moduleTitle: MODULE_TITLES[moduleDir] || moduleDir,
-        ...(moduleDir.startsWith('experimental/') ? {experimental: true} : {}),
         lessonTitle: frontMatter(src, 'title') || file,
         sidebarLabel: frontMatter(src, 'sidebar_label') || '',
         docPath: `/${moduleDir}/${file.replace(/\.mdx$/, '')}`,
