@@ -1,0 +1,624 @@
+---
+title: "Lesson 5-4 · Testing and Swapping"
+sidebar_label: "5-4 · Testing and Swapping"
+sidebar_position: 4
+---
+
+<LessonHeader
+  eyebrow="Module 5 · Pathfinding Around Obstacles"
+  title="Lesson 5-4 · Testing and Swapping"
+  meta={['50–60 min', 'Testing by properties', 'One harness, any planner']}
+/>
+
+<TeacherBanner>
+Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-right)
+to preview the student view.
+</TeacherBanner>
+
+Your planner passes five tests. Now test it *properly*, with a testing idea that
+outlasts this course. Then point the same tests at Module 4's Manhattan planner and
+watch it fail, for exactly the reason this module exists.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Explain why an exact-match test is wrong for BFS and right for Manhattan
+- Name the five properties every correct path has, and write each as one `if`
+- Explain why the walled-off case needs its own test
+- Hand a function to another function, and explain what `planner(position, destination)` does inside the harness
+- Run one harness against Manhattan and BFS and explain every FAIL line
+- Write a main program that works with either planner by changing one name
+
+</Objectives>
+
+<QuizLink id="experimental/module-05-alt/lesson-04-testing-and-swapping" />
+
+## Why an exact-match test fails
+
+Compare your Lesson 5-3 Test 1 path with a classmate's. If they match, here's
+another correct one:
+
+```python
+[(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]   # yours, maybe
+[(0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3)]   # also six steps, also right
+```
+
+Now here's the test from Module 4's Lesson 4-3, still in your file as `run_test()`:
+
+```python
+if actual == expected:
+    print(test_name, "- PASS")
+```
+
+One of those two correct paths gets marked FAIL. Exact match was fine for Manhattan,
+which has exactly one answer. BFS doesn't, so it needs a different kind of test, with a
+different name. `run_test()` stays in the MANHATTAN PLANNER section, doing its job.
+
+## What must be true of any correct path
+
+Forget the exact list. What must be true of *any* correct path from `(0, 0)` to
+`(3, 3)`?
+
+1. The first step is next to the start.
+2. The last step is the destination.
+3. Every step is next to the one before it.
+4. No step is a blocked intersection.
+5. With nothing blocked, the number of steps is the Manhattan distance.
+
+Each is a one-line check. Together they are *stricter* than an exact match, which
+only tells you a path is the one you expected, and they allow every correct answer.
+That's a **property test**: check what must be true, not what you happened to expect.
+
+<Figure
+  src="/img/lesson-m5-06/path-properties-xy.svg"
+  alt="Test 4: from S at (0, 0) to D at (3, 0) with (1, 0) and (1, 1) blocked. Left, the BFS path around the wall, 7 steps, with badges showing properties 1 to 4 holding. Middle, the five properties; the fifth, steps equal the Manhattan distance, is only checked on an open grid. Right, Manhattan's path goes straight across to the right through blocked (1, 0) and fails property 4."
+  caption="The checks never ask which shortest path you found, only whether it is a legal one of the right length."
+/>
+
+<KnowledgeCheck
+  question="Why are the five property checks stronger than comparing with one expected path?"
+  options={[
+    {text: 'They check that a path is valid, and they accept every correct answer instead of just one', correct: true},
+    {text: 'They run faster'},
+    {text: 'They do not need to know the destination'},
+    {text: 'They are not stronger — an exact match is always better'},
+  ]}
+  explanation="An exact match passes only the path you wrote down, even if your expectation was wrong. The properties check validity directly, and any shortest path passes."
+/>
+
+## This lesson's skeleton
+
+Paste this at the end of the BFS PLANNER section. You write the two helpers and the
+checker. `run_all_tests()` (the suite) and `navigate()` are given: they are the "same
+program" in "same program, swap the planner."
+
+```python
+# --- Lesson 5-4: the property harness ---
+# Tests any planner by what must be true of its path, not by
+# one expected list, because BFS has many right answers.
+# run_all_tests() is handed a planner FUNCTION and runs the
+# six cases through it: one program tests Manhattan and BFS.
+# Module 4's run_test() stays; exact match is right there.
+
+def manhattan_distance(a, b):
+    """Steps between a and b with nothing in the way."""
+    pass
+
+def is_neighbor(a, b):
+    """True when a and b are one step apart."""
+    pass
+
+def check_path(path, start, destination):
+    """Return a list of everything wrong with path as a route
+    from start to destination; [] means it is good."""
+    # problems = []
+    # an empty path is fine only if already there; return
+    # 1. first step next to the start?
+    # 2. last step the destination?
+    # 3. every step next to the one before it?
+    # 4. no step in BLOCKED?
+    # return problems
+    pass
+
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    """Ask planner for a path, check the five properties, print
+    PASS or FAIL with the path; return True on a pass."""
+    # path = planner(start, destination)
+    # problems from check_path(), plus 5. the step count
+    # no problems: print "  PASS ", test_name, "", path
+    # otherwise: print "  FAIL " the same way, then each
+    # problem on its own line, "          - " in front
+    pass
+
+def run_no_path_test(test_name, planner, start, destination):
+    """For a walled-off destination the only right answer is
+    []; print PASS or FAIL and return True on a pass."""
+    pass
+
+def run_all_tests(name, planner):
+    """The six cases, through whichever planner is handed in:
+    four on the open grid, the wall, and walled off."""
+    global BLOCKED
+    print("==========", name, "==========")
+    passed = 0
+    BLOCKED = []
+    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
+        passed = passed + 1
+    if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
+        passed = passed + 1
+    if run_path_test("open (2, 1) to (0, 3)", planner, (2, 1), (0, 3), 4):
+        passed = passed + 1
+    if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
+        passed = passed + 1
+    BLOCKED = [(1, 0), (1, 1)]
+    if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
+        passed = passed + 1
+    BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
+    if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
+        passed = passed + 1
+    BLOCKED = []
+    print(name + ":", passed, "of 6 passed")
+
+def navigate(planner, position, destination):
+    """Plan with planner and print the path; return
+    destination, where the robot would be after driving it."""
+    path = planner(position, destination)
+    print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))
+    return destination
+```
+
+## Activity · Build the harness
+
+### Step 1 · Two helpers
+
+`manhattan_distance()` is the Lesson 5-1 count: the x difference plus the y
+difference, each made positive with `abs()`. `is_neighbor()` asks whether that
+distance is exactly 1. Write both.
+
+### Step 2 · `check_path()` returns a list of problems
+
+One `if` per property, each appending a sentence to `problems` when it fails; an
+empty list means the path is good. The outline's first line is the special case: an
+empty path is correct when `position == destination` and a problem otherwise. Either
+way there are no steps to check, so return at once.
+
+Make the sentences specific. A bare FAIL gets ignored; `"drives through blocked
+intersection (1, 0)"` tells you what to fix. That's why it returns problems, not
+True/False. Build each with `+` and `str()`: property 1's is `"first step " +
+str(path[0]) + " is not next to the start " + str(start)`, and the others likewise
+name the step and say what's wrong. Property 3 loops from the second step to the last,
+comparing each with the one before; property 4 loops over every step.
+
+`run_path_test()` checks the fifth property, the step count, against the count its
+caller gives it.
+
+One case `check_path` can't judge: an empty path for a walled-off destination is
+*correct*, but looks just like "forgot to look." So walled-off gets its own small
+test, `run_no_path_test()`, where the only right answer is `[]`.
+
+<KnowledgeCheck
+  question="A planner returns [(0,1), (0,3)] for (0,0) to (0,3). Which property fails, and what does the FAIL line say?"
+  options={[
+    {text: 'Property 3: "step (0, 3) is not next to (0, 1)"', correct: true},
+    {text: 'Property 1: the first step is not next to the start'},
+    {text: 'Property 2: the last step is not the destination'},
+    {text: 'Nothing fails — it reaches the destination'},
+  ]}
+  explanation="(0,1) and (0,3) are two apart. The first step is fine, the last step is the destination, but the middle is a gap — and the step count (2 instead of 3) fails too."
+/>
+
+### Step 3 · Pass the planner to the harness
+
+The one new Python idea in the lesson: handing a function to a function. Look at
+`run_path_test()`'s `planner` parameter and the two lines you're about to write:
+
+```python
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    path = planner(start, destination)
+    ...
+
+run_all_tests("Manhattan", compute_manhattan_path)
+run_all_tests("BFS", compute_bfs_path)
+```
+
+`compute_bfs_path`, with no parentheses, is the function *itself*, handed over like a
+number or a list. `run_all_tests` passes it on to `run_path_test`, where
+`planner(position, destination)` calls it. Both planners have the same shape, so the
+harness never needs to know which one it has.
+
+Try it at the prompt first: `f = compute_bfs_path`, then `f((0, 0), (3, 3))`.
+
+<Figure
+  src="/img/lesson-m5-06/planner-slot.svg"
+  alt="The test harness run_all_tests(name, planner) runs the same six cases and checks, calling planner(position, destination) through a slot. Either compute_manhattan_path or compute_bfs_path can be handed in. Manhattan passes 4 of 6; BFS passes 6 of 6."
+  caption="The harness has a slot shaped like a planner call. Any function that fits can be handed in."
+/>
+
+<Callout kind="tip" title="No parentheses when you hand it over">
+`run_all_tests("BFS", compute_bfs_path)` passes the function. With
+`compute_bfs_path()` it *calls* it first, with no arguments: an error. The parentheses
+are the difference between "here is the planner" and "here is what the planner said."
+</Callout>
+
+Now write `run_path_test()` and `run_no_path_test()` from their outlines. Each
+returns `True` on a pass so `run_all_tests()` can count. PASS and FAIL lines look
+like this:
+
+```text
+  PASS  open (0, 0) to (0, 3)  [(0, 1), (0, 2), (0, 3)]
+  FAIL  wall at (1,0),(1,1): (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]
+          - drives through blocked intersection (1, 0)
+          - expected 7 steps, got 3
+```
+
+<KnowledgeCheck
+  question={'Inside run_path_test, what does `path = planner(start, destination)` do when the harness was called with run_all_tests("BFS", compute_bfs_path)?'}
+  options={[
+    {text: 'Calls compute_bfs_path(start, destination) — whichever planner was handed in', correct: true},
+    {text: 'Calls every planner in the file'},
+    {text: 'Looks up a planner named "BFS"'},
+    {text: 'Causes an error, because planner is a parameter'},
+  ]}
+  explanation="planner is a parameter holding a function. Calling it calls the function that was passed in. Hand it compute_manhattan_path instead and the same line tests Manhattan."
+/>
+
+## Activity · Test both planners
+
+Write `test_harness()`, the two `run_all_tests()` lines above, and set the run line
+to it. BFS should pass 6 of 6. Then read Manhattan's lines carefully:
+
+```text
+========== Manhattan ==========
+computing path from: (0, 0) to: (3, 3)
+  PASS  open (0, 0) to (3, 3)  [(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]
+computing path from: (0, 0) to: (0, 3)
+  PASS  open (0, 0) to (0, 3)  [(0, 1), (0, 2), (0, 3)]
+computing path from: (2, 1) to: (0, 3)
+  PASS  open (2, 1) to (0, 3)  [(1, 1), (0, 1), (0, 2), (0, 3)]
+computing path from: (1, 1) to: (1, 1)
+  PASS  open (1, 1) to (1, 1)  []
+computing path from: (0, 0) to: (3, 0)
+  FAIL  wall at (1,0),(1,1): (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]
+          - drives through blocked intersection (1, 0)
+          - expected 7 steps, got 3
+computing path from: (0, 0) to: (3, 0)
+  FAIL  walled off: (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]
+          - there is no way through, so the path should be empty
+Manhattan: 4 of 6 passed
+```
+
+Manhattan isn't broken. It does exactly what Module 4 built it to do, across then up
+or down, and it has no idea what a wall is. The harness just showed why this module
+exists.
+
+Then the same swap in a main program. `navigate()`, the skeleton's last function,
+plans with the planner it's handed, prints the path, and returns the destination:
+where the robot *would* be after driving it. Write `test_swap()`: block `(2, 0)`, then
+run two trips, `(0, 0)` to `(3, 3)` and back, with each planner. Only the planner's
+name changes:
+
+```python
+position = navigate(compute_manhattan_path, (0, 0), (3, 3))   # through the wall
+position = navigate(compute_bfs_path, (0, 0), (3, 3))         # around it
+```
+
+Finally, break a property on purpose: make `compute_bfs_path` return `path[1:]`
+(drop the first step), then `path + [destination]`. Which property catches each?
+
+<Reveal title="Check your harness" hint="run both planners through it first">
+
+```python
+def manhattan_distance(a, b):
+    """Steps between a and b with nothing in the way."""
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+def is_neighbor(a, b):
+    """True when a and b are one step apart."""
+    return manhattan_distance(a, b) == 1
+
+def check_path(path, start, destination):
+    """Return a list of everything wrong with path as a route
+    from start to destination; [] means it is good."""
+    problems = []
+    if len(path) == 0:
+        if start != destination:
+            problems.append("empty path, but the robot is not at the destination")
+        return problems
+    if not is_neighbor(start, path[0]):
+        problems.append("first step " + str(path[0]) + " is not next to the start " + str(start))
+    if path[-1] != destination:
+        problems.append("last step " + str(path[-1]) + " is not the destination " + str(destination))
+    for i in range(1, len(path)):
+        if not is_neighbor(path[i - 1], path[i]):
+            problems.append("step " + str(path[i]) + " is not next to " + str(path[i - 1]))
+    for step in path:
+        if step in BLOCKED:
+            problems.append("drives through blocked intersection " + str(step))
+    return problems
+
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    """Ask planner for a path, check the five properties, print
+    PASS or FAIL with the path; return True on a pass."""
+    path = planner(start, destination)
+    problems = check_path(path, start, destination)
+    if len(path) != expected_steps:
+        problems.append("expected " + str(expected_steps) + " steps, got " + str(len(path)))
+    if len(problems) == 0:
+        print("  PASS ", test_name, "", path)
+        return True
+    print("  FAIL ", test_name, "", path)
+    for problem in problems:
+        print("          -", problem)
+    return False
+
+def run_no_path_test(test_name, planner, start, destination):
+    """For a walled-off destination the only right answer is
+    []; print PASS or FAIL and return True on a pass."""
+    path = planner(start, destination)
+    if len(path) == 0:
+        print("  PASS ", test_name, "", path)
+        return True
+    print("  FAIL ", test_name, "", path)
+    print("          - there is no way through, so the path should be empty")
+    return False
+```
+
+`path[-1]` is the last element: a negative index counts from the end. Your sentences
+can differ, as long as each names the step that broke the property.
+
+</Reveal>
+
+<TeacherNote title="Solution (teacher copy)">
+
+This lesson's addition to the BFS PLANNER section of `robot.py`, plus the run block;
+the rest of the file is as the Lesson 5-3 teacher copy left it. The whole file at
+the end of the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
+
+**Why the harness is `run_path_test()` and not `run_test()`:** Module 4's
+`run_test(test_name, start, destination, expected)` is still in the file, with
+`test_planner()` calling it five times, and it calls `compute_manhattan_path()` by
+name with an exact-match compare. Reusing the name with a different parameter list
+would silently replace it and break `test_planner()`; renaming Module 4's would
+reach back into a finished section. Two kinds of test, two names — and the lesson
+says so, because "exact match is right for Manhattan" is a point worth keeping
+alive. The swap demo lives in `run_all_tests()`, which is unchanged in shape:
+Module 6 hands it a third planner and adds one cost case to the list.
+
+```python
+# --- Lesson 5-4: the property harness ---
+# Tests any planner by what must be true of its path, not by
+# one expected list, because BFS has many right answers.
+# run_all_tests() is handed a planner FUNCTION and runs the
+# six cases through it: one program tests Manhattan and BFS.
+# Module 4's run_test() stays; exact match is right there.
+
+def manhattan_distance(a, b):
+    """Steps between a and b with nothing in the way."""
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+def is_neighbor(a, b):
+    """True when a and b are one step apart."""
+    return manhattan_distance(a, b) == 1
+
+def check_path(path, start, destination):
+    """Return a list of everything wrong with path as a route
+    from start to destination; [] means it is good."""
+    problems = []
+    if len(path) == 0:
+        if start != destination:
+            problems.append("empty path, but the robot is not at the destination")
+        return problems
+    if not is_neighbor(start, path[0]):
+        problems.append("first step " + str(path[0]) + " is not next to the start " + str(start))
+    if path[-1] != destination:
+        problems.append("last step " + str(path[-1]) + " is not the destination " + str(destination))
+    for i in range(1, len(path)):
+        if not is_neighbor(path[i - 1], path[i]):
+            problems.append("step " + str(path[i]) + " is not next to " + str(path[i - 1]))
+    for step in path:
+        if step in BLOCKED:
+            problems.append("drives through blocked intersection " + str(step))
+    return problems
+
+def run_path_test(test_name, planner, start, destination, expected_steps):
+    """Ask planner for a path, check the five properties, print
+    PASS or FAIL with the path; return True on a pass."""
+    path = planner(start, destination)
+    problems = check_path(path, start, destination)
+    if len(path) != expected_steps:
+        problems.append("expected " + str(expected_steps) + " steps, got " + str(len(path)))
+    if len(problems) == 0:
+        print("  PASS ", test_name, "", path)
+        return True
+    print("  FAIL ", test_name, "", path)
+    for problem in problems:
+        print("          -", problem)
+    return False
+
+def run_no_path_test(test_name, planner, start, destination):
+    """For a walled-off destination the only right answer is
+    []; print PASS or FAIL and return True on a pass."""
+    path = planner(start, destination)
+    if len(path) == 0:
+        print("  PASS ", test_name, "", path)
+        return True
+    print("  FAIL ", test_name, "", path)
+    print("          - there is no way through, so the path should be empty")
+    return False
+
+def run_all_tests(name, planner):
+    """The six cases, through whichever planner is handed in:
+    four on the open grid, the wall, and walled off."""
+    global BLOCKED
+    print("==========", name, "==========")
+    passed = 0
+    BLOCKED = []
+    if run_path_test("open (0, 0) to (3, 3)", planner, (0, 0), (3, 3), 6):
+        passed = passed + 1
+    if run_path_test("open (0, 0) to (0, 3)", planner, (0, 0), (0, 3), 3):
+        passed = passed + 1
+    if run_path_test("open (2, 1) to (0, 3)", planner, (2, 1), (0, 3), 4):
+        passed = passed + 1
+    if run_path_test("open (1, 1) to (1, 1)", planner, (1, 1), (1, 1), 0):
+        passed = passed + 1
+    BLOCKED = [(1, 0), (1, 1)]
+    if run_path_test("wall at (1,0),(1,1): (0,0) to (3,0)", planner, (0, 0), (3, 0), 7):
+        passed = passed + 1
+    BLOCKED = [(1, 0), (1, 1), (1, 2), (1, 3)]
+    if run_no_path_test("walled off: (0,0) to (3,0)", planner, (0, 0), (3, 0)):
+        passed = passed + 1
+    BLOCKED = []
+    print(name + ":", passed, "of 6 passed")
+
+def navigate(planner, position, destination):
+    """Plan with planner and print the path; return
+    destination, where the robot would be after driving it."""
+    path = planner(position, destination)
+    print("  Path from", position, "to", destination, ":", path, " Steps:", len(path))
+    return destination
+
+def test_harness():
+    run_all_tests("Manhattan", compute_manhattan_path)
+    run_all_tests("BFS", compute_bfs_path)
+
+def test_swap():
+    global BLOCKED
+    BLOCKED = [(2, 0)]
+    print("Manhattan:")
+    position = navigate(compute_manhattan_path, (0, 0), (3, 3))   # through the wall
+    position = navigate(compute_manhattan_path, position, (0, 0))
+    print("BFS:")
+    position = navigate(compute_bfs_path, (0, 0), (3, 3))         # around it
+    position = navigate(compute_bfs_path, position, (0, 0))
+
+# ===== RUN =====
+board.wait_for_button()
+test_harness()
+```
+
+**Class track:** see the extension below — the harness calls methods on an object,
+and keeps its own copy of the blocked list it hands the planner.
+
+</TeacherNote>
+
+<TeacherNote title="Answers, and the two things to listen for">
+
+Dropping the first step: property 1, "first step (2, 0) is not next to the start
+(0, 0)". Appending the destination again: property 3, "step (3, 3) is not next to
+(3, 3)" — an intersection isn't its own neighbor — plus the step count.
+
+Listen for two things. First, the parentheses slip in the `run_all_tests` call;
+the prompt demo (`f = compute_bfs_path`) prevents most of it. Second, let students
+*discover* Manhattan's FAIL lines by running it, rather than telling them in
+advance. "Run it against Manhattan and read what it says" lands harder than any
+explanation. Challenge for early finishers: add a sixth property, "no intersection
+appears twice." Can BFS ever fail it? Could a buggy planner?
+
+The property-versus-exact lesson generalizes far beyond this course; say so.
+
+</TeacherNote>
+
+<OptionalExtension title="The harness with planner objects">
+
+With the `BFS` and `Manhattan` classes from Lesson 5-3, the harness is handed an
+*object* and calls its methods. Everything else is identical:
+
+<SideBySide left="Functions — what you have" right="Class — the extension">
+
+```python
+run_all_tests("Manhattan", compute_manhattan_path)
+run_all_tests("BFS", compute_bfs_path)
+
+# inside the harness:
+path = planner(position, destination)
+BLOCKED = [(1, 0)]
+```
+
+```python
+run_all_tests("Manhattan", Manhattan())
+run_all_tests("BFS", BFS())
+
+# inside the harness:
+path = planner.compute_path(start, destination)
+HARNESS_BLOCKED = [(1, 0)]
+planner.blocked = HARNESS_BLOCKED
+```
+
+</SideBySide>
+
+Both classes have a `blocked` list and `compute_path()`, so the harness never needs to
+know which it holds. `Manhattan` never reads its list, so `Manhattan()` correctly fails
+the same two tests.
+
+One wrinkle: property 4 needs to know what's blocked, and with objects that list lives
+*inside* the planner, where `check_path()` can't see it. So the class-track harness keeps
+its own copy and hands the planner the same list: two names, one list (Lesson 4-2). Paste
+this line at the top of the Lesson 5-4 part of the file, above `manhattan_distance()`:
+
+```python
+# class track: the harness's copy of the blocked list it hands the planner
+HARNESS_BLOCKED = []
+```
+
+Then the four edits: `run_path_test()` and `run_no_path_test()` call
+`planner.compute_path(start, destination)`; `run_all_tests()` says
+`global HARNESS_BLOCKED`, and where it set `BLOCKED` it sets `HARNESS_BLOCKED` and then
+`planner.blocked = HARNESS_BLOCKED`; and `check_path()`'s property 4 reads
+`HARNESS_BLOCKED`. `test_harness()` hands in `Manhattan()` and `BFS()`.
+
+`test_swap()` gets the same treatment: `navigate()` calls `planner.compute_path(...)`,
+and the test sets `blocked` on `Manhattan()` and on your `planner` before handing each
+one to `navigate()`.
+
+<KnowledgeCheck
+  question="On the class track, why does check_path() read HARNESS_BLOCKED instead of planner.blocked?"
+  options={[
+    {text: 'check_path() is handed the path, the start and the destination, not the planner', correct: true},
+    {text: 'Objects cannot have lists'},
+    {text: 'planner.blocked is always empty'},
+    {text: 'HARNESS_BLOCKED and planner.blocked are different lists'},
+  ]}
+  explanation="The planner never reaches check_path(). The harness keeps its own name for the same list it handed the planner, and check_path() reads that."
+/>
+
+</OptionalExtension>
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Software" title="Property-based testing">
+    Professional test tools generate thousands of random inputs and check properties, exactly as this harness checks paths — because for most real programs there is no single expected answer.
+  </InfoCard>
+  <InfoCard tag="Design" title="Plug-in parts">
+    Handing a function (or object) to code that doesn't know which one it got is how programs are built from swappable parts: sort orders, file formats, planners.
+  </InfoCard>
+  <InfoCard tag="Robotics" title="Test before you drive">
+    Everything the harness checks here is checked without a robot. Real robot teams test the planner on a laptop for the same reason: it's faster, and it separates "the algorithm is wrong" from "the robot drove wrong."
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- Why not compare with one expected path? (BFS has many correct answers; the properties allow all of them and check validity.)
+- What are the five properties? (Starts next to the start; ends at the destination; every step a neighbor; no blocked step; Manhattan-distance length on an open grid.)
+- Why does walled-off get its own test? (`check_path` can't tell it from a broken planner's `[]`.)
+- What's passed in `run_all_tests("BFS", compute_bfs_path)`? (The function itself.)
+- Why does Module 4's `run_test()` keep its name and its job? (Exact match is right for a planner with one answer.)
+
+<TeacherNote title="Assessment & next lesson">
+
+**Formative:** the five properties from memory; the no-parentheses explanation;
+Manhattan's FAIL lines read and explained. **Exit ticket:** the `[(0,1), (0,3)]`
+question above. **Preview:** next lesson the planner goes on the robot. The
+rangefinder loop adds to `BLOCKED` while the robot drives. `get_neighbors()` reads the
+list on every call, so the planner can't tell a wall typed in from a wall the robot
+found, which is why passing these tests means the robot will re-plan correctly. (Module 6, if you do it, adds a third planner to this same
+harness, with one case added.)
+
+</TeacherNote>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

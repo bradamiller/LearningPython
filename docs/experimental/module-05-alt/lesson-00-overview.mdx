@@ -1,0 +1,145 @@
+---
+title: "Module Overview · Planning Around Obstacles"
+sidebar_label: "5-0 · Overview"
+sidebar_position: 0
+---
+
+<LessonHeader
+  eyebrow="Module 5 · Pathfinding Around Obstacles"
+  title="Planning Around Obstacles"
+  meta={['15–20 min', 'Where the module goes', 'No coding yet']}
+/>
+
+<TeacherBanner>
+Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-right)
+to preview the student view.
+</TeacherBanner>
+
+Module 4's robot plans one route, across and then up, and assumes nothing is in the way.
+
+We'll use small boxes on intersections to represent **obstacles**.
+
+By the end of this module your robot will **visit several destinations on a grid with
+obstacles, plan around the ones it knows about, spot new ones with its rangefinder and
+re-plan, and do better on its second run**. It's the last required module: everything
+you've built works together.
+
+<PlayFigure
+  src="/img/lesson-m5-00/obstacle-two-planners-v2.svg"
+  alt="An animation on a 4 by 4 grid of tape with (0, 0) at the bottom-left and an obstacle on the intersection (2, 0). The robot starts at S, (0, 0), and must reach D, (3, 2). Two buttons. Manhattan: its one route, dashed in red, goes across first and runs through the obstacle; the robot drives east, bumps into the obstacle, backs up a little and bumps it again, three more times. BFS: its route, dashed in green, goes around; the robot drives to (1, 0), pauses, then goes up to (1, 1), right to (3, 1) and up to D, 5 steps, the same as if the obstacle were not there. A note: if an obstacle turns up while the robot drives, the rangefinder sees it and the robot plans again."
+  caption="Press Manhattan, then BFS."
+/>
+
+<Objectives>
+
+By the end of this overview you will be able to:
+
+- Describe what the robot will do by the end of Module 5
+- Explain why the Module 4 planner can't get around a blocked intersection
+- Name the module's three new pieces (a map of the grid, a planner that searches it, obstacle detection) and what each does
+- Explain what it means to swap one planner for another without changing the rest of the program
+
+</Objectives>
+
+<QuizLink id="experimental/module-05-alt/lesson-00-overview" />
+
+## The map, the planner and the rangefinder
+
+The driving doesn't change: your Module 4 NAVIGATOR drives any list of intersections it's
+handed. What's new is *which* list it gets.
+
+<CardGrid>
+  <InfoCard tag="Map" title="The grid as a graph">
+    The grid written so a program can search it: every intersection, what it connects to, and what's blocked.
+  </InfoCard>
+  <InfoCard tag="Planner" title="Breadth-first search">
+    A planner that finds a shortest route around every blocked intersection on the map.
+  </InfoCard>
+  <InfoCard tag="Senses" title="Obstacle detection">
+    The rangefinder checks the next intersection before the robot drives there. If something is there, it goes on the map and the robot plans again.
+  </InfoCard>
+</CardGrid>
+
+## Replacing the planner
+
+Once the BFS planner passes its tests, you swap it in by **changing one name**, and the
+route that ran into the obstacle goes around it. That's why Lesson 4-0 settled what passes
+between planner and driver first.
+
+<Figure
+  src="/img/lesson-m5-00/planner-and-driver-v2.svg"
+  alt="Top row: an arrow labeled list of destinations comes into a Planner box, which works out the route, and to its right a Driver box, which drives the route (the NAVIGATOR from Module 4). An arrow from Planner to Driver is labeled list of adjacent intersections. Under the Planner, lines lead down to three planners: Manhattan, Module 4, done; BFS, Module 5, you build it now, highlighted in red; and Dijkstra, Module 6, optional, in grey with a dashed outline. Under them: interchangeable planners, all with the same inputs and outputs, so you can choose which one to use."
+/>
+
+<KnowledgeCheck
+  question="The Manhattan planner and the new planner both take a position and a destination and return a list of intersections. Why does that matter?"
+  options={[
+    {text: 'It means they always return the same route'},
+    {text: 'The code that drives the route works with either one, so swapping planners changes one name, not the whole program', correct: true},
+    {text: 'It means the new planner is just as fast as Manhattan'},
+    {text: 'It means you can delete the Manhattan planner'},
+  ]}
+  explanation="Because both planners answer the same request in the same form, everything that uses the list, the navigator, the tests and the main program, works with either one. Only the planner's name changes."
+/>
+
+## Finding and remembering obstacles
+
+Planning around known obstacles is half the job; the other half is finding new ones. The
+robot looks ahead before every block. When it finds an obstacle, it marks that intersection
+blocked, re-plans from where it stands, and carries on. At the end it reports every obstacle it
+found, so the next run starts knowing them: your **Run 2** should beat your **Run 1**.
+
+<TeacherNote title="This is an advance organizer — keep it high-level">
+
+Keep this to the destination and the three pieces. Two things the page deliberately
+doesn't do: it doesn't say *how* the planner searches (students work it out themselves
+in Lesson 5-1, from "I just looked" to an algorithm a computer can follow), and its figure
+uses a different grid from Lesson 5-1's detour activity, so it doesn't give that answer
+away either. If students ask how the robot finds the way around, the answer is
+"Lesson 5-1, with a pencil, before any code."
+
+**Materials:** the 4 × 4 grid from Modules 3 and 4, and from Lesson 5-5 a few flat,
+firm boxes the rangefinder can see, sized to sit on an intersection. Lessons 5-1 to 5-4
+never put a robot on the floor (the code runs and prints, but nothing drives), which is
+a good stretch to catch up on charging and repairs.
+
+**Pacing:** about four weeks, with the capstone (5-7) running over more than one period.
+The course is complete at the end of this module; Module 6 is optional.
+
+</TeacherNote>
+
+## Lessons in this module
+
+| Lesson | What happens |
+|---|---|
+| **5-1 · Finding the Path by Hand** | Find a way around a blocked intersection by eye, see that each intersection's steps to the destination are all a plan needs, work out how a computer numbers the grid, and number one by hand on a worksheet. No code. |
+| **5-2 · Numbers and Neighbors in Python** | Walk downhill on a second worksheet, keep the numbers in a dictionary, write `get_neighbors()`, and keep a shared list of blocked intersections so a blocked one is nobody's neighbor. The GRID GRAPH section opens. |
+| **5-3 · compute_bfs_path()** | The two rules every planner keeps, then the pencil method, line for line, in Python, tested after every stage. The BFS PLANNER section opens. |
+| **5-4 · Testing and Swapping** | Test any planner without a robot, then swap Manhattan out by changing one name. |
+| **5-5 · Obstacle Detection** | The rangefinder looks before each block; if something is there, plan again. The OBSTACLES section opens. |
+| **5-6 · Remembering Obstacles Between Runs** | Keep re-planning until the robot arrives, and start the next run knowing what this one found. |
+| **5-7 · Capstone Project** | Several destinations, obstacles found and avoided, and a second run that does better. |
+
+The capstone needs little new code: almost all of it calls sections you've already written
+and tested, as in Modules 2, 3 and 4. (Lessons 5-3 and 5-4 also have optional class
+versions.)
+
+## Wrap-up
+
+- What will the robot do by the end of the module? (Visit several destinations, plan around known obstacles, find new ones while driving, and improve on its second run.)
+- Why can't the Module 4 planner handle an obstacle on its route? (It always plans across then up, and has no idea anything is blocked.)
+- What are the three new pieces? (A map of the grid, a planner that searches it, and detection with the rangefinder.)
+
+<TeacherNote title="Teaching note">
+
+Come back to the figure in Lesson 5-4, when the swap happens: the same test, one name
+changed, and the route that ran into the obstacle goes around it. That moment is the payoff
+of four modules of reusable code, and from Lesson 5-5 the robot drives it for real. Both
+tracks get there the same way.
+
+</TeacherNote>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

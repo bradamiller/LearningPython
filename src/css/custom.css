@@ -1475,3 +1475,19 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 }
 .appLink__button:hover { background: var(--xrp-red-dark); }
 @media print { .appLink { display: none; } }
+
+/* Alternate Module 5 (docs/experimental/): a strip above the lesson header
+   saying the page is a draft, with a link to the live lesson. */
+.experimentalBanner {
+  background: #fff4d6;
+  border: 1px dashed #b7791f;
+  color: #7a4f0e;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.experimentalBanner a { color: inherit; text-decoration: underline; }
+[data-theme='dark'] .experimentalBanner { background: #3a2f17; color: #f6d38a; border-color: #d69e2e; }
+@media print { .experimentalBanner { display: none; } }

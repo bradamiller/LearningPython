@@ -59,6 +59,8 @@ const config = {
             : [remarkNumberTodos],
         },
         blog: false,
+        // the alternate Module 5 is a workspace, not part of the course
+        sitemap: {ignorePatterns: ['/experimental/**', '/checks/experimental/**']},
         theme: {
           customCss: './src/css/custom.css',
         },

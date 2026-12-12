@@ -1,4 +1,12 @@
 {
+  "experimental/module-05-alt/lesson-00-overview": "/slides/experimental/module-05-alt/module-5-lesson-00-overview.pptx",
+  "experimental/module-05-alt/lesson-01-finding-the-path-by-hand": "/slides/experimental/module-05-alt/module-5-lesson-01-finding-the-path-by-hand.pptx",
+  "experimental/module-05-alt/lesson-02-numbers-and-neighbors": "/slides/experimental/module-05-alt/module-5-lesson-02-numbers-and-neighbors.pptx",
+  "experimental/module-05-alt/lesson-03-compute-bfs-path": "/slides/experimental/module-05-alt/module-5-lesson-03-compute-bfs-path.pptx",
+  "experimental/module-05-alt/lesson-04-testing-and-swapping": "/slides/experimental/module-05-alt/module-5-lesson-04-testing-and-swapping.pptx",
+  "experimental/module-05-alt/lesson-05-obstacle-detection": "/slides/experimental/module-05-alt/module-5-lesson-05-obstacle-detection.pptx",
+  "experimental/module-05-alt/lesson-06-building-experience": "/slides/experimental/module-05-alt/module-5-lesson-06-building-experience.pptx",
+  "experimental/module-05-alt/lesson-07-capstone-project": "/slides/experimental/module-05-alt/module-5-lesson-07-capstone-project.pptx",
   "module-01-driving/lesson-00-what-is-a-robot": "/slides/module-01-driving/module-1-lesson-00-what-is-a-robot.pptx",
   "module-01-driving/lesson-01-meet-the-xrp": "/slides/module-01-driving/module-1-lesson-01-meet-the-xrp.pptx",
   "module-01-driving/lesson-02-drawing-shapes": "/slides/module-01-driving/module-1-lesson-02-drawing-shapes.pptx",

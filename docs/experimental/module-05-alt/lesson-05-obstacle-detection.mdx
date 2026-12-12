@@ -1,0 +1,537 @@
+---
+title: "Lesson 5-5 · Obstacle Detection with the Rangefinder"
+sidebar_label: "5-5 · Obstacle Detection"
+sidebar_position: 5
+---
+
+<LessonHeader
+  eyebrow="Module 5 · Pathfinding Around Obstacles"
+  title="Lesson 5-5 · Obstacle Detection with the Rangefinder"
+  meta={['65–75 min', 'Sensor integration', 'Robot required']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+Since Lesson 5-1 the planner has known every blocked intersection before the robot
+moves: you typed the `BLOCKED` list in yourself, at the top of the program or in a test.
+Today the robot finds them itself with the **ultrasonic rangefinder**: look before you
+drive, and if something is there, add it to `BLOCKED` and re-plan. Re-planning is just
+working out the numbers again, with one more blocked intersection. The planner doesn't
+change. This opens the last section of `robot.py`: OBSTACLES.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Add the rangefinder to the start of `robot.py` and read a distance
+- Explain how an ultrasonic rangefinder measures distance
+- Use a threshold to decide whether the intersection ahead is blocked
+- Say which intersection a reading refers to, and why the path already tells you
+- Write `add_blocked()`, and explain why it needs no `global` when your tests did
+- Write a driving test: Module 4's `drive_path()` loop plus one rangefinder check that re-plans, first with a simulated sensor, then the real one
+
+</Objectives>
+
+<QuizLink id="experimental/module-05-alt/lesson-05-obstacle-detection" />
+
+## The rangefinder
+
+The rangefinder sends out a sound pulse, too high for us to hear, and times the echo.
+The round-trip time gives the distance to an object, in centimeters. Reading it takes
+three lines:
+
+```python
+from XRPLib.rangefinder import Rangefinder
+
+rangefinder = Rangefinder.get_default_rangefinder()
+ahead_cm = rangefinder.distance()      # float, in cm
+```
+
+The name has the unit in it, and keeps it apart from the `distance` dictionary in BFS.
+
+The first two lines go in the **start block** at the top of `robot.py`: the import
+under the other `XRPLib` imports, the object under `board = ...`. Then every function
+can use `rangefinder` the way it uses `drivetrain`.
+
+<KnowledgeCheck
+  question="How does an ultrasonic rangefinder measure distance?"
+  options={[
+    {text: 'It uses a camera to estimate size'},
+    {text: 'It sends a sound pulse and times how long the echo takes to return', correct: true},
+    {text: 'It counts wheel rotations'},
+    {text: 'It reads a GPS signal'},
+  ]}
+  explanation="Sound pulse out, echo back, time it — that round-trip time converts to a distance. The XRP returns it in centimeters."
+/>
+
+## Choosing a threshold
+
+Readings are noisy: they vary a little each time. So don't check for an exact distance;
+use a **threshold**. Measure with the next intersection blocked (say ~12 cm) and clear
+(say ~50 cm), then pick a cutoff between them:
+
+```python
+if ahead_cm < OBSTACLE_CM:
+    print("OBSTACLE DETECTED")
+else:
+    print("Path is clear")
+```
+
+It's `OBSTACLE_CM`, not `THRESHOLD`, because the file already has a reflectance
+`THRESHOLD` from Lesson 2-2. Two settings with one name is a bug waiting to happen.
+
+<KnowledgeCheck
+  question="Why use a threshold instead of checking for an exact distance?"
+  options={[
+    {text: 'Exact distances are illegal'},
+    {text: 'Sensor readings vary slightly (noise), so a cutoff is more reliable than an exact match', correct: true},
+    {text: 'To make the robot slower'},
+    {text: 'Thresholds use less memory'},
+  ]}
+  explanation="Readings vary with angle, surface and noise. A threshold ('closer than 15 cm = blocked') absorbs that; an exact match would fail constantly."
+/>
+
+## This lesson's skeleton
+
+Paste this into `robot.py` above `RUN`, after the BFS PLANNER section. Like the
+NAVIGATOR, it drives, so its tests wait for the button twice.
+
+```python
+# ===== OBSTACLES =====
+# The robot adds to BLOCKED itself. Before each step of a path
+# the rangefinder looks at the intersection ahead; if there is
+# something, add_blocked() puts it in BLOCKED, which the BFS
+# PLANNER reads, and a new path is planned from where the
+# robot stands. Facing and driving are the NAVIGATOR's job.
+OBSTACLE_CM = 15                         # closer than this = blocked
+SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
+
+def add_blocked(intersection):
+    """Add intersection to BLOCKED, once, even if seen twice."""
+    pass
+
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    pass
+```
+
+Three tests go under it, all yours to write. The last one's outline is below.
+
+## Which intersection is blocked?
+
+A short reading means something is ahead, but *which* intersection? The one directly in
+front of the robot, and the loop already knows it. Look at Module 4's `drive_path()`
+loop:
+
+```python
+for next_pos in path:
+    desired_heading = get_desired_heading(current_position, next_pos)
+    current_heading = turn_to(current_heading, desired_heading)
+    track_to_intersection()
+    current_position = next_pos
+```
+
+After `turn_to()`, the robot is facing `next_pos`. So a short reading right then means
+`next_pos` is blocked. The path already told you.
+
+<Figure
+  src="/img/lesson-m5-07/rangefinder-ahead-xy-v2.svg"
+  alt="Left: the XRP parked on intersection (1, 0), turned to face east toward (2, 0), next_pos, where an obstacle sits; sound waves go from the rangefinder toward the obstacle. Right: a distance scale from 0 to 60 cm with a dashed cutoff at OBSTACLE_CM = 15; an obstacle on the next intersection reads about 12 cm, nothing there about 50 cm."
+  caption="The robot is parked and facing next_pos, so a short reading can only mean next_pos."
+/>
+
+<KnowledgeCheck
+  question="The robot is at (2,1), has just turned to face the next step on its path, (1,1), and the rangefinder reads 8 cm. Which intersection is blocked?"
+  options={[
+    {text: '(2,1) — where the robot is'},
+    {text: '(1,1) — the next step on the path, which the robot is now facing', correct: true},
+    {text: '(3,1)'},
+    {text: 'It depends on the heading number'},
+  ]}
+  explanation="turn_to(current_heading, desired_heading) pointed the robot at next_pos. Whatever the sensor sees now is at next_pos. The robot sits on a clear intersection; the obstacle is the one it faces."
+/>
+
+## Adding to the blocked list while driving
+
+Your tests set the whole list at once, which reassigns the name, so they needed
+`global BLOCKED` (Lesson 2-7's `set_threshold()` did the same):
+
+```python
+    BLOCKED = [(1, 0), (1, 1)]         # REASSIGNS the name -- needs global
+```
+
+The robot finds obstacles one at a time, so it *adds* one to the list that is already
+there:
+
+```python
+    BLOCKED.append(intersection)       # CHANGES the list -- no global needed
+```
+
+`global` is only for reassigning a module-level name. `append` changes the list
+`BLOCKED` already names.
+
+<Figure
+  src="/img/lesson-m5-04/append-vs-assign.svg"
+  alt="Left, BLOCKED.append((1, 1)): the name BLOCKED still points at the same list, which now has one more item, so no global is needed. Right, BLOCKED = [] inside a function: this makes a new local name pointing at a new empty list, gone when the function returns, while the real BLOCKED list is untouched; that is the case that needs global."
+  caption="append changes the list the name points at. = points a name at something else, and inside a function that name is a new local."
+/>
+
+`add_blocked()` is that `append` inside an `if`: add the intersection only if it isn't
+already there, because the robot may see the same wall twice.
+
+<KnowledgeCheck
+  question="Why does add_blocked() not need `global BLOCKED`, when your tests that set BLOCKED did?"
+  options={[
+    {text: 'append changes the list in place; the tests reassign the name', correct: true},
+    {text: 'Lists are always global'},
+    {text: 'BLOCKED is in capital letters'},
+    {text: 'It does need it — the code above is wrong'},
+  ]}
+  explanation="`global` is needed only to reassign a module-level name. Appending to a list changes the list that BLOCKED already names; the name itself is untouched."
+/>
+
+## The driving loop with a look-ahead check
+
+Today's driving test is `drive_path()`'s loop with one step added between turning and
+driving: look ahead. Write it as `test_detect_once()` under the skeleton:
+
+```python
+def test_detect_once():
+    # robot at (0, 0) facing North; destination (3, 3)
+    # plan the path, print it, wait for the button
+    # for each next_pos in path:
+    #     face it: get_desired_heading(), then turn_to()
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
+    #          next_pos) for now; rangefinder.distance() later
+    #     print current_position, HEADING_NAMES[current_heading], the distance
+    #     if ahead_cm < OBSTACLE_CM:
+    #         add_blocked(next_pos); say so
+    #         new path from HERE: compute_bfs_path(current_position,
+    #             destination); print it; then break
+    #     else:
+    #         arrive: track_to_intersection();
+    #         current_position = next_pos
+    # print the blocked list
+    pass
+```
+
+And the new branch, the one piece that isn't Module 4's `drive_path()`:
+
+```python
+        if ahead_cm < OBSTACLE_CM:
+            add_blocked(next_pos)
+            print("Obstacle at", next_pos, "! Rerouting...")
+            path = compute_bfs_path(current_position, destination)
+            print("New path:", path)
+            break      # Lesson 5-6 keeps going instead
+```
+
+Three things to notice.
+
+- **`add_blocked(next_pos)` changes the same `BLOCKED` your Lesson 5-4 tests set.**
+  The planner reads that list and nothing else, so it can't tell a sensor from a test,
+  and passing those tests means the robot will re-plan correctly.
+- **Re-planning is one line, from where the robot is:** `compute_bfs_path(current_position,
+  destination)`, Rule 1 from Lesson 5-3. `get_neighbors()` reads `BLOCKED` every time
+  it is called, so there is no "update the planner" step to forget.
+- **The robot is parked when it re-plans.** Every track ends with its center on the
+  cross, so it is still on the intersection it re-planned from.
+
+The `break` ends the loop once a new path is planned: today the robot re-plans once and
+stops. Lesson 5-6 replaces it with "follow the new path until you arrive."
+
+If you built the `LineTrack` or `Navigator` class, the driving calls in the outline
+are `tracker.` or `navigator.line_track.` calls, as in Lesson 4-6, and the planner
+calls are `planner.add_blocked()` and `planner.compute_path()`. Give your `BFS` class
+an `add_blocked(self, intersection)` method: your function, with `self.blocked` for
+`BLOCKED`.
+
+<KnowledgeCheck
+  question="When the robot detects a new obstacle, what does it do to reroute?"
+  options={[
+    {text: 'Stops permanently'},
+    {text: 'Calls add_blocked(next_pos), then compute_bfs_path(current_position, destination) from where it is', correct: true},
+    {text: 'Reverses back to the start'},
+    {text: 'Ignores it and drives through'},
+  ]}
+  explanation="Detecting an obstacle means reroute, not stop. add_blocked puts it in BLOCKED; compute_bfs_path from the current position returns a path around it, because get_neighbors() reads BLOCKED on every call."
+/>
+
+<KnowledgeCheck
+  question="Why does the robot not need a separate 'update the planner' step after add_blocked()?"
+  options={[
+    {text: 'Because get_neighbors() reads BLOCKED every time it is called', correct: true},
+    {text: 'Because obstacles are checked while driving, not while planning'},
+    {text: 'Because add_blocked() re-plans the path itself'},
+    {text: 'It does need one — the code above is missing it'},
+  ]}
+  explanation="Lesson 5-2 had get_neighbors() read BLOCKED on every call, so a wall found on the third move is already nobody's neighbor when the robot plans for the fourth."
+/>
+
+## Print the planned path before driving
+
+The outline starts with a new habit: plan and *print* the path, then wait for the button
+before the robot moves.
+
+```python
+    path = compute_bfs_path(position, destination)
+    print("Planned path:", path)
+
+    board.wait_for_button()
+```
+
+Read the path before you press. If it's right and the robot still goes wrong, the bug
+is in the driving, not the planner. That makes two presses per driving test: the one in
+`RUN` prints the plan, the one in the test is *go*.
+
+## Activity · Read, simulate, then drive
+
+### Step 1 · The sensor
+
+1. Add the import and the object to the start block.
+2. Write `test_rangefinder()`: print `rangefinder.distance()` fifty times, a tenth of a
+   second apart, as `test_sensors()` did in Lesson 2-1. Set the run line to it.
+3. Hold an obstacle in front of the robot at the distance of the next intersection, then take
+   it away. Write both readings down.
+4. Check that `OBSTACLE_CM` sits between them; change it if not.
+
+### Step 2 · `add_blocked()`
+
+1. Write the body of `add_blocked()`.
+2. Write `test_add_blocked()`: start with an empty list (`global BLOCKED`, then
+   `BLOCKED = []`), call `add_blocked((2, 0))` twice, and print `BLOCKED`. Set the run
+   line to it. It should print:
+
+```text
+Blocked: [(2, 0)]
+```
+
+One entry, not two. If you see `[]`, the `append` is missing; if you see two, the `if`
+is.
+
+### Step 3 · Simulate the sensor
+
+1. Write `simulate_rangefinder()`, one line: `8.0` if `next_pos` is in
+   `SIMULATED_OBSTACLES`, otherwise `50.0`.
+2. Write `test_detect_once()` from the outline, with the simulated sensor in the
+   look-ahead line.
+3. Check that the `BLOCKED` line at the top is `BLOCKED = []`. Put the robot at `(0, 0)`
+   facing North on an *empty* grid and set the run line to it.
+   Before the second press, check that `(2, 0)` is on the planned path.
+4. It should face East, drive to `(1, 0)`, face `(2, 0)`, "see" the pretend obstacle, print the
+   new path, and stop. Check that the blocked list has grown and the new path goes around.
+
+Only the sensor is simulated; the planner was already tested in Lesson 5-4. So a wrong
+reroute here is a code bug, not a hardware bug.
+
+### Step 4 · The real sensor
+
+Change the look-ahead line to `rangefinder.distance()`. Put an obstacle on the printed path
+(`(2, 0)` again works) and press the button. The robot should stop, print
+"Rerouting..." and the new path, and stop. Taking the new path is next lesson.
+
+<Reveal title="Check your functions and tests" hint="run them with the simulated sensor first">
+
+```python
+def add_blocked(intersection):
+    """Add intersection to BLOCKED, once, even if seen twice."""
+    if intersection not in BLOCKED:
+        BLOCKED.append(intersection)
+
+def test_add_blocked():
+    global BLOCKED
+    BLOCKED = []
+    add_blocked((2, 0))
+    add_blocked((2, 0))
+    print("Blocked:", BLOCKED)
+
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    return 8.0 if next_pos in SIMULATED_OBSTACLES else 50.0
+
+def test_detect_once():
+    current_position = (0, 0)
+    current_heading = 0
+    destination = (3, 3)
+
+    path = compute_bfs_path(current_position, destination)
+    print("Planned path:", path)
+    board.wait_for_button()
+
+    for next_pos in path:
+        desired_heading = get_desired_heading(current_position, next_pos)
+        current_heading = turn_to(current_heading, desired_heading)
+
+        ahead_cm = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
+        print("At", current_position, "facing", HEADING_NAMES[current_heading], "- ahead:", ahead_cm, "cm")
+
+        if ahead_cm < OBSTACLE_CM:
+            add_blocked(next_pos)
+            print("Obstacle at", next_pos, "! Rerouting...")
+            path = compute_bfs_path(current_position, destination)
+            print("New path:", path)
+            break      # Lesson 5-6 keeps going instead
+        else:
+            track_to_intersection()
+            current_position = next_pos
+            print("Drove to", current_position)
+    print("All known obstacles:", BLOCKED)
+```
+
+`8.0 if ... else 50.0` is a one-line `if` that picks one of two values. A four-line
+`if`/`else` with two `return`s works the same.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="Why test with a simulated rangefinder before using the real one?"
+  options={[
+    {text: 'The real sensor never works'},
+    {text: 'To verify the detect-and-reroute logic in software first, separating code bugs from hardware bugs', correct: true},
+    {text: 'Simulation is required by Python'},
+    {text: 'To avoid writing the loop'},
+  ]}
+  explanation="A simulated sensor proves the detection logic on screen. After that, real-sensor problems are hardware, not logic. The planner was already proven in Lesson 5-4."
+/>
+
+<TeacherNote title="Solution (teacher copy)">
+
+The OBSTACLES section of `robot.py` as this lesson leaves it, plus the two start-block
+lines and the run block; the rest of the file is as the Lesson 5-4 teacher copy left
+it. The whole file at the end of the module is in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5).
+
+```python
+from XRPLib.rangefinder import Rangefinder      # start block, with the other imports
+rangefinder = Rangefinder.get_default_rangefinder()   # start block, under board
+
+# ===== OBSTACLES =====
+# The robot adds to BLOCKED itself. Before each step of a path
+# the rangefinder looks at the intersection ahead; if there is
+# something, add_blocked() puts it in BLOCKED, which the BFS
+# PLANNER reads, and a new path is planned from where the
+# robot stands. Facing and driving are the NAVIGATOR's job.
+OBSTACLE_CM = 15                         # closer than this = blocked
+SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
+
+def add_blocked(intersection):
+    """Add intersection to BLOCKED, once, even if seen twice."""
+    if intersection not in BLOCKED:
+        BLOCKED.append(intersection)
+
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    return 8.0 if next_pos in SIMULATED_OBSTACLES else 50.0
+
+def test_rangefinder():
+    for i in range(50):
+        print("Distance:", round(rangefinder.distance(), 1), "cm")
+        time.sleep(0.1)
+
+def test_add_blocked():
+    global BLOCKED
+    BLOCKED = []
+    add_blocked((2, 0))
+    add_blocked((2, 0))
+    print("Blocked:", BLOCKED)
+
+def test_detect_once():
+    current_position = (0, 0)
+    current_heading = 0
+    destination = (3, 3)
+
+    path = compute_bfs_path(current_position, destination)
+    print("Planned path:", path)
+    board.wait_for_button()
+
+    for next_pos in path:
+        desired_heading = get_desired_heading(current_position, next_pos)
+        current_heading = turn_to(current_heading, desired_heading)
+
+        ahead_cm = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
+        print("At", current_position, "facing", HEADING_NAMES[current_heading], "- ahead:", ahead_cm, "cm")
+
+        if ahead_cm < OBSTACLE_CM:
+            add_blocked(next_pos)
+            print("Obstacle at", next_pos, "! Rerouting...")
+            path = compute_bfs_path(current_position, destination)
+            print("New path:", path)
+            break      # Lesson 5-6 keeps going instead
+        else:
+            track_to_intersection()
+            current_position = next_pos
+            print("Drove to", current_position)
+    print("All known obstacles:", BLOCKED)
+
+# ===== RUN =====
+board.wait_for_button()
+test_detect_once()
+```
+
+The look-ahead line is the simulated one in this copy; step 4 swaps it for
+`rangefinder.distance()`.
+
+</TeacherNote>
+
+## Real-world connections
+
+Sense → decide → act is the loop behind every autonomous machine:
+
+<CardGrid>
+  <InfoCard tag="Cars" title="Self-driving">
+    Radar and LIDAR detect obstacles; the planner reroutes in real time, just like this loop.
+  </InfoCard>
+  <InfoCard tag="Warehouses" title="Fulfillment robots">
+    Robots sense blocked aisles and replan paths on the fly to keep goods moving.
+  </InfoCard>
+  <InfoCard tag="Space" title="Mars rovers">
+    Rovers scan the terrain ahead and reroute around rocks they can't cross.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- What three lines read the rangefinder? (Import, `get_default_rangefinder()`, `.distance()`.)
+- Which intersection does an obstacle reading refer to? (`next_pos`: the robot just turned to face it.)
+- What is the one line that tells the planner? (`add_blocked(next_pos)`, which adds to the `BLOCKED` your tests set.)
+- Why does `add_blocked()` need no `global`? (`append` changes the list; it doesn't reassign the name.)
+- Why no "update the planner" step? (`get_neighbors()` reads `BLOCKED` on every call.)
+
+<TeacherNote title="Calibrate the threshold ahead of class; simulate before hardware">
+
+The right threshold depends on grid spacing, obstacle material and the sensor — test
+it yourself and have a value ready. Expect variability: soft or angled surfaces read
+inconsistently, which is a good real-world-sensor talking point. "Which intersection
+is blocked" used to confuse students when it was computed from the heading;
+demonstrate the new reasoning physically — stand on an intersection, turn to face the
+next one on the path, point at it. Have everyone run the simulated-rangefinder
+version of `test_detect_once()` (step 3) before touching an obstacle: the robot still
+drives, but the obstacle is pretend, so a wrong reroute is a logic bug and nothing
+else. Place real obstacles *on* the printed path so the reroute is visible and
+dramatic.
+
+**Hardware note:** the driving functions are Module 4's, unchanged — turns end on a
+sensor, and `track_to_intersection()` parks the robot's center on each intersection. If
+the robot overshoots or misses a turn here, it did in Module 4 too; tune there.
+
+</TeacherNote>
+
+<TeacherNote title="Assessment & next lesson">
+
+**Formative:** the three rangefinder lines; why `next_pos` is the blocked one; the
+one-line reroute. **Exit ticket:** "Why can the planner not tell a sensor from a test
+script?" (Both only change `BLOCKED`, and the planner reads nothing else.) A second
+one, if time: "Why does `add_blocked()` need no `global`?" **Preview:** next lesson the `break` above
+becomes a `while` loop that keeps re-planning until the robot arrives, and the robot
+prints what it found so the *next* run starts out knowing it.
+
+</TeacherNote>
+
+## Resources
+
+- [XRPLib Rangefinder](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)
