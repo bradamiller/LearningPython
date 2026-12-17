@@ -13,7 +13,7 @@ DECK = {
              'Keep several destinations in a list, and run the same code for each one with a '
              '`for` loop',
          ],
-         'notes': '50 to 60 minutes, robot on the desk all lesson. Students write the top of the '
+         'notes': '60 to 70 minutes, robot on the desk all lesson. It opens with 10 minutes on paper: students label the grid worksheet. Then they write the top of the '
                   'tree from Lesson 4-0: the main program. The planner and the driver start as '
                   'stubs, so the whole program runs in the first coding lesson, and every later '
                   'lesson swaps one stub for the real thing. Tuples and unpacking get a sentence or two '
@@ -30,6 +30,42 @@ DECK = {
          'figure': '/img/lesson-m4t-00/decomposition-topdown-v2.svg',
          'split': 0.5,
          'size': 26},
+
+        # --- Label the grid (paper) ---
+        {'kind': 'figure', 'title': 'Label every intersection on the grid',
+         'tag': 'Activity',
+         'figure': '/img/lesson-m4-01/coordinate-axes.svg',
+         'caption': 'x increases to the right and y increases up, both from (0, 0), the corner '
+                    'nearest you.',
+         'notes': 'Hand out the grid worksheet (linked on the lesson page), one per student. '
+                  'They write the (x, y) for every dot; the far corner, top-right, should be '
+                  '(3, 3). If students mix up the order, have them stand at the near edge of a '
+                  'real grid and say "across, then away" as they point.'},
+
+        {'kind': 'bullets', 'title': 'The worksheet\'s three questions',
+         'tag': 'Activity',
+         'bullets': [
+             'What\'s the bottom-right corner\'s coordinate?',
+             'If the robot is at (2, 1), what\'s directly to its left? Directly below it, '
+             'toward you?',
+             'From (1, 1) to (3, 0): how many steps across, how many up or down?',
+         ],
+         'callout': 'Keep the sheet. It\'s a handy grid for drawing paths in the next lessons.',
+         'tone': 'teal',
+         'size': 26},
+
+        {'kind': 'bullets', 'title': 'Check your answers',
+         'tag': 'Activity',
+         'bullets': [
+             'Bottom-right corner: **(3, 0)**, all the way across, no steps away',
+             'Left of (2, 1): **(1, 1)**. Below it: **(2, 0)**',
+             'From (1, 1) to (3, 0): **2 across, 1 down**',
+         ],
+         'callout': 'Moving left or right changes x. Moving toward or away from you changes y.',
+         'tone': 'green',
+         'size': 26,
+         'notes': 'Go over these once the sheets are in. Early finishers can draw two different '
+                  'shortest routes from (0, 0) to (2, 3) on the sheet.'},
 
         {'kind': 'steps', 'title': 'The main program in words',
          'tag': 'Plan',
@@ -76,12 +112,6 @@ DECK = {
                   'Step 4.'},
 
         # --- Step 1 ---
-        {'kind': 'figure', 'title': 'Step 1 · A position is one value',
-         'tag': 'Activity',
-         'figure': '/img/lesson-m4-01/coordinate-axes.svg',
-         'caption': 'x increases to the right and y increases up, both from (0, 0), the corner '
-                    'nearest you.'},
-
         {'kind': 'bullets', 'title': 'Step 1 · A tuple, and a stub',
          'tag': 'Activity',
          'bullets': [
