@@ -1475,3 +1475,94 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 }
 .appLink__button:hover { background: var(--xrp-red-dark); }
 @media print { .appLink { display: none; } }
+
+
+/* ---------- Interactive sims (inline React figures, as in the Nano course) ---------- */
+.sim {
+  margin: 1.4rem 0;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ifm-background-surface-color);
+}
+.sim__stage { background: #f4f6f8; }
+[data-theme='dark'] .sim__stage { background: #1f2226; }
+.sim__svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; }
+.sim__panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+.sim__dash {
+  flex: 0 0 190px;
+  background: #1d2630;
+  color: #e8edf2;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem 0.7rem;
+}
+.sim__dashTitle { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #9fb0c2; }
+.sim__dashValue { display: flex; align-items: baseline; gap: 0.4rem; margin: 0.1rem 0 0.35rem; }
+.sim__dashNum { font: 700 1.6rem/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.sim__dashNum.is-hot { color: #fbbf24; }
+.sim__dashUnit { font-size: 0.9rem; color: #9fb0c2; }
+.sim__controls { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.sim__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sim__btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: var(--xrp-blue);
+  cursor: pointer;
+}
+.sim__btn:hover { filter: brightness(1.08); }
+.sim__btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+.sim__btn:focus-visible { outline: 3px solid var(--xrp-navy); outline-offset: 2px; }
+.sim__btn--quiet { background: transparent; color: var(--ifm-font-color-base); border: 1px solid var(--ifm-color-emphasis-400); }
+@media print { .sim__controls { display: none; } }
+
+/* TurnToSim (Lesson 4-5) */
+.turnSim__bg { fill: #ffffff; }
+.turnSim__board { fill: #f3f4f6; stroke: #dee2e6; }
+.turnSim__tape { fill: #2b2b2b; }
+.turnSim__ax { font: 700 12px var(--ifm-font-family-base); fill: #6c757d; }
+.turnSim__axName { fill: var(--xrp-blue); }
+.turnSim__trail { fill: none; stroke: #4c8bf5; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; opacity: 0.5; }
+.turnSim__aim { stroke: #2e7d32; stroke-width: 3; stroke-dasharray: 6 4; }
+.turnSim__target { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 3; }
+.turnSim__tag { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #142d50; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+.turnSim__pick { cursor: pointer; outline: none; }
+.turnSim__hit { fill: transparent; }
+.turnSim__ring { fill: #ffffff; stroke: #22527b; stroke-width: 2.5; stroke-dasharray: 4 3; animation: turnSimPulse 1.6s ease-in-out infinite; }
+.turnSim__pick:hover .turnSim__ring,
+.turnSim__pick:focus-visible .turnSim__ring { fill: #e8f5e9; stroke: #2e7d32; stroke-dasharray: none; }
+@keyframes turnSimPulse { 50% { stroke-width: 4.5; } }
+@media (prefers-reduced-motion: reduce) { .turnSim__ring { animation: none; } }
+.turnSim__dial { fill: #ffffff; stroke: #adb5bd; stroke-width: 2; }
+.turnSim__dir { font: 700 15px var(--ifm-font-family-base); fill: #6c757d; }
+.turnSim__dir.is-now { fill: #d1182c; }
+.turnSim__dir.is-want { fill: #2e7d32; }
+.turnSim__now { stroke: #d1182c; stroke-width: 5; stroke-linecap: round; }
+.turnSim__want { stroke: #2e7d32; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 5; }
+.turnSim__hub { fill: #343a40; }
+.turnSim__msg { font: 700 17px var(--ifm-font-family-base); fill: #142d50; }
+.turnSim__msg2 { font: 600 15px var(--ifm-font-family-base); fill: #343a40; }
+.turnSim__key text { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #343a40; }
+.turnSim__green { color: #81c784; }
+.turnSim__code {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  list-style: none;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 8px;
+  font: 600 0.74rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.turnSim__code li { padding: 0.05rem 0.35rem; border-radius: 4px; }
+.turnSim__code li.is-on { background: #fde68a; color: #3b2a00; }
+.turnSim__in1, .turnSim__in2 { border-left: 2px solid var(--ifm-color-emphasis-300); border-radius: 0 4px 4px 0; }
+.turnSim__in1 { margin-left: 1.3em; }
+.turnSim__in2 { margin-left: 1.3em; padding-left: 1.65em !important; }
