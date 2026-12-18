@@ -74,20 +74,10 @@ off we are:
 
 > error = setpoint − sensor_reading
 
-The sign tells us which way we've drifted; the size tells us how far:
+The sign tells us which way we've drifted; the size tells us how far. Drag the robot
+across the line and watch both:
 
-| Where the robot is | reading | error = 0.5 − reading | Meaning |
-|---|---|---|---|
-| On the edge (perfect) | 0.5 | `0.0` | no correction |
-| Drifted onto white | 0.2 | `+0.3` | steer toward the line |
-| Drifted onto black | 0.8 | `−0.3` | steer back off the line |
-| Far onto white | 0.1 | `+0.4` | steer hard toward the line |
-
-<Figure
-  src="/img/lesson-m2-05/error-sign.svg"
-  alt="Three close-ups of the XRP's front following the left edge of a black line with its left sensor. Drifted onto white: the left sensor reads 0.2, error = 0.5 − 0.2 = +0.3, steer right, toward the line. On the edge: it reads 0.5, error 0.0, drive straight. Drifted onto black: it reads 0.8, error = 0.5 − 0.8 = −0.3, steer left, back off the line."
-  caption="Positive error steers toward the line, negative steers back off it. The sign picks the direction, so the loop needs no if/else."
-/>
+<LineErrorSim sensors={1} />
 
 <KnowledgeCheck
   question="Setpoint is 0.5 and the sensor reads 0.2. What is the error?"
@@ -218,7 +208,7 @@ Write `get_error()` and turn the comments in `test_follow()` into code; set the 
 line to `test_follow()`. Put the robot so the left sensor sits on the edge of the
 line, press the button, and watch. It should hold the edge, nudging left and
 right as the line curves. If it drives straight off, check the sign of your error
-calculation against the table above, and the minus sign in front of the correction; if it spins in place, check the order of the
+calculation against the animation above, and the minus sign in front of the correction; if it spins in place, check the order of the
 two arguments to `arcade()`.
 
 ### Step 2 · Tune Kp
@@ -230,16 +220,11 @@ Then decide: which of the three is too high, which too low, and what does each o
 
 <Reveal title="What too high and too low look like" hint="try all three values first">
 
-<Figure
-  src="/img/lesson-m2-05/kp-tuning-v2.svg"
-  alt="An animation, seen from above, of the same line-following loop run three times on a taped circle, the left sensor holding the outside edge of the tape. A blue line traces the path. With KP = 0.2 the correction is too small for the curve and the robot drifts outward off the line. With KP = 0.5 it holds the edge with small corrections. With KP = 1.0 it over-corrects and weaves back and forth across the edge. A box beside it shows the left reading, the error and the correction as it drives."
-  caption="One loop, three values of KP. Too low drifts off, too high weaves."
-/>
+This runs the same loop on a taped circle. Try your three values, then any others.
 
-- **Too high** → the robot over-corrects and **oscillates**, weaving rapidly.
-- **Too low** → it reacts sluggishly and **drifts off** the line.
-- **Just right** → smooth tracking with small corrections.
+<LineFollowSim sensors={1} />
 
+Too low drifts off the line; too high over-corrects and weaves.
 Where "just right" falls depends on your surface, your tape and your speed — there
 is no single correct number, only the relationship.
 

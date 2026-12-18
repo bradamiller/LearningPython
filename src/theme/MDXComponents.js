@@ -7,6 +7,7 @@ import {QuizSheet, QuizLink, QuizIndex} from '@site/src/components/Quiz';
 import Reveal from '@site/src/components/Reveal';
 import Callout from '@site/src/components/Callout';
 import Todo from '@site/src/components/Todo';
+import {LineErrorSim, LineFollowSim} from '@site/src/components/LineFollowSims';
 import OptionalExtension, {SideBySide} from '@site/src/components/OptionalExtension';
 import {
   LessonHeader,
@@ -38,6 +39,8 @@ export default {
   Reveal,
   Callout,
   Todo,
+  LineErrorSim,
+  LineFollowSim,
   OptionalExtension,
   SideBySide,
   LessonHeader,

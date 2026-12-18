@@ -2169,6 +2169,17 @@ again folds). The SVG marks structure with `data-parent` / `data-node` + `data-e
 `scripts/figures/fdecomp.py`) and is drawn fully open, so it reads in full without scripts. The deck
 shows the same tree as one slide per level, on a fixed canvas so boxes don't move.
 
+**Line-following animations from the Nano course (2026-12-18, DRAFT on branch
+`claude/project-thread-lc1tc5`, not live).** Brad asked to lift what applies from his
+XRP Nano course. `src/components/LineFollowSims.js` (+ the model in `lineFollowCore.js`)
+gives `<LineErrorSim sensors={1|2} />` (drag an XRP across the tape; readings, error and
+steer direction update) and `<LineFollowSim sensors={1|2} />` (the lesson's loop on a
+taped circle with a KP slider and BASE_EFFORT slider). 2-5 uses both (they replace the
+error table, `error-sign.svg` and `kp-tuning-v2.svg`); 2-6 uses `LineErrorSim` in place
+of its table and `two-sensor-error.svg`. The slide decks keep the static pictures (a
+pptx can't hold an animation). Model tuned so one-sensor KP 0.2 loses the line, 0.5 is
+smooth and 1.0 weaves at BASE_EFFORT 0.3, matching the lesson; it is an estimate.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:
