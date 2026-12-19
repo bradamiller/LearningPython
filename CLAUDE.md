@@ -2169,8 +2169,8 @@ again folds). The SVG marks structure with `data-parent` / `data-node` + `data-e
 `scripts/figures/fdecomp.py`) and is drawn fully open, so it reads in full without scripts. The deck
 shows the same tree as one slide per level, on a fixed canvas so boxes don't move.
 
-**Line-following animations from the Nano course (2026-12-18, DRAFT on branch
-`claude/project-thread-lc1tc5`, not live).** Brad asked to lift what applies from his
+**Line-following animations from the Nano course (2026-12-18, live 2026-12-19 on
+Brad's yes).** Brad asked to lift what applies from his
 XRP Nano course. `src/components/LineFollowSims.js` (+ the model in `lineFollowCore.js`)
 gives `<LineErrorSim sensors={1|2} />` (drag an XRP across the tape; readings, error and
 steer direction update) and `<LineFollowSim sensors={1|2} />` (the lesson's loop on a
