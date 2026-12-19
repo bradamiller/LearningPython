@@ -8,6 +8,7 @@ import Reveal from '@site/src/components/Reveal';
 import Callout from '@site/src/components/Callout';
 import Todo from '@site/src/components/Todo';
 import {LineErrorSim, LineFollowSim} from '@site/src/components/LineFollowSims';
+import TurnToSim from '@site/src/components/TurnSims';
 import OptionalExtension, {SideBySide} from '@site/src/components/OptionalExtension';
 import {
   LessonHeader,
@@ -41,6 +42,7 @@ export default {
   Todo,
   LineErrorSim,
   LineFollowSim,
+  TurnToSim,
   OptionalExtension,
   SideBySide,
   LessonHeader,

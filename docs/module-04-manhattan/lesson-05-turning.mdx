@@ -61,20 +61,28 @@ run it and compare.
 ### Step 1 · Predict the turns
 
 The real `turn_to()` only turns **clockwise**, a quarter turn at a time, until it faces
-the way it wants. The robot starts facing North. How many quarter turns does it make
-before each of Leg 1's five moves (E, E, N, N, N)?
+the way it wants. Drive Leg 1 below: (1, 0), (2, 0), (2, 1), (2, 2), (2, 3). Before each
+click, write down how many quarter turns it will make.
 
-<Reveal title="Check your prediction" hint="write it down first">
+<TurnToSim />
 
-1, 0, 3, 0, 0. North to East is one turn. East to East is none: the loop doesn't run.
-East to North is three: South, West, North.
+Now press **Start over**, then **Turn it by hand** once, and click (1, 0) again. What
+changed: the green needle, or the number of turns?
 
-<StepFigure
-  src="/img/lesson-m4-05/turn-to-steps.svg"
-  alt="A step-through animation of the real turn_to() on Leg 1 of the delivery run, seen from above on a 4 by 4 grid. The robot starts at (0, 0) facing North. To face East it makes one clockwise quarter turn, heading 0 to 1, and drives to (1, 0). Already facing East, it makes no turn and drives to (2, 0). To face North it makes three clockwise quarter turns, East to South, South to West, West to North, heading 1 to 2, 2 to 3, and 3 wraps to 0, then drives to (2, 1). Already facing North, it drives to (2, 2) and (2, 3) with no turns. Beside it, the turn_to() loop with the running line highlighted and a box showing the heading after each turn."
-  caption="One clockwise quarter turn per Step. The loop never asks which way is shorter." />
+<Reveal title="Check your answer" hint="try it first">
+
+Only the number of turns. Which way to face comes from where the next intersection is.
+How many turns it takes comes from which way the robot faces now.
 
 </Reveal>
+
+<TeacherNote title="Step 1 on the projector">
+
+Leg 1 is 1, 0, 3, 0, 0 turns. Have the class call out each prediction before you click.
+The hand-turn question targets the usual mix-up: "face East" is a direction on the grid,
+"turn right" depends on where the robot points now.
+
+</TeacherNote>
 
 ### Step 2 · Wrap 3 back to 0
 

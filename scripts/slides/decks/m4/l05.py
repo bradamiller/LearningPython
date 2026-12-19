@@ -33,22 +33,32 @@ DECK = {
                   'fake_track_to_intersection(). The slide leaves out the docstrings to fit; '
                   'students copy the block from the lesson page.'},
 
-        {'kind': 'steps', 'title': 'Step 1 · Predict the turns',
+        {'kind': 'figure', 'title': 'Step 1 · Predict the turns',
          'tag': 'Activity',
-         'lead': 'Every step: write down what you expect, run it, compare.',
-         'steps': [
-             'The robot starts facing North and turns only **clockwise**, a quarter turn at a time',
-             'How many turns before each of Leg 1\'s five moves: **E, E, N, N, N**?',
-         ],
-         'notes': 'Answer: 1, 0, 3, 0, 0. North to East is one turn. East to East is none: the loop '
-                  'doesn\'t run. East to North is three: South, West, North.'},
+         'figure': '/img/lesson-m4-05/turn-to-sim-still.svg',
+         'caption': 'Drive Leg 1 on the lesson page. Before each click: how many quarter turns?',
+         'notes': 'On the projector, open Step 1 of the lesson page and click Leg 1: (1, 0), (2, 0), '
+                  '(2, 1), (2, 2), (2, 3). Have the class call out each prediction first. Answer: '
+                  '1, 0, 3, 0, 0. This picture is the third move: facing East, wanting North, so '
+                  'South, West, North. The loop never asks which way is shorter.'},
 
-        {'kind': 'figure', 'title': 'Step 1 · Check your prediction',
+        {'kind': 'bullets', 'title': 'Step 1 · What changed?',
          'tag': 'Activity',
-         'figure': '/img/lesson-m4-05/turn-to-steps.svg',
-         'caption': '1, 0, 3, 0, 0. The loop never asks which way is shorter.',
-         'notes': 'One clockwise quarter turn at a time: heading 1 to 2, 2 to 3, and 3 wraps to 0 '
-                  'at the third move. On the lesson page students can step through it.'},
+         'bullets': ['Press **Start over**, then **Turn it by hand** once',
+                     'Click (1, 0) again',
+                     'What changed: the green needle, or the number of turns?'],
+         'size': 28,
+         'notes': 'The usual mix-up: "face East" is a direction on the grid, "turn right" depends '
+                  'on where the robot points now.'},
+
+        {'kind': 'bullets', 'title': 'Step 1 · Answer',
+         'tag': 'Activity',
+         'bullets': ['Only the number of turns',
+                     'Which way to face comes from where the next intersection is',
+                     'How many turns comes from which way the robot faces now'],
+         'size': 28,
+         'notes': 'After the hand turn the robot already faces East, so the green needle is the '
+                  'same and the turn count drops from 1 to 0.'},
 
         {'kind': 'code', 'title': 'Step 2 · Wrap 3 back to 0',
          'tag': 'Activity',
