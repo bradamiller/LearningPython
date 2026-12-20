@@ -59,6 +59,14 @@ DECK = {
                   'from the Variables palette. Students who do only the first get three identical '
                   'squares. The next slides walk through both.')},
 
+        {'kind': 'figure', 'title': 'Three calls, three squares',
+         'figure': '/img/lesson-04/square-sim-still.svg',
+         'caption': 'square (20), then (35), then (60): same function, same corners. Only the '
+                    'side length changes.',
+         'notes': 'The lesson page has this as an animation: students press each call and watch '
+                  'the robot drive it. Show it live from the page if you can. Ask what changed '
+                  'between the three runs and what stayed the same.'},
+
         {'kind': 'video', 'title': 'The whole build, start to finish',
          'video': '/videos/l4-square-parameter.mp4',
          'poster_at': 50,

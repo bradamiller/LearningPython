@@ -2207,6 +2207,25 @@ hit); 120-240 about 5%, 135-225 (the Nano course's range) never. The 2-4 Reveal 
 whether to narrow the range is Brad's call. None of these were clicked in a browser
 (the sandbox had no Chromium); they were checked by running the model in Node.
 
+**Module 1's Nano animations (2026-12-20, Brad: "All three", on a draft branch).**
+`src/components/ShapeSims.js` gives `<ShapeSim />`: a robot drives repeat/side/turn on a
+grid with a running degree total. 1-2 has a free version in "Make other shapes" and two
+presets (Turn 90, Turn 60) in the stuck Reveal; 1-4 has `variant="square"` (press
+square (20), (35), (60)); 1-5 has `variant="polygon" sidesMax={20}` in "Check your
+predictions" (the polygon-calls SVG stays for the deck, and the "circle" answer left the
+student text). `src/components/GyroSims.js` gives `<GyroHeadingSim />` (1-1, IMU
+calibration: turn, watch the heading add up, Show drift). `src/components/EncoderSims.js`
+gives `<EncoderSim />`, `<WheelRollSim />` and `<StraightSim />` (1-6, new "How Straight
+knows when it's done" with XRP numbers: 6.0 cm wheel, about 19 cm per turn, 585 counts
+per wheel turn). The drawing shows a slotted disk and light with 12 slots so the
+counting is visible; **the real XRP encoder is on the motor shaft and magnetic** (my
+understanding, not checked on hardware), and the sim's note says so. The Nano's
+SpeedSim was not ported. Deck stills come from `scripts/figures/m1stills.js`, which
+renders the components themselves with injected state (`renderWith` overrides
+useState/useRef by call order; `--order` prints it) and inlines the site's `sim` CSS:
+`lesson-01/gyro-heading-sim-still.svg`, `lesson-04/square-sim-still.svg`,
+`lesson-06/encoder-sim-still.svg`, `lesson-06/straight-sim-still.svg`.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

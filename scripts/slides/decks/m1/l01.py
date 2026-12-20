@@ -208,18 +208,15 @@ DECK = {
          'explanation': 'Blocks execute in sequence, top to bottom: one command finishes before '
                         'the next begins.'},
 
-        {'kind': 'bullets', 'title': 'Put the robot down before you switch it on',
-         'bullets': [
-             'At power-on, or after **reset**, the XRP spends a few seconds **calibrating its '
-             'IMU**: the sensor that measures how far it has turned',
-             'That calibration assumes the robot is **perfectly still**, and it can\'t tell if '
-             'it isn\'t',
-             'Held in your hand while it starts up, it calibrates from a moving robot',
-             'No error message: it just turns the **wrong amount**, differently each time',
-         ],
-         'size': 24,
-         'callout': 'Give the robot a few seconds of stillness',
-         'tone': 'orange'},
+        {'kind': 'figure', 'title': 'How the IMU knows which way it points',
+         'figure': '/img/lesson-01/gyro-heading-sim-still.svg',
+         'caption': 'It measures how fast the robot turns and adds that up. Calibrated while '
+                    'moving, it adds up a little turning that isn\'t there: drift.',
+         'notes': 'The lesson page has this as an animation: students turn the robot and watch '
+                  'the heading add up, then switch on Show drift and watch the heading creep '
+                  'while the robot sits still. Show it live from the page if you can. Drift is '
+                  'what a robot held in the hand during start-up gets: every turn is off by a '
+                  'different amount each run, and nothing reports an error.'},
 
         {'kind': 'steps', 'title': 'Every run, in this order',
          'tag': 'The habit',

@@ -89,10 +89,10 @@ Square, triangle, hexagon, octagon — in that order. The side lengths shrink as
 shapes gain sides, because a shape with more sides needs more floor for the same
 side length.
 
-<PlayFigure
-  src="/img/lesson-05/polygon-calls.svg"
-  alt="An animation of an XRP seen from above with a marker between its wheels. Four buttons run polygon (4, 30), polygon (3, 30), polygon (6, 20) and polygon (8, 15). Each starts from the same mark and draws its shape, turning left at each corner, while a panel shows sides, side_length and the turn the function works out: 90 degrees for the square, 120 for the triangle, 60 for the hexagon and 45 for the octagon. Every shape ends back on its start mark."
-  caption="Press each call. Only the two numbers change; the function, and the 360 ÷ sides inside it, stays the same." />
+Press each call. Only the two numbers change; the function, and the 360 ÷ sides
+inside it, stays the same. The sides slider goes up to 20.
+
+<ShapeSim variant="polygon" sidesMax={20} />
 
 </Reveal>
 
@@ -122,8 +122,8 @@ side length.
 
 1. Run the four test shapes above and check each one roughly closes back to its
    start.
-2. Notice what happens as sides go up (10, 12, 20): the shape gets closer and
-   closer to a **circle**.
+2. Try 10, 12 and 20 sides, in the animation under Check your predictions first,
+   then on the robot. What does the shape get closer and closer to?
 3. **Challenge:** draw a pentagon, `Turn 72°`, then draw the pentagon again — the
    two overlapping pentagons make a star/mandala.
 

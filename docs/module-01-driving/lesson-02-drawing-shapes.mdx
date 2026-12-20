@@ -270,13 +270,17 @@ out a side, pivot at the corner the way the robot does, and keep going until
 you're back where you began, facing the way you started. How far did you turn in
 total, adding up all three corners? That total is the whole answer.
 
-<Reveal title="Stuck? Watch two tries that don't close" hint="after your first try">
+<Reveal title="Stuck? Run two tries that don't close" hint="after your first try">
 
-<Figure
-  src="/img/lesson-02/l2-triangle-tries.svg"
-  alt="An animation, seen from above, of two tries at a triangle that do not close, each three sides of 20 cm with a different turn. With Turn 90 the robot draws three sides of a square and stops, having turned 270 degrees in total. With Turn 60 it draws a wide open zig-zag, having turned only 180 degrees. A box beside it names each side and corner and keeps a running total of the degrees turned, and a note says that a closed shape needs 360 degrees of turning in all."
-  caption="Two guesses, two open shapes. Keep an eye on the running total: a closed shape has to add up to one full turn."
+<ShapeSim
+  start={{repeat: 3, side: 20, turn: 90}}
+  presets={[
+    {label: 'Turn 90', repeat: 3, side: 20, turn: 90},
+    {label: 'Turn 60', repeat: 3, side: 20, turn: 60},
+  ]}
 />
+
+Keep an eye on the ring: a closed shape has to add up to one full turn.
 
 </Reveal>
 
@@ -351,8 +355,9 @@ count and the turn angle. Use your table, predict the shape, then run it:
 3. **Your choice** — pick a number of sides, work out `360 ÷ sides`, predict the
    shape, run it. What happens as the number of sides gets big?
 
-Check each one against your prediction before moving on: if the shape doesn't
-close, the angle and the repeat count disagree.
+Try each one in the animation first, then on the robot.
+
+<ShapeSim start={{repeat: 5, side: 15, turn: 90}} />
 
 <KnowledgeCheck
   question="What turn angle do you need to draw a regular hexagon (6 sides)?"

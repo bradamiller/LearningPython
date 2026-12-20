@@ -238,19 +238,22 @@ started?*
 
 ### Put the robot down *before* you switch it on
 
+When the XRP powers on, or when you press its reset button, it spends the first
+few seconds **calibrating its IMU**, the sensor it uses to measure how far it has
+turned. The IMU can't see which way the robot points. It measures how fast the
+robot is turning and adds that up. Try it below: turn the robot, then switch on
+**Show drift**.
+
+<GyroHeadingSim />
+
+Drift is what you get when the robot moves while it calibrates. Calibration
+assumes the robot is perfectly still, so a robot held in a hand learns the wrong
+idea of "not turning." Every turn afterwards is off by a different amount each
+run, and the robot never reports an error.
+
 <Callout title="Give the robot a few seconds of stillness">
 
-When the XRP powers on — or when you press its reset button — it spends the first
-few seconds **calibrating its IMU**, the sensor it uses to measure how far it has
-turned. That calibration assumes the robot is perfectly still, and it has no way
-to tell that it isn't.
-
-Hold the robot in your hand while it starts up and the calibration is taken from a
-moving robot, so every turn afterwards is measured against a bad reference. The
-robot doesn't report an error — it just turns the wrong amount, differently each
-time, and anything else that depends on knowing its heading drifts too.
-
-So get in the habit of this order, every run:
+Get in the habit of this order, every run:
 
 1. **Put the robot down** on the floor or table, where it will actually drive.
 2. **Power it on** — or press **reset** if it's already on.

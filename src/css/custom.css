@@ -1611,3 +1611,50 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .turnSim__in1, .turnSim__in2 { border-left: 2px solid var(--ifm-color-emphasis-300); border-radius: 0 4px 4px 0; }
 .turnSim__in1 { margin-left: 1.3em; }
 .turnSim__in2 { margin-left: 1.3em; padding-left: 1.65em !important; }
+
+/* ---------- Nano-course animations, part 2 (2026-12-20): shapes, encoder, gyro ---------- */
+.sim__tiny { font: 600 10px var(--ifm-font-family-base); fill: #5b6168; }
+.sim__dashValue--two { display: grid; grid-template-columns: auto 1fr; gap: 0 0.5rem; }
+.sim__dashValue--two .sim__dashNum { font-size: 1.25rem; }
+.sim__steps--loop { list-style: none; padding-left: 0.6rem; }
+.sim__steps--loop li + li { margin-left: 1.2rem; }
+.shapeSim__floor { fill: #fbfbf8; }
+[data-theme='dark'] .shapeSim__floor { fill: #f1f1ec; }
+.shapeSim__grid { stroke: #d9dde1; stroke-width: 1; }
+.shapeSim__path { fill: none; stroke: #2563eb; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.shapeSim__path--old { stroke: #94a3b8; stroke-width: 2.5; }
+.shapeSim__tape { fill: #e9d8a6; stroke: #c9b37a; stroke-width: 1; }
+.shapeSim__scale { stroke: #3c4247; stroke-width: 2; }
+.shapeSim__dialRow { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.3rem; }
+.shapeSim__dial { width: 84px; height: 84px; flex: 0 0 84px; }
+.shapeSim__dialText { font: 700 15px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e8edf2; }
+.shapeSim__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+.sim__steps--loop.shapeSim__code li + li { margin-left: 0; }
+.shapeSim__def { margin-top: 0.35rem; color: #7a4984; }
+[data-theme='dark'] .shapeSim__def { color: #d6bddb; }
+.shapeSim__in, .shapeSim__in1 { margin-left: 1.1rem !important; }
+.shapeSim__in2 { margin-left: 2.2rem !important; }
+.gyroSim__ring { fill: none; stroke: #d9dde1; stroke-width: 2; }
+.gyroSim__tick { stroke: #9aa3ab; stroke-width: 2; }
+.gyroSim__zeroLine { stroke: #3c4247; stroke-width: 2.5; stroke-dasharray: 8 6; }
+.gyroSim__zeroText { font: 700 16px var(--ifm-font-family-base); fill: #3c4247; }
+.gyroSim__arc { fill: none; stroke: #2563eb; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.gyroSim__arc--right { stroke: #f59e0b; }
+.gyroSim__lap { fill: none; stroke: #10b981; stroke-width: 5; opacity: 0.7; }
+.gyroSim__headLine { stroke: #d1182c; stroke-width: 3.5; stroke-linecap: round; }
+.gyroSim__tag { fill: #142d50; }
+.gyroSim__tagText { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fff; }
+.gyroSim__compass circle { fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.5; }
+.gyroSim__compassN { fill: #3c4247; }
+.gyroSim__zero { stroke: #4b5a68; stroke-width: 1; }
+.gyroSim__barL { fill: #60a5fa; }
+.gyroSim__barR { fill: #fbbf24; }
+.gyroSim__line { fill: none; stroke: #e8edf2; stroke-width: 2; stroke-linejoin: round; }
+.gyroSim__second { margin-top: 0.6rem; }
+.gyroSim__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; min-height: 1.6rem; margin-top: 0.45rem; }
+.gyroSim__chip { font: 700 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; background: #1e3a5f; color: #bfdbfe; border-radius: 999px; padding: 0.05rem 0.4rem; }
+.gyroSim__chip.is-right { background: #4a3510; color: #fde68a; }
+.gyroSim__chipNone { font-size: 0.8rem; color: #9fb0c2; }
+.gyroSim__check { font-size: 0.9rem; }
+.gyroSim .sim__btn { touch-action: none; -webkit-user-select: none; user-select: none; }
+.shapeSim__stat { margin-top: 0; line-height: 1.5; }

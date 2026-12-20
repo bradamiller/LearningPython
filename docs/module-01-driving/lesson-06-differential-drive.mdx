@@ -249,6 +249,26 @@ Now compare the two kinds of block:
   </InfoCard>
 </CardGrid>
 
+### How Straight knows when it's done
+
+Each drive motor has an **encoder** that counts as the wheel turns. Turn the wheel
+below and watch the count.
+
+<EncoderSim />
+
+One wheel turn rolls the robot forward by the distance around the tire, about
+19 cm on an XRP.
+
+<WheelRollSim />
+
+So `Straight` turns "drive 30 cm" into a count to reach. It starts the motors and
+stops them when the count gets there, at any effort. `Set effort` has no count to
+reach, so it never finishes on its own.
+
+<StraightSim />
+
+### Stopping the motors yourself
+
 Three things can stop them: a **Stop motors** block <Block name="stop_motors" />,
 another `Set effort` (including effort `0`), or the program ending. You don't
 need a stop block at the *end* of a program — the robot stops the motors when the

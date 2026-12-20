@@ -213,6 +213,26 @@ DECK = {
                   'straight lines and pivots; Set effort is raw but can make smooth curves. '
                   'Neither is better; it\'s the right tool for the task.'},
 
+        {'kind': 'figure', 'title': 'How Straight knows when it\'s done',
+         'figure': '/img/lesson-06/encoder-sim-still.svg',
+         'caption': 'Each drive motor has an encoder that counts as the wheel turns. One wheel '
+                    'turn rolls the robot about 19 cm.',
+         'notes': 'The lesson page has this as an animation (spin the wheel, watch the count), '
+                  'plus one of the wheel rolling a turn along a ruler. Show them live from the '
+                  'page if you can. The drawing uses light and 12 slots so the counting is easy '
+                  'to see; the real XRP encoder sits on the motor shaft, uses a magnet, and '
+                  'counts 585 pulses per wheel turn.'},
+
+        {'kind': 'figure', 'title': 'Straight drives to a count',
+         'figure': '/img/lesson-06/straight-sim-still.svg',
+         'caption': '"Drive 30 cm" becomes a count to reach. Straight stops the motors when the '
+                    'count gets there, at any effort. Set effort has no count, so it never '
+                    'finishes on its own.',
+         'notes': 'On the page students pick a distance and an effort and watch the boxes fill. '
+                  'Ask: does a higher effort change where it stops? (No, only how fast it gets '
+                  'there.) That is why Straight lands the same every run and the timed Set '
+                  'effort program did not.'},
+
         {'kind': 'bullets', 'title': 'What stops the motors?',
          'lead': 'Three things:',
          'lead_h': 0.7,

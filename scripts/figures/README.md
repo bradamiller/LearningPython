@@ -27,6 +27,7 @@ caches the old URL (CLAUDE.md §12).
 | `floorrun.py`, `bounce.py`, `kpsim.py`, `sim.py` | floor/line simulations for Module 2 |
 | `lfstills.js` (Node) | stills of the 2-5/2-6 line-following animations for the slide decks; transpiles `src/components/LineFollowSims.js` with Babel and runs its model |
 | `sensorstills.js` (Node) | stills of the 2-1 reading, 2-4 bounce and 5-5 rangefinder animations for the slide decks; transpiles `LineFollowSims.js` and `SensorSims.js` with Babel, seeded bounce runs |
+| `m1stills.js` (Node) | stills of the Module 1 animations (1-1 gyro heading, 1-4 squares, 1-6 encoder and Straight) for the slide decks; renders the components with injected state and the site's CSS inlined |
 | `pathanim.py` | robot following an arbitrary path with timed captions; `E()` escapes text |
 | `frames.py` | Playwright preview: renders an SVG at chosen times |
 
