@@ -2178,8 +2178,14 @@ gives `<LineErrorSim sensors={1|2} />` (drag an XRP across the tape; readings, e
 steer direction update) and `<LineFollowSim sensors={1|2} />` (the lesson's loop on a
 taped circle with a KP slider and BASE_EFFORT slider). 2-5 uses both (they replace the
 error table, `error-sign.svg` and `kp-tuning-v2.svg`); 2-6 uses `LineErrorSim` in place
-of its table and `two-sensor-error.svg`. The slide decks keep the static pictures (a
-pptx can't hold an animation). Model tuned so one-sensor KP 0.2 loses the line, 0.5 is
+of its table and `two-sensor-error.svg`. A pptx can't hold an animation, so since
+2026-12-20 (Brad: "Yes, update slides") the 2-5 and 2-6 decks show stills of the
+animations, drawn from the same components and model by `scripts/figures/lfstills.js`
+(`node scripts/figures/lfstills.js`, output in `scripts/figures/out/`):
+`lesson-m2-05/line-error-sim-still.svg`, `lesson-m2-05/kp-sim-still.svg` (runs the loop
+at KP 0.2, 0.5, 1.0) and `lesson-m2-06/line-error-sim-two-still.svg`. Their slide notes
+say the live version is on the page. 2-6's deck also gained the page's "zero error
+doesn't always mean centered" slide. Model tuned so one-sensor KP 0.2 loses the line, 0.5 is
 smooth and 1.0 weaves at BASE_EFFORT 0.3, matching the lesson; it is an estimate.
 
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.

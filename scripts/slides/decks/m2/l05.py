@@ -65,20 +65,15 @@ DECK = {
                   'rides the boundary. Encourage students to use their own edge value from '
                   'Lesson 2-1 rather than assuming exactly 0.5.'},
 
-        {'kind': 'table', 'title': 'The sign says which way, the size says how far',
-         'headers': ['Where the robot is', 'Reading', 'error = 0.5 − reading', 'Meaning'],
-         'widths': [3, 1.4, 2.6, 3],
-         'rows': [
-             ['On the edge (perfect)', '0.5', '`0.0`', 'no correction'],
-             ['Drifted onto white', '0.2', '`+0.3`', 'steer toward the line'],
-             ['Drifted onto black', '0.8', '`−0.3`', 'steer back off the line'],
-             ['Far onto white', '0.1', '`+0.4`', 'steer hard toward the line'],
-         ]},
-
-        {'kind': 'figure', 'title': 'Reading the error',
-         'figure': '/img/lesson-m2-05/error-sign.svg',
+        {'kind': 'figure', 'title': 'The sign says which way, the size says how far',
+         'figure': '/img/lesson-m2-05/line-error-sim-still.svg',
          'caption': 'Positive error steers toward the line, negative steers back off it. '
-                    'The sign picks the direction, so the loop needs no if/else.'},
+                    'The sign picks the direction, so the loop needs no if/else.',
+         'notes': 'The lesson page has this as an animation: students drag the robot across the '
+                  'tape and watch the reading, the error and the steering arrow change. If you '
+                  'can, show it live from the page. These are its three buttons: on white, on '
+                  'the edge, on the line. Ask what happens farther onto white (reading 0.1, '
+                  'error +0.4, a harder turn toward the line).'},
 
         {'kind': 'check',
          'question': 'The setpoint is 0.5 and the sensor reads 0.2. What is the error?',
@@ -165,18 +160,14 @@ DECK = {
                   'speed. The goal is the relationship, not a magic number. Start everyone at '
                   'BASE_EFFORT = 0.3 or lower so the robot is observable.'},
 
-        {'kind': 'frames', 'title': 'What too low, about right and too high look like',
-         'figure': '/img/lesson-m2-05/kp-tuning-v2.svg',
-         'crop': (0.0, 0.07, 0.6, 1.0),
-         'frames': [(0.25, '**Too low** (KP = 0.2): drifts off the curve'),
-                    (0.6, '**About right** (KP = 0.5): holds the edge'),
-                    (0.95, '**Too high** (KP = 1.0): weaves and over-corrects')],
-         'callout': 'No single correct number: it depends on your surface, tape and speed',
-         'tone': 'teal',
-         'notes': 'Show this after the class has tried all three values. The figure on the '
-                  'lesson page is an animation of the three runs; these are its three end '
-                  'states. Too low: the robot cannot steer hard enough for the curve. Too '
-                  'high: every small error turns into a big swerve.'},
+        {'kind': 'figure', 'title': 'What too low, about right and too high look like',
+         'figure': '/img/lesson-m2-05/kp-sim-still.svg',
+         'caption': 'No single correct number: it depends on your surface, tape and speed.',
+         'notes': 'Show this after the class has tried all three values. The lesson page has an '
+                  'animation of the program on a taped circle with a KP slider, so you can run '
+                  'each value live; these are where the three runs end up at BASE_EFFORT 0.3. '
+                  'Too low: the robot cannot steer hard enough for the curve. Too high: every '
+                  'small error turns into a big swerve.'},
 
         {'kind': 'check',
          'question': 'Your robot follows the line but weaves back and forth rapidly, never '

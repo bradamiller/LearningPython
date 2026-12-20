@@ -37,7 +37,16 @@ DECK = {
                   'Here equal readings already mean zero, so there is nothing to aim for but '
                   'balance.'},
 
-        {'kind': 'bullets', 'title': 'Work out the direction, don\'t memorise it',
+        {'kind': 'figure', 'title': 'Reading the two-sensor error',
+         'figure': '/img/lesson-m2-06/line-error-sim-two-still.svg',
+         'caption': 'The sensor that finds the tape is on the side the line is on, so the robot '
+                    'has drifted the other way, and steers back toward the high reading.',
+         'notes': 'The lesson page has this as an animation: students drag the robot across the '
+                  'tape and watch left minus right change. If you can, show it live from the '
+                  'page. These are its three buttons. Then reason out the direction on the '
+                  'next slide.'},
+
+        {'kind': 'bullets', 'title': 'Work out the direction, don\'t memorize it',
          'bullets': [
              'A **high** reading means **that sensor** is over the line',
              'If the **left** sensor is on the line, the line is off to the robot\'s left',
@@ -48,26 +57,17 @@ DECK = {
          'notes': 'Have students reason it out rather than learn the table by heart. Stand at the '
                   'front and act it out: "the line is on my left, so I must be to its right."'},
 
-        {'kind': 'table', 'title': 'Reading the two-sensor error',
-         'headers': ['Position', 'left', 'right', 'error = L − R', 'Which way to steer'],
-         'widths': [2.4, 1, 1, 1.8, 3.6],
-         'rows': [
-             ['Centered', '0.5', '0.5', '`0.0`', 'drive straight'],
-             ['Drifted right', '0.8', '0.2', '`+0.6`', 'steer left, back toward the line'],
-             ['Drifted left', '0.2', '0.8', '`−0.6`', 'steer right, back toward the line'],
-             ['Both on white', '0.1', '0.1', '`0.0`', 'straight (lost line)'],
-             ['Both on black', '0.9', '0.9', '`0.0`', 'straight (an intersection!)'],
+        {'kind': 'bullets', 'title': 'Zero error doesn\'t always mean centered',
+         'bullets': [
+             '**Centered:** both sensors on an edge read about 0.5, so the error is 0',
+             '**Lost:** both sensors on white read about 0.2, so the error is 0',
+             '**At a crossing line:** both sensors on black read about 0.8, so the error is 0',
          ],
          'callout': 'Zero error can mean centered, lost, or at a crossing line',
          'tone': 'teal',
-         'notes': 'The last two rows both give zero error for very different reasons. Point at '
-                  'the bottom row: both sensors on black is a crossing line, and next lesson '
-                  'gets a function that detects it.'},
-
-        {'kind': 'figure', 'title': 'Two sensors straddle the line',
-         'figure': '/img/lesson-m2-06/two-sensor-error.svg',
-         'caption': 'The sensor that finds the tape is on the side the line is on, so the robot '
-                    'has drifted the other way, and steers back toward the high reading.'},
+         'notes': 'All three give zero error for very different reasons. Point at the last one: '
+                  'both sensors on black is a crossing line, and next lesson gets a function '
+                  'that detects it.'},
 
         {'kind': 'check',
          'question': 'The left sensor reads 0.8 and the right reads 0.2. What is the error, and '
