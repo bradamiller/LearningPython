@@ -1658,3 +1658,13 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .gyroSim__check { font-size: 0.9rem; }
 .gyroSim .sim__btn { touch-action: none; -webkit-user-select: none; user-select: none; }
 .shapeSim__stat { margin-top: 0; line-height: 1.5; }
+
+/* ---------- Proportional stop at a wall (WallStopSim, 2-5 warm-up draft) ---------- */
+.wallSim .sim__dash { flex: 1 1 100%; }
+.wallSim .sim__controls { flex: 1 1 100%; }
+.wallSim__code { margin: 0 0 0.5rem; padding: 0.5rem 0.6rem; font-size: 0.8rem; line-height: 1.5; background: #111820; color: #e8edf2; border-radius: 8px; overflow-x: auto; }
+.wallSim__line { display: block; white-space: pre; padding: 0 0.3rem; border-radius: 4px; }
+.wallSim__set { color: #fbbf24; }
+.wallSim__line.is-on { background: #fde68a; color: #3b2a00; }
+.wallSim__val { margin-left: 1.2em; color: #93b4ff; font-style: italic; }
+.wallSim__line.is-on .wallSim__val { color: #1d4ed8; }

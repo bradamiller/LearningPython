@@ -11,6 +11,7 @@ import {LineErrorSim, LineFollowSim, LineReadingSim} from '@site/src/components/
 import {RandomBounceSim, RangefinderSim} from '@site/src/components/SensorSims';
 import TurnToSim from '@site/src/components/TurnSims';
 import ShapeSim from '@site/src/components/ShapeSims';
+import WallStopSim from '@site/src/components/WallStopSim';
 import {EncoderSim, WheelRollSim, StraightSim} from '@site/src/components/EncoderSims';
 import {GyroHeadingSim} from '@site/src/components/GyroSims';
 import OptionalExtension, {SideBySide} from '@site/src/components/OptionalExtension';
@@ -51,6 +52,7 @@ export default {
   LineFollowSim,
   TurnToSim,
   ShapeSim,
+  WallStopSim,
   EncoderSim,
   WheelRollSim,
   StraightSim,

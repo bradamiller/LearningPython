@@ -2226,6 +2226,14 @@ useState/useRef by call order; `--order` prints it) and inlines the site's `sim`
 `lesson-01/gyro-heading-sim-still.svg`, `lesson-04/square-sim-still.svg`,
 `lesson-06/encoder-sim-still.svg`, `lesson-06/straight-sim-still.svg`.
 
+**Wall-stopping warm-up, DRAFT (2026-12-20, Brad: "Mock it up"; branch only, not on main).**
+`src/components/WallStopSim.js` (+ model `wallStopCore.js`) gives `<WallStopSim />`: an XRP
+drives at a wall using `effort = KP * error` on the rangefinder, with the short loop beside it,
+the running line highlighted and each line's last value shown. Slow motion runs one line at a
+time; Real speed lights the whole loop. Presets KP 0.01 (stops about 9 cm short), 0.03 (stops at
+20 cm), 0.2 (rocks). It opens 2-5 as "Warm-up · Stopping at a wall". The error there is
+`distance - SETPOINT`, the opposite order from 2-5's `setpoint - reading`. No slide yet.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

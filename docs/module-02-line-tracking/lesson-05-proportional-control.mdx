@@ -34,6 +34,40 @@ By the end of this lesson you will be able to:
 
 <QuizLink id="module-02-line-tracking/lesson-05-proportional-control" />
 
+## Warm-up · Stopping at a wall
+
+Before the line, a simpler job: stop the robot 20 cm from a wall. Full speed and then
+stop overshoots. Instead, drive harder the farther you are from where you want to be,
+and slow down as you get close.
+
+Press **Run** in slow motion and watch each line of the loop move the robot. Then
+predict what a much smaller and a much bigger `KP` will do, and try them.
+
+<WallStopSim />
+
+<KnowledgeCheck
+  question="KP is 0.03 and the robot is 40 cm from the wall. What effort does the loop set?"
+  options={[
+    {text: '0.6', correct: true},
+    {text: '1.2'},
+    {text: '0.03'},
+    {text: '20'},
+  ]}
+  explanation="error = 40 − 20 = 20, and effort = 0.03 × 20 = 0.6. Closer to the wall the error is smaller, so the effort is smaller and the robot slows down."
+/>
+
+Line following uses the same idea: measure how far off you are, multiply by a gain, and
+use the answer. The difference is that the answer steers the robot instead of setting
+its speed.
+
+<TeacherNote title="Warm-up · Stopping at a wall">
+Five minutes. Have students say out loud what each line does as it lights up in slow
+motion, then try the three KP buttons. Too small stops short because the effort gets too
+small to move the robot; too big rushes past and rocks back and forth. The same three
+outcomes come back when they tune Kp on the line. The animation's robot is a model with
+estimated speeds, not a measured XRP.
+</TeacherNote>
+
 ## Steer while you drive: `arcade()`
 
 Bounce driving *reacted* after hitting the line. Following means *constantly*
