@@ -36,16 +36,15 @@ DECK = {
                   'it measuring how much light comes back. The real sensor uses infrared, which '
                   'is invisible; the figure draws it in red.'},
 
-        {'kind': 'bullets', 'title': 'It measures light, not color',
-         'bullets': [
-             'The sensor only knows **how much light came back**',
-             '**White surface**: most light bounces back, a **low** value (around `0.1–0.3`)',
-             '**Black line**: light is absorbed, a **high** value (around `0.7–0.9`)',
-             'Anything dark reads like a line, anything light reads like the floor',
-             'A **left** and a **right** sensor, each with its own reading',
-         ],
-         'callout': 'Two readings let the robot tell **which side** of a line it is on',
-         'tone': 'teal'},
+        {'kind': 'figure', 'title': 'Two sensors, two readings',
+         'figure': '/img/lesson-m2-01/line-reading-sim-still.svg',
+         'caption': 'White reads **low** (around `0.2`), black tape reads **high** (around '
+                    '`0.8`). The **left** and **right** sensors each give their own reading.',
+         'notes': 'These are three moments from the drag-the-robot animation on the lesson page. '
+                  'If you can, show the live version: drag the robot slowly across the tape and '
+                  'let the class call out which reading goes up first. The sensor only knows how '
+                  'much light came back, so anything dark reads like a line and anything light '
+                  'reads like the floor.'},
 
         {'kind': 'check',
          'question': 'Your sensor reads 0.8. What is it most likely over?',

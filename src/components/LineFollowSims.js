@@ -7,6 +7,9 @@ import {
 /**
  * Line-following animations for Lessons 2-5 and 2-6.
  *
+ *   <LineReadingSim />             slide the robot across a line and watch
+ *                                  both raw readings, now and over time
+ *                                  (Lesson 2-1)
  *   <LineErrorSim sensors={1} />   slide the robot across a line: the left
  *                                  reading, the setpoint, the error and which
  *                                  way the program steers
@@ -31,7 +34,7 @@ const steerColor = (turn) => (Math.abs(turn) < 0.02 ? STRAIGHT_COL : turn > 0 ? 
 
 /* ---------- shared pieces ---------- */
 
-function useVisible(ref) {
+export function useVisible(ref) {
   const [visible, setVisible] = React.useState(true);
   React.useEffect(() => {
     if (!ref.current || typeof IntersectionObserver === 'undefined') return undefined;
@@ -43,7 +46,7 @@ function useVisible(ref) {
 }
 
 // Calls fn(dtSeconds) every animation frame while `on` is true.
-function useFrame(on, fn) {
+export function useFrame(on, fn) {
   const fnRef = React.useRef(fn);
   fnRef.current = fn;
   React.useEffect(() => {
@@ -62,7 +65,7 @@ function useFrame(on, fn) {
 }
 
 // A small line graph of recent values.
-function Sparkline({series, min, max, threshold, colors, width = 220, height = 70}) {
+export function Sparkline({series, min, max, threshold, colors, width = 220, height = 70}) {
   const n = 120;
   const toY = (v) => height - 4 - ((clamp(v, min, max) - min) / (max - min)) * (height - 8);
   return (
@@ -301,6 +304,110 @@ export function LineErrorSim({sensors = 1}) {
                 <span style={{color: LEFT_COL}}>■ minus: steer left</span>
               </>
             )}
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ---------- Lesson 2-1: the two raw readings ---------- */
+
+export function LineReadingSim() {
+  const svg = React.useRef(null);
+  const wrap = React.useRef(null);
+  const visible = useVisible(wrap);
+  const drag = React.useRef(null);
+  const tapeX = 340;
+  const half = LS.tapeCm / 2;
+  const gapPx = (LS.gapCm / 2) * ZOOM;
+  const scale = ZOOM * XRP_UNIT_CM;
+  const presets = [
+    {label: 'Both on white', x: tapeX - 5 * ZOOM},
+    {label: 'Left on the tape', x: tapeX + gapPx},
+    {label: 'Tape in the middle', x: tapeX},
+    {label: 'Right on the tape', x: tapeX - gapPx},
+  ];
+  const [x, setX] = React.useState(presets[0].x);
+  const [hist, setHist] = React.useState({l: [], r: []});
+  const acc = React.useRef(0);
+
+  const sy = 205;
+  const axleY = sy + LS.aheadOfAxle * ZOOM;
+  const lx = x - gapPx;
+  const rx = x + gapPx;
+  const left = lineValue((lx - tapeX) / ZOOM, half);
+  const right = lineValue((rx - tapeX) / ZOOM, half);
+
+  // Record both readings a few times a second, like a print loop would.
+  const now = React.useRef({left, right});
+  now.current = {left, right};
+  useFrame(visible, (dt) => {
+    acc.current += dt;
+    if (acc.current < 0.05) return;
+    acc.current = 0;
+    const {left: l, right: r} = now.current;
+    setHist((h) => ({l: [...h.l.slice(-119), l], r: [...h.r.slice(-119), r]}));
+  });
+
+  const toX = (clientX) => {
+    const r = svg.current.getBoundingClientRect();
+    return clamp(((clientX - r.left) / r.width) * W, tapeX - 190, tapeX + 190);
+  };
+
+  return (
+    <figure className="sim lfSim" ref={wrap}>
+      <div className="sim__stage">
+        <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="sim__svg" role="img"
+             aria-label="A close-up from above of the front of the XRP over a strip of black tape, with its two line sensors marked. Slide the robot sideways. Over white, both sensors read about 0.2. When the tape is under one sensor, that sensor reads about 0.8 and the other stays low. A graph beside the picture draws both readings over time."
+             onPointerMove={(e) => { if (drag.current !== null) setX(toX(e.clientX) - drag.current); }}
+             onPointerUp={() => { drag.current = null; }}
+             onPointerLeave={() => { drag.current = null; }}>
+          <rect x="0" y="0" width={W} height={H} fill="#fbfbf8" />
+          <rect x={tapeX - half * ZOOM} y="0" width={LS.tapeCm * ZOOM} height={H} fill="#151515" />
+          <g transform={`translate(${x} ${axleY}) scale(${scale})`} style={{cursor: 'grab'}}
+             onPointerDown={(e) => { drag.current = toX(e.clientX) - x; e.currentTarget.ownerSVGElement.setPointerCapture?.(e.pointerId); }}>
+            <g opacity="0.55"><XrpTop showSensors={false} /></g>
+          </g>
+          <circle cx={lx} cy={sy} r="9" fill={PURPLE} stroke="#fff" strokeWidth="3" />
+          <circle cx={rx} cy={sy} r="9" fill={CYAN} stroke="#fff" strokeWidth="3" />
+          <g className="lfSim__tag">
+            <rect x={lx - 64} y={sy - 13} width="46" height="26" rx="6" fill={PURPLE} />
+            <text x={lx - 41} y={sy + 5} textAnchor="middle">{left.toFixed(2)}</text>
+          </g>
+          <g className="lfSim__tag">
+            <rect x={rx + 18} y={sy - 13} width="46" height="26" rx="6" fill={CYAN} />
+            <text x={rx + 41} y={sy + 5} textAnchor="middle">{right.toFixed(2)}</text>
+          </g>
+          <text x={lx - 41} y={sy - 24} className="sim__small" textAnchor="middle">left</text>
+          <text x={rx + 41} y={sy - 24} className="sim__small" textAnchor="middle">right</text>
+          <text x={x} y={H - 14} className="sim__small" textAnchor="middle" style={{pointerEvents: 'none', paintOrder: 'stroke', stroke: '#fff', strokeWidth: 4}}>drag the robot</text>
+        </svg>
+      </div>
+      <div className="sim__panel">
+        <div className="sim__dash">
+          <div className="sim__dashTitle">The two readings</div>
+          <div className="lfSim__rows">
+            <span className="sim__dashKey" style={{color: PURPLE}}>Left</span>
+            <ReadingBar value={left} color={PURPLE} />
+            <span className="lfSim__num">{left.toFixed(2)}</span>
+            <span className="sim__dashKey" style={{color: CYAN}}>Right</span>
+            <ReadingBar value={right} color={CYAN} />
+            <span className="lfSim__num">{right.toFixed(2)}</span>
+          </div>
+          <Sparkline series={[hist.l, hist.r]} min={0} max={1} colors={[PURPLE, CYAN]} />
+          <div className="sim__stat">Graph: the last few seconds, 0 at the bottom, 1 at the top</div>
+        </div>
+        <div className="sim__controls">
+          <label className="sim__slider">
+            Slide the robot
+            <input type="range" min={tapeX - 190} max={tapeX + 190} value={Math.round(x)}
+                   onChange={(e) => setX(Number(e.target.value))} />
+          </label>
+          <div className="sim__buttons">
+            {presets.map((p) => (
+              <button key={p.label} type="button" className="sim__btn sim__btn--quiet" onClick={() => setX(p.x)}>{p.label}</button>
+            ))}
           </div>
         </div>
       </div>

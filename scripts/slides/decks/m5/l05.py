@@ -63,9 +63,18 @@ DECK = {
          'explanation': 'Sound pulse out, echo back, time it: that round-trip time converts to a '
                         'distance. The XRP returns it in centimeters.'},
 
+        {'kind': 'figure', 'title': 'What the rangefinder reads',
+         'figure': '/img/lesson-m5-07/rangefinder-sim-still.svg',
+         'caption': 'A box at 12 cm reads about 12, at 50 cm about 50. With **nothing** to '
+                    'bounce off, no echo comes back and `distance()` returns **65535**.',
+         'notes': 'Three moments from the rangefinder animation on the lesson page. If you can, '
+                  'show the live version: drag the box and let the class watch the reading '
+                  'wobble by a few tenths, then take the box away. 65535 is not less than '
+                  'OBSTACLE_CM, so an empty hallway reads as clear, which is what we want.'},
+
         {'kind': 'bullets', 'title': 'Choosing a threshold',
          'bullets': [
-             'Readings are **noisy**, so use a **threshold**, not an exact distance',
+             'The reading **wobbles**, so use a **threshold**, not an exact distance',
              'Measure **blocked** (~12 cm) and **clear** (~50 cm)',
              'Pick a cutoff **between** them',
          ],

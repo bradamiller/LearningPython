@@ -52,11 +52,11 @@ Nothing in there measures color. The sensor only knows *how much light came back
 which is why anything dark reads like a line and anything light reads like the
 floor.
 
-- **White surface** → most light bounces back → a **low** value (around `0.1–0.3`).
-- **Black line** → light is absorbed → a **high** value (around `0.7–0.9`).
+So white reads **low** (around `0.2`) and black tape reads **high** (around `0.8`).
+The XRP has a **left** and a **right** sensor, each with its own reading. Drag the
+robot across the tape and watch both:
 
-The XRP has a **left** and a **right** sensor, each with its own reading — which is
-how the robot can tell *which side* of a line it's on.
+<LineReadingSim />
 
 <KnowledgeCheck
   question="Your sensor reads 0.8. What is it most likely over?"

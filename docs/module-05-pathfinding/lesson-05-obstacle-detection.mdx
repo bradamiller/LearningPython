@@ -39,8 +39,12 @@ By the end of this lesson you will be able to:
 ## The rangefinder
 
 The rangefinder sends out a sound pulse, too high for us to hear, and times the echo.
-The round-trip time gives the distance to an object, in centimeters. Reading it takes
-three lines:
+The round-trip time gives the distance, in centimeters. Drag the box and watch the
+reading:
+
+<RangefinderSim />
+
+Reading it in Python takes three lines:
 
 ```python
 from XRPLib.rangefinder import Rangefinder
@@ -68,9 +72,9 @@ can use `rangefinder` the way it uses `drivetrain`.
 
 ## Choosing a threshold
 
-Readings are noisy: they vary a little each time. So don't check for an exact distance;
-use a **threshold**. Measure with the next intersection blocked (say ~12 cm) and clear
-(say ~50 cm), then pick a cutoff between them:
+Watch the last digit of the reading above: it wobbles even when the box sits still.
+So don't check for an exact distance; use a **threshold**, a cutoff between "blocked"
+(about 12 cm) and "clear" (about 50 cm). Try both buttons in the animation:
 
 ```python
 if ahead_cm < OBSTACLE_CM:
@@ -78,6 +82,9 @@ if ahead_cm < OBSTACLE_CM:
 else:
     print("Path is clear")
 ```
+
+With nothing in range at all, the rangefinder returns `65535`. That isn't less than
+`OBSTACLE_CM`, so an empty hallway reads as clear, which is what you want.
 
 It's `OBSTACLE_CM`, not `THRESHOLD`, because the file already has a reflectance
 `THRESHOLD` from Lesson 2-2. Two settings with one name is a bug waiting to happen.

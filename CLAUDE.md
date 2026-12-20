@@ -2188,6 +2188,25 @@ say the live version is on the page. 2-6's deck also gained the page's "zero err
 doesn't always mean centered" slide. Model tuned so one-sensor KP 0.2 loses the line, 0.5 is
 smooth and 1.0 weaves at BASE_EFFORT 0.3, matching the lesson; it is an estimate.
 
+**More Nano-course animations (2026-12-20, Brad: "bring in the controllable animations
+... where the wordy explanations can be reduced").** `LineFollowSims.js` also exports
+`<LineReadingSim />` (2-1: drag the robot across the tape, both readings and a trace;
+it replaced the range bullets and the which-side paragraph), and
+`src/components/SensorSims.js` gives `<RandomBounceSim />` (2-4: the lesson's bounce
+program on a taped circle with turn(180) and the three randint ranges, floor-covered %,
+bounces, a shell log and the running line lit; students run the Step 2 table in it
+before the robot, and the "why the middle band" answer is a Reveal) and
+`<RangefinderSim />` (5-5: drag a box, the reading wobbles, the `OBSTACLE_CM` check and
+its print; no box reads 65535). Stills for the 2-1, 2-4 and 5-5 decks come from
+`scripts/figures/sensorstills.js` (seeded runs): `lesson-m2-01/line-reading-sim-still.svg`,
+`lesson-m2-04/random-bounce-step1-still.svg`, `random-bounce-ranges-still.svg`,
+`lesson-m5-07/rangefinder-sim-still.svg`. The 2-4 deck's "Why 90 to 270" slide is gone (it
+gave the answer before the activity). **Finding:** in the model, `randint(90, 270)`
+leaves the circle in about half of 200 two-minute runs (a turn near 90 after a shallow
+hit); 120-240 about 5%, 135-225 (the Nano course's range) never. The 2-4 Reveal says so;
+whether to narrow the range is Brad's call. None of these were clicked in a browser
+(the sandbox had no Chromium); they were checked by running the model in Node.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

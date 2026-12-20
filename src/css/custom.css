@@ -1554,6 +1554,22 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .lfSim .sim__btn--quiet.is-active { color: #fff; border-color: transparent; }
 .lfSim .sim__btn:disabled { opacity: 0.5; cursor: default; }
 
+/* RandomBounceSim (2-4) and RangefinderSim (5-5), adapted from the XRP Nano course. */
+.sim__floor { fill: #e4ddd0; }
+.sim__tick { stroke: #6b6258; stroke-width: 1.5; }
+.sim__dim { stroke: var(--xrp-navy, #142d50); stroke-width: 1.5; }
+.sim__ping { fill: none; stroke: #10b981; stroke-width: 3; stroke-linecap: round; }
+.sim__echo { fill: none; stroke: #f59e0b; stroke-width: 3; stroke-linecap: round; }
+.sim__trail { fill: none; stroke: rgba(209, 24, 44, 0.35); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sim__note { margin: 0; font-size: 0.95rem; }
+.sim__steps { margin: 0; padding: 0.5rem 0.6rem; background: var(--ifm-color-emphasis-100); border-radius: 8px; font-weight: 600; list-style: none; font-size: 0.95rem; }
+.sim__steps li { padding: 0.1rem 0.3rem; border-radius: 4px; }
+.sim__steps li.is-on { background: #fde68a; color: #3b2a00; }
+.sim__btn--quiet.is-active { background: #d1182c; color: #fff; border-color: transparent; }
+.sensorSim__threshold { stroke: #b5172a; stroke-width: 2; stroke-dasharray: 6 4; }
+.sensorSim__shell { margin-top: 0.45rem; background: #111820; color: #c7f5d9; min-height: 1.6rem; white-space: pre; }
+.sensorSim__true { color: #fbbf24; }
+
 /* TurnToSim (Lesson 4-5) */
 .turnSim__bg { fill: #ffffff; }
 .turnSim__board { fill: #f3f4f6; stroke: #dee2e6; }

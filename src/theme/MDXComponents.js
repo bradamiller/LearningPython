@@ -7,7 +7,8 @@ import {QuizSheet, QuizLink, QuizIndex} from '@site/src/components/Quiz';
 import Reveal from '@site/src/components/Reveal';
 import Callout from '@site/src/components/Callout';
 import Todo from '@site/src/components/Todo';
-import {LineErrorSim, LineFollowSim} from '@site/src/components/LineFollowSims';
+import {LineErrorSim, LineFollowSim, LineReadingSim} from '@site/src/components/LineFollowSims';
+import {RandomBounceSim, RangefinderSim} from '@site/src/components/SensorSims';
 import TurnToSim from '@site/src/components/TurnSims';
 import OptionalExtension, {SideBySide} from '@site/src/components/OptionalExtension';
 import {
@@ -41,6 +42,9 @@ export default {
   Callout,
   Todo,
   LineErrorSim,
+  LineReadingSim,
+  RandomBounceSim,
+  RangefinderSim,
   LineFollowSim,
   TurnToSim,
   OptionalExtension,

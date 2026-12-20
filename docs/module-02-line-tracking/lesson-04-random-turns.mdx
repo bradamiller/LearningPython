@@ -99,12 +99,6 @@ Paste the new test above `RUN` and keep `test_bounce()` as it is — by the end 
 module your file is a record of everything the robot has learned to do, and the
 fixed-angle bounce is part of that.
 
-Each bounce now picks a fresh angle between 90° and 270°, so the robot fans out and
-covers the whole circle instead of pacing the same line. Why that range and not 0 to
-360? Because the robot has to *meaningfully* change direction: an angle near 0 barely
-turns it, and it drifts out of the circle; an angle near 180 sends it straight back
-the way it came. The band in the middle is where exploring happens.
-
 <KnowledgeCheck
   question="Why does always turning exactly 180° cause a problem?"
   options={[
@@ -129,11 +123,11 @@ mid-range band explores best. Good moment to note computer randomness is really
 
 ## Activity · Make it random, then experiment
 
-<Figure
-  src="/img/lesson-m2-04/random-bounce-run.svg"
-  alt="An animation, seen from above. The robot drives forward from the middle of a taped circle until its sensor reads the tape. Each time it stops, picks a random angle between 90 and 270 degrees, prints it and turns by that much before driving on. A blue line traces its path, and the lines fan out across the whole circle instead of retracing one line. Beside it, the outline of test_random_bounce() highlights the line that is running and shows the angle each bounce picked."
-  caption="What step 1 should look like with randint(90, 270). Your angles will be different every run, which is the point."
-/>
+Before you touch the robot, run the program here. Pick a range, let it bounce,
+and watch how much of the circle it covers. Your angles on the robot will be
+different every run, which is the point.
+
+<RandomBounceSim />
 
 ### Step 1 · The random turn
 
@@ -144,9 +138,22 @@ every bounce, and the robot should wander the whole circle instead of pacing one
 
 ### Step 2 · Try three ranges
 
-Try `randint(170, 190)`, `randint(90, 270)` and `randint(45, 315)`, and write down,
-for each, how the robot's coverage of the circle changes. Which one explores best,
-and why?
+Run `randint(170, 190)`, `randint(90, 270)` and `randint(45, 315)` in the animation
+above (Fast forward helps), and write down how much floor each covers and whether
+the robot leaves the circle. Then try the one you think is best on the robot. Which range explores best, and why?
+
+<Reveal title="Why the middle band wins" hint="try all three first">
+
+Near 180 the robot goes almost straight back the way it came, so it paces one line.
+Near 0 or 360 it barely turns, so it can drive back across the tape and out of the
+circle. `randint(90, 270)` always changes direction a lot without reversing, so the
+paths fan out across the whole circle.
+
+It isn't perfect. When the robot meets the tape at a shallow angle, a turn near 90
+can still point it outward, and it leaves. A real robot does the same, so if yours
+escapes now and then, that's the program, not your robot.
+
+</Reveal>
 
 ### Step 3 · Challenge — random speed too
 

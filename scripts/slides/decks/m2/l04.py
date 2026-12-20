@@ -95,25 +95,6 @@ DECK = {
          'notes': 'Students should copy test_bounce(), not edit it. The fixed-angle bounce is '
                   'part of the record the file keeps.'},
 
-        {'kind': 'bullets', 'title': 'Why 90 to 270, and not 0 to 360?',
-         'lead': 'Each bounce picks a fresh angle, so the robot fans out and covers the whole '
-                 'circle. But it has to **meaningfully** change direction:',
-         'lead_h': 1.3,
-         'bullets': [
-             'Near **0**: it barely turns, and drifts out of the circle',
-             'Near **180**: it goes straight back the way it came',
-             'The band in the middle is where exploring happens',
-         ],
-         'split': 0.52,
-         'figure': '/img/lesson-m2-04/random-bounce-run.svg',
-         'frame': 0.95,
-         'crop': (0.0, 0.08, 0.61, 0.92),
-         'notes': 'randint(90, 270) guarantees a real change of direction. A range that '
-                  'includes very small angles can send the robot back across the line it just '
-                  'hit, or barely turn it, so it drifts out of the circle. The figure is the '
-                  'end of the lesson\'s animated run: the paths fan out across the circle. '
-                  'The lesson worksheet has a range table for step 2.'},
-
         {'kind': 'check',
          'question': 'Why does always turning exactly 180° cause a problem?',
          'options': ['It drains the battery faster',
@@ -124,13 +105,13 @@ DECK = {
                         'bounces between the same two points forever. Random angles break that.'},
 
         {'kind': 'figure', 'title': 'What step 1 should look like',
-         'figure': '/img/lesson-m2-04/random-bounce-run.svg',
-         'frame': 0.64,
-         'caption': 'With `randint(90, 270)`. Your angles will be different every run, '
-                    'which is the point.',
-         'notes': 'One moment from the lesson\'s animation: bounce 4, where randint picked 221. '
-                  'The outline on the right highlights the line of the test that is running, '
-                  'and the box below shows the angle each bounce picked.'},
+         'figure': '/img/lesson-m2-04/random-bounce-step1-still.svg',
+         'caption': 'One minute of driving. `turn(180)` paces one line; `randint(90, 270)` '
+                    'wanders the circle. Your angles will differ every run.',
+         'notes': 'Both runs come from the bounce animation on the lesson page, which runs the '
+                  'lesson\'s own program and counts how much of the floor the robot has '
+                  'covered. If you can, show the live version: students can switch between '
+                  'turn(180) and the random ranges and fast-forward.'},
 
         {'kind': 'steps', 'title': 'Step 1 · The random turn',
          'steps': [
@@ -144,19 +125,30 @@ DECK = {
          'tone': 'teal'},
 
         {'kind': 'table', 'title': 'Step 2 · Try three ranges', 'tag': 'Activity',
-         'lead': 'Run each one and write down how the robot\'s coverage of the circle changes.',
-         'headers': ['Range', 'How much of the circle does it cover?'],
-         'widths': [1.2, 2],
+         'lead': 'Run each one in the animation first: how much of the floor, and does it leave?',
+         'headers': ['Range', 'Floor covered', 'Leaves the circle?'],
+         'widths': [1.2, 1.2, 1.2],
          'rows': [
-             ['`randint(170, 190)`', ''],
-             ['`randint(90, 270)`', ''],
-             ['`randint(45, 315)`', ''],
+             ['`randint(170, 190)`', '', ''],
+             ['`randint(90, 270)`', '', ''],
+             ['`randint(45, 315)`', '', ''],
          ],
          'size': 24,
          'callout': 'Which one explores best, and **why**?',
          'notes': 'Let students see for themselves why a mid-range band explores best: 170 to '
                   '190 is nearly the old 180 pattern, and a wide range lets in small turns. '
-                  'The lesson worksheet has the same range table.'},
+                  'The lesson worksheet has the same range table. After the animation, '
+                  'students try the best range on the robot.'},
+
+        {'kind': 'figure', 'title': 'Why the middle band wins',
+         'figure': '/img/lesson-m2-04/random-bounce-ranges-still.svg',
+         'caption': 'Near 180 it paces one line. Near 0 or 360 it barely turns and leaves. '
+                    '`randint(90, 270)` turns a lot without reversing, so it fans out.',
+         'notes': 'Show this only after the table is filled in. It isn\'t perfect: when the '
+                  'robot meets the tape at a shallow angle, a turn near 90 can still point it '
+                  'outward, and it leaves. A real robot does the same, so a robot that escapes '
+                  'now and then is the program, not the robot. These are three runs from the '
+                  'animation on the lesson page.'},
 
         {'kind': 'steps', 'title': 'Step 3 · Challenge: random speed too',
          'steps': [
