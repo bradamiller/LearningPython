@@ -1658,3 +1658,61 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .gyroSim__check { font-size: 0.9rem; }
 .gyroSim .sim__btn { touch-action: none; -webkit-user-select: none; user-select: none; }
 .shapeSim__stat { margin-top: 0; line-height: 1.5; }
+
+
+/* ---------- Driving animations (1-6), adapted from the XRP Nano course ---------- */
+.driveSim .sim__dash { flex-basis: 260px; }
+.driveSim__ends { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--ifm-color-emphasis-700); }
+.driveSim__eq { line-height: 1.5; }
+.driveSim__small { font-size: 0.8rem; color: #fbbf24; margin-top: 0.2rem; }
+.driveSim__key { margin-top: 0.4rem; }
+.driveSim__goals { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; font-size: 0.92rem; }
+.driveSim__goal { padding: 0.15rem 0.7rem; border-radius: 999px; border: 1px solid var(--ifm-color-emphasis-300); color: var(--ifm-color-emphasis-800); }
+.driveSim__goal.is-found { background: #10b981; border-color: #10b981; color: #06281d; font-weight: 700; }
+/* CircleSim */
+.circleSim__target circle { fill: none; stroke: #7a8591; stroke-width: 2.5; stroke-dasharray: 7 6; }
+.circleSim__target text { font: 700 13px var(--ifm-font-family-base); fill: #4b5560; paint-order: stroke; stroke: #fbfbf8; stroke-width: 4px; }
+.circleSim__target.is-matched circle { stroke: #0b8f63; stroke-width: 3.5; stroke-dasharray: none; }
+.circleSim__target.is-matched text { fill: #08704d; }
+.circleSim__trail { fill: none; stroke: #d1182c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.75; }
+.circleSim__trail.is-match { stroke: #0b8f63; opacity: 1; }
+.circleSim__across line { stroke: #1f5f99; stroke-width: 2.5; }
+.circleSim__across circle { fill: #1f5f99; }
+.circleSim__tries { display: table; width: 100%; margin: 0.35rem 0 0; border-collapse: collapse; font: 600 0.95rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.circleSim__tries tr, .circleSim__tries th, .circleSim__tries td { background: transparent; border: 0; padding: 0.05rem 0.4rem; color: inherit; text-align: right; }
+.circleSim__tries th { font: 600 0.85rem var(--ifm-font-family-base); color: #9fb0c2; }
+.circleSim__tries .is-empty { font: 600 0.88rem/1.4 var(--ifm-font-family-base); color: #9fb0c2; text-align: left; }
+.circleSim__tries .is-now td { background: #2b3745; }
+.driveSim__say { margin: 0; padding: 0.45rem 1rem 0.55rem; font-weight: 700; color: var(--xrp-navy, #142d50); min-height: 2.6rem; }
+[data-theme='dark'] .driveSim__say { color: #dbe7f3; }
+.circleSim__big { font-size: 1.35rem; color: #1f5f99; }
+[data-theme='dark'] .circleSim__big { color: #93c5fd; }
+.circleSim__hit { color: #08704d; }
+[data-theme='dark'] .circleSim__hit { color: #6ee7b7; }
+
+/* ---------- Python running one line at a time beside the robot (1-10) ---------- */
+.codeSim__top { display: flex; flex-wrap: wrap; background: #111820; }
+.codeSim__left { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; color: #e8edf2; padding: 0.6rem 0.6rem 0.7rem; }
+.codeSim__stage { flex: 1 1 300px; min-width: 0; display: flex; align-items: center; background: #fbfbf8; }
+[data-theme='dark'] .codeSim__stage { background: #f1f1ec; }
+.codeSim__code { margin: 0; padding: 0; background: transparent; color: #e8edf2; font-size: 0.84rem; line-height: 1.6; overflow-x: auto; }
+.codeSim__line { display: block; width: max-content; min-width: 100%; white-space: pre; padding: 0 0.35rem; border-radius: 4px; }
+.codeSim__line.is-on { background: #fde68a; color: #3b2a00; }
+.codeSim__state { margin-top: 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; min-height: 2rem; font-size: 0.88rem; }
+.codeSim__vars { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.codeSim__var { display: inline-flex; border: 1px solid #93b4ff; border-radius: 6px; overflow: hidden; font: 600 0.84rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.codeSim__var span { padding: 0 0.45rem; background: #1e3a5f; color: #bfdbfe; }
+.codeSim__var strong { padding: 0 0.5rem; color: #ffffff; min-width: 1.6rem; text-align: center; }
+.codeSim__none, .codeSim__note { color: #9fb0c2; }
+.codeSim__note { flex: 1 1 9rem; }
+.codeSim__shell { margin: 0.5rem 0 0; padding: 0.35rem 0.6rem; min-height: 6.4rem; background: #05080b; color: #c7f5d9; border: 1px solid #2b3745; border-radius: 6px; font-size: 0.8rem; line-height: 1.5; }
+.codeSim__panel { flex-direction: column; gap: 0.8rem; }
+.codeSim__choices { display: flex; flex-direction: column; gap: 0.7rem; }
+.codeSim__choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; }
+.codeSim__choiceLabel { font-weight: 600; font-size: 0.95rem; }
+.codeSim__pick { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+.codeSim__caption { padding: 0 1rem 0.9rem; font-size: 0.95rem; }
+@media (max-width: 480px) { .codeSim .sim__btn, .driveSim .sim__btn { padding: 0.55rem 0.95rem; } }
+
+/* Notes beside a composed block program wrap on a phone instead of running off the edge. */
+@media (max-width: 600px) { .blockProgram__note { white-space: normal; } }

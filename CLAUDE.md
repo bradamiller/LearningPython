@@ -2226,6 +2226,17 @@ useState/useRef by call order; `--order` prints it) and inlines the site's `sim`
 `lesson-01/gyro-heading-sim-still.svg`, `lesson-04/square-sim-still.svg`,
 `lesson-06/encoder-sim-still.svg`, `lesson-06/straight-sim-still.svg`.
 
+**Nano-style pilots, 1-6 and 1-10 (2026-12-23, draft branch, not live).** Brad likes the Nano
+course better because student-controlled animations replace long text. The pilots follow
+predict, try it, read only what the animation can't show, then the robot; checkable answers
+sit in Reveals. New components: `<DriveSim arcade? />` and `<CircleSim />` (`DriveSims.js` +
+`driveCore.js`, from the Nano's, with XRPLib's arcade signs) and
+`<CodeRunSim program="loop|indent|counter|grow|nested" />` (`CodeRunSims.js` + `codeRunCore.js`),
+which runs a short Python program line by line beside a driving robot. Each `CodeRunSim`
+program is a list of lines plus a run function, so add a program there instead of writing a
+new component. Not updated yet for the pilots: their slide decks, teacher guide pages and
+Module 1 sample programs. The structure plan for Modules 1 to 3 waits on Brad.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:
