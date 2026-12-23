@@ -1,0 +1,249 @@
+---
+title: "Lesson 1-6 · Curves and Circles"
+sidebar_label: "1-6 · Curves and Circles"
+sidebar_position: 6
+---
+
+<LessonHeader
+  eyebrow="Module 1 · Learning to Drive"
+  title="Lesson 1-6 · Curves and Circles"
+  meta={['60–75 min', 'Driving Challenges', 'Earth – Moon – Earth']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+In Lesson 1-5 you drove a curve by giving each wheel its own effort. Today you'll drive a
+circle of the size you want, and then fly around the Moon and back.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Drive a curve with **Arcade**
+- Explain what makes a circle bigger or smaller
+- Tune two numbers until the robot drives the circle you want
+- Plan a route from curves and straight lines, then build it one part at a time
+
+</Objectives>
+
+<QuizLink id="module-01-driving/lesson-06-curves-and-circles" />
+
+## Two numbers for a curve: Arcade
+
+With Set effort you had to work out what each wheel does. The <Block name="arcade" />
+block works that out for you: **Straight** is how hard to push forward, and **Turn** is how
+hard to bend. Move one slider at a time and watch what each wheel gets.
+
+<DriveSim arcade />
+
+<KnowledgeCheck
+  question="Arcade is set to Straight 0.5 and Turn 0.2. Which wheel gets more effort?"
+  options={[
+    {text: 'The left wheel'},
+    {text: 'The right wheel', correct: true},
+    {text: 'Both get 0.5'},
+    {text: 'Both get 0.2'},
+  ]}
+  explanation="Left gets 0.5 - 0.2 = 0.3 and right gets 0.5 + 0.2 = 0.7. The robot curves toward its slower wheel, so a plus Turn curves left."
+/>
+
+## What sets the size of the circle?
+
+Leave the two numbers alone and the robot keeps curving until it has driven a circle.
+Match all three dashed circles. Then find a **second** pair of numbers for one of them.
+
+<CircleSim />
+
+<Reveal title="What sets the size?" hint="match one circle two ways first">
+
+What matters is how big Straight is **compared with** Turn. Straight 0.4 with Turn 0.2
+drives the same circle as Straight 0.6 with Turn 0.3, because Straight is twice Turn
+both times. The second one just gets around faster.
+
+More Turn for the same Straight makes a smaller circle.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="Your circle is too big for the whiteboard. Which change makes it smaller?"
+  options={[
+    {text: 'Raise Turn and leave Straight alone', correct: true},
+    {text: 'Raise Straight and leave Turn alone'},
+    {text: 'Double both numbers'},
+    {text: 'Lower Turn and leave Straight alone'},
+  ]}
+  explanation="More bend for the same forward push gives a tighter circle. Doubling both keeps the circle the same size."
+/>
+
+## Activity · Drive in circles with Arcade
+
+Put a dry-erase marker in the marker holder and drive on a whiteboard panel, so the
+robot draws its own circle.
+
+### Step 1 · Drive one circle
+
+Build this program: wait for the button, Arcade, then Sleep to keep the motors running.
+Pick a Straight and a Turn that you think will drive a circle **12 to 18 inches**
+(30 to 45 cm) across. Run it and measure.
+
+### Step 2 · Make it fit
+
+Your real robot won't match the animation exactly. Change **one** number at a time
+until the circle is between 12 and 18 inches across.
+
+> My circle: Straight ______ Turn ______
+
+### Step 3 · Time a half circle
+
+Keep those two numbers. Change only the **Sleep** until the robot stops facing the
+**opposite** way from how it started.
+
+> My half circle takes ______ seconds
+
+**You've succeeded when:**
+
+- your circle is 12 to 18 inches across
+- the robot stops facing backward three times in a row
+- you have all three numbers written down
+
+<TeacherNote title="Running the circles">
+
+**Sizes to expect:** at Straight `0.5`, a Turn of about `0.2` is a fair first guess,
+but it changes with battery, floor and tires. If a group is stuck, ask which way to
+move the number, not which number to use.
+
+**Compare two groups.** The same numbers give different circles on different robots.
+That is Lesson 1-5's effort and speed again, on the whiteboard.
+
+**Judge half a circle, not a whole one.** "Is it pointing backward?" can be seen. "Is
+it back where it started?" is a guess. Start against a tape line.
+
+**Snags:** a marker pushed down too hard drags and changes the circle; a Sleep left
+at 1 second, which stops the robot partway round.
+
+</TeacherNote>
+
+## Activity · Earth – Moon – Earth
+
+Print the [Earth and Moon](/img/lesson-06/earth-moon-cutouts.svg), cut them out, and
+tape them to the whiteboard panel. Place their centers about **one and a half times
+your circle's width** apart: 21 inches for a 14-inch circle.
+
+**The mission:** fly around the Moon, cross to the Earth, fly around the Earth **the
+other way**, and cross back to where you started.
+
+### Step 1 · Draw the route
+
+On paper, draw the Earth, the Moon and the robot's whole path between and around them.
+Mark which parts are curved and which are straight. Show which way the robot bends
+around each one.
+
+<Reveal title="See the mission flown" hint="draw your own route first">
+
+<Figure
+  src="/img/lesson-06/earth-moon-mission.svg"
+  alt="An Earth disc and a Moon disc of equal size side by side, making an infinity symbol: a dashed three-quarter circle around each body, joined by two solid straight diagonals that cross at forty-five degrees in the middle. Dots mark the four points where a curve becomes a straight line. A small XRP flies the mission: from the crossing straight out to the Moon, three-quarters of the way around it bending right, straight back across to the Earth, three-quarters of the way around it bending left, and straight home to the crossing. A line at the top names each move and the block that drives it."
+  caption="Dashed parts are curved. Solid parts are straight."
+/>
+
+</Reveal>
+
+### Step 2 · Plan the blocks
+
+Next to each part of your drawing, write the block that drives it and its numbers. You
+already know some of them. How much of a full circle does the robot drive around each
+body, and how long will that take?
+
+<Reveal title="Check your plan" hint="write yours first">
+
+| Part | Block | Numbers |
+|---|---|---|
+| Around the Moon | Arcade, then Sleep | your Straight and Turn |
+| Across | Straight | the distance you measure |
+| Around the Earth | Arcade, then Sleep | the same, with a minus sign on Turn |
+| Back across | Straight | the same distance |
+
+Each loop is about three-quarters of a circle, so start with a Sleep of **1.5 times**
+your half-circle time.
+
+</Reveal>
+
+### Step 3 · Fly it, then fix it
+
+Build it one part at a time and run it after each part. Fix the first thing that goes
+wrong before you look at the next one.
+
+- **Leaves the Moon pointing the wrong way:** change that Sleep.
+- **Points at the Earth but stops short or runs past:** change the Straight distance.
+- **One loop is bigger than the other:** check that only the sign of Turn is different.
+
+**You've succeeded when:**
+
+- the marker line goes around the Moon and around the Earth
+- the two loops bend opposite ways
+- the robot ends close to where it started
+
+**Challenge:** move the Earth and Moon farther apart and keep your circles the same
+size. Which numbers have to change?
+
+<TeacherNote title="Running Earth – Moon – Earth">
+
+**Step 1 is worth the time.** Without a drawing, students change four numbers at once
+and can't tell which one is wrong.
+
+**Space:** with 12 to 18 inch circles the whole path fits in about 1 m by 0.5 m. No
+panel or cutouts? Two sticky notes on the floor work, judged by eye.
+
+**The first flight rarely closes.** Two robots with the same numbers fly different
+missions. The loops are timed because the robot can't sense where it is yet, and
+Module 2 fixes that.
+
+**Challenge answer:** the crossing distances change, and so does the time around each
+loop, because the angle of the crossing changes. Straight and Turn stay the same.
+
+**The bodies aren't to scale.** The real Moon is about a quarter of Earth's width, and
+about thirty Earths would fit between them. The route is real: Apollo 13 looped behind
+the Moon and let its gravity bend the spacecraft back toward Earth.
+
+</TeacherNote>
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Space" title="Apollo 13">
+    Its path around the Moon and home was a figure eight, just like your mission.
+  </InfoCard>
+  <InfoCard tag="Games" title="Arcade sticks">
+    One stick, two directions: forward and turn. That's where the block gets its name.
+  </InfoCard>
+  <InfoCard tag="Roads" title="Highway ramps">
+    A ramp's curve is planned for one speed, so drivers can hold the wheel still all the way around.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- What does each of Arcade's two numbers do?
+- You have a circle you like. How do you drive a smaller one?
+- How can you drive the same circle faster?
+
+<TeacherNote title="Answers and what's next">
+
+1. Straight pushes the robot forward, and Turn makes one wheel push harder than the other.
+2. Raise Turn, or lower Straight.
+3. Make both numbers bigger by the same factor, like doubling them.
+
+**Exit ticket:** Arcade is set to Straight 0.6 and Turn 0.3. Write another pair that drives
+the same circle. (Any pair where Straight is twice Turn, like 0.4 and 0.2.)
+
+**Next:** Lesson 1-7 puts loops, functions, parameters and motor control together.
+
+</TeacherNote>
+
+## Resources
+
+- [Printable Earth and Moon](/img/lesson-06/earth-moon-cutouts.svg) — one sheet, both discs the same size, with cut lines and center marks
+- [XRP Code IDE](https://xrpcode.wpi.edu)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

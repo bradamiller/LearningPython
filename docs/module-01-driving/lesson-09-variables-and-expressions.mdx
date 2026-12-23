@@ -14,354 +14,190 @@ sidebar_position: 9
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-You've already written a line like this one:
-
-```python
-drivetrain = DifferentialDrive.get_default_differential_drive()
-```
-
-without anyone explaining the `=`. That single character is doing something
-specific, and once you see what, a lot of Python stops being mysterious. This
-lesson is about the two halves of that line: the **value** on the right, and the
-**place it gets stored** on the left.
-
-The robot stays on the desk today: it still runs the code, and you read the
-results in the shell with `print()`. That makes it the fastest lesson in the module
-to check your own work.
+In Lesson 1-8 you typed `drivetrain = ...` and nobody explained the `=`. Today you'll find
+out what it does. The robot can stay on the desk.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Explain what `=` does — work out the right side, then store the result in the named memory location on the left
-- Reassign a variable, including using its own old value
-- Name variables the way Python programmers do, and say why `Rangefinder` and `rangefinder` are different things
-- Predict the value of an arithmetic expression using operator precedence, and use parentheses to change it
+- Say what `=` does, and in what order
+- Predict what a variable holds after each line of a program
+- Choose good names for variables
+- Predict the value of an expression, and use parentheses to change it
 
 </Objectives>
 
 <QuizLink id="module-01-driving/lesson-09-variables-and-expressions" />
 
-## What actually is a variable
+## A box with a name
 
-Your robot's controller has **memory** — physical storage on the board, the same
-way a phone or a laptop has memory. Memory is a long bank of **locations**, and
-each location can hold one value. A **variable** is one of those locations with a
-**name** that you chose, so your program can put something there and find it again
-later.
-
-Think of the wall of boxes at a post office. They sit in one long bank, they all
-work the same way, and each one has its own number on the front. You can look at
-what's in a box, put something in it, or replace what's there with something else
-— and only the clerk behind the wall ever reaches in. On the controller the clerk
-is the **processor**, the chip that runs your program: nothing goes into a location
-or comes out of one except through it.
+The robot's controller has **memory**. Think of it as a wall of post office boxes. Each box
+has a number on it and holds one thing. The **processor**, the chip that runs your program,
+is the clerk. It's the only one who puts things in and takes them out.
 
 <Figure
   src="/img/lesson-09/memory-post-office.png"
   alt="A wall of post office boxes, each with its own number on the front, and a clerk putting an envelope into one of them."
-  caption="Memory, more or less. Every box has a number; the clerk is the only one who reaches in."
+  caption="The number on a box is its address."
 />
 
-You claim a location and put something in it by writing a name, an `=`, and a value:
+A **variable** is a box that your program gave a name.
 
-```python
-side_length = 30
-robot_name = "Bolt"
-threshold = 0.5
-```
+Press **One line** three times. **Predict** each time: which box will change, and what will
+be in it? Then try the other versions of line 3.
 
-After those three lines the controller's memory has three named locations: one
-holding `30`, one holding `"Bolt"`, one holding `0.5`.
+<CodeRunSim program="store" />
 
-<Figure
-  src="/img/lesson-09/memory-locations.svg"
-  alt="A bank of five memory locations drawn as post office box doors. Each has an address number on a plate. Three carry the name cards side_length, robot_name and threshold and hold 30, the text Bolt, and 0.5; two are unnamed and empty."
-  caption="Three named locations, and two that no program has claimed yet."
-/>
+<Reveal title="What did you see?" hint="try all four first">
 
-Those numbers on the plates are real. Every location in memory has one, called its
-**address**, and it's there whether or not anything has been stored — exactly like
-the number on a post office box. You won't need addresses for a long time, because
-the *name* is what you use. They come back in Lesson 4-2, where they turn out to
-explain something surprising about lists.
+- A name that isn't on any box yet gets an empty box.
+- A name that's already on a box uses the same box. The new value replaces the old one, and
+  the old one is gone.
+- With `20 + 5`, the box ends up holding 25. The processor did the adding first.
 
-The `=` is not the equals sign from math class. In math, `x = 5` is a *claim* that
-two things are the same. In Python it's an *instruction* — "store this here" — and
-it runs in a specific order:
+</Reveal>
 
-> **Work out whatever is on the right. Then store that result in the location named
-> on the left.**
+So `=` isn't the equals sign from math. It's an instruction, and it works in this order:
 
-Right side first, every time. That order is the whole reason this line works:
-
-```python
-side_length = 20 + 5      # Python works out 25, THEN stores 25 in side_length
-```
-
-The location doesn't hold "20 + 5". It holds `25`. The arithmetic happens first and
-is finished before anything is stored.
+> **Work out the right side. Then store the result in the box named on the left.**
 
 <KnowledgeCheck
-  question="What is the difference between = in math and = in Python?"
+  question="What is in speed after these lines?"
+  code={'speed = 10\nspeed = 25\nspeed = 5 + 5'}
   options={[
-    {text: 'There is no difference'},
-    {text: 'In Python it is an instruction: work out the right side, then store the result in the named memory on the left', correct: true},
-    {text: 'In Python it means "is approximately equal to"'},
-    {text: 'In Python it only works with whole numbers'},
+    {text: '10', correct: true},
+    {text: '25'},
+    {text: '45'},
+    {text: '5 + 5'},
   ]}
-  explanation="Math's = states that two things are equal. Python's = does something: it works out the right-hand side and stores that result in the variable named on the left."
+  explanation="Each line replaces what was there. The last one works out 5 + 5 and stores 10."
 />
 
-### Storing something new overwrites what was there
+## The same name on both sides
 
-The word *variable* means it can vary. Store a new value in the location and the
-old one is **overwritten** — a location holds exactly one value, so the new one
-takes the old one's place and the old value is gone:
+In math, `count = count + 1` can't be true. In Python it's one of the most useful lines
+there is.
 
-```python
-side_length = 30
-side_length = 45      # the 30 in that location is overwritten; it now holds 45
-```
+**Predict** what the program prints. Then watch the processor.
 
-This is also what makes the strangest-looking line in programming straightforward:
+<CodeRunSim program="count" />
 
-```python
-count = 0
-count = count + 1     # read count (0), add 1, store 1 back in count
-count = count + 1     # read count (1), add 1, store 2 back in count
-```
+**Try it:** which version of line 3 doesn't care what was in the box before?
 
-Work that first `count = count + 1` in order, right side first. The processor goes
-to the location named `count` and reads what's in it — `0`. It adds 1, giving `1`.
-Then it stores that `1` back in `count`, overwriting the `0`. The same location is
-used twice in one line: read from on the right, written to on the left.
+<Reveal title="How does that line work?" hint="step through it first">
 
-Read it as "count *becomes* count plus one," never as "count equals count plus
-one" — as a claim about equality it's nonsense, which is exactly why reading it
-that way confuses people. You'll write this exact pattern in Module 2 to count
-intersections as the robot drives over them.
+The processor does the right side first. It looks in the box, finds 0, and adds 1. Then it
+stores the 1 back in the same box. Read it as "count *becomes* count plus one".
+
+`count = 7` never looks in the box, so the old value doesn't matter.
+
+</Reveal>
 
 <KnowledgeCheck
-  question="After these three lines, what is total?"
-  code={'total = 10\ntotal = total + 5\ntotal = total + 5'}
+  question="What does this print?"
+  code={'total = 10\ntotal = total + 5\ntotal = total + 5\nprint(total)'}
   options={[
     {text: '10'},
     {text: '15'},
     {text: '20', correct: true},
-    {text: 'It causes an error because total is used to define itself'},
+    {text: 'An error message'},
   ]}
-  explanation="Each line reads what is currently in total, works out the right side with it, and stores the result back: 10, then 10+5 = 15, then 15+5 = 20."
+  explanation="10, then 10 + 5 is 15, then 15 + 5 is 20."
 />
 
-<TeacherNote title="The one sentence that prevents a month of confusion">
+<TeacherNote title="Say it out loud: right side first, then store">
 
-"Work out the right side, then store it in the location on the left." Say it, write
-it on the board, and make students say it back when they trace `count = count + 1`.
-Nearly every later confusion in this course — the accumulator in 2-7,
-`error = setpoint - sensor_value` in 2-5, the `distances` updates in Module 5 —
-dissolves if they hold onto the order.
+Have students say it back whenever they trace a line. Most later confusion in this course
+goes away if they keep that order.
 
-**Draw the location.** A rectangle on the board with `2040` above it, a name card
-under it and a number inside, erased and rewritten as you step through
-`count = count + 1`, does more than any sentence: read the 0 out, add 1 beside it,
-rub out the 0, write the 1 in. The physical erase is the point — students who think
-both values somehow coexist are the ones who get stuck.
+**Do it on the board too.** Draw a box with a number inside. For `count = count + 1`, read
+the 0, write 0 + 1 beside it, **erase** the 0, and write the 1. The erasing is the point.
+Students who get stuck think both values are still in there.
 
-**Leave the address alone unless asked.** It is on the drawing because it is really
-there, and because Lesson 4-2 needs it; nothing in this lesson requires a student to
-use one. If someone does ask what the numbers are for, "that's how the processor
-finds the box — you get to use the name instead" is a complete answer at this stage.
+**If someone asks what the box numbers are for:** the processor finds a box by its number.
+You get to use the name. The numbers come back in Lesson 4-2.
 
-**If someone asks about `drivetrain = …`:** the honest short answer is that the
-location holds the *address* of where the drivetrain object lives, rather than the
-object itself — something that can grow doesn't fit in a fixed-size location. That
-is the same address the plates show, doing a job. That's enough for now; Lesson 4-2
-makes it precise when lists arrive, and Module 5 depends on it.
-
-The math-class collision is real and worth naming out loud: students have spent
-years being told `=` means "these are the same," and `count = count + 1` is the
-first line that flatly contradicts it. Some teachers say "gets" or "becomes" for
-`=` all year. It helps.
+**If someone asks about `drivetrain = ...`:** something that big doesn't fit in one box, so
+the box holds the address of where it is.
 
 </TeacherNote>
 
-## Choosing names
+## Good names
 
-Python lets you name a variable almost anything. Programmers have settled on
-conventions anyway, because code gets read far more often than it gets written.
+You can name a variable almost anything, so pick a name that says what's in it. Python
+programmers write variable names in lowercase, with `_` between the words. It's called
+**snake case**.
 
-The style for variables is **`snake_case`**: all lowercase, words joined by
-underscores. You've already been following it — `side_length` in your Blockly
-function was chosen in Lesson 1-4 to be the name you'd want in Python later.
-
-```python
-side_length = 30       # yes
-base_effort = 0.5      # yes
-sideLength = 30        # works, but not the Python style
-SideLength = 30        # works, but this looks like a class (see below)
-s = 30                 # works, but what is it?
-```
-
-Descriptive beats short. `threshold` tells the next person — including you, three
-weeks from now — what the number means; `t` doesn't. The exception is a loop
-counter like `i`, which you'll meet in the next lesson and which everyone
-recognizes.
-
-<Callout kind="tip" title="Capital letters mean something">
-
-Python cares about capitals: `Rangefinder` and `rangefinder` are two different
-names. That's not a nuisance, it's a convention doing real work:
+**Which would you rather find in a program you didn't write?**
 
 ```python
-from XRPLib.rangefinder import Rangefinder            # Rangefinder -- the class
-rangefinder = Rangefinder.get_default_rangefinder()   # rangefinder -- your variable
+s = 30
+side_length = 30
 ```
 
-**Capitalized** is the class, the "book on the shelf" from Lesson 1-8.
-**lowercase** is your variable, the one actual thing you're going to use. Once you
-see that pattern you can read the three-step XRPLib code for any device and tell
-at a glance which name is which.
+Capital letters mean something too. In the setup lines, the two spellings are two different
+names:
 
-</Callout>
+```python
+rangefinder = Rangefinder.get_default_rangefinder()
+```
+
+`Rangefinder` with a capital is the book on the library's shelf. `rangefinder` in lowercase
+is the variable you made.
 
 <KnowledgeCheck
-  question="In the line  reflectance = Reflectance.get_default_reflectance()  what is the difference between the two spellings?"
+  question="Which is the best name for the number of times the robot has turned?"
   options={[
-    {text: 'Nothing — Python ignores capital letters'},
-    {text: 'Capitalized Reflectance is the class; lowercase reflectance is the variable holding the sensor you will use', correct: true},
-    {text: 'The capitalized one is a typo that Python fixes'},
-    {text: 'Capitalized names are for numbers, lowercase for text'},
+    {text: 't'},
+    {text: 'TurnCount'},
+    {text: 'turn_count', correct: true},
+    {text: 'turn count'},
   ]}
-  explanation="Python is case-sensitive, and the convention is Capitalized for classes, lowercase snake_case for your own variables. Both names are needed and they mean different things."
+  explanation="It says what it holds, in snake case. A capitalized name looks like it came from a library, and a name can't have a space in it."
 />
 
-## Working out the value: expressions
+## Which part goes first?
 
-Anything Python can work out into a single value is an **expression**. `25` is an
-expression. So is `20 + 5`, and so is `side_length * 2`. Expressions are what go
-on the right of an `=`, inside parentheses when you call something, or anywhere
-else a value belongs.
+Anything Python can work out to one value is an **expression**. Multiply is `*` and divide
+is `/`.
 
-The arithmetic operators are the ones you'd expect:
+**Predict** each of these before you run it. What do the parentheses change?
 
-```python
-7 + 2      # 9
-7 - 2      # 5
-7 * 2      # 14
-7 / 2      # 3.5
-7 % 2      # 1   (the remainder after dividing)
-```
+<CodeRunSim program="order" />
 
-Two of them are spelled differently from the way you'd write them by hand. Multiply
-is an asterisk `*`, not a × sign, and divide is a forward slash `/`, not a ÷ sign —
-neither of those symbols is on a keyboard, which is why every programming language
-picked something else. The last one, `%`, is **remainder**, not percent: `7 % 2` is
-what's left over when 2 goes into 7. You won't need it until Module 2, where it's the
-trick for doing something "every 50th time around a loop."
+<Reveal title="What's the order?" hint="predict all four first">
 
-Variables can appear anywhere a number can, because by the time Python does the
-arithmetic, the variable has already been replaced by its value:
+- Parentheses first.
+- Then `*` and `/`.
+- Then `+` and `-`.
+- When it's a tie, left to right.
 
-```python
-sides = 6
-turn_angle = 360 / sides     # right side: 360 / 6 = 60.0
-```
+Dividing always gives a number with a decimal point, so `360 / 6` is `60.0`. The robot turns
+the same for 60 and 60.0.
 
-<Callout kind="note" title="Why 60.0 and not 60?">
+</Reveal>
 
-Division always produces a decimal number in Python, even when it comes out even —
-`360 / 6` is `60.0`, not `60`. Python calls whole numbers **integers** and decimals
-**floats**, and `/` always hands back a float.
-
-This almost never matters for us: `drivetrain.turn(60.0)` turns exactly as far as
-`drivetrain.turn(60)`. So when `print()` shows `60.0`, that's normal.
-
-</Callout>
-
-### Precedence: which operator goes first
-
-When one expression has several operators, Python doesn't just work left to right.
-It uses the same precedence rule you learned in math: **`*` and `/` happen before
-`+` and `-`.**
-
-```python
-20 + 2 * 5      # 30, not 110 -- the 2 * 5 happens first
-```
-
-That isn't a trivia question. Here's a line you'll write in the very next lesson,
-to make each square in a nest bigger than the last:
-
-```python
-size = 20 + square * 5      # square counts 0, 1, 2, 3 -> size is 20, 25, 30, 35
-```
-
-It only produces 20, 25, 30, 35 because `square * 5` is worked out first and then
-added to 20. If Python went strictly left to right, `20 + square` would come first
-and the sizes would be wrong.
-
-**Parentheses beat everything.** Put brackets around the part you want done first,
-and it is:
-
-```python
-(20 + 2) * 5     # 110 -- now the addition goes first
-```
-
-You'll need this in Module 2, where the threshold that tells the robot line from
-floor is the midpoint of two readings:
-
-```python
-threshold = (white_reading + black_reading) / 2
-```
-
-Drop those parentheses and you get `white_reading + black_reading / 2`, which
-halves only the black reading and hands back a threshold that's nowhere near the
-middle. The robot still runs. It just reads the line wrong, which is a far more
-annoying kind of mistake than a crash.
+If you get the order wrong, Python doesn't stop. You just get the wrong number, and the
+robot drives with it. When you aren't sure, add parentheses.
 
 <KnowledgeCheck
-  question="What is the value of  10 + 4 * 2 ?"
+  question="You want the distance around a rectangle that is 30 by 20. That's 100. Which line gets it right?"
   options={[
-    {text: '28'},
-    {text: '18', correct: true},
-    {text: '80'},
-    {text: '16'},
+    {text: 'around = 2 * 30 + 20'},
+    {text: 'around = 2 * (30 + 20)', correct: true},
+    {text: 'around = (2 * 30) + 20'},
+    {text: 'around = 30 + 20 * 2'},
   ]}
-  explanation="Multiplication goes before addition: 4 * 2 = 8 first, then 10 + 8 = 18. To get 28 you would need parentheses: (10 + 4) * 2."
+  explanation="The adding has to happen first: 2 * 50 is 100. The first and third both give 80, and the last gives 70."
 />
-
-<KnowledgeCheck
-  question="Your white reading is 0.2 and your black reading is 0.8, and you want the midpoint (0.5). Which line gives it?"
-  options={[
-    {text: 'threshold = white + black / 2'},
-    {text: 'threshold = (white + black) / 2', correct: true},
-    {text: 'threshold = white + black // 2'},
-    {text: 'Both of the first two work'},
-  ]}
-  explanation="Without parentheses, only black is divided: 0.2 + 0.4 = 0.6 — not the midpoint. The parentheses force the addition first: (0.2 + 0.8) / 2 = 0.5."
-/>
-
-<TeacherNote title="Where precedence actually bites">
-
-Resist teaching PEMDAS as a rule to memorize — they have it already. Teach it as a
-thing that silently produces wrong *numbers*. The two examples in this section are
-both real lines from later in this course, which is the point: a precedence
-mistake doesn't raise an error, so the robot drives confidently and wrongly, and
-students hunt for the bug in their motors.
-
-Worth stating plainly: professionals add parentheses they don't strictly need, for
-readability. `20 + (square * 5)` behaves identically and reads better. Nobody will
-think less of a student for writing them.
-
-</TeacherNote>
 
 ## Activity · Predict, then print
 
-The robot stays on the desk for this one. Open XRP Code, start a new program, and work through the
-list **on paper first** — write your predicted value next to each line, then run
-it and compare.
+### Step 1 · Six expressions
 
-1. Write your predictions for all six of these, then type them in and check:
+Write down what you think each line prints. Then type them all in, run the program, and
+compare.
 
 ```python
 print(3 + 4 * 2)
@@ -372,9 +208,24 @@ print(2 * 3 + 4 * 5)
 print(100 / 10 / 2)
 ```
 
-2. For any of the examples you got wrong, work out **why** before moving on.
-   Write out the order Python used, one step at a time.
-3. Now predict and check this sequence — the accumulator pattern:
+For each one you missed, write the order Python used, one part at a time.
+
+<Reveal title="Check your six" hint="write all six down first">
+
+| Line | Prints | Why |
+|---|---|---|
+| 1 | 11 | 4 * 2 first |
+| 2 | 14 | the parentheses first |
+| 3 | 2.5 | dividing gives a decimal |
+| 4 | 5 | a tie, so left to right |
+| 5 | 26 | 6 + 20 |
+| 6 | 5.0 | a tie, so left to right: 10.0 / 2 |
+
+</Reveal>
+
+### Step 2 · Follow one box
+
+What does this print? Write down what's in `count` after every line.
 
 ```python
 count = 0
@@ -383,78 +234,62 @@ count = count * 2
 print(count)
 ```
 
-4. Set `sides = 8` and write one line that prints the turn angle for an
-   eight-sided shape. (You worked this out in Lesson 1-5 with blocks.)
-5. **Challenge:** two readings, `white = 0.25` and `black = 0.75`. Write one line
-   that prints the midpoint. This is the real calculation you'll make in Module 2,
-   with your own robot's readings.
+### Step 3 · Write your own
 
-<Reveal title="Check your step 1 predictions" hint="write all six down first">
+1. Start with `sides = 8`. Write a line that stores the turn for a shape with that many
+   sides, and print it. Then change only the 8 and run it again.
+2. Start with `side_length = 25`. Store the distance around a square in a variable called
+   `perimeter`, and print it.
 
-`11` — the `4 * 2` goes first.
-`14` — the parentheses force the addition first.
-`2.5` — division always gives a float.
-`5` — same-precedence operators do run left to right: `(10 - 2) - 3`.
-`26` — both multiplications happen first, then `6 + 20`.
-`5.0` — again left to right: `(100 / 10) / 2`, so `10.0 / 2`.
+**You've succeeded when** both programs still work after you change the first number.
 
-Step 3 gives `6`: `0 + 3` is 3, then `3 * 2` is 6.
-
-</Reveal>
+**Challenge:** `white = 0.25` and `black = 0.75` are two sensor readings. Store the number
+exactly halfway between them in `middle`. Test it with other readings too.
 
 <TeacherNote title="Running this activity">
 
-This is the lesson to use when robots are unavailable, batteries are flat, or half
-the class is out — it needs nothing but the editor. It's also the best diagnostic
-you'll get before Module 2: a student who can reliably predict these six lines has
-the mental model, and one who can't will struggle with proportional control no
-matter how well the sensor lesson goes.
+This lesson works without robots, so keep it in mind for a day when the batteries are flat.
 
-The two same-precedence cases (`10 - 2 - 3` and `100 / 10 / 2`) are there
-deliberately. Students often over-apply the rule and decide *some* hidden
-precedence must reorder them; the answer is that equal operators simply run left
-to right.
+**Step 2:** 0, 3, 6. It prints 6. **Step 3:** `turn = 360 / sides` gives 45.0, and
+`perimeter = side_length * 4` gives 100.
 
-Step 5 is the one to circle back to in Lesson 2-1, when they compute a real
-threshold from their own robot's readings.
+**Challenge:** `middle = (white + black) / 2` gives 0.5. Without the parentheses it gives
+0.625, which looks believable. That's why students should test it. Lesson 2-1 uses this same
+calculation with their own robot's readings, so don't hand it out.
 
 </TeacherNote>
 
 ## Real-world connections
 
-Naming a value and working out a new one is most of what any program does:
-
 <CardGrid>
-  <InfoCard tag="Games" title="Score and health">
-    `score = score + 100` after a pickup is the same accumulator you just wrote.
+  <InfoCard tag="Games" title="Score">
+    Picking up a coin runs `score = score + 100`.
   </InfoCard>
-  <InfoCard tag="Money" title="Totals and tax">
-    Checkout code is a stack of expressions — subtotal, discount, tax, total — each named so the next line can use it.
+  <InfoCard tag="Shopping" title="Checkout">
+    Subtotal, discount, tax, total: each has a name so the next line can use it.
   </InfoCard>
-  <InfoCard tag="Science" title="Sensor math">
-    Every instrument converts a raw reading into a real measurement with arithmetic like this, parentheses and all.
+  <InfoCard tag="Science" title="Sensors">
+    A thermometer turns a raw reading into degrees with one expression.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- What are the two steps Python takes on a line like `size = 20 + 5`? (Work out the right side, then store the result in the location named `size`.)
-- How can `count = count + 1` make sense? (Read what's in the location, add 1, then store the result back in the same location, overwriting what was there.)
-- Which happens first in `3 + 4 * 2`, and how would you change it? (The multiplication; use parentheses.)
-- What's the difference between `Rangefinder` and `rangefinder`? (Capitalized is the class; lowercase is your variable.)
+- What are the two things Python does with a line like `size = 20 + 5`, in order?
+- Why does `count = count + 1` make sense in Python?
+- How do you make Python add before it multiplies?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** can a student predict the six expressions in step 1 and explain the
-order for any they missed? Can they trace `count = count + 1`? **Exit ticket:**
-"Write one line that sets `perimeter` to the distance around a square whose side
-is `side_length`" (`perimeter = side_length * 4`). **Preview:** next lesson we
-replace repeated lines with a Python `for` loop — the text version of the Repeat
-block — and the nested version uses `size = 20 + square * 5`, straight out of
-today's precedence section.
+1. It works out the right side, then stores the result in the box named on the left.
+2. It looks up the old value, adds one, and stores the new value in the same box.
+3. Put the adding in parentheses.
+
+**Exit ticket:** what's in `x` at the end? `x = 4`, then `x = x * 2 + 1`. (9)
+
+**Next:** Lesson 1-10 uses a variable that Python changes for you, every time around a loop.
 
 </TeacherNote>
-
 
 ## Resources
 

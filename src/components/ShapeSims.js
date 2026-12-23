@@ -10,7 +10,7 @@ import {useFrame, XrpTop} from './LineFollowSims';
  *
  *   <ShapeSim variant="free" presets={[...]} />   Repeat n: Straight, Turn, with sliders
  *   <ShapeSim variant="square" />                  calls square(side_length)  (Lesson 1-4)
- *   <ShapeSim variant="polygon" />                 calls polygon(sides, side_length)  (Lesson 1-5)
+ *   <ShapeSim variant="polygon" />                 calls polygon(sides, side_length)  (Lesson 1-4)
  *
  * A preset is {label, repeat, side, turn}; for square it is {label, side}, for
  * polygon {label, sides, side}. Positive turns are left (counterclockwise), as

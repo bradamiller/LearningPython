@@ -7,384 +7,278 @@ sidebar_position: 11
 <LessonHeader
   eyebrow="Module 1 · Learning to Drive"
   title="Lesson 1-11 · Python Functions"
-  meta={['50–60 min', 'Transition to Python', 'def, parameters, return']}
+  meta={['60–75 min', 'Transition to Python', 'def, parameters, return']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-You built reusable functions with Blockly's "to do something" block back in
-Lessons 1-3 through 1-5. Now you'll write functions in Python with the `def` keyword — same
-idea (define once, call many times), plus the ability to pass in **parameters**
-and hand back a **return** value.
+You made your own blocks in Lessons 1-3 and 1-4. Today you'll make your own functions in
+Python, and some of them will hand back an answer.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Define a function in Python with `def name(parameters):`
-- Call a function with arguments and use the parameters inside its body, including
-  parameters that fall back to a default value
+- Define a function in Python and call it
+- Follow a program as it goes into a function and comes back
 - Return a value from a function and use it
-- Explain that variables and parameters inside a function are **local** to it — and
-  why a function can still read a name like `drivetrain` from the main program
+- Explain why a variable made inside a function can't be used outside it
 
 </Objectives>
 
 <QuizLink id="module-01-driving/lesson-11-python-functions" />
 
-## Writing a function with `def`
+## Into the function and back
 
-Here's the reusable square you built in Lesson 1-3, Blockly first and Python below.
-In Blockly it's two separate things in the workspace — the definition off to one
-side, and the calls in the main program:
+Here's a function you know, written in Python. The first line starts with **`def`**, for
+*define*, and ends with a colon. The lines inside are indented, just like in a loop.
 
-<BlockProgram
-  blocks={[
-    {name: 'function_def_square', alt: 'function definition named square', children: [
-      {name: 'repeat_4', alt: 'repeat 4 times', children: [
-        {name: 'straight_cm30', alt: 'Straight cm 30'},
-        {name: 'turn', alt: 'Turn Deg 90'},
-      ]},
-    ]},
-  ]}
-  caption="The definition. It doesn't drive anything on its own — it says what a square is."
-/>
+**Predict:** which line runs right after line 1? Where does the program go after `square` is
+finished? Use **One line** to find out.
 
-<BlockProgram
-  blocks={[
-    {name: 'call_square', alt: 'square call block'},
-    {name: 'call_square', alt: 'square call block'},
-    {name: 'call_square', alt: 'square call block'},
-  ]}
-  caption="The calls. Three squares, three blocks."
-/>
+<CodeRunSim program="call" />
 
-In Python both halves live in the same file — the `def` block first, then the calls
-underneath it:
+Watch the dashed box while the function runs. What's in it, and when does it go away?
 
-```python
-def square():
-    for i in range(4):
-        drivetrain.straight(30)
-        drivetrain.turn(90)
+<Reveal title="What did you see?" hint="step through one whole call first">
 
-square()
-square()
-square()
-```
+- At `def`, Python only learns the name. Nothing moves.
+- At the call, Python jumps into the function. The value in the call goes into
+  `side_length`.
+- When the function is finished, its variables are gone, and the program carries on after
+  the call.
 
-The pieces map to what you already know:
+Python reads from top to bottom, so the `def` has to come **above** the first call.
 
-- `def` — the keyword that *defines* a function (like the "to do something" block).
-- `square` — the name (lowercase, words joined by underscores).
-- `()` — the parameter list (empty for now).
-- `:` and indentation — everything indented is the function **body**.
-- `square()` — *calls* it. Define it once at the top; call it as often as you like.
+</Reveal>
 
 <KnowledgeCheck
-  question="Which keyword defines a function in Python?"
+  question="This program stops with a NameError at line 1. Why?"
+  code={'zigzag(20)\n\ndef zigzag(cm):\n    drivetrain.straight(cm)'}
   options={[
-    {text: 'function'},
-    {text: 'def', correct: true},
-    {text: 'define'},
-    {text: 'func'},
+    {text: 'zigzag needs a capital letter'},
+    {text: 'The call comes before the def', correct: true},
+    {text: 'cm has no value'},
+    {text: 'There has to be a loop in it'},
   ]}
-  explanation="Python uses def, followed by the function name, parentheses, and a colon."
+  explanation="When Python gets to line 1, it hasn't reached the def yet, so it doesn't know the name zigzag. Move the def above the call."
 />
 
-<TeacherNote title="Order matters in Python">
+<TeacherNote title="Stepping through the call">
 
-A difference from Blockly worth calling out: Python reads **top to bottom**, so a
-function must be *defined above* the line that calls it. "Called before it's
-defined" is a common first error — the fix is simply to move the `def` block up.
-Reinforce that this is the text version of the exact same define/call idea from
-Lesson 1-3.
+Stop on the first line inside the function and ask what the lighter highlight means: the
+line that made the call is still waiting. That idea carries the whole lesson.
+
+"Called before it's defined" is the most common first error. The fix is to move the `def`
+up.
 
 </TeacherNote>
 
-## Parameters make it flexible
+## A function that hands back an answer
 
-Just like the gear icon added an input in Blockly, a name inside the parentheses
-adds a parameter in Python:
+`square` *does* something. Some functions *work something out* and hand it back. The word
+for that is **`return`**.
 
-```python
-def square(side_length):
-    for i in range(4):
-        drivetrain.straight(side_length)
-        drivetrain.turn(90)
+Here the robot drives to the middle and comes back. **Predict:** what will `middle` hold after
+line 4? Then watch where the number goes.
 
-square(30)
-square(50)
-square(20)
-```
+<CodeRunSim program="answer" />
 
-The `side_length` **parameter** is a local variable; the numbers you pass (`30`,
-`50`, `20`) are the **arguments** — the same names you used in Blockly. Add more
-parameters by separating them with commas: `def square(side_length, effort):`.
+<Reveal title="Where does the number go?" hint="step through it first">
+
+`return` works out the value and carries it back to the line that made the call. There it
+takes the place of `halfway(60)`, so line 4 becomes `middle = 30.0`.
+
+</Reveal>
+
+A `return` also ends the function. Nothing after it in the function runs.
 
 <KnowledgeCheck
-  question="Given def square(side_length):, what does calling square(45) make the robot do?"
+  question="What does this program print?"
+  code={'def double(n):\n    return n * 2\n\nx = double(4) + 1\nprint(x)'}
   options={[
-    {text: 'Draw a square with 45 cm sides', correct: true},
-    {text: 'Draw a square with 90 cm sides'},
-    {text: 'Turn 45 degrees'},
-    {text: 'Cause an error — you must pass two numbers'},
+    {text: '4'},
+    {text: '8'},
+    {text: '9', correct: true},
+    {text: '10'},
   ]}
-  explanation="The argument 45 fills the side_length parameter, so each Straight drives 45 cm. One parameter, one argument."
+  explanation="double(4) hands back 8. Then the program adds 1 and stores 9 in x."
 />
 
-## Returning a value
+## What happens inside stays inside
 
-Some functions *do* something (draw a square); others *calculate* something and
-**return** an answer. The `return` keyword hands a value back to whoever called it:
+`far` is made inside this function. **Predict:** what will happen if the last line prints
+`far`?
+
+<CodeRunSim program="local" />
+
+<Reveal title="Why does it stop?" hint="run both first">
+
+`far` belongs to the function. It's a **local variable**, and it goes away when the function
+is finished. When the last line asks for it, there's nothing with that name.
+
+If the main program needs a value from a function, the function has to `return` it.
+
+</Reveal>
+
+It doesn't work the same in the other direction. A function **can** use a name from the main
+program. That's why every function can use the one `drivetrain` you set up at the top.
+
+<KnowledgeCheck
+  question="Two different functions both have a parameter called size. What happens?"
+  options={[
+    {text: 'Python stops with an error'},
+    {text: 'The second one replaces the first'},
+    {text: 'Each function has its own size, so there is no problem', correct: true},
+    {text: 'They always hold the same value'},
+  ]}
+  explanation="Parameters are local too. Each call gets its own, and they go away when the function is finished."
+/>
+
+<TeacherNote title="Say the real rule">
+
+It's tempting to say that functions can't see outside themselves. Every robot program proves
+that wrong, because it uses `drivetrain`. The rule is: **Python looks inside the function
+first, then outside.**
+
+Setting an outside variable from inside a function is a different matter, and Module 1 never
+needs it. If someone tries it, they've made a new local variable with the same name.
+
+</TeacherNote>
+
+## A value to fall back on
+
+Most of your squares are 20 cm. It would be nice to leave the number out when you want the
+usual size.
+
+**Predict:** line 1 has an `=` in it now. What size will `square()` draw?
+
+<CodeRunSim program="default" />
+
+The 20 is a **default**. Python uses it only when the call doesn't give a value. If a
+function has several parameters, the ones with defaults go last.
+
+<KnowledgeCheck
+  question="How long are the sides that this call drives?"
+  code={'def rectangle(length, width=10):\n    ...\n\nrectangle(30)'}
+  options={[
+    {text: '30 and 30'},
+    {text: '30 and 10', correct: true},
+    {text: '10 and 10'},
+    {text: 'It’s an error: two values are needed'},
+  ]}
+  explanation="30 goes into length, the first parameter. There's no second value, so width falls back to 10."
+/>
+
+## Activity · Build a shape library
+
+Start a new file with the setup lines from Lesson 1-8.
+
+### Step 1 · Write calculate_angle
+
+Write `calculate_angle(sides)` so that it returns the turn for a shape with that many sides.
+Test it with `print()` before the robot moves. Which values do you already know the answers
+to?
+
+### Step 2 · Write polygon
+
+You built this function with blocks in Lesson 1-4. Replace each comment with Python:
+
+```python
+def polygon(sides, side_length):
+    # work out the turn with calculate_angle, and store it
+    # once for each side:
+        # drive one side
+        # turn
+```
+
+Draw a square first. Then draw two other shapes, and predict what each one looks like.
+
+### Step 3 · Write calculate_perimeter
+
+The **perimeter** is the distance around a shape. Write
+`calculate_perimeter(sides, side_length)` so that it **returns** the perimeter. After each
+shape, print how far the robot drove.
+
+**You've succeeded when:**
+
+- the robot draws three different shapes with one function
+- the shell shows the right distance for each one
+- only `calculate_angle` has a division in it
+
+<Reveal title="Check your library" hint="after yours runs">
 
 ```python
 def calculate_angle(sides):
     return 360 / sides
 
-angle = calculate_angle(6)
-print(f"Hexagon angle: {angle}")     # -> Hexagon angle: 60.0
-```
-
-You can then build bigger functions from smaller ones — a `polygon` that uses
-`calculate_angle`:
-
-```python
 def polygon(sides, side_length):
     angle = calculate_angle(sides)
-    for i in range(sides):
+    for side in range(sides):
         drivetrain.straight(side_length)
         drivetrain.turn(angle)
 
-polygon(4, 30)   # square
-polygon(3, 25)   # triangle
-polygon(8, 15)   # octagon
+def calculate_perimeter(sides, side_length):
+    return sides * side_length
+
+board.wait_for_button()
+polygon(4, 20)
+print(calculate_perimeter(4, 20))
 ```
 
-## Local variables
+</Reveal>
 
-Look at `angle` in that last program. It's created inside `polygon`, and it's
-**local** to it: it comes into existence when `polygon` starts running, and it's
-gone the moment `polygon` finishes. Ask for it from the main program and Python
-says it doesn't know the name.
+**Challenge:** give `side_length` a default in `polygon`. How do you call it now for a
+hexagon of the usual size? Check that you can still ask for another size.
 
-```python
-def polygon(sides, side_length):
-    angle = calculate_angle(sides)      # angle is born here
-    ...                                 # and dies when polygon returns
+<TeacherNote title="Where students get stuck">
 
-polygon(4, 30)
-print(angle)          # NameError -- there's no angle out here
-```
+**It prints None.** The function printed the answer instead of returning it, or the
+`return` is missing.
 
-Parameters work the same way. `sides` and `side_length` are locals too; they're
-just locals that arrive already holding the values you passed in. That's why two
-different functions can both use a parameter called `sides` without interfering —
-each call gets its own.
+**It draws one side.** The two drive lines aren't both indented under the `for`.
 
-This is a feature, not a restriction. Because a function's working names are
-sealed inside it, you can write one without checking what every other function in
-your program happens to have called things.
+**Challenge answer:** `def polygon(sides, side_length=20):`, then `polygon(6)`, and
+`polygon(6, 10)` still works.
 
-### Why a function can use `drivetrain`
-
-Fair question, because it breaks the pattern. Look again:
-
-```python
-drivetrain = DifferentialDrive.get_default_differential_drive()
-
-def square(side_length):
-    for i in range(4):
-        drivetrain.straight(side_length)      # not local -- where's this from?
-```
-
-`drivetrain` isn't a parameter and it isn't created inside `square`. It's defined
-out in the main program, and the rule is this: when Python meets a name inside a
-function, it looks for a local one first, and if there isn't one it looks
-**outside**. So a function can *read* names from the surrounding program. That's
-exactly why the three-step XRPLib pattern works — you make the drivetrain once at
-the top and every function you write can reach it.
-
-Reading outward is fine and this course does it constantly. **Assigning** to an
-outside name from inside a function is a different matter, and Python deliberately
-makes it awkward: writing `drivetrain = something` inside a function creates a
-*new local* by that name rather than changing the outer one. We're not going to
-need that in Module 1. When you get to classes in Module 2, `self.` turns out to
-be the clean answer to "how does an object remember something between calls" —
-this is the problem it solves.
-
-<KnowledgeCheck
-  question="A variable created inside a function (like angle above) can be used…"
-  options={[
-    {text: 'Anywhere in the program'},
-    {text: 'Only inside that function — it is local', correct: true},
-    {text: 'Only after the program ends'},
-    {text: 'Only in other functions'},
-  ]}
-  explanation="Variables defined in a function are local to it: they're created when the function runs and gone when it returns. Code outside can't see angle."
-/>
-
-<KnowledgeCheck
-  question="If a function's variables are local, how can square() use drivetrain, which was created in the main program?"
-  options={[
-    {text: 'Because drivetrain is special to XRPLib'},
-    {text: 'When a name is not local, Python looks outside the function for it — functions can read names from the surrounding program', correct: true},
-    {text: 'It does not work; that program has a bug'},
-    {text: 'Because drivetrain is passed in automatically'},
-  ]}
-  explanation="Python checks for a local name first, then looks outward. Reading an outer name works, which is why one drivetrain made at the top serves every function. Assigning to it from inside is the part that doesn't behave the way you'd expect."
-/>
-
-<TeacherNote title="Don't over-promise the sealed box">
-
-The tempting simplification — "functions can't see outside themselves" — is one
-students will immediately disprove, because every robot program in this course
-calls `drivetrain` from inside a function. Teach the actual rule instead: **local
-first, then look outward**. It's no harder and it survives contact with the code
-in front of them.
-
-Keep `global` out of it. It isn't needed anywhere in this course, and the honest
-framing is that the read/write asymmetry is a nudge toward passing values in and
-returning them out — which is the habit Module 2's classes then formalize.
-
-If a student asks what happens when a local has the same name as an outer one, the
-answer is that the local wins inside the function and the outer one is untouched.
-Demonstrating that with two `print()` calls takes thirty seconds and settles it.
-
-</TeacherNote>
-
-<KnowledgeCheck
-  question="What's wrong with this?  def multiply(x, y)"
-  options={[
-    {text: 'multiply should be capitalized'},
-    {text: 'It is missing the colon: def multiply(x, y):', correct: true},
-    {text: 'x and y need quotes'},
-    {text: 'Nothing is wrong'},
-  ]}
-  explanation="A def line, like a for line, must end with a colon before its indented body."
-/>
-
-## Giving a parameter a default
-
-Some functions have an obvious usual answer. If nine calls out of ten are
-`square(30)`, typing the `30` every time is noise. Python lets you write that usual
-value into the definition:
-
-```python
-def square(side_length=30):
-    for i in range(4):
-        drivetrain.straight(side_length)
-        drivetrain.turn(90)
-```
-
-The `=30` doesn't run when the function is defined. It sits there as a **fallback**
-for the calls that don't supply one:
-
-```python
-square()      # no argument given -> side_length is 30
-square(50)    # argument given -> side_length is 50
-```
-
-Nothing else about the parameter changed. `side_length` is still a local name that
-arrives holding a value; all that's different is that the value now has two places
-it can come from, and the call wins whenever it offers one.
-
-You can give some parameters defaults and leave others without, but there's one
-rule: **the ones with defaults go last.**
-
-```python
-def polygon(sides, side_length=30):    # fine
-def polygon(sides=4, side_length):     # SyntaxError
-```
-
-Python matches arguments to parameters left to right, so an optional one in the
-middle would be ambiguous — in `polygon(6)`, there'd be no way to tell whether the
-`6` is meant for `sides` or for `side_length`. Keeping the optional ones at the end
-means counting from the left always works.
-
-<KnowledgeCheck
-  question="Given this definition, what does calling polygon(6) draw?"
-  code={'def polygon(sides, side_length=30):'}
-  options={[
-    {text: 'A hexagon with 30 cm sides', correct: true},
-    {text: 'A hexagon with 6 cm sides'},
-    {text: 'A 30-sided shape'},
-    {text: 'An error — polygon needs two arguments'},
-  ]}
-  explanation="Arguments fill parameters from the left, so the 6 goes to sides. No second argument was given, so side_length falls back to its default of 30."
-/>
-
-<TeacherNote title="Defaults come back in the planner classes">
-
-Worth a sentence now so it isn't a surprise later: the planner classes are built as
-`BFS(rows=4, cols=4)` — in Lesson 5-3's class extension, and again in Lesson 6-5 for
-every student who reaches the optional module. Nearly every grid in the course is
-4×4, so the class is almost always made as plain `BFS()`, while a different grid is
-one argument away. That is the argument for defaults in one example: the common case
-stays short without the uncommon case becoming impossible.
-
-The mistake to watch for here is a student reading `=` in a `def` line as an
-assignment that runs. It doesn't; it's a value parked for later. A quick way to
-settle it is to call the function twice, once each way, and print the parameter.
-
-</TeacherNote>
-
-## Activity · Build a shape library
-
-1. Write `polygon(sides, side_length)` and test it on three shapes — the same
-   function you built in Blockly in Lesson 1-5, now in Python.
-2. Add a helper `calculate_perimeter(sides, side_length)` that **returns**
-   `sides * side_length`, and print the perimeter after drawing.
-3. **Challenge:** give `polygon` a default `side_length`, so that `polygon(6)`
-   draws a hexagon with 30 cm sides. Check that `polygon(6, 50)` still overrides
-   it.
-
-<TeacherNote title="Differentiation & habits">
-
-**More support:** start with a no-parameter `def say_hello(): print("Hello")` and a
-fill-in-the-blank skeleton before robot code. **More challenge:** a full shape
-library (star, spiral), or functions that call functions.
-Encourage a one-line docstring (`"""Draw a regular polygon."""`) under each def.
-Lesson 1-12 is where docstrings are actually explained, so here it is enough to
-say "a sentence saying what it does, in quotes, as the first line" and leave the
-mechanics until then.
+**More support:** give them `calculate_angle` and have them write `polygon`. **More
+challenge:** use `polygon` in a loop to draw a pattern, like Lesson 1-10's flower.
 
 </TeacherNote>
 
 ## Real-world connections
 
-Functions with parameters and return values are the building blocks of every program:
-
 <CardGrid>
-  <InfoCard tag="Everywhere" title="Standard libraries">
-    Languages ship thousands of ready-made functions — you call them without knowing the internals.
+  <InfoCard tag="Libraries" title="XRPLib">
+    `straight()` is a function somebody wrote with `def`, just like yours.
   </InfoCard>
-  <InfoCard tag="Teams" title="Shared code">
-    Engineers split a big system into functions so many people can work on it at once.
+  <InfoCard tag="Teams" title="Sharing the work">
+    Each person writes a few functions, and the program calls them all.
   </InfoCard>
-  <InfoCard tag="Robotics" title="Motion & perception">
-    "read distance", "drive to", "plan path" — real robot code is functions calling functions.
+  <InfoCard tag="Maps" title="Directions">
+    One function works out the distance between two places and returns it to the app.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- What keyword defines a function, and what punctuation must end the line? (`def`, and a colon.)
-- What's the difference between a parameter and an argument? (Parameter = name in the def; argument = value in the call.)
-- What does `return` do? (Sends a value back to whoever called the function.)
-- What does a default do, and where must defaulted parameters go? (Supplies a value when the call doesn't; they go last.)
+- What happens at the `def` line? What happens at the call?
+- What does `return` do?
+- Your main program needs a number that a function worked out. How does it get it?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** correct `def` syntax, using parameters in the body, and reading a
-`return`. **Exit ticket:** "Write `add(a, b)` that returns `a + b`." **Preview:**
-Lesson 1-12 is the capstone — students design and build their own complete Python
-program using everything from Module 1.
+1. At `def`, Python learns the name. At the call, it runs the function.
+2. It ends the function and hands a value back to the line that made the call.
+3. The function returns it, and the call stores it in a variable.
+
+**Exit ticket:** write `add(a, b)` so that it returns the two numbers added together.
+
+**Next:** Lesson 1-12 is a project of their own.
 
 </TeacherNote>
-
 
 ## Resources
 

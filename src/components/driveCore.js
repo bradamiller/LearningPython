@@ -1,5 +1,5 @@
 /**
- * The robot model behind the driving animations in Lesson 1-6 (DriveSims.js).
+ * The robot model behind the driving animations in Lessons 1-5 and 1-6 (DriveSims.js).
  * Plain JavaScript with no React, so it can be tested on its own. cm, seconds
  * and radians; heading 0 = right on screen, positive = counterclockwise.
  *

@@ -4,7 +4,7 @@ import {XRP_UNIT_CM} from './lineFollowCore';
 import {newDrive, drive, moveName, MOVES, arcade, clamp, circleAcross, CIRCLES, circleMatch} from './driveCore';
 
 /**
- * Driving animations for Lesson 1-6, adapted from the XRP Nano course's
+ * Driving animations for Lessons 1-5 and 1-6, adapted from the XRP Nano course's
  * DriveSims.js. The model is in driveCore.js.
  *
  *   <DriveSim />         a slider for each wheel's effort. The robot drives as the

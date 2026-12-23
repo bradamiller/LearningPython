@@ -11,162 +11,65 @@ sidebar_position: 2
 />
 
 <TeacherBanner>
-Teacher mode is on — the gray boxes are yours only. This lesson is built as a
-**discovery sequence**: students figure out the square, and the shortcut, before
-either is explained. The gray boxes tell you what to hold back and when to reveal.
-Flip the switch (bottom-right) to preview the student view.
+Teacher mode is on. Students work out the square, the shortcut and the angle rule
+themselves here. The gray boxes say what to hold back and when to reveal it.
 </TeacherBanner>
 
-In Lesson 1-1 you drove the robot forward and back. Today you'll get it to draw a
-**square** — and you'll work out how, one block at a time. No recipe up front.
-Somewhere along the way you're going to invent a shortcut that programmers use
-constantly.
+Today your robot draws. Put a marker in its marker holder and drive on a whiteboard panel,
+or watch the path it takes on the floor.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Build a program up one step at a time, running it after each change
-- Make the robot trace a square, and explain why the program needs what it needs
+- Build a program one step at a time and run it after each change
+- Make the robot draw a square
 - Find a shorter way to write a program that does the same thing many times
-- Work out the turn angle for any regular shape (`360° ÷ number of sides`)
+- Work out the turn for any shape with equal sides
 
 </Objectives>
 
 <QuizLink id="module-01-driving/lesson-02-drawing-shapes" />
 
-<Figure
-  src="/img/lesson-02/square-goal.svg"
-  alt="An animation, seen from above, of an XRP robot on a plain floor carrying a marker in the hole between its wheels. It waits for the button, then drives straight 20 cm, stops, and turns 90 degrees in place, drawing a blue line as it goes. It does that four times, drawing a square, and ends back on its start mark facing the way it began. Beside it, the goal in words, a box naming each side and corner as it happens, and four check boxes that fill in as the sides are drawn."
-  caption="Here's where you're headed. You'll get there one block at a time."
-/>
-
-<TeacherNote title="How to run this lesson (the whole point is who does the discovering)">
-
-Resist the urge to show the finished program. The sequence is: **drive straight →
-add a turn → make a square with what you have → notice the repetition → find the
-shortcut.** Students who arrive at "repeat the straight-and-turn four times" on
-their own *own* the idea of a loop; students who are handed the Repeat block have
-merely seen one. Your job is to ask questions, not answer them: *"What did the
-robot do? What do you want it to do next? What's one block that would get you
-closer?"* Budget roughly 10 min for straight + turn, 15 min for the square, 10
-min for the shortcut, 15 min for other shapes.
-
-</TeacherNote>
-
 ## Activity · Build up to a square
 
-Three steps, each one a small change to the program you already have. Run the
-robot after every step — watching what it actually does is the point.
+Change your program a little, run it, and watch what the robot does.
 
 ### Step 1 · Drive straight
 
-Open XRP Code and start a new project. Your first job is small: **find a block
-that makes the robot drive straight for 20 centimeters.** Look through the block
-palette, drag it out, and set it up. Put a **Wait for button press** block above
-it so the robot waits for you.
-
-Set the robot on the floor, click **RUN**, then press the button on the robot. Did it go 20 cm? Roughly
-where did it end up, and which way is it facing?
-
-<Figure
-  src="/img/lesson-02/l2-step1.svg"
-  alt="An animation, seen from above, of the step 1 program: Wait for button press, then Straight 20 cm. The robot waits, then drives forward 20 cm, drawing a short blue line from its start mark, and stops facing the same way it started. Beside it, the two blocks, with the one running highlighted."
-  caption="Step 1: wait for the button, drive 20 cm, stop."
-/>
-
-<TeacherNote title="Facilitating: Drive straight">
-
-Let students find the **Straight** block themselves — say "find a block that
-drives straight" rather than naming it. Most will spot it in seconds; the point is
-that they're *searching* the palette, which they'll need to do again when they
-hunt for the Repeat block.
-Expect a few to forget the button-press block and have the robot drive off the
-table — that's a memorable lesson about why the block exists. Keep this part
-short; it's a warm-up.
-
-</TeacherNote>
+Start a new project. Make the robot wait for its button, then drive 20 cm.
 
 ### Step 2 · Add a turn
 
-Now change your program so that **after driving straight, the robot turns 90
-degrees.** Find the block that turns, add it under the Straight block, set the
-angle, and run it again.
+Make the robot turn 90 degrees after it drives.
 
-Before you press the button, predict: where will the robot end up, and which way
-will it be facing? Then check.
-
-<KnowledgeCheck
-  question="Your program is Straight 20, then Turn 90. After it runs, how has the robot changed from where it started?"
-  options={[
-    {text: 'It is in the same spot, facing the same way'},
-    {text: 'It has moved 20 cm forward and is now facing a quarter-turn from where it started', correct: true},
-    {text: 'It has turned but not moved'},
-    {text: 'It has driven in a full circle'},
-  ]}
-  explanation="Blocks run in order: first the drive, then the turn. So the robot is 20 cm away AND rotated 90°. That combination — a side and a corner — is the building block of every shape."
-/>
+**Predict** before you press the button: where will the robot stop, and which way will it
+face?
 
 <Reveal title="See step 2 run" hint="predict first">
 
 <Figure
   src="/img/lesson-02/l2-step2.svg"
   alt="An animation, seen from above, of the step 2 program: Wait for button press, Straight 20 cm, Turn 90 degrees. The robot drives forward 20 cm, drawing a blue line, then turns a quarter turn in place without moving, ending 20 cm from its start mark and facing a quarter turn away from where it started. Beside it, the three blocks, with the one running highlighted."
-  caption="Drive, then turn in place: one side and one corner."
+  caption="One side and one corner."
 />
 
 </Reveal>
 
-<TeacherNote title="Facilitating: Add a turn">
-
-Ask "what shape has the robot drawn so far?" — a single side and a corner, an L.
-Then ask the leading question that sets up the square: *"What would you have to add to
-draw a second side?"* Don't answer it. Some students will already see where this
-is going. Good.
-
-</TeacherNote>
-
 ### Step 3 · Make a square
 
-Here's the real challenge: **change your program so the robot drives a complete
-square and ends up back where it started, facing the same way.**
+Now make the robot draw a whole square and stop where it started, facing the same way.
 
-You already know everything you need. Use the blocks you have. Try something, run
-it, watch what happens, adjust, run it again. It's fine if your first try is a
-triangle or an open box — that's information.
+You have every block you need. If your first try is an open box, use what it shows you and
+try again.
 
-**You've succeeded when** the robot drives four roughly-equal sides, turns four
-corners, and finishes near its starting spot.
+**You've succeeded when** the robot drives four equal sides and ends near its starting
+spot, facing the way it began.
 
-<Figure
-  src="/img/lesson-02/l2-step3.svg"
-  alt="An animation, seen from above, of two attempts at step 3. In the first, the robot drives a side and turns a corner three times, drawing an open box that stops one side short of its start mark. In the second, it does it four times, drawing a closed square, and ends on its start mark facing the way it began. Beside it, a box names each side and corner as it happens and says whether the shape closed."
-  caption="A first try that comes up one side short, then the fix. A wrong shape tells you what to change."
-/>
-
-<TeacherNote title="Facilitating: Make a square — let them build the long version">
-
-Nearly every student will solve this by stacking **Straight, Turn, Straight, Turn,
-Straight, Turn, Straight, Turn** — eight blocks. **That is the correct answer for
-this part.** Do not suggest the Repeat block; do not hint that there's a shorter
-way. If a student finds Repeat in the palette on their own and uses it, wonderful —
-ask them to hold on to it and demonstrate when the class gets to the shortcut.
-
-Common stumbles: only three sides (miscounting), or a turn of 45° or 180° (they'll
-see a wrong shape and fix it — don't pre-empt). Once a student's square works, ask
-them to **count their blocks** and to **point at anything that's repeated.** That
-question is the bridge to the shortcut.
-
-</TeacherNote>
-
-Once your square works, look at your program and answer these two questions:
-
-1. How many blocks did it take?
-2. Is there anything in it that's the same thing, over and over?
+Then look at your program. How many blocks did it take? Is anything in it the same, over
+and over?
 
 <Reveal title="Compare with a working square" hint="after yours runs">
-
-Most people's square looks something like this:
 
 <BlockProgram
   blocks={[
@@ -180,253 +83,195 @@ Most people's square looks something like this:
     {name: 'straight', note: 'cm: 20'},
     {name: 'turn', note: 'Deg: 90'},
   ]}
-  caption="A working square — the same two blocks, four times over."
+  caption="Most squares look like this: a side and a corner, four times."
 />
 
 </Reveal>
 
-<KnowledgeCheck
-  question="In the eight-block square, what is being repeated, and how many times?"
-  options={[
-    {text: 'The Straight block, eight times'},
-    {text: 'The pair Straight-then-Turn, four times', correct: true},
-    {text: 'The Turn block, eight times'},
-    {text: 'Nothing is repeated'},
-  ]}
-  explanation="Look at the pattern: drive a side, turn a corner. That pair appears four times — once per side of the square."
-/>
+<TeacherNote title="Let them build the long version (25 min)">
+
+Say "find a block that drives straight" rather than naming it, so students search the
+palette. They'll need that again soon.
+
+Nearly everyone stacks eight blocks. **That's the right answer here.** Don't hint at a
+shorter way. If someone finds Repeat alone, ask them to save it for the next activity.
+Common stumbles are three sides, or a wrong angle. They'll see the wrong shape and fix it.
+
+When a square works, ask them to count their blocks and point at anything that repeats.
+
+</TeacherNote>
 
 ## Activity · Find a block that repeats
 
-You just wrote the same two blocks four times. Imagine drawing a shape with 12
-sides — 24 blocks. There has to be a better way, and there is: **the palette has a
-block that repeats whatever you put inside it.** Go find it.
+A shape with 12 sides would take 24 blocks. The palette has a block that repeats whatever
+you put inside it. Find it.
 
-Drag it out, set it to run **4** times, and move **one** Straight and **one** Turn
-inside it. Delete the other six blocks. Run it. Does the robot still draw a square?
-
-<TeacherNote title="Facilitating: the reveal, after the search">
-
-Give students a minute or two to find the block themselves (it's **Repeat** in
-the Loops category). If someone found it while building the square, this is their moment to
-demonstrate. Only after most have tried it, show the finished version below and
-name it: *this is a **loop** — one copy of the instructions, run as many times as
-you say.* Emphasize the physical action of dropping blocks *inside* the Repeat's
-mouth — being beside it instead of inside it is the classic error, and the robot
-will show them (it drives one side and stops).
-
-</TeacherNote>
+Now draw the same square with only **one** Straight and **one** Turn.
 
 <Reveal title="Found it? Check how the blocks go together" hint="search the palette first">
 
 <BlockShot
   src="/img/blocks/programs/repeat-square.png"
   alt="A Repeat block in XRP Code with a Straight block (cm 20, Effort 0.5) and a Turn block (Deg 90, Effort 0.5) inside it"
-  caption="The same square: the Straight and Turn blocks sit inside the Repeat — two blocks instead of eight. A new Repeat block starts at 10, so change the count to 4; your Wait for button press block stays on top."
+  caption="A new Repeat block starts at 10, so change it to 4. Your Wait for button press block stays on top."
 />
 
-The block is called **Repeat**, and it lives in the Loops category. The part that
-catches people out is physical: the two blocks have to sit *inside* its mouth, not
-stacked beside it.
+It's the **Repeat** block, in the Loops category. The two blocks have to sit *inside* its
+mouth. A set of instructions that repeats is called a **loop**.
 
 </Reveal>
 
-Once yours works, you've used a **loop**: you write the instructions once, and the
-Repeat block runs them as many times as you tell it to. That's one of the most
-important ideas in all of programming, and you got to it by noticing your own
-program repeating itself.
-
 <KnowledgeCheck
-  question="A student's Repeat-4 program makes the robot drive one side and then stop. What's the most likely problem?"
+  question="A student's Repeat 4 program drives one side, turns once, and stops. What's the most likely problem?"
   options={[
-    {text: 'The robot is out of battery'},
-    {text: 'The Straight and Turn blocks are next to the Repeat instead of inside it', correct: true},
+    {text: 'The batteries are low'},
+    {text: 'The Straight and Turn blocks are under the Repeat, not inside it', correct: true},
     {text: 'Repeat only works with Turn blocks'},
     {text: 'The number 4 is too small'},
   ]}
-  explanation="Only blocks tucked inside the Repeat's mouth get repeated. Blocks stacked beside it run once — so the robot drives a single side, and the empty loop repeats nothing."
+  explanation="Only the blocks inside the Repeat's mouth repeat. Blocks under it run once."
 />
 
-## Activity · Now try a triangle
+<TeacherNote title="The reveal comes after the search">
 
-Change your Repeat from 4 to **3**. What angle should the turn be? Make your best
-guess, run it, and look at the result.
-
-<TeacherNote title="Facilitating: the triangle — let the wrong angle happen">
-
-Most students will leave the turn at 90° (the robot draws three sides of a square
-and stops, facing sideways) or guess **60°** because they remember a triangle's
-corners are 60° — the robot then draws a wide, open zig-zag that never closes.
-Both failures are the whole point. Ask: *"Did it close? Which way is it facing
-compared to the start? How far did it turn in total?"* The move that makes the
-rule click: have a student **walk** the triangle, pivoting at each corner, and
-notice they've turned all the way around by the end — a full 360°. Three corners
-sharing 360° is 120° each. Only now go to the rule.
+Give them a minute or two to find the block. Then name it: *a loop is one copy of the
+instructions, run as many times as you say.* Putting the blocks beside the Repeat instead
+of inside it is the classic slip, and the robot shows it right away.
 
 </TeacherNote>
 
-Didn't close? Before you read on, try this: **walk the triangle yourself.** Pace
-out a side, pivot at the corner the way the robot does, and keep going until
-you're back where you began, facing the way you started. How far did you turn in
-total, adding up all three corners? That total is the whole answer.
+## What turn closes the shape?
 
-<Reveal title="Stuck? Run two tries that don't close" hint="after your first try">
+Change the 4 to a 3 and you'd expect a triangle. Run it here first. Then use the **Turn**
+slider to find the turn that brings the robot back to its start mark, facing the way it
+began.
 
-<ShapeSim
-  start={{repeat: 3, side: 20, turn: 90}}
-  presets={[
-    {label: 'Turn 90', repeat: 3, side: 20, turn: 90},
-    {label: 'Turn 60', repeat: 3, side: 20, turn: 60},
-  ]}
-/>
+<ShapeSim start={{repeat: 3, side: 20, turn: 90}} />
 
-Keep an eye on the ring: a closed shape has to add up to one full turn.
+Now find the smallest turn that closes each of these, and fill in the table:
 
-</Reveal>
+| Repeat | Smallest turn that closes it | Repeat x turn |
+|---|---|---|
+| 3 | ____ | ____ |
+| 4 | 90 | 360 |
+| 6 | ____ | ____ |
 
-<Reveal title="Work out the angle — open this once you've walked it" hint="don't open first">
+What do you notice in the last column? Use it to **predict** the turn for 5 sides and for 8
+sides. Then check both in the animation.
 
-To end up facing the way it started, the robot has to turn **all the way around**
-over the course of the shape — one full circle, 360°. The corners share that
-turn equally:
+<Reveal title="What's the rule?" hint="fill in the table and predict first">
 
-> **Turn angle = 360° ÷ number of sides**
+The turns always add up to **360 degrees**. To end up facing the way it started, the robot
+has to turn all the way around once, and the corners share that turn equally.
 
-A square: `360 ÷ 4 = 90°`, which is why 90 worked. A triangle: `360 ÷ 3 = 120°` —
-*not* 60°. The robot turns through the **outside** of each corner, and the outside
-angle of a triangle's corner is 120°.
+> **Turn = 360 ÷ number of sides**
 
-</Reveal>
-
-Now set your turn to the angle you worked out and run it again.
-
-<Reveal title="See the triangle close" hint="after yours runs">
-
-<Figure
-  src="/img/lesson-02/l2-triangle-closes.svg"
-  alt="An animation, seen from above, of an XRP robot carrying a marker drawing a triangle. The program beside it is Wait for button press, then Repeat 3 times: Straight 20 cm, Turn 120 degrees, with the block that is running highlighted. The robot drives a 20 cm side and turns 120 degrees in place, three times, drawing a blue triangle, while a box keeps a running total of the degrees turned: 120, 240, then 360. The triangle closes and the robot ends on its start mark facing the way it began."
-  caption="Three corners of 120°: the running total reaches 360 on the last corner, so the triangle closes."
-/>
+That's why a triangle needs 120. Five sides need 72, and eight need 45.
 
 </Reveal>
 
 <KnowledgeCheck
-  question="A classmate's triangle isn't closing up — the robot ends facing the wrong way. They used Turn 60°. What should it be?"
+  question="You want a shape with 12 equal sides. What turn do you need?"
   options={[
-    {text: '90°'},
-    {text: '120°', correct: true},
-    {text: '30°'},
-    {text: '45°'},
+    {text: '12 degrees'},
+    {text: '30 degrees', correct: true},
+    {text: '90 degrees'},
+    {text: '120 degrees'},
   ]}
-  explanation="A triangle has 3 sides: 360 ÷ 3 = 120°. The turn is the OUTSIDE angle, not the 60° inside angle — a common mix-up."
+  explanation="360 ÷ 12 = 30. Twelve turns of 30 degrees bring the robot all the way around once."
 />
 
-Now do the reasoning on paper before you run anything else. Sketch a square and
-walk your pencil around it, writing the turn at each corner: four 90s that add up
-to 360. Then fill in the table for the rest:
+<KnowledgeCheck
+  question="A classmate's triangle never closes. They used 60 degrees, because the corners inside the triangle are 60. What went wrong?"
+  options={[
+    {text: 'Triangles need four turns'},
+    {text: 'The sides are too short'},
+    {text: 'The robot turns through the outside of the corner, which is 120', correct: true},
+    {text: 'Nothing: they should run it again'},
+  ]}
+  explanation="At each corner the robot turns away from the way it was heading. Three turns of 60 is only halfway around."
+/>
 
-| Shape | Sides | Repeat | Turn angle |
-|---|---|---|---|
-| Triangle | 3 | 3 | ____ |
-| Square | 4 | 4 | ____ |
-| Pentagon | 5 | 5 | ____ |
-| Hexagon | 6 | 6 | ____ |
-| Octagon | 8 | 8 | ____ |
+<TeacherNote title="Finding the rule (15 min)">
 
-<TeacherNote title="Completed table (teacher copy)">
+**Table:** 3 and 120, 4 and 90, 6 and 60. Then 72 for five sides and 45 for eight.
 
-Triangle 120°, square 90°, pentagon 72°, hexagon 60°, octagon 45°. Students who
-fill it in without the rule usually get the triangle wrong (60° instead of 120°)
-— that one row is the quickest check of whether the idea landed.
+Let the wrong angles happen. Most students leave the turn at 90 or try 60 first. If the
+total doesn't click, have someone **walk** the triangle, turning at each corner. They end
+up facing the way they started, so they've turned all the way around.
 
-Collect the table if you want a paper artifact from this lesson; it's the only
-written work here.
+Someone may find that Repeat 5 also closes at 144. That's a star, and it turns all the way
+around **twice**: 5 x 144 = 720. That's why the table asks for the smallest turn.
 
 </TeacherNote>
 
-## Activity · Make other shapes
+## Activity · Draw your shapes with the robot
 
-Now you can draw *any* regular shape by changing just two numbers — the repeat
-count and the turn angle. Use your table, predict the shape, then run it:
+1. Draw a **triangle**.
+2. Draw a **hexagon** (6 sides) with 15 cm sides.
+3. **Your choice:** pick a number of sides, work out the turn, predict what it will look
+   like, and run it.
+4. **Challenge:** in the animation, find a turn other than 72 that closes Repeat 5. What
+   does it draw? Try it on the robot.
 
-1. **Pentagon** — Repeat `5`, and the turn angle from your table. Shorten the
-   sides to `15` cm so it fits.
-2. **Hexagon** — Repeat `6`, and its angle from your table.
-3. **Your choice** — pick a number of sides, work out `360 ÷ sides`, predict the
-   shape, run it. What happens as the number of sides gets big?
-
-Try each one in the animation first, then on the robot.
-
-<ShapeSim start={{repeat: 5, side: 15, turn: 90}} />
+**You've succeeded when** each shape closes to within a few centimeters.
 
 <KnowledgeCheck
-  question="What turn angle do you need to draw a regular hexagon (6 sides)?"
+  question="Your square works. You change only the 4 in the Repeat to 6. What does the robot draw?"
   options={[
-    {text: '90°'},
-    {text: '60°', correct: true},
-    {text: '120°'},
-    {text: '45°'},
-  ]}
-  explanation="360 ÷ 6 = 60°. Split one full turn evenly across all six corners."
-/>
-
-
-<KnowledgeCheck
-  question="You change a working square program from Repeat 4 to Repeat 6, and set the turn to 60°. What does the robot draw?"
-  options={[
+    {text: 'A hexagon'},
     {text: 'A bigger square'},
-    {text: 'A hexagon (6 sides)', correct: true},
-    {text: 'The same square, slower'},
-    {text: 'An incomplete shape'},
+    {text: 'The same square, going over two of its sides again', correct: true},
+    {text: 'A shape that never closes'},
   ]}
-  explanation="Six sides with 60° turns (360 ÷ 6) closes into a hexagon. The side length sets the size, not the number of sides."
+  explanation="The turn is still 90, so after four sides the square is finished, and the last two passes drive over it again. A hexagon needs a turn of 60 too."
 />
 
-<TeacherNote title="Space, effort, and differentiation">
+<TeacherNote title="Space and help">
 
-Give each robot a clear patch of floor (about 1 m square at 20 cm sides). Lopsided
-shapes are usually wheel slip — lower **Effort** to `0.3` on carpet, or nudge to
-`0.7` if the robot is sluggish; within ~10% is a success. **More support:** a
-reference card of angles (3→120°, 4→90°, 5→72°, 6→60°, 8→45°) and a fill-in
-template "Repeat (__) · Straight (__) · Turn (__)." **More challenge:** a
-five-point star (Repeat 5, Turn 144°) — ask them to work out *why* 144 before
-running it — or two shapes back-to-back from the same start.
+Give each robot about 1 m square. If shapes come out lopsided, the wheels are slipping:
+try Effort `0.3`. Being within 10% is a success.
+
+**Challenge answer:** 144 degrees draws a five-pointed star.
+
+**More support:** give the table filled in, and have them build each shape. **More
+challenge:** two shapes from the same start, or a seven-sided shape.
 
 </TeacherNote>
 
 ## Real-world connections
 
-Repeating a move-and-turn is exactly how machines make precise, repeatable paths:
-
 <CardGrid>
   <InfoCard tag="Manufacturing" title="CNC machines">
-    Cutting tools trace shapes by repeating precise move-and-turn steps, just at much finer scale.
+    Cutting tools follow a shape by repeating small, exact moves.
   </InfoCard>
   <InfoCard tag="Making" title="3D printers">
-    Each layer is a looped path the print head repeats hundreds of times to build up an object.
+    Each layer is a path that the printer repeats, hundreds of times.
   </InfoCard>
   <InfoCard tag="Art" title="Pen plotters">
-    Drawing robots turn loops of coordinates into logos, maps, and signatures on paper.
+    Drawing robots turn loops of moves into maps, logos and signatures.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- Why did the eight-block square work, and why is the Repeat version better? (Same result; one copy of the instructions instead of four, and easy to change.)
-- What's the rule for the turn angle? (`360 ÷ number of sides`.)
-- If a shape doesn't close, what's the first thing to check? (The turn angle — did the turns add up to 360?)
+- Why is the Repeat version of the square better than the long one?
+- How do you work out the turn for a shape with equal sides?
+- Your shape doesn't close. What do you check first?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** did each student get a square working *before* seeing Repeat, and
-can they say what the Repeat block does in their own words? Can they state the
-repeat count and angle for a named shape? **Exit ticket:** "Octagon — what goes in
-the Repeat, and what's the turn?" (8, `360 ÷ 8 = 45°`). **Preview:** next lesson we
-take this square code and tuck it inside a **function** so we can reuse it by
-name — and, true to form, students will feel the need for one before they meet it.
+1. It has one copy of the instructions, so it's shorter and easier to change.
+2. 360 divided by the number of sides.
+3. The turn. Do all the turns add up to 360?
+
+**Exit ticket:** an octagon has 8 sides. What goes in the Repeat, and what's the turn? (8
+and 45.)
+
+**Next:** Lesson 1-3 draws several squares in one program, and students will want a way to
+avoid copying the loop.
 
 </TeacherNote>
-
 
 ## Resources
 

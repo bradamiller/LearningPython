@@ -15,18 +15,16 @@ Teacher mode is on. Gray boxes and this banner are visible only to you. Toggle
 it off (switch in the corner) to preview the student view.
 </TeacherBanner>
 
-Today you'll meet your robot, learn what each part does, and write your very
-first program to make it drive. By the end you'll have code running on real
-hardware — no experience required.
+Today you'll meet your robot and write your first program to make it drive.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Identify the key hardware parts of the XRP robot and say what each one does
-- Find your way around the XRP Code (Blockly) programming environment
-- Write, upload, and run a block program that drives the robot forward and backward
-- Debug the most common first-day problems
+- Name the main parts of the XRP and say what each one does
+- Connect the robot to XRP Code
+- Write and run a block program that drives the robot
+- Start the robot so that its turns come out right
 
 </Objectives>
 
@@ -34,383 +32,231 @@ By the end of this lesson you will be able to:
 
 <Video
   placeholderLabel="Hook clip — an XRP driving around (1–2 min)"
-  caption="Watch the XRP in action. What makes it move? How does it know what to do?"
+  caption="What makes it move? How does it know what to do?"
 />
 
-<TeacherNote title="Opening hook (5–10 min)">
+<TeacherNote title="Opening hook (5 min)">
 
-Play the clip or demo a live robot, then ask: *"What makes this robot move? How
-does it know what to do?"* Let students guess before you explain — it surfaces
-their mental models. Then set the goal: *"Today you'll learn the robot's
-hardware and write your first program to make it move."*
+Play the clip or drive a live robot, then ask: *"What makes this robot move? How does it
+know what to do?"* Let students guess before you explain.
 
 </TeacherNote>
 
 ## The parts of the robot
 
-Before we program the XRP, let's see what we're working with. Every part has one
-job, and knowing them makes debugging much easier later.
+Find each labeled part on your own robot. Before you read the list, guess what each one
+does.
 
 <Figure
   src="/img/lesson-01/xrp-parts.png"
   alt="The XRP kit laid out flat and labeled: two wheels with tires at the top, the gray chassis in the middle, a four-cell battery holder, two red drive motors, the red controller board, the ultrasonic rangefinder, the reflectance sensor, two caster balls, plus the servo, brackets, screws and connecting cables"
-  caption="Everything in the XRP kit. The labeled parts are the ones this course uses — find each one in front of you as it comes up below."
+  caption="The labeled parts are the ones this course uses."
 />
 
-- **Wheels & motors** — Two motors, one per side. Each motor spins one wheel.
-  Because the sides move independently, the robot can steer.
-- **Controller board** — The robot's "brain." It receives your program over USB
-  and tells the motors what to do.
-- **Battery** — Powers everything. A low battery makes the robot sluggish.
-- **Sensors** — the *Reflectance* sensor (sees light vs. dark) and the
-  *Rangefinder* (measures distance). You'll use these in later modules.
-- **Caster wheel** — The little rear wheel that keeps the robot balanced.
+- **Drive motors and wheels:** one motor for each wheel.
+- **Controller:** the robot's brain. It holds your program and runs it.
+- **Batteries:** they power everything. When they run low, the robot gets sluggish.
+- **Reflectance sensor:** tells light from dark, like a white floor from black tape.
+- **Rangefinder:** measures the distance to whatever is in front.
+- **Caster:** holds up the back of the robot and rolls any way.
 
-<TeacherNote title="Hardware tour tips (15–20 min)">
+<KnowledgeCheck
+  question="Each wheel has its own motor. What can the robot do because of that?"
+  options={[
+    {text: 'Carry heavier loads'},
+    {text: 'Turn, by driving the two wheels differently', correct: true},
+    {text: 'Keep going if one motor breaks'},
+    {text: 'Drive without batteries'},
+  ]}
+  explanation="If one wheel turns faster than the other, the robot curves. Lesson 1-5 is all about this."
+/>
 
-Hold up a real robot and point to each part as you go. Quick checks for
-understanding:
+<TeacherNote title="Hardware tour (10–15 min)">
 
-- Point out the left and right motors — ask which one spins to turn the robot left.
-- Show where the USB plugs in; explain this is how programs get onto the robot.
-- Only *name* the sensors for now — they come into play in Modules 2–5.
+Hold up a robot and ask what each part is for before you say it. Only name the sensors
+for now. They come into play in Module 2.
 
 </TeacherNote>
 
+## Your first program
+
+You'll build programs from blocks. The robot runs them from top to bottom, one at a time.
+
+- <Block name="wait_for_button_press" /> waits until you press the button on the robot.
+- <Block name="straight" /> drives in a straight line. **cm** is how far. **Effort** is how
+  hard the motors push, from `0` to `1`.
+- <Block name="turn" /> turns on the spot. **Deg** is how far around: `90` is a quarter turn.
+
+**Predict:** where will the robot stop when this program ends? What if the second number
+is `-20`?
+
+<CodeRunSim program="first" />
+
 <KnowledgeCheck
-  question="Why does the XRP have two motors instead of just one?"
+  question="The program is Straight 30, then Straight -10. Where does the robot stop?"
   options={[
-    {text: 'So it can carry heavier loads'},
-    {text: 'So each side can move at a different speed, which lets the robot steer', correct: true},
-    {text: 'So there is a spare motor in case one fails'},
-    {text: 'One motor drives, the other only brakes'},
+    {text: '40 cm in front of where it started'},
+    {text: '20 cm in front of where it started', correct: true},
+    {text: '10 cm behind where it started'},
+    {text: 'Back where it started'},
   ]}
-  explanation="Two independently driven wheels are what let a differential-drive robot turn — speed up one side to curve toward the other."
+  explanation="It drives 30 cm forward, then 10 cm back. 30 - 10 = 20."
 />
 
-<KnowledgeCheck
-  question="Which part is the 'brain' that runs your program and tells the motors what to do?"
-  options={[
-    {text: 'The battery'},
-    {text: 'The reflectance sensor'},
-    {text: 'The controller board', correct: true},
-    {text: 'The caster wheel'},
-  ]}
-  explanation="The controller board receives your uploaded program and drives everything else."
+## Open XRP Code and connect
+
+XRP Code runs in your web browser at **[xrpcode.wpi.edu](https://xrpcode.wpi.edu)**.
+There's nothing to install. Use **Google Chrome or Microsoft Edge**. Other browsers can't
+connect to the robot.
+
+<Video
+  placeholderLabel="Screen recording — creating a project & the three key blocks"
+  caption="A quick tour: the block palette, the work area, and the RUN button."
 />
 
-## How the robot gets instructions
+There are two ways to connect:
 
-A robot only does what you tell it. The workflow is always the same:
+- **USB cable:** use this today. A new robot needs it the first time, so that XRP Code can
+  set up the software on it.
+- **Bluetooth:** after that, the robot can connect without a cable. Every XRP has its own
+  **ID**, shown under the RUN button. Write it on your robot so you can find it in the list.
 
-1. **Write** a program (we'll use Blockly).
-2. **Connect** your computer to the robot — by USB cable or over Bluetooth.
-3. **Upload** the program to the robot.
-4. The robot **runs** the program — each command in order.
-
-Step 3 matters: writing a program isn't enough. It has to be uploaded before the
-robot can run it. In XRP Code you don't do steps 3 and 4 separately — clicking
-the green **RUN** button uploads the program to the robot *and* starts it.
-
-### Two ways to connect
-
-**USB cable.** Plug the robot into your computer. This is how you'll connect
-today, and it's the connection every robot needs the *first* time — XRP Code
-uses it to install and update the software that lives on the robot.
-
-**Bluetooth.** Once a robot has been set up over USB, XRP Code can reach it
-wirelessly. Unplug the cable, turn the robot on, click **CONNECT**, choose
-**Bluetooth**, and pick your robot from the list. Everything works exactly as it
-does over USB — you're just not tethered to the table anymore, which matters a
-lot once the robot is driving around the floor.
-
-Every XRP has its own **ID**, shown under the RUN button while it's connected.
-Write yours on the robot so you can pick it out of the list — and don't pair
-with somebody else's robot.
+The green **RUN** button sends your program to the robot and starts it.
 
 <KnowledgeCheck
-  question="Your robot is brand new. Why can't you just connect to it over Bluetooth right away?"
+  question="A classmate built a program in Safari. When they click CONNECT, their robot never shows up in the list. What should they do first?"
   options={[
-    {text: 'Bluetooth only works with Python, not Blockly'},
-    {text: 'It has to be connected by USB once first, so XRP Code can set up the software on the robot', correct: true},
-    {text: 'Bluetooth is slower, so uploads would fail'},
-    {text: 'You can — Bluetooth always works out of the box'},
+    {text: 'Replace the robot'},
+    {text: 'Open XRP Code in Chrome or Edge', correct: true},
+    {text: 'Take some blocks out of the program'},
+    {text: 'Make an account'},
   ]}
-  explanation="The first USB connection is what lets XRP Code install and update the robot's MicroPython software. After that, the same robot can connect wirelessly."
+  explanation="You can build a program in any browser, but only Chrome and Edge can connect to the robot."
 />
 
 <TeacherNote title="Bluetooth in a classroom">
 
-Worth setting up early — a tethered robot can only drive as far as the cable,
-and Lesson 1-2 has them driving squares on the floor. Practical notes:
-
-- **Do the USB pass first.** Connect every robot by cable once, let XRP Code
-  finish its update, and **label each robot with its ID** (it shows under the RUN
-  button). Without labels, a room full of XRPs in the pairing list is chaos.
-- **Low batteries kill Bluetooth before anything else.** If a robot connects
-  over USB but not wirelessly, charge it before troubleshooting anything else.
-- **A running program can block the connection** — press the robot's reset button
-  so it restarts without running, then connect.
-- Use **Chrome or Edge**; XRP Code's Bluetooth support needs a Chromium browser
-  (Safari and Firefox won't show the option). On Windows, give it up to ~20
-  seconds after a dropped connection before retrying.
-- Keep a few known-good USB cables at the demo station regardless — USB is the
-  fallback whenever wireless acts up.
+- **Do the USB pass first.** Connect every robot by cable once, let XRP Code finish its
+  update, and **label each robot with its ID**. Without labels, a room full of XRPs in the
+  list is chaos.
+- **Low batteries stop Bluetooth before anything else.** If a robot connects over USB but
+  not wirelessly, charge it first.
+- **A running program can block the connection.** Press the robot's reset button, then
+  connect.
+- On Windows, wait about 20 seconds after a dropped connection before you try again.
+- Keep a few cables handy that you know carry data. Some only charge.
 
 </TeacherNote>
 
-## Your first program in XRP Code
+## Put the robot down before you switch it on
 
-XRP Code runs in a web browser — there's nothing to install and nothing to log
-into. Open **[xrpcode.wpi.edu](https://xrpcode.wpi.edu)** and
-you're at the place where you'll build programs by dragging blocks.
-
-**Use Google Chrome or Microsoft Edge.** This isn't a preference — talking to the
-robot needs browser features for serial and Bluetooth connections that only those
-browsers support. Safari and Firefox will load the page and let you build a
-program, then leave you stuck at the point where you try to connect: your robot
-never appears in the list. If you hit that, switch browsers before you
-troubleshoot anything else.
-
-The XRP User Guide has a whole chapter on XRP Code — a tour of the three panels,
-connecting over USB step by step, and a troubleshooting section for when a robot
-won't show up. Keep
-[that chapter](https://xrpusersguide.readthedocs.io/en/latest/course/XRPCode.html)
-open in a tab; this lesson covers just enough to get your first program running.
-
-<KnowledgeCheck
-  question="A classmate built a program in XRP Code on Safari, but when they click CONNECT their robot never appears in the list. What is the most likely reason?"
-  options={[
-    {text: 'The robot is broken'},
-    {text: 'Safari cannot connect to the robot — XRP Code needs Chrome or Edge for that', correct: true},
-    {text: 'The program has too many blocks'},
-    {text: 'They need to create an account first'},
-  ]}
-  explanation="Building a program works in any browser; connecting to the robot does not. The serial and Bluetooth features XRP Code uses exist only in Chrome and Edge, so the robot never shows up in the list."
-/>
-
-<Video
-  placeholderLabel="Screen recording — creating a project & the three key blocks"
-  caption="A quick tour of XRP Code: the block palette, the work area, and the RUN button."
-/>
-
-A few blocks do everything you need today. Drag them out of the block palette:
-
-- The **Wait for button press** block <Block name="wait_for_button_press" /> goes
-  at the very top. A program starts running the moment you click **RUN** — this block
-  makes the robot sit still until you press its button, so it doesn't drive off
-  the table while you're still holding it.
-- The **Straight** block <Block name="straight" /> drives in a straight line.
-  **cm** is how far to go — a *negative* number drives backward — and **Effort**
-  is how hard the motors push, from `0` to `1` (`0.5` is a good starting speed).
-- The **Turn** block <Block name="turn" /> turns the robot in place. **Deg** is
-  the angle (`90` is a quarter turn); **Effort** works the same way.
-
-You don't need a block to stop at the end — when the program finishes, the robot
-stops the motors for you.
-
-Here's the program we'll build together — wait for the button, drive forward,
-then come back. Set the second **Straight** block's *cm* to a negative number so
-the robot reverses:
-
-<BlockProgram
-  blocks={[
-    {name: 'wait_for_button_press'},
-    {name: 'straight', note: 'forward — cm: 20, Effort: 0.5'},
-    {name: 'straight', note: 'back — change cm to -20'},
-  ]}
-  caption="Your first program: wait for the button, drive out 20 cm, then back 20 cm."
-/>
-
-Before you run it, predict: *What will the robot do? Will it end up where it
-started?*
-
-<KnowledgeCheck
-  question="You place two Straight blocks one above the other. When you run the program, what happens?"
-  options={[
-    {text: 'Both blocks run at the same time'},
-    {text: 'The blocks run in order — the first finishes, then the second starts', correct: true},
-    {text: 'Only the top block runs'},
-    {text: 'The robot picks one block at random'},
-  ]}
-  explanation="Blocks execute in sequence, top to bottom — one command finishes before the next begins."
-/>
-
-### Put the robot down *before* you switch it on
-
-When the XRP powers on, or when you press its reset button, it spends the first
-few seconds **calibrating its IMU**, the sensor it uses to measure how far it has
-turned. The IMU can't see which way the robot points. It measures how fast the
-robot is turning and adds that up. Try it below: turn the robot, then switch on
-**Show drift**.
+The robot has a sensor called an **IMU** that measures how fast it's turning. The robot
+adds that up to know which way it faces. Turn the robot below. Then switch on **Show
+drift** and leave it alone.
 
 <GyroHeadingSim />
 
-Drift is what you get when the robot moves while it calibrates. Calibration
-assumes the robot is perfectly still, so a robot held in a hand learns the wrong
-idea of "not turning." Every turn afterwards is off by a different amount each
-run, and the robot never reports an error.
+For the first few seconds after it's switched on, the robot measures what "not turning"
+feels like. If you're holding it then, it learns that wrong, and its turns come out wrong.
 
-<Callout title="Give the robot a few seconds of stillness">
+<Callout title="Do this every time">
 
-Get in the habit of this order, every run:
-
-1. **Put the robot down** on the floor or table, where it will actually drive.
-2. **Power it on** — or press **reset** if it's already on.
-3. **Wait a few seconds**, hands off, while it calibrates.
-4. **Then press the User button** to release your **Wait for button press** block.
+1. **Put the robot down** where it will drive.
+2. **Switch it on**, or press **reset** if it's already on.
+3. **Wait a few seconds**, hands off.
+4. **Press the button** on the robot to start your program.
 
 </Callout>
 
-That last step is why the Wait for button press block is so useful: it gives you
-the gap between "powered on and calibrated" and "driving," instead of the program
-taking off the instant you click RUN.
-
 <KnowledgeCheck
-  question="Your program tells the robot to turn 90°, but every run it turns a different, unpredictable amount. What is the most likely cause?"
+  question="Your program turns 90 degrees. Yesterday it worked. Today every turn is off by a different amount. What should you try first?"
   options={[
-    {text: 'The robot was moving or being held when it powered on, so its IMU calibration is bad', correct: true},
-    {text: 'The Turn block only works in Python programs'},
-    {text: 'The battery is fully charged'},
-    {text: 'A program can only contain one Turn block'},
+    {text: 'Change 90 to a bigger number'},
+    {text: 'Set the robot down, press reset, and wait a few seconds', correct: true},
+    {text: 'Rebuild the program'},
+    {text: 'Use two Turn blocks'},
   ]}
-  explanation="The IMU calibrates in the first seconds after power-on or reset, and it assumes the robot is completely still. Calibrate it while it's moving in someone's hand and every turn is measured against a bad reference. Put the robot down, power on or reset, wait a few seconds, then press the button."
+  explanation="The robot was probably moving when it was switched on, so it measured the wrong idea of standing still. The program is fine."
 />
 
 ## Activity · Upload and run it
 
-<TeacherNote title="Guided practice — first upload (10–15 min)">
+1. Make a new project called **Lesson_1_First_Drive**.
+2. Build a program that drives 20 cm forward and comes back.
+3. Plug in the USB cable, click **CONNECT**, choose **USB**, and pick your robot.
+4. Put the robot on the floor, press **reset**, and wait a few seconds.
+5. Click **RUN**. The robot waits.
+6. Press the button on the robot.
 
-Have students create a new project named `Lesson_1_First_Drive` and rebuild the
-worked example. Then: plug in USB → **CONNECT** → pick the robot → robot on
-the table → **RUN** (this uploads *and* starts the program, which then sits at
-Wait for button press) → press the button on the robot. Expect it to drive
-~20 cm out and back to roughly where it started. Keep everyone on the cable for
-this first upload — it's also the USB pass that makes Bluetooth possible later.
+**You've succeeded when** the robot drives forward about 20 cm and stops close to where it
+started.
 
-Establish the power-on habit now, before turns matter: **robot on the floor,
-then switch on, then hands off for a few seconds.** The IMU calibrates in those
-first seconds and a robot held in the air calibrates wrong, which shows up later
-as turns that are off by different amounts each run — a bug students will blame
-on their code. When a turn misbehaves in any lesson, "put it down and press
-reset" is the first thing to try.
+**If something goes wrong:**
 
-</TeacherNote>
+- **It isn't in the list:** try another cable or USB port, then reload the page.
+- **It doesn't move:** charge the batteries, then click **RUN** again.
+- **It isn't quite 20 cm:** that's fine. The floor and the batteries change it a little.
+- **Bluetooth can't find it:** charge it, press **reset**, and check that you're in Chrome
+  or Edge.
 
-Follow these steps:
+<TeacherNote title="First upload (10–15 min)">
 
-1. Create a new project called **Lesson_1_First_Drive**.
-2. Build the forward/backward program from above.
-3. Connect the robot: plug in the USB cable (use the cable today — your robot
-   needs one USB connection before it can go wireless).
-4. Click **CONNECT**, choose **USB**, and pick your robot from the list.
-5. Set the robot down where it will drive. If you picked it up while it was
-   starting up, press **reset** and give it a few seconds to recalibrate while
-   it sits still.
-6. Click the green **RUN** button. XRP Code uploads your program to the robot
-   and starts it straight away — your **Wait for button press** block holds the
-   robot still.
-7. Press the User button on the robot — the program is released and it drives.
+Keep everyone on the cable today. It's also the USB pass that makes Bluetooth possible
+later. If the robot isn't found, the cable is almost always one that only charges.
 
-**You've succeeded when:**
-
-- [ ] The program runs without errors
-- [ ] The robot drives forward about 20 cm
-- [ ] The robot drives back about 20 cm
-- [ ] It stops near where it started
-
-### If something goes wrong
-
-- **Robot won't move** — check the battery is charged and the USB is seated, then click **RUN** again.
-- **Turns are wildly off, or different every run** — the robot was almost certainly moving while it powered on. Set it down, press reset, wait a few seconds without touching it, then try again.
-- **Drives the wrong way** — motor directions can be reversed; that's normal and fixable later.
-- **Not exactly the distance you set** — floor friction and battery level affect distance. Close is fine for now.
-- **Robot not in the CONNECT list** — try another USB port or cable (some cables are charge-only), then reload the page.
-- **Robot doesn't appear over Bluetooth** — charge the battery first (a low battery stops Bluetooth before anything else), press the robot's reset button so it isn't busy running a program, and make sure you're in Chrome or Edge. Still stuck? Plug in the cable and keep going.
-
-<TeacherNote title="Common setup snags">
-
-The USB-not-detected issue is almost always a **charge-only cable** or a flaky
-port. Keep a couple of known-good data cables at the demo station. If RUN
-fails, have students wait ten seconds and try once more before troubleshooting
-further.
+Start the habit now: **robot on the floor, then switch on, then hands off.** When a turn
+misbehaves in any later lesson, "put it down and press reset" is the first thing to try.
 
 </TeacherNote>
 
 ## Activity · Make it your own
 
-Now experiment. Try these in order:
-
-1. **Go farther** — change the *cm* on both **Straight** blocks to `30` and re-run.
-2. **Change the effort** — try `0.3`, then `0.8`. What changes: how *far* the
-   robot goes, how *fast* it gets there, or both? Measure before you decide.
-3. **Add a turn** — drop a **Turn** block <Block name="turn" /> between the two
-   Straight blocks. What shape does the path make now?
-4. **Challenge** — can you make the robot drive a square and end up back where
-   it started? No hints: try something, run it, watch, adjust. (Lesson 1-2 picks up
-   right here, so whatever you figure out now is a head start.)
+1. **Go farther:** drive 30 cm out and back.
+2. **Change the effort:** try `0.3`, then `0.8`. Does it change how *far* the robot goes, how
+   *fast*, or both? Measure before you decide.
+3. **Add a turn:** put a <Block name="turn" /> between the two Straight blocks. What path
+   does the robot make now?
+4. **Challenge:** drive a square and end where you started. Try something, watch, and
+   adjust. Lesson 1-2 picks up here.
 
 <TeacherNote title="Differentiation">
 
-**Need more challenge?** Have students measure the distance the robot travels at
-Effort `0.3`, `0.5`, `0.7`, and `1.0` and report what changes. **Need more
-support?** Provide a starter project with the blocks pre-placed and ask them to
-change only the *cm* number, and pair-program with defined Driver/Navigator roles.
+**More challenge:** measure the distance at Effort `0.3`, `0.5`, `0.7` and `1.0`, and report
+what changes. **More support:** give them a project with the blocks in place and have them
+change only the *cm* number.
 
 </TeacherNote>
 
 ## Real-world connections
 
-The same ideas you just used run much bigger machines:
-
 <CardGrid>
   <InfoCard tag="Warehouses" title="Delivery robots">
-    Differential-drive robots shuttle shelves around fulfillment centers — same two-motor steering as your XRP.
+    They carry shelves around on two driven wheels, just like your XRP.
   </InfoCard>
   <InfoCard tag="Homes" title="Robot vacuums">
-    They drive, turn, and sense obstacles using exactly the sequence-of-commands idea from this lesson.
+    They drive, turn and sense what's in the way.
   </InfoCard>
-  <InfoCard tag="Space" title="Planetary rovers">
-    Rovers upload a program, then run it on their own — because they're too far away to control live.
+  <InfoCard tag="Space" title="Mars rovers">
+    They're too far away to steer live, so they're sent a program and run it on their own.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-Quick recap — answer these in your head or with a partner:
+- Which part of the robot runs your program?
+- In what order do blocks run?
+- What do you do before you press the button on the robot, and why?
 
-- What are the main parts of the robot, and what does each do?
-- What does a block program actually do?
-- How does a program get from your screen onto the robot?
+<TeacherNote title="Answers and what's next">
 
-<KnowledgeCheck
-  question="True or false: you can run a program on the robot without uploading it."
-  options={[
-    {text: 'True'},
-    {text: 'False — the program has to be sent to the robot first (clicking RUN does that, over USB or Bluetooth)', correct: true},
-  ]}
-  explanation="Blockly is just the editor. Clicking RUN is what uploads the program to the robot and starts it."
-/>
+1. The controller.
+2. Top to bottom. Each one finishes before the next starts.
+3. Put it down, switch it on or press reset, and wait a few seconds. It's measuring what
+   standing still feels like.
 
-<KnowledgeCheck
-  question="True or false: the reflectance sensors detect color."
-  options={[
-    {text: 'True'},
-    {text: 'False — they detect light vs. dark (like a white floor vs. a black line), not color', correct: true},
-  ]}
-  explanation="Reflectance sensors measure how much light bounces back, so they read light/dark — not specific colors."
-/>
-
-<TeacherNote title="Assessment & next lesson">
-
-**Formative:** watch whether students can navigate XRP Code and drag blocks, and
-whether they can explain what each block does. **Summative:** a successful
-Exercise 1 upload plus a plain-language explanation of the hardware and command
-sequencing. **Preview:** next lesson we use the Turn block and some geometry
-(angles) to draw shapes — squares and triangles.
+**Next:** Lesson 1-2 uses the same three blocks to draw shapes.
 
 </TeacherNote>
-
 
 ## Resources
 

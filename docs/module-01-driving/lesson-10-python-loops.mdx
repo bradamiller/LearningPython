@@ -237,8 +237,8 @@ Draw four squares that all start from the same corner, each one bigger than the 
 
 ### Step 1 · Start with one square
 
-In XRP Code, write a program that waits for the button and draws one 20 cm square with a
-loop. Run it.
+In XRP Code, start with the setup lines from Lesson 1-8. Then write a program that waits for
+the button and draws one 20 cm square with a loop. Run it.
 
 ### Step 2 · Plan the four
 
@@ -246,8 +246,6 @@ Which part of your program has to run four times? What has to change each time? 
 blanks before you type:
 
 ```python
-from XRPLib.defaults import *
-
 board.wait_for_button()
 
 for square in range(____):
@@ -267,9 +265,9 @@ for square in range(____):
 
 <Reveal title="Check your nest" hint="get your own version running first">
 
-```python
-from XRPLib.defaults import *
+The setup lines stay at the top. Below them:
 
+```python
 board.wait_for_button()
 
 for square in range(4):

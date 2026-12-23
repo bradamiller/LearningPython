@@ -1,7 +1,7 @@
 import React from 'react';
 import {XrpTop, useVisible, useFrame} from './LineFollowSims';
 import {XRP_UNIT_CM} from './lineFollowCore';
-import {PROGRAMS, startOptions, wholeRun, freshRun, nextLine, advance, PACE} from './codeRunCore';
+import {PROGRAMS, startOptions, wholeRun, freshRun, nextLine, advance, pressButton, PACE} from './codeRunCore';
 
 /**
  * <CodeRunSim program="loop" />: a short Python program running one line at a
@@ -9,8 +9,12 @@ import {PROGRAMS, startOptions, wholeRun, freshRun, nextLine, advance, PACE} fro
  * the variables and the shell show what Python has at that moment. Run plays it,
  * One line steps it, and the choices under the code change the program.
  *
- * The programs are in codeRunCore.js: loop, indent, counter, grow, nested
- * (Lesson 1-10). `caption` is the line under the figure.
+ * The programs are in codeRunCore.js: first (Lesson 1-1), callblock (1-3),
+ * pairs and syntax (1-8), store, count and order (1-9), loop, indent, counter,
+ * grow and nested (1-10), call, answer, local and default (1-11). Some show
+ * Blockly blocks, some show memory boxes in place of the robot, and a program
+ * that waits for the robot's button gets a button to press. `caption` is the
+ * line under the figure.
  *
  * The drawing's viewBox is 360 wide, about a phone's width, and the code and
  * the drawing wrap under each other, so text is close to full size on a phone.
@@ -46,6 +50,59 @@ function Choice({opt, value, onChange}) {
                 className={'sim__btn sim__btn--quiet codeSim__pick' + (c === value ? ' is-active' : '')}
                 onClick={() => onChange(c)}>{opt.names ? opt.names[n] : c}</button>
       ))}
+    </div>
+  );
+}
+
+function Vars({vars}) {
+  return Object.entries(vars).map(([name, v]) => (
+    <span key={name} className="codeSim__var"><span>{name}</span><strong>{v}</strong></span>
+  ));
+}
+
+const on = (w, n) => (w.line === n ? ' is-on' : w.waiting.includes(n) ? ' is-waiting' : '');
+
+// A Blockly program, one row for each line. With `lines`, each block sits beside its Python.
+function BlockRows({rows, lines, w}) {
+  return (
+    <div className={'codeSim__blocks' + (lines ? ' is-pairs' : '')} aria-label={lines ? 'The program in blocks and in Python' : 'The program in blocks'}>
+      {lines && <><span className="codeSim__head">Blocks</span><span className="codeSim__head">Python</span></>}
+      {rows.map((b, n) => (b && !b.hidden) && (
+        <React.Fragment key={n}>
+          {b.head && <span className="codeSim__head">{b.head}</span>}
+          <span className={`codeSim__blk is-${b.kind}` + on(w, n)} style={{marginLeft: `${b.depth * 1.1}rem`}}>{b.text}</span>
+          {lines && <code className={'codeSim__line' + on(w, n)}>{lines[n]}</code>}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+// Memory as post office boxes: an address, a value and, once a program claims it, a name.
+const ADDRESSES = [2040, 2044, 2048, 2052];
+function Memory({w}) {
+  const names = Object.keys(w.vars);
+  return (
+    <div className="memSim">
+      <div className="memSim__cpu">
+        <span className="codeSim__head">Processor</span>
+        <span className="memSim__calc">
+          {w.calc ? w.calc.stages.slice(0, w.calc.shown).map((c, n) => <span key={n}>{n > 0 && <i aria-hidden="true">→</i>}{c}</span>) : <span>&nbsp;</span>}
+        </span>
+      </div>
+      <div className="memSim__boxes">
+        {ADDRESSES.map((a, n) => {
+          const name = names[n];
+          const cls = !name ? ' is-empty' : w.stored === name ? ' is-stored' : w.calc && !w.calc.settled && w.calc.reads.includes(name) ? ' is-read' : '';
+          return (
+            <div key={a} className={'memSim__box' + cls}>
+              <span className="memSim__plate">{a}</span>
+              <span className="memSim__value">{name ? w.vars[name] : ''}</span>
+              <span className="memSim__name">{name || 'no name yet'}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -95,7 +152,10 @@ export function CodeRunSim({program = 'loop', caption}) {
     force();
   });
 
+  const press = () => { pressButton(world.current); force(); };
+
   const lines = P.lines(opts);
+  const rows = P.blocks && P.blocks(opts);
   const {k, cx, cy} = React.useMemo(() => layout(wholeRun(program, opts).points), [program, opts]);
   const X = (x) => W / 2 + (x - cx) * k;
   const Y = (y) => H / 2 + (y - cy) * k;
@@ -104,30 +164,41 @@ export function CodeRunSim({program = 'loop', caption}) {
     const n = Math.ceil(len / grid) + 1;
     return Array.from({length: 2 * n + 1}, (_, i) => mid + (i - n) * grid).filter((v) => v >= 0 && v <= len);
   };
-  const vars = Object.entries(w.vars);
+  const noVars = Object.keys(w.vars).length === 0 && w.frames.length === 0;
+  const prints = lines.some((l) => l.includes('print('));
+  const shell = (
+    <pre className="codeSim__shell" aria-label="The shell">
+      {w.printed.length || w.error ? w.printed.join('\n') + (w.printed.length && w.error ? '\n' : '') : ' '}
+      {w.error && <span className="codeSim__error">{w.error}</span>}
+    </pre>
+  );
 
   return (
     <figure className="sim codeSim" ref={wrap}>
       <div className="codeSim__top">
-        <div className="codeSim__left">
-          <pre className="codeSim__code" aria-label="The program">
-            {lines.map((l, n) => (
-              <span key={n} className={'codeSim__line' + (w.line === n ? ' is-on' : '')}>{l + '\n'}</span>
-            ))}
-          </pre>
+        <div className={'codeSim__left' + (P.view === 'pairs' ? ' is-wide' : '')}>
+          {rows ? <BlockRows rows={rows} lines={P.view === 'pairs' ? lines : null} w={w} /> : (
+            <pre className="codeSim__code" aria-label="The program">
+              {lines.map((l, n) => <span key={n} className={'codeSim__line' + on(w, n)}>{(l || ' ') + '\n'}</span>)}
+            </pre>
+          )}
           <div className="codeSim__state">
-            <div className="codeSim__vars">
-              {vars.length === 0 && <span className="codeSim__none">no variables yet</span>}
-              {vars.map(([name, v]) => (
-                <span key={name} className="codeSim__var"><span>{name}</span><strong>{v}</strong></span>
-              ))}
-            </div>
+            {!rows && P.view !== 'memory' && P.view !== 'shell' && (
+              <div className="codeSim__vars">
+                {noVars && <span className="codeSim__none">no variables yet</span>}
+                <Vars vars={w.vars} />
+                {w.frames.map((f, n) => (
+                  <span key={n} className="codeSim__frame"><em>inside {f.name}</em><Vars vars={f.vars} /></span>
+                ))}
+              </div>
+            )}
             <div className="codeSim__note" aria-live="polite">{w.line >= 0 || w.done ? w.note : 'Press Run or One line'}</div>
           </div>
-          {lines.some((l) => l.includes('print(')) && (
-            <pre className="codeSim__shell" aria-label="The shell">{w.printed.length ? w.printed.join('\n') : ' '}</pre>
-          )}
+          {prints && P.view !== 'shell' && shell}
         </div>
+        {P.view === 'shell' && <div className="codeSim__right"><span className="codeSim__head">Shell</span>{shell}</div>}
+        {P.view === 'memory' && <div className="codeSim__right"><Memory w={w} /></div>}
+        {P.view !== 'shell' && P.view !== 'memory' && (
         <div className="sim__stage codeSim__stage">
           <svg viewBox={`0 0 ${W} ${H}`} className="sim__svg" role="img"
                aria-label="The XRP seen from above on a grid floor, drawing a line as it drives. It moves only while a line of the program that drives it is running.">
@@ -145,16 +216,20 @@ export function CodeRunSim({program = 'loop', caption}) {
             </g>
           </svg>
         </div>
+        )}
       </div>
       <div className="sim__panel codeSim__panel">
         <div className="sim__buttons">
           <button type="button" className="sim__btn" onClick={run}>{mode === 'run' ? '❚❚ Pause' : '▶ Run'}</button>
           <button type="button" className="sim__btn" onClick={one} disabled={mode !== 'idle'}>One line</button>
+          {lines.some((l) => l.includes('wait_for_button')) && (
+            <button type="button" className="sim__btn codeSim__press" onClick={press} disabled={!w.hold}>Press the robot's button</button>
+          )}
           <button type="button" className="sim__btn sim__btn--quiet" onClick={() => restart(opts)}>Start over</button>
           <button type="button" aria-pressed={fast} className={'sim__btn sim__btn--quiet' + (fast ? ' is-active' : '')} onClick={() => setFast(!fast)}>Fast</button>
         </div>
         <div className="codeSim__choices">
-          {Object.entries(P.options).map(([key, opt]) => (
+          {Object.entries(P.options).filter(([, opt]) => !opt.only || opt.only(opts)).map(([key, opt]) => (
             <Choice key={key} opt={opt} value={opts[key]} onChange={(v) => change(key, v)} />
           ))}
         </div>
