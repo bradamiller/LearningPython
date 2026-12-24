@@ -1810,6 +1810,7 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .waveSim__list { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; min-height: 3.7rem; align-content: flex-start; list-style: none; font: 600 0.88rem/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .waveSim__list li { margin: 0; padding: 0 0.4rem; border-radius: 5px; background: #1e3a5f; color: #ffffff; }
 .waveSim__list li.is-out { background: transparent; color: #8a9aab; text-decoration: line-through; }
+.waveSim__list li + li, .waveSim__parts li + li, .waveSim__runs li + li, .gridSim__plan-list li + li { margin-top: 0; }
 .waveSim__short { min-height: 2.6rem; margin: 0; white-space: pre-wrap; }
 .waveSim__arm { stroke: #2e7d32; stroke-width: 7; stroke-linecap: round; }
 .waveSim__armEnd { fill: #2e7d32; }
@@ -1820,7 +1821,8 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .waveSim__parts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .gridSim__rules.waveSim__parts li { padding: 0.1rem 0.5rem; background: #1e2b39; font-size: 0.85rem; }
 .gridSim__rules.waveSim__parts li.is-on { background: #fde68a; }
-.waveSim__log { height: 11.5rem; }
+.waveSim__log { height: 12.5rem; }
+.gridSim__log.waveSim__log span { width: auto; white-space: pre-wrap; }
 .waveSim__beam { stroke: #2e7d32; stroke-width: 4; stroke-dasharray: 2 7; stroke-linecap: round; }
 .waveSim__beam.is-hit { stroke: #d1182c; }
 .waveSim__runs { margin: 0; padding: 0; list-style: none; font-size: 0.92rem; font-weight: 600; color: #c7f5d9; }

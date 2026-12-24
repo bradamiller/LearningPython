@@ -7,35 +7,52 @@ sidebar_position: 4
 <LessonHeader
   eyebrow="Module 6 · Dijkstra's Algorithm (Optional)"
   title="Lesson 6-4 · Driving the Dijkstra Path"
-  meta={['50 min', 'Robot required', 'Steps versus seconds']}
+  meta={['45–50 min', 'Python + robot', 'Steps and seconds']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Two planners, one grid, one trip. The robot drives from (0, 0) to (0, 3) planned by
-BFS, and then the same trip planned by Dijkstra, and the class times both. BFS takes
-fewer steps. Dijkstra arrives first. Nothing about the driving changes — it is Module
-4's `drive_path()`, with the planner's name the only Module 6 line in the test.
+Same grid, same trip, two planners. You'll drive the BFS path and then the Dijkstra path, and time both. First,
+you'll predict the times.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Type a measured slow segment into the program as a setting and put it in `SLOW_EDGES`
-- Swap the planner by changing one name, and print both planners' paths and costs before the button
-- Time two runs and relate the seconds to the costs the program printed
-- Explain why the driving functions did not change
+- Choose a planner by changing one setting
+- Predict a time in seconds from a cost
+- Say why the driving code doesn't change
 
 </Objectives>
 
 <QuizLink id="module-06-dijkstra/lesson-04-drive-it" />
 
-## This lesson's skeleton
+## Predict the race
 
-Paste this at the end of the DIJKSTRA PLANNER section. Two settings and the outline of
-one driving test.
+Set the slider to **your** weight, and run the race. It shows the time in blocks. You measured how many seconds one
+block takes in Lesson 6-1.
+
+<RaceSim planners slider />
+
+| Planner | Steps | Cost | Seconds you expect |
+|---|---|---|---|
+| BFS | | | |
+| Dijkstra | | | |
+
+<Reveal title="How do you get the seconds?" hint="fill in the table first">
+
+Cost × the seconds for one normal block. With a weight of 5 and 4 seconds a block, that's 7 × 4 = 28 for BFS and
+5 × 4 = 20 for Dijkstra.
+
+The animation leaves out the turns, and turning takes time too. Which planner has more of them?
+
+</Reveal>
+
+## Activity · Time both planners
+
+Paste this at the end of the DIJKSTRA PLANNER section:
 
 ```python
 # --- Lesson 6-4: drive it ---
@@ -58,78 +75,40 @@ def test_drive_slow_grid():
     pass
 ```
 
-## Choosing the planner by name
+### Step 1 · Write the test
 
-`SLOW_SEGMENT` is one `(a, b, cost)` entry, typed in once with the number you measured.
-The test makes it the whole slow list, `SLOW_EDGES = [SLOW_SEGMENT]`, with
-`global SLOW_EDGES` first. Then it chooses its planner by name:
+Type your measured weight into `SLOW_SEGMENT`. Then write `test_drive_slow_grid()` from the comments. Choose the
+planner like this:
 
 ```python
-    if PLANNER_NAME == "Dijkstra":
-        planner = compute_dijkstra_path
-    else:
-        planner = compute_bfs_path
+if PLANNER_NAME == "Dijkstra":
+    planner = compute_dijkstra_path
+else:
+    planner = compute_bfs_path
 ```
 
-`planner = compute_dijkstra_path` is the Lesson 5-4 swap: a function handed around by
-name, with no parentheses. From that line on, `planner(position, destination)` is
-whichever one was chosen, and `drive_path()` is handed the list it returns with no idea
-which planner produced it.
+There are no parentheses, because you're keeping the function itself, as in Lesson 5-4. After that,
+`planner(position, destination)` calls whichever one you chose.
 
-Before the button, the test calls `compare()` — so both plans, with their step counts
-and costs, are on the screen before either run happens:
+`time.time()` gives the time in seconds. Keep it before the drive and after it, and subtract.
 
-```text
-  BFS       steps: 3  cost: 7   [(0, 1), (0, 2), (0, 3)]
-  Dijkstra  steps: 5  cost: 5   [(1, 0), (1, 1), (1, 2), (0, 2), (0, 3)]
-```
+Run it with the robot on the desk, and read the two plans. Don't press the second button yet.
 
-Then the usual two presses: the one in `RUN` starts the test and prints the plans; the
-one in the test is *go*. The timing is `time.time()` just before `drive_path()` and
-just after, the difference being the seconds the drive took — a check on the stopwatch.
+**You've succeeded when** the printed costs are the ones in your table.
 
-<Figure src="/img/lesson-m6-04/cost-to-seconds.svg"
-  alt="Each route drawn as boxes as wide as their weights. BFS: 1, 5, 1, cost 7, about 29 seconds at 4.1 seconds a block. Dijkstra: five boxes of 1, cost 5, about 21 seconds."
-  caption="Cost is time in blocks, so multiplying by one block's time predicts the stopwatch. Write your prediction down before either run." />
+### Step 2 · Drive BFS
 
-<KnowledgeCheck
-  question="How much of the driving code changes between the BFS run and the Dijkstra run?"
-  options={[
-    {text: 'drive_path() needs a weight parameter'},
-    {text: 'None of it — the planner returns a list of intersections either way, and drive_path() drives lists', correct: true},
-    {text: 'turn_to() has to know about the slow segment'},
-    {text: 'track_to_intersection() runs slower on purpose'},
-  ]}
-  explanation="The plan-versus-drive split from Lesson 4-0 pays off a third time. The driving functions never knew what a path meant, so a path chosen for cost instead of steps is just another list."
-/>
+Leave `PLANNER_NAME = "BFS"`. Put the robot on (0, 0), facing North. Press the button, and write down the time.
 
-If you built the `Navigator` class, `drive_path()` is `navigator.drive_path(path)` with
-no pose to assign back, and the plans are made from
-`navigator.position`. If you built the planner classes and have done Lesson 6-5,
-`PLANNER_NAME` chooses between `BFS()` and `Dijkstra()` — see that lesson.
+### Step 3 · Drive Dijkstra
 
-## Activity · Time BFS and Dijkstra on the slow grid
+Change **one** line: `PLANNER_NAME = "Dijkstra"`. Use the same start and the same destination.
 
-1. Write `test_drive_slow_grid()` from the outline. Type your measured slow segment
-   into `SLOW_SEGMENT`, set the run line to the test, and run it with the robot on the
-   desk: read the two printed plans and check the costs match what you worked out on
-   paper in Lesson 6-1. Don't press the second button yet. Don't go on until the
-   printed costs are right.
-2. `PLANNER_NAME = "BFS"`. Robot at (0, 0) facing North on the slow grid. Run, read
-   the printed path, press the button, start a stopwatch with the robot. Record the
-   time. Watch it take the slow road.
-3. `PLANNER_NAME = "Dijkstra"`. Same start, same destination. Record the time. Watch
-   it go round.
-4. Fill in the table:
+**You've succeeded when** the robot that takes more steps gets there first.
 
-```text
-Planner    steps   cost   seconds
-BFS         ___    ___     ___
-Dijkstra    ___    ___     ___
-```
+How close were your predictions? If they're off by a few seconds, what did you leave out?
 
-The program's own elapsed time is a check on your stopwatch. The two should tell the
-same story: more steps, fewer seconds.
+- **Both runs take the same path.** Look at the printed plans. Is your weight 4 or more? Is it in `SLOW_SEGMENT`?
 
 <Reveal title="Check your test" hint="both runs timed first">
 
@@ -159,32 +138,47 @@ def test_drive_slow_grid():
 </Reveal>
 
 <KnowledgeCheck
-  question="A team's Dijkstra run takes 5 steps and 21 seconds; their BFS run takes 3 steps and 29 seconds. A normal block is about 4 seconds. Do the numbers make sense?"
+  question="A normal block takes about 4 seconds. Dijkstra took 5 steps and 21 seconds, and BFS took 3 steps and 29 seconds. Do the numbers make sense?"
   options={[
-    {text: 'No — more steps must take more time'},
-    {text: 'Yes — 5 normal blocks is about 20 s; 2 normal blocks plus a weight-5 segment is about 28 s', correct: true},
-    {text: 'No — BFS should always be faster'},
-    {text: 'Only if the battery was changed between runs'},
+    {text: 'No. More steps must take more time'},
+    {text: 'Yes. The costs are 5 and 7, and that\'s about 20 and 28 seconds', correct: true},
+    {text: 'No. BFS should always be faster'},
+    {text: 'Only if the battery was changed'},
   ]}
-  explanation="Cost predicts time: 5 blocks' worth against 7 blocks' worth, at about 4 seconds a block. The stopwatch agreeing with the cost column is the point of the lesson."
+  explanation="Cost is time, counted in blocks. Steps aren't."
 />
 
 <KnowledgeCheck
-  question="Both runs produce the same path and the same time. What is the most likely cause?"
+  question="How much of the driving code changed between the two runs?"
   options={[
-    {text: 'Dijkstra is broken'},
-    {text: 'SLOW_SEGMENT was not typed in (or its weight is 3 or less), so the two planners have no reason to disagree', correct: true},
-    {text: 'The robot is too fast'},
-    {text: 'drive_path() ignores the planner'},
+    {text: 'drive_path() needed the weights'},
+    {text: 'None of it. It drives a list of intersections, and doesn\'t know who made the list', correct: true},
+    {text: 'turn_to() had to know about the slow road'},
+    {text: 'track_to_intersection() ran more slowly'},
   ]}
-  explanation="The printed plans before the button show this at once. With no slow edge, or a weight that ties with the detour, Dijkstra and BFS agree — as they should."
+  explanation="That's the split from Lesson 4-0: one part plans, and the other drives. This is the third planner that your driver has worked with."
 />
+
+<TeacherNote title="Running the activity">
+
+**Make it an event.** Run both trips one after the other, with the whole class watching and one student on the
+stopwatch.
+
+**Predict first.** Have students read out both plans and say both times before the button is pressed.
+
+**The turns take time, too,** and the way around has more of them. So the real gap is usually a little smaller than
+the predicted one.
+
+**On the XRP, `time.time()` counts whole seconds.** That's good enough here.
+
+**Class versions:** the drive is `navigator.drive_path(path)`, and there's nothing to keep from it. After Lesson
+6-5, `PLANNER_NAME` chooses between `BFS()` and `Dijkstra()`.
+
+</TeacherNote>
 
 <TeacherNote title="Solution (teacher copy)">
 
-This lesson's addition to the DIJKSTRA PLANNER section of `robot.py`, plus the run
-block; the rest of the file is as the Lesson 6-3 teacher copy left it. The whole file is
-in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6).
+This lesson's part of the DIJKSTRA PLANNER section, plus the run block. The rest of the file is as Lesson 6-3 left it.
 
 ```python
 # --- Lesson 6-4: drive it ---
@@ -222,56 +216,35 @@ board.wait_for_button()
 test_drive_slow_grid()
 ```
 
-On the XRP, `time.time()` counts whole seconds, which is all the comparison needs.
-
-</TeacherNote>
-
-<TeacherNote title="Make it a class event">
-
-Run the two trips back to back with the whole class watching and one student on a
-stopwatch. The robot visibly choosing the long way round and arriving sooner is the
-module's payoff; let it land before the discussion.
-
-Before the button, have students read both printed plans aloud and predict the two
-times from the costs and the per-block time they measured in 6-1. Then compare.
-Discrepancies are a good conversation: turns cost time too (the detour has more of
-them), which is why the predicted gap is usually a little bigger than the measured
-one. That is also a fair place to mention what the course left out — a planner that
-weights turns needs to know the heading, and that is a bigger change than two lines.
-
-If the two plans match, the slow segment is missing or too light. Fix the setup, not
-the code.
-
 </TeacherNote>
 
 ## Real-world connections
 
 <CardGrid>
-  <InfoCard tag="Maps" title="The long way that's quicker">
-    A map app routing you onto the highway for three extra miles is this run, at scale: more distance, less time.
+  <InfoCard tag="Maps" title="Longer and faster">
+    A maps app that sends you three miles out of your way to the highway is doing this.
   </InfoCard>
-  <InfoCard tag="Testing" title="Predict, then measure">
-    Writing down the expected time before the run, from the cost, is the same discipline as writing the expected path before running a test.
-  </InfoCard>
-  <InfoCard tag="Robotics" title="Swappable planners">
-    Real robot stacks run several planners behind one interface and switch by configuration, not by rewriting the driver.
+  <InfoCard tag="Science" title="Predict, and then measure">
+    If your prediction is off, you learn what you left out.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- What is the one Module 6 line in the driving test? (Which planner `planner` is set to.)
-- What predicted the stopwatch? (The cost column.)
-- Why did the robot's driving code not change? (It drives lists; it never knew what a path meant.)
+- How did you predict the seconds?
+- Why did the path with more steps win?
+- Which line changed between the two runs?
 
-<TeacherNote title="Assessment & what's next">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** the two-run table filled in, with costs and times that agree. **Exit
-ticket:** "In one sentence, why did the 5-step route win?" **Next:** Lesson 6-5 is an
-optional extension for students who did the class track: the `Dijkstra` class and all
-three planners as objects through the Module 5 class harness. For everyone else, the
-course ends here — with a robot that plans by time, and a `robot.py` that is the
-record of everything it learned.
+1. The cost, times the seconds for one block.
+2. Its roads cost less altogether.
+3. `PLANNER_NAME`.
+
+**Exit ticket:** "In one sentence, why did the 5-step route win?"
+
+**Next:** Lesson 6-5 is for students who built the classes. For everyone else, this is the end of the course. The robot
+now plans by time.
 
 </TeacherNote>
 

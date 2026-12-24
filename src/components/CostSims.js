@@ -1,7 +1,7 @@
 import React from 'react';
 import {useFrame} from './TurnSims';
 import {Btn, Shell, tight, useSim} from './GridSims';
-import {same, fmtPos, fmtList, headingTo} from './gridCore';
+import {same, fmtPos, fmtList} from './gridCore';
 import {key, neighborsOf, weightOf, pathCost, numbersFrom} from './waveCore';
 import {grid, GridBoard, winding} from './WaveSims';
 
@@ -24,27 +24,27 @@ const ROUTES = [
 const slowRoad = (w) => [[[0, 1], [0, 2], w]];
 const BLOCK = 0.7; // seconds on screen for one ordinary block
 
-// Where is the robot on its route after `t` blocks' worth of time?
+const pathIsSlow = (a, b) => ['0,1 0,2', '0,2 0,1'].includes(`${key(a)} ${key(b)}`);
+
+// Where is the robot on its route after `t` blocks' worth of time, and what has it drawn?
 function along(route, slow, t) {
   let at = START;
   let left = t;
-  const done = [START];
+  const trail = [G.px(START)];
   for (const p of route) {
     const w = weightOf(at, p, slow);
-    if (left < w) {
-      const f = left / w;
-      const [ax, ay] = G.px(at);
-      const [bx, by] = G.px(p);
-      const isSlow = pathIsSlow(at, p);
-      return {xy: isSlow ? winding(G, at, p, f) : [ax + (bx - ax) * f, ay + (by - ay) * f], h: headingTo(at, p), done};
-    }
+    const f = Math.min(1, left / w);
+    if (pathIsSlow(at, p)) for (let i = 1; i <= 40 * f; i++) trail.push(winding(G, at, p, i / 40));
+    const [ax, ay] = G.px(at);
+    const [bx, by] = G.px(p);
+    const xy = pathIsSlow(at, p) ? winding(G, at, p, f) : [ax + (bx - ax) * f, ay + (by - ay) * f];
+    trail.push(xy);
+    if (f < 1) return {xy, trail};
     left -= w;
     at = p;
-    done.push(p);
   }
-  return {xy: G.px(at), h: headingTo(route[route.length - 2], at), done, home: true};
+  return {xy: G.px(at), trail};
 }
-const pathIsSlow = (a, b) => (key(a) === '0,1' && key(b) === '0,2') || (key(a) === '0,2' && key(b) === '0,1');
 
 export function RaceSim({slider = false, planners = false}) {
   const [s, redraw] = useSim(() => ({w: 5, t: 0, run: false}));
@@ -68,13 +68,13 @@ export function RaceSim({slider = false, planners = false}) {
     <Shell
       board={<GridBoard g={G} start={START} dest={D} slow={slow}
         label={`A 4 by 4 grid. The road from (0, 1) to (0, 2) winds back and forth and takes as long as ${s.w} ordinary blocks. ${names[0]} drives straight up the left side. ${names[1]} goes around through x = 1.`}>
-        {bots.map(({xy, done}, i) => (
-          <polyline key={i} points={[...done.map(G.px), xy].map((p) => p.join(',')).join(' ')} className={`waveSim__race is-${i}`} />
+        {bots.map(({trail}, i) => (
+          <polyline key={i} points={trail.map((p) => p.join(',')).join(' ')} className={`waveSim__race is-${i}`} />
         ))}
         {bots.map(({xy}, i) => (
-          <g key={i} transform={`translate(${xy[0] + (i ? 9 : -9)} ${xy[1]})`}>
+          <g key={i} transform={`translate(${xy[0] + (i ? 13 : -13)} ${xy[1]})`}>
             <circle r="15" className={`waveSim__bot is-${i}`} />
-            <text y="5.5" textAnchor="middle" className="waveSim__botText">{planners ? names[i][0] : 'AB'[i]}</text>
+            <text y="5.5" textAnchor="middle" className="waveSim__botText">{planners ? ['B', 'Dj'][i] : 'AB'[i]}</text>
           </g>
         ))}
       </GridBoard>}

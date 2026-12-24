@@ -24,7 +24,7 @@ const W = 360;
 const LEFT = 39;
 
 export function grid(cols, rows = cols) {
-  const sp = cols > 5 ? 40 : cols > 3 ? 78 : 104;
+  const sp = cols > 5 ? 39 : cols > 3 ? 78 : 104;
   const pad = cols > 5 ? 20 : 27;
   const x0 = LEFT + pad + (W - LEFT - 2 * pad - (cols - 1) * sp) / 2 - (cols > 5 ? 0 : 6);
   const y0 = 7 + pad;
@@ -162,7 +162,7 @@ const steps = (n) => `${n} step${n === 1 ? '' : 's'}`;
 
 const WALK_GRIDS = {
   'A wall': {...WALL},
-  'Two walls': {blocked: [[1, 0], [1, 1], [2, 2], [2, 3]], start: [0, 0], dest: [3, 3]},
+  'Two walls': {blocked: [[1, 0], [1, 1], [2, 1], [2, 2]], start: [0, 0], dest: [2, 0]},
 };
 const GO = 0.55;
 

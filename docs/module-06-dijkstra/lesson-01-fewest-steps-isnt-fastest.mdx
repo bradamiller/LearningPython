@@ -7,199 +7,149 @@ sidebar_position: 1
 <LessonHeader
   eyebrow="Module 6 · Dijkstra's Algorithm (Optional)"
   title="Lesson 6-1 · Segments That Cost More"
-  meta={['45 min', 'Stopwatch and paper', 'What a weight means']}
+  meta={['40–45 min', 'Stopwatch and paper', 'Robot']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Module 5's planner finds the path with the fewest steps, and on your grid so far that
-has always been the fastest path too — every block took the same time. Today one block
-doesn't. Your teacher has changed one segment of the grid so the tape takes a long
-detour between two neighboring intersections. The map still says one step. Your robot
-will take a lot longer than one step to drive it. This lesson is about measuring that,
-and turning it into a number the planner can use.
+One segment of your grid now winds back and forth. The robot can still follow it, but it takes longer. A
+planner can't use "it's slow." It needs a number. Today you measure it.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Explain why the shortest path in steps is not always the fastest in time
-- Time a normal block and the slow segment with a stopwatch, and turn the ratio into a **weight**
-- Add up the cost of a route by hand, with and without the slow segment
-- Predict which of two routes BFS will choose, and whether it is the faster one
-- Say why a slow segment that costs exactly three blocks is not slow enough to matter
+- Measure how slow a segment is, and write it as one number
+- Add up what a route costs
+- Say how slow a segment must be before it's worth going around
 
 </Objectives>
 
 <QuizLink id="module-06-dijkstra/lesson-01-fewest-steps-isnt-fastest" />
 
-## A slow segment on the grid
+## Activity · Measure the slow segment
 
-Look at the grid. One segment between two adjacent intersections is no longer a
-straight piece of tape — it winds back and forth before it arrives. Line following
-still works on it; the sensors don't care that the tape wiggles. But the robot has to
-drive the whole length of the wiggle.
+1. Time your robot on one **normal** block, from intersection to intersection, with
+   `track_to_intersection()`. Do it three times.
+2. Time it on the **slow** segment, three times.
+3. Work out the average of each. Then divide: slow time ÷ normal time. Round to a whole number.
 
-To the Module 5 graph, that segment is still one edge: `(0, 1)` is a neighbor of
-`(0, 2)`, full stop. `get_neighbors()` has no way to say "this neighbor is far." And
-`compute_bfs_path()` counts edges. So from (0, 0) to (0, 3) it will pick the straight
-run up the left edge — three steps — and send the robot along the slow road, every time.
+| | 1st | 2nd | 3rd | Average |
+|---|---|---|---|---|
+| Normal block | | | | |
+| Slow segment | | | | |
 
-<Figure src="/img/lesson-m6-01/floor-vs-graph-xy.svg"
-  alt="The left edge of the floor, x = 0: two straight blocks of about 4 seconds and a winding one of about 20. The Module 5 graph calls every edge 1 step; with weights the edges are 1, 5 and 1."
-  caption="The floor and the graph disagree. The graph needs a number on each edge that says how long it takes, and the stopwatch is where that number comes from." />
+That number is the segment's **weight**. It says how many normal blocks it's worth. Write it down. You'll
+need it in the next lesson.
 
-<KnowledgeCheck
-  question="Why does compute_bfs_path() choose the slow road without hesitation?"
-  options={[
-    {text: 'It has a bug'},
-    {text: 'It counts steps, and the slow road is one step like any other — the graph has no way to say an edge is long', correct: true},
-    {text: 'It prefers rows to columns'},
-    {text: 'It always chooses the first neighbor in the list'},
-  ]}
-  explanation="BFS finds the path with the fewest edges. Nothing in the graph or the planner knows one edge takes longer to drive than another. That information does not exist yet — this module adds it."
-/>
+<Reveal title="See an example" hint="measure yours first">
 
-## Activity · Measure it
+If a normal block takes 4.1 seconds and the slow segment takes 20.1, the weight is 20.1 ÷ 4.1 = 4.9. Call
+it 5.
 
-A planner needs a number, not "it's slow." Get one with a stopwatch:
-
-1. Time the robot driving one **normal** block, intersection to intersection, with
-   `track_to_intersection()`. Do it three times and average.
-2. Time the robot driving the **slow** segment the same way, three times, average.
-3. Divide: slow time ÷ normal time. That ratio is the segment's **weight** — how many
-   normal blocks' worth of time it costs.
-
-```
-Normal block:   4.1 s   4.0 s   4.2 s    average 4.1 s
-Slow segment:  19.8 s  20.5 s  20.1 s    average 20.1 s
-
-weight = 20.1 / 4.1 = 4.9  -> call it 5
-```
-
-Round to a whole number. The planner doesn't need two decimal places; it needs to know
-that this edge is about five times worse than the others. Write your weight down —
-Lesson 6-2 types it into the program.
+</Reveal>
 
 <KnowledgeCheck
-  question="A normal block takes 4 seconds and the slow segment takes 16. What is its weight?"
+  question="A normal block takes 4 seconds, and the slow segment takes 16. What is its weight?"
   options={[
     {text: '16'},
-    {text: '4 — it costs four normal blocks\' worth of time', correct: true},
+    {text: '4', correct: true},
     {text: '12'},
-    {text: '0.25'},
+    {text: '20'},
   ]}
-  explanation="weight = slow time / normal time = 16 / 4 = 4. A weight is measured in blocks, not seconds, so the same number works whatever speed the robot drives at."
+  explanation="It takes as long as four normal blocks. A weight is counted in blocks and not in seconds, so it still works if the robot drives faster."
 />
 
-## Adding up a route's cost
+## What a route costs
 
-Now compare two routes from (0, 0) to (0, 3) on a 4×4 grid, with the slow segment
-between (0, 1) and (0, 2) at weight 5. A route's **cost** is the sum of its edge
-weights — 1 for a normal block, 5 for the slow one.
+A normal block has a weight of 1. Add up the weights along a route, and you get its **cost**. Say that the
+winding road has a weight of 5. Work out both costs from (0, 0) to (0, 3):
 
-```
-Route A, straight up the left edge (x = 0):
-  (0,0) -> (0,1) -> (0,2) -> (0,3)
-  cost =    1   +    5   +    1    = 7       (3 steps)
+- **Route A** goes straight up: (0, 1), (0, 2), (0, 3)
+- **Route B** goes around: (1, 0), (1, 1), (1, 2), (0, 2), (0, 3)
 
-Route B, right, up through x = 1, and back:
-  (0,0) -> (1,0) -> (1,1) -> (1,2) -> (1,3) -> (0,3)
-  cost =    1   +    1   +    1   +    1   +    1    = 5       (5 steps)
-```
+Which one would BFS choose?
 
-Route A has fewer steps. Route B is faster. BFS picks A.
+<Reveal title="Check your costs" hint="add up both first">
+
+Route A costs 1 + 5 + 1 = **7**, in 3 steps. Route B costs 1 + 1 + 1 + 1 + 1 = **5**, in 5 steps.
+
+BFS chooses Route A, because 3 steps is less than 5. It never works out the 7.
+
+</Reveal>
+
+## How slow is slow enough?
+
+Robot A takes Route A, and Robot B takes Route B. Change the weight, and find the one where they **tie**.
+Before each race, work out both costs.
+
+<RaceSim slider />
+
+<Reveal title="Why that number?" hint="find the tie first">
+
+They tie at **3**. To go around one segment, you always drive three normal blocks: over, along and back. So
+a segment with a weight of 3 costs the same either way. It's only worth going around when the weight is **4
+or more**.
+
+</Reveal>
+
+If your own weight is 3 or less, tell your teacher. The tape has to be longer.
 
 <KnowledgeCheck
-  question="With the slow segment at weight 5, which route does BFS choose from (0,0) to (0,3), and what does it cost?"
+  question="The slow segment has a weight of 4. What do the two routes cost from (0, 0) to (0, 3)?"
   options={[
-    {text: 'Route B, cost 5 — BFS finds the cheapest path'},
-    {text: 'Route A, cost 7 — BFS finds the fewest steps, and A has 3 steps to B\'s 5', correct: true},
-    {text: 'Route A, cost 3'},
-    {text: 'Neither; it reports no path'},
+    {text: 'Straight up costs 6, and going around costs 5', correct: true},
+    {text: 'Straight up costs 4, and going around costs 5'},
+    {text: 'Both cost 5'},
+    {text: 'Straight up costs 3, and going around costs 5'},
   ]}
-  explanation="BFS compares 3 steps against 5 steps and takes 3. It never sees the 7, because cost is not something it computes. The robot pays the extra time on the floor."
+  explanation="1 + 4 + 1 is 6. Going around never uses the slow segment, so it's five blocks of 1."
 />
 
-## How slow the segment has to be
+<TeacherNote title="Set the grid up before class">
 
-Try the same comparison with the slow segment at weight **3**. Route A costs
-1 + 3 + 1 = 5. Route B still costs 5. They tie — and going round one segment on an
-open grid always takes exactly three normal blocks, so a weight of three is the
-break-even point. For the two planners in this module to *disagree*, the slow segment
-has to be clearly worse than the detour around it: a weight of 4 or more. If your
-stopwatch gave you 3, ask your teacher to make the detour longer.
+Take up the tape between (0, 1) and (0, 2), and lay tape that winds back and forth between them. Make it
+long enough to take at least **four** normal blocks' time. Five is better. Keep the curves gentle, use the
+same width of tape, and check that the robot can follow it. Both intersections still have to look like
+crosses to the sensors.
 
-<Figure src="/img/lesson-m6-01/break-even-xy.svg"
-  alt="The slow edge between (0, 1) and (0, 2), weight w, and the three-block way around it through (1, 1) and (1, 2). Weight 2: the slow edge is cheaper; weight 3: a tie; weight 4 or more: going around is cheaper."
-  caption="Going around one segment always costs 3. The slow segment has to cost more than that before going around wins." />
+**This setup hasn't been tried in a class yet.** Test it on your own grid first. If the weight comes out at
+3, the module falls flat, so make the tape longer.
 
-<KnowledgeCheck
-  question="The slow segment measures weight 3. From (0,0) to (0,3), what happens?"
-  options={[
-    {text: 'The detour is faster by 2'},
-    {text: 'The straight route costs 1+3+1 = 5 and the detour costs 5 — a tie, so the slow road is not slow enough to change the answer', correct: true},
-    {text: 'The straight route is faster by 2'},
-    {text: 'BFS reports no path'},
-  ]}
-  explanation="Going round one segment costs three normal blocks on an open grid, so weight 3 exactly breaks even. The module needs the slow segment to be worse than that."
-/>
+**The number has to come from the students' own timing.** Without that, the rest is only arithmetic.
 
-<TeacherNote title="Set the grid up first, and make the detour long">
-
-Do this before class: re-tape one segment between two adjacent intersections as a
-winding detour long enough that the drive takes at least four normal blocks' time
-(five is better; it makes the numbers unambiguous). Keep the detour's tape the same
-width and the curves gentle enough for line following; test it with
-`track_to_intersection()` before students arrive. The two intersections it joins
-must still read as crosses, and the segment should be on an obvious shortest-steps
-route — between (0,1) and (0,2) on a 4×4 grid, with trips up the left edge (x = 0), works well.
-
-The stopwatch activity is the heart of the lesson. The weight has to come from a
-measurement students made, or the module is just arithmetic. Three timings each and
-an average also quietly revisits why we measure more than once.
-
-If your detour comes out at exactly weight 3, the module falls flat (the tie above).
-Lengthen it.
-
-**Physical setup is still being tried on a real grid.** The winding detour is the
-leading option because it needs nothing under the tape and does not disturb the
-reflectance sensors; if you find a better one, note it in the source repository's
-`module-06-dijkstra/README.md`.
+**More support:** let one group time the normal block and another time the slow one, and share the numbers.
 
 </TeacherNote>
 
 ## Real-world connections
 
-Every real router works in time or cost, not hops:
-
 <CardGrid>
-  <InfoCard tag="Maps" title="Fastest, not shortest">
-    A map app's route is rarely the fewest turns or the fewest miles; it is the least time, with each road weighted by its speed.
+  <InfoCard tag="Maps" title="The highway">
+    A maps app often sends you a longer way, because every road has a weight: the time it takes right now.
   </InfoCard>
-  <InfoCard tag="Networks" title="Link costs">
-    Internet routers weight links by bandwidth and delay; a path with more hops over fast links beats a short path over a slow one.
-  </InfoCard>
-  <InfoCard tag="Logistics" title="Toll roads and traffic">
-    Delivery routing adds tolls, traffic and loading time to distance. The cheapest route is the one with the smallest total.
+  <InfoCard tag="Internet" title="Fast cables">
+    A message takes many short, fast links before it takes one slow one.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- What does a weight mean? (How many normal blocks' worth of time a segment costs.)
-- How do you get one? (Time the slow segment, divide by a normal block, round.)
-- What is a route's cost? (The sum of its edge weights.)
-- Why isn't weight 3 enough? (The detour around one segment is 3 blocks; it ties.)
+- What does a weight of 5 mean?
+- How do you find what a route costs?
+- Why isn't it worth going around a segment with a weight of 3?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** compute a weight from two timings; add up two routes by hand; say which
-BFS picks. **Exit ticket:** "Weight 4, from (0,0) to (0,3): cost of each route, and
-which is faster?" (A: 6, B: 5; B.) **Preview:** next lesson the weight goes into the
-program, the harness learns to add up cost, and BFS fails the new test on screen.
+1. The segment takes as long as five normal blocks.
+2. Add up the weights of its segments.
+3. Going around costs 3 too.
+
+**Exit ticket:** the weight of 4 question above.
+
+**Next:** in Lesson 6-2 the weight goes into the program, and BFS fails a new test.
 
 </TeacherNote>
 
