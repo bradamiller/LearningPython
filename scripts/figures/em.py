@@ -7,9 +7,9 @@ D=common.DEFS[common.DEFS.index('<g id="pcXRP"'):common.DEFS.index('</defs>')]
 # keep only the pcXRP group
 g=D[:D.index('</g>\n\n')+4] if '</g>\n\n' in D else D
 L1=82*math.sqrt(2); ARC=116*1.5*math.pi; L2=164*math.sqrt(2)
-segs=[(L1,"1 · Straight out to the Moon","measured: a Straight block"),(ARC,"2 · Swing around the Moon","timed: Arcade + Sleep, bending right"),
-      (L2,"3 · Straight across to the Earth","measured: a Straight block"),(ARC,"4 · Swing around the Earth","timed: Arcade + Sleep, bending left"),
-      (L1,"5 · Straight home to the start","measured: a Straight block")]
+segs=[(L1,"1 · Straight out to the Moon","straight"),(ARC,"2 · Swing around the Moon","curved, bending right"),
+      (L2,"3 · Straight across to the Earth","straight"),(ARC,"4 · Swing around the Earth","curved, bending left"),
+      (L1,"5 · Straight home to the start","straight")]
 TOT=sum(s[0] for s in segs); SPEED=95.0; HOLD0=1.0; HOLD1=2.0
 T=HOLD0+TOT/SPEED+HOLD1
 DUR=f'dur="{T:.2f}s" repeatCount="indefinite"'
@@ -33,8 +33,11 @@ out=out.replace('robot starts and finishes.</desc>','robot starts and finishes. 
 out=out.replace('    .part { font-size: 12px;','    .seg { font-size: 13px; font-weight: 800; fill: #142D50; }\n    .segs { font-size: 11.5px; fill: #495057; }\n    .part { font-size: 12px;')
 out=out.replace('  </defs>','    '+g+'\n  </defs>',1)
 out=out.replace('</svg>','  '+''.join(labels)+'\n  '+robot+'\n</svg>')
-# the arc labels would answer the lesson's Step 2 question
+# the arc labels, block names and "timed" would answer the lesson's Step 2 question
 import re
 out,n=re.subn(r'  <text class="part"[^>]*>¾ turn[^<]*</text>\n','',out); assert n==2
 out=out.replace('<text class="tag" x="354" y="178">','<text class="tag" x="366" y="155">')
-open(OUTDIR+'earth-moon-mission-2.svg','w').write(out); print(round(T,1))
+out=out.replace('solid = straight, driven a measured distance · dashed = curved, driven for a time','solid = straight · dashed = curved')
+out=re.sub(r'(?i)three-quarter circles?','curve',out).replace('three-quarters of the way around it','around it')
+out=re.sub(r'three-quarters of a\s+circle','a curve',out)
+open(OUTDIR+'earth-moon-mission-3.svg','w').write(out); print(round(T,1))

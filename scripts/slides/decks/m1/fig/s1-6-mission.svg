@@ -3,10 +3,10 @@
      font-family="Montserrat, Helvetica, Arial, sans-serif">
   <title id="em2-title">The Earth–Moon–Earth mission, flown</title>
   <desc id="em2-desc">An Earth disc and a Moon disc of equal size, side by side. A dashed path makes
-  an infinity symbol around them: three-quarters of a circle around one body, a straight diagonal
-  crossing to the other, three-quarters of a circle the other way around that one, and a straight
+  an infinity symbol around them: a curve around one body, a straight diagonal
+  crossing to the other, a curve the other way around that one, and a straight
   diagonal back. The two straight crossings meet at forty-five degrees in the middle, where the
-  robot starts and finishes. In this animated version a small XRP flies the mission: straight out to the Moon, three-quarters of the way around it bending right, straight back across to the Earth, three-quarters of the way around it bending left, and straight home to the crossing, while a line at the top names each move and the block that drives it.</desc>
+  robot starts and finishes. In this animated version a small XRP flies the mission: straight out to the Moon, around it bending right, straight back across to the Earth, around it bending left, and straight home to the crossing, while a line at the top names each move and the block that drives it.</desc>
 
   <!--
     Real geometry, not a freehand curve. Two equal circles of radius r with their
@@ -126,7 +126,7 @@
     <text class="name" x="504" y="136" text-anchor="middle" fill="#495057">MOON</text>
   </g>
 
-  <text class="part" x="340" y="280" text-anchor="middle">solid = straight, driven a measured distance · dashed = curved, driven for a time</text>
+  <text class="part" x="340" y="280" text-anchor="middle">solid = straight · dashed = curved</text>
   <text class="tag" x="340" y="214" text-anchor="middle">start / finish</text>
   <g transform="translate(340 150) rotate(-45)"><g transform="rotate(90) scale(0.36)"><use href="#pcXRP"/></g></g>
 </svg>

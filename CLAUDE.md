@@ -1893,7 +1893,7 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   - A full deck build takes about 40 seconds. cairosvg and the three handwriting fonts have to be
     installed first.
   - Small page fixes made on the way: 1-3's copy-paste figure moved below the prediction it answered,
-    `earth-moon-mission-2.svg` (no turn labels), `number-vs-list-2.svg` (the animation's names), 5-3's
+    `earth-moon-mission-3.svg` (no turn labels), `number-vs-list-2.svg` (the animation's names), 5-3's
     early stop code has the right indent, and 5-6's example list is one that Run 1 really prints.
 
 ## 9b. Module 5a, a draft (docs/module-05a-bfs, 2026-12-12)

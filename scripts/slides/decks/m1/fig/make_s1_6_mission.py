@@ -7,7 +7,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
-svg = open(os.path.join(REPO, 'static/img/lesson-06/earth-moon-mission-2.svg'), encoding='utf-8').read()
+svg = open(os.path.join(REPO, 'static/img/lesson-06/earth-moon-mission-3.svg'), encoding='utf-8').read()
 
 
 def sub(pattern, new, text, count):
