@@ -11,6 +11,9 @@ import {LineErrorSim, LineFollowSim, LineReadingSim} from '@site/src/components/
 import {RandomBounceSim, RangefinderSim} from '@site/src/components/SensorSims';
 import TurnToSim from '@site/src/components/TurnSims';
 import {PlanSim, PlannerSim, HeadingSim, DeliverySim} from '@site/src/components/GridSims';
+import {WalkSim, NumberSim, WaveSim, StepSim, NeighborsSim, PathCheckSim} from '@site/src/components/WaveSims';
+import {DetectSim} from '@site/src/components/ObstacleSims';
+import {RaceSim, CostSim} from '@site/src/components/CostSims';
 import ShapeSim from '@site/src/components/ShapeSims';
 import {EncoderSim, WheelRollSim, StraightSim} from '@site/src/components/EncoderSims';
 import {GyroHeadingSim} from '@site/src/components/GyroSims';
@@ -57,6 +60,15 @@ export default {
   PlannerSim,
   HeadingSim,
   DeliverySim,
+  WalkSim,
+  NumberSim,
+  WaveSim,
+  StepSim,
+  NeighborsSim,
+  PathCheckSim,
+  DetectSim,
+  RaceSim,
+  CostSim,
   ShapeSim,
   EncoderSim,
   WheelRollSim,

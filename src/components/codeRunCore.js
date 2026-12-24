@@ -960,6 +960,172 @@ export const PROGRAMS = {
       });
     },
   },
+
+  /* ---------- Modules 5 and 6 ---------- */
+
+  // A dictionary: look a key up, or ask whether it's there.
+  lookup: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      last: {label: 'Line 4', choices: ['print(distance[(2, 3)])', 'print(distance[(0, 0)])', 'print((2, 3) in distance)', 'print((0, 0) in distance)', 'print(1 in distance)'], start: 'print(distance[(2, 3)])'},
+    },
+    lines: (o) => ['distance = {}', 'distance[(3, 3)] = 0', 'distance[(2, 3)] = 1', o.last],
+    *run(o) {
+      yield {line: 0, vars: {distance: '{}'}, note: 'makes an empty dictionary'};
+      yield {line: 1, vars: {distance: '{(3, 3): 0}'}, note: 'stores 0 under the key (3, 3)'};
+      yield {line: 2, vars: {distance: '{(3, 3): 0, (2, 3): 1}'}, note: 'stores 1 under the key (2, 3)'};
+      const [print, note] = {
+        'print(distance[(2, 3)])': ['1', 'looks up the key (2, 3) and finds 1'],
+        'print((2, 3) in distance)': ['True', '(2, 3) is one of the keys'],
+        'print((0, 0) in distance)': ['False', '(0, 0) is not one of the keys'],
+        'print(1 in distance)': ['False', '1 is a value, and in only looks at the keys'],
+      }[o.last] || [];
+      if (print) yield {line: 3, print, note};
+      else yield {line: 3, error: 'KeyError: (0, 0)', note: 'there is no key (0, 0), so there is nothing to look up'};
+    },
+  },
+
+  // Taking from the front of a list, or from the end.
+  queue: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      pop: {label: 'Line 2', choices: ['pop(0)', 'pop()'], start: 'pop(0)'},
+    },
+    lines: (o) => ['to_visit = [(3, 3), (2, 3), (3, 2)]', `current = to_visit.${o.pop}`, 'to_visit.append((1, 3))', 'print(current)', 'print(to_visit)'],
+    *run(o) {
+      const front = o.pop === 'pop(0)';
+      const rest = front ? '(2, 3), (3, 2)' : '(3, 3), (2, 3)';
+      const got = front ? '(3, 3)' : '(3, 2)';
+      yield {line: 0, vars: {to_visit: '[(3, 3), (2, 3), (3, 2)]'}, note: 'three intersections are waiting'};
+      yield {line: 1, vars: {current: got, to_visit: `[${rest}]`}, note: `takes ${got} out of the list, from the ${front ? 'front' : 'end'}`};
+      yield {line: 2, vars: {to_visit: `[${rest}, (1, 3)]`}, note: 'adds (1, 3) to the end'};
+      yield say(3, got);
+      yield say(4, `[${rest}, (1, 3)]`);
+    },
+  },
+
+  // Changing a file-level setting from inside a function, with and without global.
+  setlist: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      global: {label: 'Line 4', choices: [false, true], names: ['nothing', 'global BLOCKED'], start: false},
+    },
+    lines: (o) => ['BLOCKED = []', '', 'def build_wall():', o.global ? '    global BLOCKED' : '', '    BLOCKED = [(1, 0), (1, 1)]', '', 'build_wall()', 'print(BLOCKED)'],
+    *run(o) {
+      const wall = '[(1, 0), (1, 1)]';
+      yield {line: 0, vars: {BLOCKED: '[]'}, note: 'BLOCKED is an empty list'};
+      yield {line: 2, note: 'Python learns the name build_wall'};
+      yield {line: 6, enter: {name: 'build_wall', vars: {}}, note: 'calls build_wall'};
+      if (o.global) yield {line: 3, waiting: [6], note: 'in here, BLOCKED means the one at the top of the file'};
+      yield {line: 4, waiting: [6], ...(o.global ? {vars: {BLOCKED: wall}} : {local: {BLOCKED: wall}}), note: o.global ? 'changes the BLOCKED at the top' : "makes the function's own BLOCKED"};
+      yield {line: 6, leave: true, note: o.global ? 'the function is over' : 'the function is over, and its own BLOCKED is gone'};
+      yield say(7, o.global ? wall : '[]');
+    },
+  },
+
+  // append() changes the list that is there. = makes a new name.
+  addlist: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      how: {label: 'Line 4', choices: ['BLOCKED = [(2, 0)]', 'BLOCKED.append((2, 0))'], start: 'BLOCKED = [(2, 0)]'},
+    },
+    lines: (o) => ['BLOCKED = [(1, 0)]', '', 'def found_one():', `    ${o.how}`, '', 'found_one()', 'print(BLOCKED)'],
+    *run(o) {
+      const add = o.how.includes('append');
+      yield {line: 0, vars: {BLOCKED: '[(1, 0)]'}, note: 'one intersection is blocked'};
+      yield {line: 2, note: 'Python learns the name found_one'};
+      yield {line: 5, enter: {name: 'found_one', vars: {}}, note: 'calls found_one'};
+      yield {line: 3, waiting: [5], ...(add ? {vars: {BLOCKED: '[(1, 0), (2, 0)]'}} : {local: {BLOCKED: '[(2, 0)]'}}), note: add ? 'adds to the list that is already there' : "makes the function's own BLOCKED"};
+      yield {line: 5, leave: true, note: add ? 'the function is over' : 'the function is over, and its own BLOCKED is gone'};
+      yield say(6, add ? '[(1, 0), (2, 0)]' : '[(1, 0)]');
+    },
+  },
+
+  // Handing a function to a function.
+  handover: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      job: {label: 'Line 10', choices: ['try_it(double)', 'try_it(triple)', 'try_it(double())'], start: 'try_it(double)'},
+    },
+    lines: (o) => ['def double(n):', '    return n * 2', '', 'def triple(n):', '    return n * 3', '', 'def try_it(job):', '    print(job(5))', '', o.job],
+    *run(o) {
+      yield {line: 0, note: 'Python learns the name double'};
+      yield {line: 3, note: 'Python learns the name triple'};
+      yield {line: 6, note: 'Python learns the name try_it'};
+      if (o.job === 'try_it(double())') {
+        yield {line: 9, error: 'TypeError: double() takes 1 positional arguments but 0 were given', note: 'the parentheses call double first, with nothing for n'};
+        return;
+      }
+      const name = o.job.slice(7, -1);
+      const [line, v] = name === 'double' ? [1, 10] : [4, 15];
+      yield {line: 9, enter: {name: 'try_it', vars: {job: name}}, note: `hands over ${name} itself`};
+      yield {line: 7, waiting: [9], note: `job is ${name}, so job(5) calls ${name}(5)`};
+      yield {line, waiting: [9, 7], note: `hands back ${v}`};
+      yield {line: 7, waiting: [9], print: `${v}`, note: `prints ${v}`};
+      yield {line: 9, leave: true, note: 'try_it is over'};
+    },
+  },
+
+  // The best so far: one look at each thing in a list.
+  biggest: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      list: {label: 'Line 1', choices: ['[4, 9, 2, 7]', '[9, 4, 2, 7]', '[2, 4, 7, 9]'], start: '[4, 9, 2, 7]'},
+    },
+    lines: (o) => [`numbers = ${o.list}`, 'best = numbers[0]', 'for n in numbers:', '    if n > best:', '        best = n', 'print(best)'],
+    *run(o) {
+      const all = JSON.parse(o.list);
+      let best = all[0];
+      yield {line: 0, vars: {numbers: o.list}, note: 'a list of four numbers'};
+      yield {line: 1, vars: {best}, note: `the first one, ${best}, is the best so far`};
+      for (const n of all) {
+        yield {line: 2, vars: {n}, note: `look at ${n}`};
+        const more = n > best;
+        yield {line: 3, note: `${n} > ${best} is ${more ? 'True' : 'False'}`};
+        if (more) { best = n; yield {line: 4, vars: {best}, note: `${n} is the best so far`}; }
+      }
+      yield {line: 2, note: 'nothing left in the list, so the loop is over'};
+      yield say(5, `${best}`);
+    },
+  },
+
+  // Two classes that answer to the same name.
+  shape: {
+    view: 'shell',
+    keepNote: true,
+    options: {
+      last: {label: 'Line 12', choices: ['meet(Dog())', 'meet(Cat())'], start: 'meet(Dog())'},
+      cat: {label: 'Line 6', choices: ['speak', 'purr'], names: ['def speak(self):', 'def purr(self):'], start: 'speak'},
+    },
+    lines: (o) => ['class Dog:', '    def speak(self):', '        return "Woof"', '', 'class Cat:', `    def ${o.cat}(self):`, '        return "Meow"', '', 'def meet(pet):', '    print(pet.speak())', '', o.last],
+    *run(o) {
+      const dog = o.last.includes('Dog');
+      const [name, line, said] = dog ? ['Dog', 2, 'Woof'] : ['Cat', 6, 'Meow'];
+      yield {line: 0, note: 'Python learns the class Dog'};
+      yield {line: 4, note: 'Python learns the class Cat'};
+      yield {line: 8, note: 'Python learns the name meet'};
+      yield {line: 11, enter: {name: 'meet', vars: {pet: `a ${name}`}}, note: `makes a ${name} and hands it to meet`};
+      if (!dog && o.cat !== 'speak') {
+        yield {line: 9, waiting: [11], error: "AttributeError: 'Cat' object has no attribute 'speak'", note: 'a Cat has no speak(), so meet() can\'t use it'};
+        return;
+      }
+      yield {line, waiting: [11, 9], note: `${name}'s speak() hands back "${said}"`};
+      yield {line: 9, waiting: [11], print: said, note: `prints ${said}`};
+      yield {line: 11, leave: true, note: 'meet is over'};
+    },
+  },
 };
 
 export const startOptions = (name) => Object.fromEntries(Object.entries(PROGRAMS[name].options).map(([k, v]) => [k, v.start]));

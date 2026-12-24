@@ -424,3 +424,6 @@ export function DeliverySim({stub = false}) {
     </Shell>
   );
 }
+
+// Shared with the Module 5 and 6 animations (WaveSims.js, ObstacleSims.js, CostSims.js).
+export {Btn, Shell, tight, useSim};
