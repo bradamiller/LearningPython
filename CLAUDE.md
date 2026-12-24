@@ -2226,7 +2226,8 @@ useState/useRef by call order; `--order` prints it) and inlines the site's `sim`
 `lesson-01/gyro-heading-sim-still.svg`, `lesson-04/square-sim-still.svg`,
 `lesson-06/encoder-sim-still.svg`, `lesson-06/straight-sim-still.svg`.
 
-**Nano-style rework of Module 1 (2026-12-23, draft branch, not live).** Brad likes the Nano
+**Nano-style rework of Module 1 (drafted 2026-12-23, live 2026-12-24 on Brad's "Publish the
+draft module 1").** Brad likes the Nano
 course better because student-controlled animations replace long text. On his "go ahead and
 draft the rest of Module 1", every lesson from 1-1 to 1-12 follows predict, try it, read only
 what the animation can't show, then the robot. Checkable answers sit in Reveals; wrap-up
@@ -2279,9 +2280,9 @@ the old lessons.
   `square-run.svg` without the panel that prints the loop. No lists before Module 4, so the
   rectangle option is a loop that repeats twice.
 - "Segment" (the tape between two intersections) is defined in 3-1. Module 6 relies on it.
-- **Not taught anywhere in the drafts of Modules 1 to 3:** `global` (now 5-3), `set_threshold()`,
-  and `elif` (used in 5-3's `print_grid()`, never explained). 6-3 says students found the
-  biggest number in a list in Module 1. They never did, in the live course either.
+- **Not taught anywhere in Modules 1 to 3:** `global` (now 5-3), `set_threshold()` and `elif`.
+  The same draft branch has 5-3 explain `elif` and drops 6-3's false claim that students found
+  the biggest number in a list in Module 1.
 
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
