@@ -170,8 +170,10 @@ const ZOOM = 24; // px per cm
 const W = 680;
 const H = 320;
 
-export function LineErrorSim({sensors = 1}) {
+export function LineErrorSim({sensors = 1, ask = false}) {
   const two = sensors === 2;
+  // ask: hide which way to steer until the student chooses to see it
+  const [steer, setSteer] = React.useState(!ask);
   const svg = React.useRef(null);
   const drag = React.useRef(null);
   const tapeX = 340;
@@ -247,7 +249,7 @@ export function LineErrorSim({sensors = 1}) {
               <text x={rx + 41} y={sy + 5} textAnchor="middle">{right.toFixed(2)}</text>
             </g>
           )}
-          <SteerArrow x={x} y={sy - 20} turn={turn} max={maxErr} len={85} />
+          {steer && <SteerArrow x={x} y={sy - 20} turn={turn} max={maxErr} len={85} />}
           <text x={x} y={H - 14} className="sim__small" textAnchor="middle" style={{pointerEvents: 'none', paintOrder: 'stroke', stroke: '#fff', strokeWidth: 4}}>drag the robot</text>
         </svg>
       </div>
@@ -277,7 +279,7 @@ export function LineErrorSim({sensors = 1}) {
             error = {two ? `${left.toFixed(2)} \u2212 ${right.toFixed(2)}` : `${SETPOINT.toFixed(2)} \u2212 ${left.toFixed(2)}`}
           </div>
           <div className="lfSim__error" style={{color: col}}>{fmt(error)}</div>
-          <div className="lfSim__word" style={{color: col}}>{word}</div>
+          <div className="lfSim__word" style={{color: steer ? col : undefined}}>{steer ? word : 'Which way should it steer?'}</div>
         </div>
         <div className="sim__controls">
           <label className="sim__slider">
@@ -289,7 +291,9 @@ export function LineErrorSim({sensors = 1}) {
             {presets.map((p) => (
               <button key={p.label} type="button" className="sim__btn sim__btn--quiet" onClick={() => setX(p.x)}>{p.label}</button>
             ))}
+            {ask && <button type="button" className="sim__btn" aria-pressed={steer} onClick={() => setSteer(!steer)}>{steer ? 'Hide the steering' : 'Show the steering'}</button>}
           </div>
+          {steer && (
           <div className="lfSim__key">
             {two ? (
               <>
@@ -305,6 +309,7 @@ export function LineErrorSim({sensors = 1}) {
               </>
             )}
           </div>
+          )}
         </div>
       </div>
     </figure>

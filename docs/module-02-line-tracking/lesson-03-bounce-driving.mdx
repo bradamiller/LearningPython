@@ -14,174 +14,188 @@ sidebar_position: 3
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Stopping at the line is fine — but what if the robot should keep going, bouncing off
-each edge like a ball in a box? To do that, the robot has to make a **decision** every
-moment: *if* I see the line, turn around; *otherwise*, keep driving. That's the
-`if/else` statement.
+Last time the robot stopped at the tape and the program was over. Today it turns around and
+keeps going, bouncing inside the circle until you stop it.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Write `if/else` statements that choose between two actions
-- Combine `while True`, `if/else`, and a sensor read for continuous decisions
-- Use the logical operators `and`, `or`, and `not`, and write `is_either_on_line()` around the `or`
-- Write the bounce as a test function in `robot.py`, from a pseudocode outline
+- Use `if` and `else` to choose between two actions
+- Write a loop that keeps running until you stop it
+- Join two questions with `and` or `or`
+- Write a function that answers yes or no
 
 </Objectives>
 
 <QuizLink id="module-02-line-tracking/lesson-03-bounce-driving" />
 
-## Making a decision with `if/else`
+## One of two things
 
-An `if/else` runs one block when a condition is true and a different block when it's
-false — never both:
+On every pass, your robot has a choice: is there tape here, or not? Python makes a choice with
+**`if`** and **`else`**.
 
-```python
-if condition:
-    # runs when the condition is True
-else:
-    # runs when the condition is False
-```
+**Predict:** which sides of this shape are long, and which are short? Why does the robot turn
+at the end of every side?
 
-A non-robot example makes the shape clear:
+<CodeRunSim program="branch" />
 
-```python
-temperature = 85
-if temperature > 80:
-    print("It's hot outside!")
-else:
-    print("It's comfortable.")
-```
+Try the other two questions, and predict the shape each time.
+
+<Reveal title="What did you see?" hint="run all three first">
+
+Python runs the `if` part when the answer is `True`, and the `else` part when it's `False`. It
+never runs both. The turn isn't indented under either one, so it happens on every pass.
+
+</Reveal>
 
 <KnowledgeCheck
-  question="When an if/else runs, how many of the two blocks execute?"
+  question="What does this print?"
+  code={'temperature = 15\nif temperature > 20:\n    print("warm")\nelse:\n    print("cold")\nprint("done")'}
   options={[
-    {text: 'Both, top to bottom'},
-    {text: 'Exactly one — whichever matches the condition', correct: true},
-    {text: 'Neither, unless you call them'},
-    {text: 'It depends on the sensor'},
+    {text: 'warm, done'},
+    {text: 'cold'},
+    {text: 'cold, done', correct: true},
+    {text: 'warm, cold, done'},
   ]}
-  explanation="An if/else always runs exactly one branch: the if-block when the condition is True, the else-block when it's False."
+  explanation="15 > 20 is False, so the else part runs. The last line isn't indented, so it always runs."
 />
 
-## The bounce algorithm
+## Activity · Bounce off the tape
 
-The behavior in plain English:
+The robot should drive, turn around when it meets the tape, and never stop.
 
-```text
-loop forever:
-    read the sensor
-    if the sensor sees the line:
-        stop, then turn around
-    else:
-        keep driving forward
-```
+### Step 1 · Say it in words
 
-"Loop forever" is `while True:` — a loop whose condition is always true, so it runs
-until you power the robot off. That's completely normal in robotics; real robots run
-a loop like this the whole time they're on.
+With a partner, finish this on paper:
 
-<KnowledgeCheck
-  question="What does `while True:` do?"
-  options={[
-    {text: 'Runs the loop once'},
-    {text: 'Loops forever, until the robot is powered off or stopped', correct: true},
-    {text: 'Causes a syntax error'},
-    {text: 'Runs the loop only if a sensor is True'},
-  ]}
-  explanation="The condition True is always true, so the loop repeats endlessly — the standard pattern for continuous robot control."
-/>
+> Over and over: if ____________, then ____________. Otherwise, ____________.
 
-<TeacherNote title="while True is normal — and safe to stop">
-
-Students sometimes think `while True` will "crash" the program — reassure them it's
-the standard control-loop pattern, and the way to stop it is the robot's stop button
-or power. Also note `drivetrain.stop()` before `turn(180)` just makes for a cleaner
-pivot. On real hardware the 180° won't be exact — that's expected, and Lesson 2-4
-turns it into a feature.
-
-</TeacherNote>
-
-## Combining conditions, and `is_either_on_line()`
-
-One sensor can miss the line if the robot hits it at an angle. Checking **both** is
-safer — and that's where `or` comes in: it's true if *either* side is true, so
-`get_left() > THRESHOLD or get_right() > THRESHOLD` means *at least one sensor sees
-the line*.
-
-The three logical operators: `and` (both must be true — you used it in Lesson 2-2),
-`or` (at least one true), `not` (flips true/false).
-
-That `or` question — *is either sensor on a line?* — is going to be asked by the
-bounce, by next lesson's random bounce, and by the turns in Lesson 2-9. So it becomes
-the next function in your LINE SENSOR section. It returns `True` or `False`: a
-Boolean is a value like any other, and `return` can hand one back just as it handed
-back a number in Lesson 1-11. The name starts with `is_` because it answers a yes/no
-question — a convention you'll see in every function like it from here on.
-
-<KnowledgeCheck
-  question="left is 0.2 and right is 0.9 (THRESHOLD 0.5). Is `left > THRESHOLD or right > THRESHOLD` True?"
-  options={[
-    {text: 'False — the left sensor is on white'},
-    {text: 'True — the right sensor is over the line, and or needs only one side', correct: true},
-    {text: 'False — you need both sensors on the line'},
-    {text: 'It causes an error'},
-  ]}
-  explanation="or is true when at least one side is true. Right (0.9 > 0.5) is true, so the whole condition is true — bounce."
-/>
-
-## This lesson's additions to `robot.py`
-
-One function for the LINE SENSOR section — add it under `get_right()` — and one test
-to paste above `RUN`. The test is the exercise again: the pseudocode from above is
-inside it as comments.
+A loop that runs until you stop the robot looks like this in Python:
 
 ```python
-def is_either_on_line():
-    # return True when AT LEAST ONE reading is above THRESHOLD
-    pass
+while True:
 ```
+
+**Think about it:** why does that never end?
+
+### Step 2 · Write it and run it
+
+Paste this in above `RUN`, and turn your sentence into Python. Use the left sensor for now.
 
 ```python
 def test_bounce():
-    # loop forever:
-    #     if the left sensor sees the line:
-    #         stop, print a message, turn around
-    #     else:
-    #         drive forward
+    # loop until someone stops the robot:
+    #     decide: is the left sensor on tape?
+    #     do one thing if it is, and another if it isn't
     pass
 ```
 
-## Activity · Build the bounce
+Set the run line to `test_bounce()`. To stop the robot, press **reset** on it, or **Stop** in
+XRP Code.
 
-<Figure
-  src="/img/lesson-m2-03/bounce-run.svg"
-  alt="An animation, seen from above. The robot drives forward from the middle of a taped circle. While its sensor reads white the else branch runs and it keeps driving; when the sensor reaches the tape the if branch runs: it stops and turns 180 degrees, then drives back across the circle and bounces off the far side. A blue line traces its path, and every bounce lands on the same line, so it paces back and forth across one diameter. Beside it, the outline of test_bounce() highlights the line that is running."
-  caption="What step 1 should look like. Every bounce is exactly 180 degrees, so the robot paces one line. Lesson 2-4 fixes that."
+- **It drives through the tape:** which way does your comparison point? Tape gives a *big*
+  number.
+- **It turns and turns without driving:** what does the sensor read on the floor? Print it.
+
+**You've succeeded when** the robot bounces at least five times without help.
+
+<Reveal title="Watch a working bounce" hint="get yours running first">
+
+<CodeRunSim program="bounce" />
+
+Only one of the two parts runs on each pass.
+
+</Reveal>
+
+### Step 3 · Look at the path
+
+Let it run for a minute. Which parts of the circle does it never visit? Write down why. You'll
+fix that in Lesson 2-4.
+
+<TeacherNote title="Running the bounce">
+
+`while True` isn't a mistake. Robots run a loop like this the whole time they're on.
+
+**Do you need stop() before the turn?** `turn()` works without it, but the robot turns more
+cleanly if it stops first. Let students compare.
+
+**It turns and turns:** the threshold is below the floor reading, so everything looks like
+tape. Send them back to their Lesson 2-1 numbers.
+
+</TeacherNote>
+
+## Two questions at once
+
+Your robot only looks with its left eye. What if the right sensor gets to the tape first?
+
+You used `and` in Lesson 2-2. There's also **`or`**. This robot has nothing to do with tape: it
+should go home if its battery is low **or** something is too close. **Predict** all four
+answers for `or`, and then for `and`:
+
+| battery < 20 | distance < 10 | `or` | `and` |
+|---|---|---|---|
+| False | False | ____ | ____ |
+| True | False | ____ | ____ |
+| False | True | ____ | ____ |
+| True | True | ____ | ____ |
+
+<CodeRunSim program="either" />
+
+<Reveal title="Check your table" hint="fill in all eight first">
+
+- **`or`:** False, True, True, True. One `True` is enough.
+- **`and`:** False, False, False, True. Both have to be `True`.
+
+There's also **`not`**, which turns `True` into `False`, and `False` into `True`.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="The robot should keep driving only while BOTH sensors see floor. Which word goes between the two questions?"
+  options={[
+    {text: 'or'},
+    {text: 'and', correct: true},
+    {text: 'not'},
+    {text: 'else'},
+  ]}
+  explanation="Both have to be True for the robot to go on. As soon as one sensor sees tape, the answer is False."
 />
 
-### Step 1 · One sensor
+## Activity · Use both eyes
 
-Turn the comments in `test_bounce()` into code, with `get_left() > THRESHOLD` as the
-condition, and set the run line to `test_bounce()`. Start the robot inside the circle,
-press the button, and watch it bounce back and forth. If it drives through the line,
-check which way your comparison points — the sensor reads *high* on the line.
+### Step 1 · A function that answers yes or no
 
-### Step 2 · Either sensor
+You'll ask "is either sensor on tape?" many times in this module, so give it a name. Paste this
+into the LINE SENSOR section, under `get_right()`:
 
-Write the body of `is_either_on_line()`. Check it before it drives anything: add
-`" On line:", is_either_on_line()` to the print in `test_sensors()`, run that, and
-slide the robot by hand — `True` with either sensor on tape, `False` with both off.
-Then change the condition in `test_bounce()` to call it, and watch the robot bounce
-whichever sensor hits first.
+```python
+def is_either_on_line():
+    # return True when AT LEAST ONE sensor is on tape
+    pass
+```
 
-### Step 3 · Challenge — count the bounces
+A comparison has a value, `True` or `False`, and a function can return it like any other
+value. Names of yes-or-no functions start with `is_`.
 
-Add a `bounce_count` variable that goes up by one each bounce, and print it. You'll
-build on counters like this later.
+### Step 2 · Test it by hand
 
-<Reveal title="Check your function and test" hint="run yours on the robot first">
+Add one more thing to the print line in `test_sensors()`:
+
+```python
+        print("Left:", get_left(), "  Right:", get_right(), "  On line:", is_either_on_line())
+```
+
+Slide the robot over the tape. When should it say `True`? Try the left sensor alone, the right
+one alone, and both.
+
+### Step 3 · Bounce with it
+
+Use your new function in `test_bounce()`, and let the robot meet the tape at different angles.
+
+**You've succeeded when** it bounces no matter which sensor gets there first.
+
+<Reveal title="Check your code" hint="run yours on the robot first">
 
 ```python
 def is_either_on_line():
@@ -193,7 +207,6 @@ def test_bounce():
     while True:
         if is_either_on_line():
             drivetrain.stop()
-            print("Line detected! Turning around...")
             drivetrain.turn(180)
         else:
             drivetrain.set_effort(0.3, 0.3)
@@ -201,12 +214,25 @@ def test_bounce():
 
 </Reveal>
 
+**Challenge:** count the bounces and print the number each time.
+
+<TeacherNote title="Common slips">
+
+**Comparing only once.** `get_left() or get_right() > THRESHOLD` runs, but it's always `True`,
+because any number that isn't 0 counts as `True`. Each side of the `or` needs its own full
+comparison.
+
+**An if that returns True, and an else that returns False.** It works. Show them that the
+comparison is already the answer.
+
+**More support:** write `if` alone first, and stop at the tape. Then add the `else`.
+
+</TeacherNote>
+
 <TeacherNote title="Solution (teacher copy)">
 
-The additions to `robot.py` this lesson, with the step 3 challenge; the rest of the
-file is as the Lesson 2-2 teacher copy left it. The whole file at the end of the
-module is in the [Module 2 sample programs](/teacher-guide/sample-programs/module-2). Step 3 is hand-in work; the
-step 2 versions are behind the student reveal above.
+This lesson's additions to `robot.py`, with the challenge. The whole file at the end of the
+module is in the [Module 2 sample programs](/teacher-guide/sample-programs/module-2).
 
 ```python
 # in the LINE SENSOR section, under get_right():
@@ -232,48 +258,38 @@ test_bounce()
 
 </TeacherNote>
 
-<TeacherNote title="Differentiation & a lurking problem">
-
-**More support:** start with just `if` (stop on the line) before adding the `else`
-and the turn. **More challenge:** try `turn(90)` and observe; add `elif` for a third
-case. Also plant the seed for Lesson 2-4: notice the robot keeps bouncing between the
-*same two points* and never explores the rest of the circle — that predictability is
-the problem randomness will fix next.
-
-</TeacherNote>
-
 ## Real-world connections
 
-`if/else` decisions are the backbone of anything that reacts:
-
 <CardGrid>
-  <InfoCard tag="Driving" title="Self-driving cars">
-    "If an obstacle is ahead, brake; otherwise keep going" — millions of these checks per second.
+  <InfoCard tag="Cars" title="Automatic brakes">
+    If something is too close, brake. Otherwise, let the driver drive.
   </InfoCard>
   <InfoCard tag="Safety" title="Smoke alarms">
-    If smoke is over the threshold, sound the alarm; else stay quiet.
+    If there's smoke or the battery is low, make a noise.
   </InfoCard>
-  <InfoCard tag="Apps" title="Form validation">
-    If the password is too short, show an error; otherwise let you continue.
+  <InfoCard tag="Doors" title="Automatic doors">
+    If either sensor sees someone, open.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- How many branches of an `if/else` run each time? (Exactly one.)
-- What does `while True` mean, and how do you stop it? (Loop forever; stop the robot.)
-- What's the difference between `and` and `or`? (`and` needs both true; `or` needs at least one.)
+- How many parts of an `if`/`else` run on each pass?
+- What's the difference between `and` and `or`?
+- Why does your robot keep visiting the same two places?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** correct `if/else` syntax, understanding that only one branch runs,
-and reading `and`/`or`. **Exit ticket:** "What happens if you remove
-`drivetrain.stop()` before the turn?" (a sloppier pivot; motors were still driving).
-**Preview:** next lesson we make each bounce turn a *random* angle so the robot
-explores the whole circle.
+1. Exactly one.
+2. `and` needs both answers to be `True`. `or` needs at least one.
+3. It always turns 180 degrees, so it goes back the way it came.
+
+**Exit ticket:** write a line that is `True` when the left sensor sees tape and the right one
+doesn't. (`get_left() > THRESHOLD and get_right() < THRESHOLD`)
+
+**Next:** Lesson 2-4 makes every turn different.
 
 </TeacherNote>
-
 
 ## Resources
 

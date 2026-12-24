@@ -7,144 +7,101 @@ sidebar_position: 6
 <LessonHeader
   eyebrow="Module 2 · Line Tracking"
   title="Lesson 2-6 · Two-Sensor Line Following"
-  meta={['50–60 min', 'Control loops', 'Following the center']}
+  meta={['50–60 min', 'Control loops', 'Following the middle']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Last lesson the robot followed one *edge* with a single sensor. Now you'll use
-**both** sensors together — and the code actually gets simpler. The robot straddles
-the line and follows its **center**, giving smoother, more reliable tracking.
+Your robot follows the edge of the tape with one sensor. Today it uses both and follows the
+middle, and you only have to rewrite one line.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Explain why two sensors track better than one
-- Compute error with two sensors: `error = left − right`
-- Predict the sign of the error from the robot's position
-- Rewrite `get_error()` for two sensors and see that the follower's loop barely changes
-- Explain why this follower needs no minus sign in `arcade(BASE_EFFORT, correction)`, when Lesson 2-5's did
+- Work out the error from two sensors
+- Predict which way the robot has drifted from the sign of the error
+- Change what a function does without changing the program that calls it
+- Compare two versions of a program on the robot
 
 </Objectives>
 
 <QuizLink id="module-02-line-tracking/lesson-06-two-sensor-following" />
 
-## The difference *is* the error
+## Two readings, one error
 
-With two sensors straddling the line, you don't need a setpoint anymore. Just
-subtract one reading from the other:
+Now the tape runs **between** the sensors. When the robot is centered, each sensor sits on one
+edge of the tape.
 
-> error = left − right
+**Talk about it:** the robot has two readings, left and right. How could it turn them into one
+number that's 0 in the middle, and more than 0 on one side?
 
-When both sensors read the same, the difference is zero and the robot drives
-straight. When one drifts onto the line, the difference tells you how much and which
-way. Drag the robot across the line and watch:
+<Reveal title="One way to do it" hint="find a way of your own first">
 
-<LineErrorSim sensors={2} />
+Subtract them:
 
-A high reading means *that sensor* is over the line. If the **left** sensor is the one
-on the line, the line is off to the robot's left — which means the **robot** has
-wandered to the **right** of it. The sensor that finds the line points back toward
-where the robot should be.
+> error = left - right
 
-Zero doesn't always mean centered. Both sensors on white (the line is lost) and both on
-black (a crossing line) also give zero.
+When both sensors see the same, it's 0. There's no setpoint to choose.
 
-<KnowledgeCheck
-  question="The left sensor reads 0.8 and the right reads 0.2. What is the error, and which way has the robot drifted?"
-  options={[
-    {text: 'error +0.6, drifted right', correct: true},
-    {text: 'error +0.6, drifted left'},
-    {text: 'error 0.0, centered'},
-    {text: 'error 1.0, at an intersection'},
-  ]}
-  explanation="error = 0.8 − 0.2 = +0.6. The high reading is on the LEFT, so the line is off to the robot's left — meaning the robot itself has drifted right of the line. It needs to steer left to get back."
-/>
+</Reveal>
 
-## Updating the control loop for two sensors
+Drag the robot and watch the error. For each side, decide which way the robot should steer.
+Then press **Show the steering**.
 
-Here is the payoff for putting the error behind a function last lesson. The follower
-in `test_follow()` reads `get_error()`, scales it, steers. Switching to two sensors
-means **rewriting `get_error()`** — and the loop that calls it barely notices. Two
-changes to `robot.py`, both in place:
+<LineErrorSim sensors={2} ask />
 
-**In the LINE SENSOR section**, replace the body of `get_error()` so it returns
-`get_left() - get_right()`, and delete `SETPOINT` — two sensors don't need one. The
-comment outline for the new body:
+**Think about it:** there are two more places where the error is 0. Where are they?
 
-```python
-def get_error():
-    # return the left reading minus the right reading
-    pass
-```
+<Reveal title="When is 0 not the middle?" hint="drag it far to one side">
 
-**In `test_follow()`**, the **minus sign** in front of the correction comes out:
-`arcade(BASE_EFFORT, correction)`. That's the only change to the loop.
+- **Both sensors on the floor:** the robot has lost the line.
+- **Both sensors on tape:** a second line crosses this one. You'll use that in Lesson 2-7.
 
-Why no minus now? A **positive** error means the robot drifted **right** of the line,
-so it must steer **left** to get back, and in `arcade()` a *positive* turn steers
-left. The math already lines up with the robot, so there's nothing to flip.
+</Reveal>
 
 <KnowledgeCheck
-  question="Why does the minus sign from Lesson 2-5 come out of arcade() here?"
+  question="The left sensor reads 0.2 and the right reads 0.7. Where is the robot?"
   options={[
-    {text: 'The meaning of a positive error flipped, so the steer direction has to flip too', correct: true},
-    {text: 'Two sensors never need a sign change'},
-    {text: 'It makes the robot go faster'},
-    {text: 'It fixes a bug in arcade()'},
+    {text: 'It has drifted right of the line'},
+    {text: 'It has drifted left of the line', correct: true},
+    {text: 'It is centered'},
+    {text: 'It is on a crossing line'},
   ]}
-  explanation="In Lesson 2-5 a positive error meant 'drifted onto white, steer right', a negative turn, so the correction was negated. With two sensors a positive error means 'drifted right, steer left', which is already a positive turn in arcade(), so the minus comes out."
+  explanation="The right sensor sees tape, so the line is to the right of the robot. That means the robot itself is too far left."
 />
 
-<TeacherNote title="Teach the sign with the explorer program first">
+## Activity · Follow the middle
 
-Step 1 of the activity has students test the rewritten `get_error()` in
-`test_sensors()` and **manually slide the robot across the line**, watching the error
-go positive, negative, and zero in real time. Don't skip it: that physical intuition
-is what makes the sign change click. And make the step 2 observation out loud:
-the loop didn't change, only the function did — this is the first time the course
-*shows* why a one-line function is worth having. Spend real time on *why* the sign flipped from Lesson 2-5 (the meaning of a
-positive error changed) — it's the subtle point of the lesson. Expect to re-tune
-`KP`, since the error range differs from the one-sensor version.
+### Step 1 · Rewrite get_error()
 
-</TeacherNote>
+In the LINE SENSOR section, change the body of `get_error()` so that it uses both sensors.
+Delete `SETPOINT`, because nothing needs it now.
 
-## Activity · Check the error's sign, then follow the circle
+Test it by hand with `test_sensors()`. Slide the robot across the tape and fill this in:
 
-### Step 1 · Explore the error by hand
+| The tape is under | The error is | The robot should steer |
+|---|---|---|
+| the left sensor | ____ | ____ |
+| the right sensor | ____ | ____ |
 
-Rewrite `get_error()` first, and test it before anything drives: add
-`" Error:", round(get_error(), 2)` to the print in `test_sensors()`, set the run line
-to `test_sensors()`, and slide the robot across the line by hand. Watch the printed
-error go positive, then zero, then negative, and say out loud which way the robot has
-drifted each time. Check yourself against the animation above.
+### Step 2 · Does the loop still work?
 
-### Step 2 · Run the follower
+Your loop says `drivetrain.arcade(BASE_EFFORT, -correction)`. You put the minus sign there for
+the old error. Look at your table, and remember that a plus turn bends **left**.
 
-Take the minus sign out of `test_follow()` and set the run line back to it. Put the
-robot with the line running *between* the sensors, press the button, and watch it
-track the circle. If it steers *away* from the line as soon as it drifts, you have the
-sign backwards — go back to step 1 and work out which way a positive error should
-steer. Notice what you did **not** have to change: the loop is the same three lines
-it was with one sensor. The function changed; its caller didn't.
+**Predict:** should the minus sign stay or go? Decide with your partner, and then test it with
+the tape between the sensors.
 
-### Step 3 · Compare with one sensor
+**You've succeeded when** the robot follows the middle of the tape for a whole lap, in both
+directions.
 
-Temporarily put the one-sensor `get_error()` back (and the `SETPOINT`), with its
-minus sign, and run `test_follow()` again right after. Which is smoother? Which
-handles the curves and higher speeds better? Then restore the two-sensor version —
-that's the one the rest of the course uses.
+<Reveal title="Stay or go?" hint="test it on the robot first">
 
-### Step 4 · Challenge — push the speed
-
-Turn `BASE_EFFORT` up to 0.4–0.5 for both versions and watch what happens to each.
-Which one degrades first, and what does that tell you about how much information one
-sensor gives the robot?
-
-<Reveal title="Check your function and loop" hint="run yours on the robot first">
+It goes. When the tape is under the left sensor, the error is more than 0 and the robot has to
+steer **left**. A plus turn already bends left, so there's nothing to flip.
 
 ```python
 def get_error():
@@ -156,18 +113,63 @@ def test_follow():
     while True:
         error = get_error()
         correction = error * KP
-        drivetrain.arcade(BASE_EFFORT, correction)   # no minus sign now
+        drivetrain.arcade(BASE_EFFORT, correction)
         time.sleep(0.01)
 ```
 
 </Reveal>
 
+### Step 3 · Tune it again
+
+The new error can be about twice as big as the old one. What does that do to the steering?
+Find the best `KP` for two sensors.
+
+> My KP for two sensors: ______
+
+### Step 4 · Race the two versions
+
+Which one is better? Run both at `BASE_EFFORT` 0.3, 0.4 and 0.5. For the one-sensor version, put
+back `SETPOINT`, the old `get_error()`, the minus sign and your old `KP`.
+
+| BASE_EFFORT | One sensor | Two sensors |
+|---|---|---|
+| 0.3 | ____ | ____ |
+| 0.4 | ____ | ____ |
+| 0.5 | ____ | ____ |
+
+Then put the two-sensor version back. The rest of the course uses it.
+
+<KnowledgeCheck
+  question="You rewrote get_error(). Why didn't the line error = get_error() in the loop have to change?"
+  options={[
+    {text: 'Python updates it for you'},
+    {text: 'The loop only needs the answer, not how the function found it', correct: true},
+    {text: 'The loop makes its own error'},
+    {text: 'It did have to change'},
+  ]}
+  explanation="The loop asks how far off the robot is. How that gets worked out is the function's job, so you can change it in one place."
+/>
+
+<TeacherNote title="Running the activity">
+
+**Don't tell them about the minus sign.** Working out that the error now means something
+different is the lesson. Half the class will leave it in, and their robots will steer away from
+the line. Send them back to the table in Step 1.
+
+**One direction works and the other doesn't:** the two sensors read differently on the same
+tape. Check that the front of the robot sits level.
+
+**What usually happens in the race:** one sensor gets lost first as the speed goes up. If it
+drifts to the wrong side of the tape, it can't tell. With two sensors, the readings always say
+which side the line is on, until both are off it.
+
+</TeacherNote>
+
 <TeacherNote title="Solution (teacher copy)">
 
-The two changes to `robot.py` this lesson; the rest of the file is as the Lesson 2-5
-teacher copy left it (including the loop counter in `test_follow()`, if students kept
-it). The whole file at the end of the module is in the [Module 2 sample programs](/teacher-guide/sample-programs/module-2).
-`get_error()` is now in its final form — it does not change again.
+The two changes to `robot.py` in this lesson. Keep the loop counter if students have one. The
+whole file at the end of the module is in the
+[Module 2 sample programs](/teacher-guide/sample-programs/module-2). `get_error()` is now final.
 
 ```python
 # in the LINE SENSOR section (SETPOINT deleted):
@@ -191,36 +193,37 @@ test_follow()
 
 ## Real-world connections
 
-Comparing two sensors to find a position is a workhorse technique:
-
 <CardGrid>
-  <InfoCard tag="Audio" title="Stereo & hearing">
-    You locate a sound from the tiny difference between your two ears — same differential idea.
+  <InfoCard tag="You" title="Two ears">
+    You know where a sound comes from because it's a little louder in one ear.
   </InfoCard>
-  <InfoCard tag="Navigation" title="Differential GPS">
-    Comparing two receivers cancels error and pins a position down to centimeters.
+  <InfoCard tag="Solar" title="Following the sun">
+    Two light sensors side by side tell a solar panel which way to turn.
   </InfoCard>
-  <InfoCard tag="Robotics" title="Sensor arrays">
-    Advanced line followers use 5–8 sensors, but the principle is the one you just learned.
+  <InfoCard tag="Robots" title="Bigger line followers">
+    Racing robots use eight sensors or more, and the same idea.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- What's the two-sensor error formula, and why no setpoint? (`left − right`; equal readings already mean zero.)
-- Positive error means the robot drifted which way? (Right — the left sensor found the line, so the line is left of the robot.)
-- Why did the minus sign come out? (A positive error now needs a left steer, which is already a positive turn in `arcade()`.)
+- What's the error when the robot is centered? Why?
+- The error is more than 0. Which way has the robot drifted?
+- What did you change to go from one sensor to two, and what stayed the same?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** compute `left − right`, predict drift direction and steer, and explain
-why the minus sign came out. **Exit ticket:** "Both sensors read 0.9 — what's the error,
-and what might it physically mean?" (≈0; an intersection). **Preview:** next lesson adds
-the last sensor function, `is_at_cross()`, which detects that intersection with
-`get_left() > THRESHOLD and get_right() > THRESHOLD`, and finishes the toolkit.
+1. 0, because both sensors see the same.
+2. To the right. The left sensor found the tape, so the line is on the left.
+3. The body of `get_error()` and the minus sign changed, and `KP` was tuned again. The rest of
+   the loop stayed.
+
+**Exit ticket:** both sensors read 0.8. What's the error, and what might be under the robot?
+(0, and a crossing line.)
+
+**Next:** Lesson 2-7 teaches the robot to notice that crossing line.
 
 </TeacherNote>
-
 
 ## Resources
 

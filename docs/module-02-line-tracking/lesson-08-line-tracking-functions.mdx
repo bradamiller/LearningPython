@@ -1,0 +1,425 @@
+---
+title: "Lesson 2-8 · Line-Tracking Functions"
+sidebar_label: "2-8 · Line-Tracking Functions"
+sidebar_position: 8
+---
+
+<LessonHeader
+  eyebrow="Module 2 · Line Tracking"
+  title="Lesson 2-8 · Line-Tracking Functions"
+  meta={['50–60 min', 'Turns that end on a sensor', 'Functions built on functions']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+Your robot can follow a line to a cross. Today it learns to turn there until it **finds** the
+next line, wherever that is.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Explain why a turn can start without looking, but has to end on a sensor
+- Write two turning functions, and test each one
+- Drive a course with a short list of your own functions
+
+</Objectives>
+
+<QuizLink id="module-02-line-tracking/lesson-08-line-tracking-functions" />
+
+## When should a turn stop?
+
+`drivetrain.turn(-90)` stops after 90 degrees, whether there's a line there or not. If the
+robot is a little crooked to start with, it ends up a little crooked too, and it may miss the
+line.
+
+**Talk about it:** the robot's center is on the cross. How could it turn right and stop
+exactly on the next line? What would you check, and when?
+
+Here's a plan with four steps. Its first step has a number that you can change. **Predict**
+where each version stops, and then run it.
+
+<CodeRunSim program="spin" />
+
+| Step 1 turns | On your short cross, it stops ... | On a long cross street, it stops ... |
+|---|---|---|
+| 10 degrees | ____ | ____ |
+| 60 degrees | ____ | ____ |
+| 120 degrees | ____ | ____ |
+
+<Reveal title="Why does it stop there?" hint="run all six first">
+
+- **10 degrees isn't enough.** A sensor is still on the line that the robot was following, so
+  "does a sensor see tape?" is `True` right away.
+- **60 degrees works.** Both sensors are off the old line, and they haven't reached the next
+  one.
+- **120 degrees is too far on a grid.** The sensors have already passed the cross street, so the
+  robot finds the wrong line.
+
+Your cross is short. The sensors swing past its ends without touching it, so the robot turns
+until it finds the **circle** again, behind it.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="Step 1 turns 60 degrees without looking. Why is it fine if the robot really turns 55 or 65?"
+  options={[
+    {text: 'The motors fix it at the end'},
+    {text: 'A sensor decides where the turn ends, not Step 1', correct: true},
+    {text: 'The robot starts over'},
+    {text: 'It isn’t fine'},
+  ]}
+  explanation="Step 1 only has to get the sensors off the old line. After that the robot keeps turning until it sees the next one."
+/>
+
+<TeacherNote title="The rule for the rest of the course">
+
+Say it out loud: **nothing stops because a clock ran out.** Following ends on a cross, and
+turning ends on a line.
+
+The cross has to be short, about 10 cm: long enough for both sensors to sit on it, and short
+enough that they clear its ends during the turn. In Module 3 the cross streets are long, and
+the same function makes a quarter turn.
+
+</TeacherNote>
+
+## Activity · Write the turns
+
+Paste this in at the end of the LINE TRACKING section:
+
+```python
+# --- Turn to the next line ---
+# The two turns spin on the cross until a LINE SENSOR
+# function sees the next line, so no turn depends on a
+# timer. With these, every program from here to Module 5 is
+# a list of calls to this section.
+TURN_EFFORT = 0.25       # how hard to spin
+
+def turn_clockwise():
+    # 1. turn right without looking, to get off this line
+    # 2. start spinning right, and leave the motors on
+    # 3. wait until a sensor sees a line
+    # 4. stop
+    pass
+
+def turn_counterclockwise():
+    # the mirror image
+    pass
+
+def test_turn():
+    # follow to the cross, then turn
+    track_to_intersection()
+    turn_clockwise()
+
+def test_course():
+    # follow, turn around, and follow back to the cross
+    track_to_intersection()
+    turn_clockwise()
+    track_to_intersection()
+    print("Done!")
+```
+
+### Step 1 · Turn it into Python
+
+Before you type, find a line of Python for each step. You know a command for all four:
+
+- **Step 1:** `turn()` takes a second value, the effort. Which sign turns right?
+- **Step 2:** which command from Lesson 2-5 can turn the robot without driving it forward?
+- **Step 3:** a loop that does nothing but check. What goes in a loop that has nothing to do?
+
+### Step 2 · Test turn_clockwise()
+
+Run `test_turn()`.
+
+**You've succeeded when** the robot stops at the cross, turns around, and ends up facing back
+along the circle.
+
+- **It hardly moves:** a sensor was still on the old line. Which number do you change?
+- **It stops a quarter of the way around:** the cross is too long. Trim it to about 10 cm.
+- **It never stops:** pick it up, and check what your loop is waiting for.
+
+### Step 3 · Write the other turn
+
+Write `turn_counterclockwise()`. What has to change, and what stays the same? Change
+`test_turn()` to use it, and test it.
+
+<Reveal title="Check your two functions" hint="test both on the robot first">
+
+```python
+def turn_clockwise():
+    drivetrain.turn(-60, TURN_EFFORT)
+    drivetrain.arcade(0, -TURN_EFFORT)
+    while not is_either_on_line():
+        pass
+    drivetrain.stop()
+
+def turn_counterclockwise():
+    drivetrain.turn(60, TURN_EFFORT)
+    drivetrain.arcade(0, TURN_EFFORT)
+    while not is_either_on_line():
+        pass
+    drivetrain.stop()
+```
+
+`pass` does nothing. The motors are already on, so the loop only has to wait.
+
+</Reveal>
+
+### Step 4 · Drive a course
+
+Run `test_course()`. Then try `BASE_EFFORT` at 0.4. If the robot weaves, go back to 0.3.
+
+Look at `test_course()` again. How many lines of it read a sensor or set a motor?
+
+**Challenge:** write `turn_around()`. On your circle it needs only one call. Why could it still
+be worth having a function for it?
+
+<KnowledgeCheck
+  question="Which list of calls drives to the cross, turns around, and comes back to the same cross?"
+  options={[
+    {text: 'turn_clockwise(), track_to_intersection()'},
+    {text: 'track_to_intersection(), turn_clockwise(), track_to_intersection()', correct: true},
+    {text: 'track_to_intersection(), track_to_intersection()'},
+    {text: 'track_to_intersection(), turn_clockwise()'},
+  ]}
+  explanation="Follow, turn, follow. Each function finishes with the robot in the right place for the next one to start."
+/>
+
+<TeacherNote title="Running the turns">
+
+**arcade(0, ...)** is the piece students get stuck on. Ask what Straight and Turn would have to
+be in the Lesson 1-6 animation for the robot to spin on the spot.
+
+**Leaving out the first turn** is worth trying on purpose. The robot stops before it moves.
+
+**Challenge:** the name says what you mean. On a grid, turning around takes two turns, and
+`turn_around()` is the only place that would have to change.
+
+**More support:** give them `turn_clockwise()` and have them write the other one.
+
+</TeacherNote>
+
+<TeacherNote title="Solution (teacher copy)">
+
+This lesson's addition to the LINE TRACKING section of `robot.py`, with the challenge.
+`BASE_EFFORT` is 0.4 from here on if the robot tracks well. The whole file at the end of the
+module is in the [Module 2 sample programs](/teacher-guide/sample-programs/module-2).
+
+```python
+# --- Turn to the next line ---
+# The two turns spin on the cross until a LINE SENSOR
+# function sees the next line, so no turn depends on a
+# timer. With these, every program from here to Module 5 is
+# a list of calls to this section.
+TURN_EFFORT = 0.25
+
+def turn_clockwise():
+    drivetrain.turn(-60, TURN_EFFORT)
+    drivetrain.arcade(0, -TURN_EFFORT)
+    while not is_either_on_line():
+        pass
+    drivetrain.stop()
+
+def turn_counterclockwise():
+    drivetrain.turn(60, TURN_EFFORT)
+    drivetrain.arcade(0, TURN_EFFORT)
+    while not is_either_on_line():
+        pass
+    drivetrain.stop()
+
+def turn_around():
+    # on the circle one turn ends facing back the way it came
+    turn_clockwise()
+
+def test_turn():
+    track_to_intersection()
+    turn_clockwise()
+
+def test_course():
+    track_to_intersection()
+    turn_clockwise()
+    track_to_intersection()
+    print("Done!")
+
+def test_turn_around():
+    track_to_intersection()
+    turn_around()
+    track_to_intersection()
+    print("Done!")
+
+# ===== RUN =====
+board.wait_for_button()
+test_course()
+```
+
+</TeacherNote>
+
+## Your toolkit
+
+You have three driving functions now. Every robot program from here to Module 5 uses them:
+
+| Function | What ends it |
+|---|---|
+| `track_to_intersection()` | a cross, and then 8.75 cm |
+| `turn_clockwise()` | a line |
+| `turn_counterclockwise()` | a line |
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Cars" title="Parking by itself">
+    The car stops when its sensors see the curb, not after a number of seconds.
+  </InfoCard>
+  <InfoCard tag="Elevators" title="Stopping level">
+    A sensor at each floor tells the elevator when it's there.
+  </InfoCard>
+  <InfoCard tag="Printers" title="Loading paper">
+    The rollers turn until a sensor feels the edge of the page.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- Why does the turn start without looking?
+- What ends the turn?
+- On your circle one turn faces the robot back the way it came. Why isn't it a quarter turn?
+
+<TeacherNote title="Answers and what's next">
+
+1. A sensor is still on the old line, so the robot has to get off it before it starts to look.
+2. A sensor sees tape.
+3. The cross is too short for the sensors to touch, so the next line they find is the circle
+   behind.
+
+**Exit ticket:** what would happen without the first turn? (The robot would stop before it
+moved, because a sensor may still be on tape.)
+
+**Next:** Lesson 2-9 is the module's project.
+
+</TeacherNote>
+
+<OptionalExtension title="The LineTrack class: one object holding another">
+
+If you built the `LineSensor` class in Lesson 2-7, the driving functions can become a
+class too, and this one shows something new: a class that **contains** another. A car
+*has an* engine. `LineTrack` **has a** `LineSensor` for sensing and **has a** drivetrain
+for driving, and coordinates them. One object holding another is called
+**composition**.
+
+This is the class-track skeleton for the whole LINE TRACKING section. Paste it in
+place of the section's settings and three functions (keep the test functions), and
+move your three bodies into the three methods.
+
+```python
+# ===== LINE TRACKING (class version) =====
+# One LineTrack object drives the robot along the line. It HAS
+# A LineSensor (built in __init__, so you never make one
+# separately) and asks it the questions; it HAS the drivetrain
+# and gives it the orders. Same three methods as the function
+# version, same names, with tracker. in front.
+class LineTrack:
+    def __init__(self):
+        self.sensor = LineSensor()           # has-a LineSensor
+        self.drivetrain = DifferentialDrive.get_default_differential_drive()
+        self.base_effort = 0.4
+        self.kp = 0.5
+        self.turn_effort = 0.25
+
+    def track_to_intersection(self):
+        # your function, with self. in front of the sensor,
+        # the drivetrain and the settings
+        pass
+
+    def turn_clockwise(self):
+        pass
+
+    def turn_counterclockwise(self):
+        pass
+
+tracker = LineTrack()
+```
+
+`__init__` is the new idea, so it's given: the object builds its own `LineSensor` and
+keeps the three settings as attributes. The three methods are *your* three functions —
+move each body in, then put `self.` in front of every sensor call, every drivetrain
+call and every setting. Where a function said `get_error()`, the method says
+`self.sensor.get_error()`; where it said `KP`, the method says `self.kp`. That
+translation, done three times, is the whole extension. Your test functions stay where
+they are; each call in them gets `tracker.` in front, and `test_course()` is the check
+that nothing else changed.
+
+<Reveal title="Check your LineTrack" hint="translate all three methods first">
+
+```python
+    def track_to_intersection(self):
+        while not self.sensor.is_at_cross():
+            error = self.sensor.get_error()
+            correction = error * self.kp
+            self.drivetrain.arcade(self.base_effort, correction)
+        self.drivetrain.stop()
+        self.drivetrain.straight(8.75, 0.5)
+
+    def turn_clockwise(self):
+        self.drivetrain.turn(-60, self.turn_effort)
+        self.drivetrain.arcade(0, -self.turn_effort)
+        while not self.sensor.is_either_on_line():
+            pass
+        self.drivetrain.stop()
+
+    def turn_counterclockwise(self):
+        self.drivetrain.turn(60, self.turn_effort)
+        self.drivetrain.arcade(0, self.turn_effort)
+        while not self.sensor.is_either_on_line():
+            pass
+        self.drivetrain.stop()
+```
+
+</Reveal>
+
+<SideBySide>
+<div>
+
+```python
+track_to_intersection()
+turn_clockwise()
+track_to_intersection()
+```
+
+</div>
+<div>
+
+```python
+tracker = LineTrack()
+
+tracker.track_to_intersection()
+tracker.turn_clockwise()
+tracker.track_to_intersection()
+```
+
+</div>
+</SideBySide>
+
+When you create a `LineTrack`, it builds its *own* `LineSensor` inside `__init__` —
+you don't make one separately — and asks it questions with `self.sensor.get_error()`
+and `self.sensor.is_at_cross()`. The functions are the same three, with the same names;
+the settings moved from file-level capitals into `self.` attributes. One thing to notice
+about your file now: the LINE SENSOR section has a class and no `sensor = LineSensor()`
+line is needed any more — `LineTrack` makes the one it uses. Keep yours for
+`test_sensors()`, or delete it; either is fine.
+
+**From here on, use your class.** You now have the whole Module 2 toolkit as objects,
+and the point of building it that way is lost if it sits in a drawer. The lessons ahead
+are written with the function names, because that is what every student has — and
+yours are the same names with `tracker.` in front. When Lesson 3-1 says
+`track_to_intersection()`, you write `tracker.track_to_intersection()`. Nothing else
+changes, and the lessons that offer a class extension will meet you with the next
+object to build on this one.
+
+</OptionalExtension>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

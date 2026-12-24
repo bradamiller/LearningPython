@@ -11,7 +11,9 @@ import {PROGRAMS, startOptions, wholeRun, freshRun, nextLine, advance, pressButt
  *
  * The programs are in codeRunCore.js: first (Lesson 1-1), callblock (1-3),
  * pairs and syntax (1-8), store, count and order (1-9), loop, indent, counter,
- * grow and nested (1-10), call, answer, local and default (1-11). Some show
+ * grow and nested (1-10), call, answer, local and default (1-11), spiral,
+ * compare and edge (2-2), branch, either and bounce (2-3), every (2-5), track
+ * (2-7) and spin (2-8). Some show
  * Blockly blocks, some show memory boxes in place of the robot, and a program
  * that waits for the robot's button gets a button to press. `caption` is the
  * line under the figure.
@@ -156,7 +158,12 @@ export function CodeRunSim({program = 'loop', caption}) {
 
   const lines = P.lines(opts);
   const rows = P.blocks && P.blocks(opts);
-  const {k, cx, cy} = React.useMemo(() => layout(wholeRun(program, opts).points), [program, opts]);
+  const {k, cx, cy} = React.useMemo(() => {
+    if (!P.box) return layout(wholeRun(program, opts).points);
+    const [x0, x1, y0, y1] = P.box;
+    return {k: Math.min(W / (x1 - x0), H / (y1 - y0)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2};
+  }, [program, opts]);
+  const tape = P.tape ? P.tape(opts) : [];
   const X = (x) => W / 2 + (x - cx) * k;
   const Y = (y) => H / 2 + (y - cy) * k;
   const grid = 10 * k;
@@ -183,7 +190,7 @@ export function CodeRunSim({program = 'loop', caption}) {
             </pre>
           )}
           <div className="codeSim__state">
-            {!rows && P.view !== 'memory' && P.view !== 'shell' && (
+            {!rows && P.view !== 'memory' && (P.view !== 'shell' || P.showVars) && (
               <div className="codeSim__vars">
                 {noVars && <span className="codeSim__none">no variables yet</span>}
                 <Vars vars={w.vars} />
@@ -192,7 +199,14 @@ export function CodeRunSim({program = 'loop', caption}) {
                 ))}
               </div>
             )}
-            <div className="codeSim__note" aria-live="polite">{w.line >= 0 || w.done ? w.note : 'Press Run or One line'}</div>
+            {P.tape && (
+              <div className="codeSim__sense">
+                {['left', 'right'].filter((n) => (w.sense ? n in w.sense : n === 'left')).map((n) => (
+                  <span key={n} className="codeSim__var is-sensor"><span>{n} sensor</span><strong>{w.sense ? w.sense[n].toFixed(2) : '\u2013'}</strong></span>
+                ))}
+              </div>
+            )}
+            <div className="codeSim__note" aria-live="polite">{w.line >= 0 || w.done ? w.note : `Press Run or ${P.counted || 'One line'}`}</div>
           </div>
           {prints && P.view !== 'shell' && shell}
         </div>
@@ -207,12 +221,15 @@ export function CodeRunSim({program = 'loop', caption}) {
               {marks(X(0), W).map((x) => <line key={`x${x.toFixed(1)}`} x1={x} x2={x} y1="0" y2={H} />)}
               {marks(Y(0), H).map((y) => <line key={`y${y.toFixed(1)}`} y1={y} y2={y} x1="0" x2={W} />)}
             </g>
+            {tape.map(([x0, y0, x1, y1]) => (
+              <line key={`${x0},${y0}`} x1={X(x0)} y1={Y(-y0)} x2={X(x1)} y2={Y(-y1)} stroke="#151515" strokeWidth={1.9 * k} />
+            ))}
             {w.trail.length > 1 && (
               <polyline className="shapeSim__path" points={w.trail.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')} />
             )}
-            <circle cx={X(0)} cy={Y(0)} r="5" fill="#0b8f63" />
+            {!P.tape && <circle cx={X(0)} cy={Y(0)} r="5" fill="#0b8f63" />}
             <g transform={`translate(${X(w.x).toFixed(2)} ${Y(w.y).toFixed(2)}) rotate(${(-w.h).toFixed(2)}) scale(${(XRP_UNIT_CM * k).toFixed(4)}) rotate(90)`} opacity="0.9">
-              <XrpTop showSensors={false} />
+              <XrpTop showSensors={!!P.tape} />
             </g>
           </svg>
         </div>
@@ -221,7 +238,7 @@ export function CodeRunSim({program = 'loop', caption}) {
       <div className="sim__panel codeSim__panel">
         <div className="sim__buttons">
           <button type="button" className="sim__btn" onClick={run}>{mode === 'run' ? '❚❚ Pause' : '▶ Run'}</button>
-          <button type="button" className="sim__btn" onClick={one} disabled={mode !== 'idle'}>One line</button>
+          <button type="button" className="sim__btn" onClick={one} disabled={mode !== 'idle'}>{P.counted || 'One line'}</button>
           {lines.some((l) => l.includes('wait_for_button')) && (
             <button type="button" className="sim__btn codeSim__press" onClick={press} disabled={!w.hold}>Press the robot's button</button>
           )}

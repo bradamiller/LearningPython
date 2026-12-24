@@ -1,0 +1,563 @@
+---
+title: "Lesson 2-7 · Detecting Intersections"
+sidebar_label: "2-7 · Intersections"
+sidebar_position: 7
+---
+
+<LessonHeader
+  eyebrow="Module 2 · Line Tracking"
+  title="Lesson 2-7 · Detecting Intersections"
+  meta={['75–90 min', 'Loops that end on a sensor', 'Test one thing at a time']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view. This lesson runs
+longer than one period. A good place to stop is after the first activity.
+</TeacherBanner>
+
+Your robot follows the line forever. Today it learns to notice a second line crossing the first
+one, and to stop with its center right on the crossing.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Write a function that tells a crossing from an ordinary line
+- Test a new function by hand, and then on a moving robot
+- Follow the line until the robot reaches a cross
+- Stop the robot in the right place to turn
+
+</Objectives>
+
+<QuizLink id="module-02-line-tracking/lesson-07-detecting-intersections" />
+
+## What does a cross look like to the robot?
+
+Put a short, straight strip of tape **across** your circle's line at one spot, about 10 cm
+(4 inches) long. That's the **cross**, and it stays there for the rest of the module.
+
+**Predict:** for each place, what will the two sensors see: tape or floor? What will
+`is_either_on_line()` say?
+
+| The robot is | Left | Right | Says |
+|---|---|---|---|
+| a little to one side of the line | ____ | ____ | ____ |
+| off the line | ____ | ____ | ____ |
+| on the cross | ____ | ____ | ____ |
+
+`is_either_on_line()` can't tell the cross from the line. What question **would** be `True` on
+the cross and nowhere else?
+
+## Activity · Notice the cross
+
+### Step 1 · Write the question
+
+Paste this into the LINE SENSOR section, under `is_either_on_line()`, and write the body:
+
+```python
+def is_at_cross():
+    # return True only when the robot is on a cross
+    pass
+```
+
+### Step 2 · Test it by hand
+
+Add `is_at_cross()` to the print line in `test_sensors()`. Slide the robot along the circle,
+off the line, and over the cross.
+
+**You've succeeded when** it says `True` on the cross and `False` everywhere else on your
+circle.
+
+<Reveal title="Check your table and your function" hint="test it by hand first">
+
+```python
+def is_at_cross():
+    return get_left() > THRESHOLD and get_right() > THRESHOLD
+```
+
+<Figure
+  src="/img/lesson-m2-07/four-positions.svg"
+  alt="Four close-ups of the front of the XRP, where the two line sensors sit under the rangefinder, with what each function returns. Both sensors on white: is_either_on_line() False, is_at_cross() False. Left sensor on the tape: True, False. Right sensor on the tape: True, False. On the cross, where a second taped line runs under both sensors: True, True."
+  caption="Only the cross puts both sensors on tape."
+/>
+
+</Reveal>
+
+### Step 3 · Test it on a moving robot
+
+A moving robot is only over the tape for a moment. Will it notice? Paste this in above `RUN` and
+write it. You did something very close to it in Lesson 2-2.
+
+```python
+def test_cross_moving():
+    # robot 20-30 cm from a straight line, facing it
+    # drive forward until the robot is on a cross
+    # stop, and print a message
+    pass
+```
+
+**You've succeeded when** it stops with both sensors on the tape, from three different
+distances.
+
+If it drives across, slow it down. If that helps, the robot was rolling past the tape between
+two checks.
+
+<KnowledgeCheck
+  question="Why test is_at_cross() with a straight drive before you use it in the line follower?"
+  options={[
+    {text: 'The follower is too fast for testing'},
+    {text: 'If something goes wrong, there is only one new thing that can be the reason', correct: true},
+    {text: 'It only works on straight lines'},
+    {text: 'It uses less battery'},
+  ]}
+  explanation="With the follower in the program too, you'd have to work out which half is broken."
+/>
+
+<TeacherNote title="Running the first activity">
+
+**It says True on the plain circle:** the threshold is too low, or the strip is crooked. When
+the robot is centered, each sensor is half on the tape and reads close to 0.5, so a threshold
+that is a little too low goes off there.
+
+**It never says True:** the strip is too short or the robot isn't square to it.
+
+**Step 3, the code:** `while not is_at_cross():` with `set_effort` inside, then `stop()`. Some
+students write two comparisons in the `while` line instead. That works. Ask which version they'd
+rather read next week.
+
+</TeacherNote>
+
+## Follow until there's a cross
+
+`test_follow()` runs `while True`, forever. You have everything you need to give it an end.
+
+**Think about it:** which line of `test_follow()` has to change? Which lines can stay the same?
+
+`not` is useful here. It turns `True` into `False`, and `False` into `True`:
+
+```python
+while not is_at_cross():
+```
+
+Read that line out loud. When does the loop stop?
+
+## Activity · Stop on the cross
+
+Paste this in at the end of the LINE TRACKING section:
+
+```python
+# --- Follow to a cross ---
+# track_to_intersection() is the follower from test_follow()
+# with a reason to stop. It ends with the robot's center on
+# the cross, ready to turn.
+
+def track_to_intersection():
+    # follow the line until there is a cross
+    # stop
+    pass
+
+def test_track():
+    # start on the circle, facing along it
+    track_to_intersection()
+    print("Done!")
+```
+
+### Step 1 · Follow and stop
+
+Write `track_to_intersection()`. Start with the loop from `test_follow()`. Run `test_track()`.
+
+**You've succeeded when** the robot follows the circle and stops with its sensors on the cross.
+
+<Reveal title="Watch it one line at a time" hint="run yours on the robot first">
+
+Start the robot on each side of the line. Which line of the program looks for the cross? Which
+lines steer?
+
+<CodeRunSim program="track" />
+
+The last line of this program is the answer to Step 3, so stop before it if you haven't done
+that yet.
+
+</Reveal>
+
+### Step 2 · Is that the right place to turn?
+
+In Module 3 the robot will turn here onto a longer line. Leave it where it stopped, and lay a
+ruler along the cross strip to stand in for that line.
+
+**Predict:** if the robot turns a quarter turn to the right now, will its sensors be over the
+ruler?
+
+Try it by hand. The robot turns around the hole between its wheels, so keep that hole over the
+same spot while you turn it.
+
+<Reveal title="What went wrong?" hint="turn it by hand first">
+
+The sensors are 8.75 cm in front of the point that the robot turns around. The robot on the
+left turned as soon as its sensors saw the cross. The robot on the right did something first.
+
+<Figure
+  src="/img/lesson-m2-09/park-turn-left-then-right.svg"
+  alt="Animation of two XRP robots seen from above, each stopped with its line sensors on a taped cross and its center of rotation 8.75 cm behind them. Left: the robot turns right straight away, swinging about a point short of the intersection, and its sensors end up beside the cross street, off the tape. Right: the robot first drives forward 8.75 cm so its center of rotation is on the cross, then turns right, and its sensors land on the cross street."
+  caption="To turn on the cross, the robot's center has to be on it."
+/>
+
+</Reveal>
+
+### Step 3 · Stop in the right place
+
+Add one line to the end of `track_to_intersection()` that puts the robot's center on the cross.
+Run `test_track()` again, and turn the robot by hand once more.
+
+**You've succeeded when** the hole between the wheels stops over the cross, and a quarter turn
+puts the sensors over the ruler.
+
+<Reveal title="Check your function" hint="run yours on the robot first">
+
+```python
+def track_to_intersection():
+    while not is_at_cross():
+        correction = get_error() * KP
+        drivetrain.arcade(BASE_EFFORT, correction)
+    drivetrain.stop()
+    drivetrain.straight(8.75)
+```
+
+</Reveal>
+
+<KnowledgeCheck
+  question="Why drive 8.75 cm here instead of driving for half a second?"
+  options={[
+    {text: 'straight() is faster to type'},
+    {text: 'The distance is the same on any floor and with any battery. The time is not', correct: true},
+    {text: 'The motors can’t run for half a second'},
+    {text: 'The robot has to pass the cross completely'},
+  ]}
+  explanation="You measured this in Lesson 1-5. Straight counts wheel turns, so it lands in the same place."
+/>
+
+### Step 4 · There and back
+
+Write `test_reverse()`: follow to the cross, turn 180 degrees, and follow the circle back to the
+cross from the other side.
+
+Why doesn't the second `track_to_intersection()` stop right away, with the robot already at the
+cross?
+
+<Reveal title="Why it works" hint="run it first">
+
+After the last 8.75 cm and the turn, the sensors are well past the strip, on plain line. So the
+loop has something to follow.
+
+</Reveal>
+
+**Challenge:** write `test_count()`. The robot turns around at the cross **four times** and
+prints a number each time.
+
+<KnowledgeCheck
+  question="Your robot follows the circle, but it stops early, at a place with no cross. test_cross_moving() works well. What would you look at?"
+  options={[
+    {text: 'The code in is_at_cross()'},
+    {text: 'What the sensors read at the place where it stopped', correct: true},
+    {text: 'The 8.75 cm'},
+    {text: 'The number of passes in the loop'},
+  ]}
+  explanation="The cross check works, so both sensors must really have read above the threshold there. A wide or crooked piece of tape can do it, and so can a threshold that's a little low."
+/>
+
+<TeacherNote title="Running the second activity">
+
+**From here to Module 6, "track to the intersection" means the robot is there, center on the
+cross, ready to turn.** Don't skip the ruler in Step 2. Students remember the 8.75 cm when
+they've seen why it's needed. On the circle alone nothing looks wrong without it. Measure it if your robots are put together differently.
+
+**It weaves:** the same `KP` they tuned in Lesson 2-6.
+
+**More support:** give them the `while` line. **More challenge:** follow *through* a number of
+crosses before stopping.
+
+</TeacherNote>
+
+<TeacherNote title="Solution (teacher copy)">
+
+This lesson's additions to `robot.py`, with the challenge. The whole file at the end of the
+module is in the [Module 2 sample programs](/teacher-guide/sample-programs/module-2).
+
+```python
+# in the LINE SENSOR section, under is_either_on_line():
+def is_at_cross():
+    return get_left() > THRESHOLD and get_right() > THRESHOLD
+
+# at the end of the LINE TRACKING section:
+# --- Follow to a cross ---
+# track_to_intersection() is the follower from test_follow()
+# with a reason to stop. It ends with the robot's center on
+# the cross, ready to turn.
+
+def track_to_intersection():
+    while not is_at_cross():
+        correction = get_error() * KP
+        drivetrain.arcade(BASE_EFFORT, correction)
+    drivetrain.stop()
+    drivetrain.straight(8.75)
+
+def test_cross_moving():
+    while not is_at_cross():
+        drivetrain.set_effort(0.3, 0.3)
+    drivetrain.stop()
+    print("Cross!")
+
+def test_track():
+    track_to_intersection()
+    print("Done!")
+
+def test_reverse():
+    track_to_intersection()
+    drivetrain.turn(180)
+    track_to_intersection()
+    print("Done!")
+
+def test_count():
+    for count in range(4):
+        track_to_intersection()
+        print("Cross #", count + 1)
+        drivetrain.turn(180)
+    print("Done!")
+
+# ===== RUN =====
+board.wait_for_button()
+test_count()
+```
+
+**Class track:** students who build the `LineSensor` class below call `sensor.is_at_cross()` and
+`sensor.get_error()` in `track_to_intersection()`.
+
+</TeacherNote>
+
+## Your sensor functions are finished
+
+You now have five functions that answer questions about the line. Look at what the driving
+functions ask, and what they never touch:
+
+<Figure
+  src="/img/lesson-m2-07/sensor-toolkit-layers-2.svg"
+  alt="A layered diagram. At the bottom is reflectance, the sensor object created once at the top of robot.py. Only get_left() and get_right() read it. Above them, get_error(), is_either_on_line() and is_at_cross() call get_left() and get_right() instead of the hardware. THRESHOLD, a setting also created at the top of the file, feeds the two is_ functions. At the top, faded, the driving functions ask the toolkit and never touch the sensor."
+  caption="Only two functions know how the sensor works. If you ever changed the sensor, you'd fix two lines."
+/>
+
+You'll use these five names, unchanged, for the rest of the course.
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Trains" title="Knowing where you are">
+    Sensors beside the track tell a train when it reaches a switch.
+  </InfoCard>
+  <InfoCard tag="Factories" title="Conveyor belts">
+    A sensor waits for each box to pass, and then the machine puts a label on it.
+  </InfoCard>
+  <InfoCard tag="Watches" title="Counting steps">
+    Your watch checks its motion sensor all day, waiting for the pattern of a step.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- What do the sensors see on a cross that they don't see anywhere else?
+- Which line of `track_to_intersection()` looks for the cross?
+- Why does the robot drive a little farther after it sees the cross?
+
+<TeacherNote title="Answers and what's next">
+
+1. Tape under both at the same time.
+2. The `while` line. The lines inside the loop only steer.
+3. It turns around the point between its wheels, which is 8.75 cm behind the sensors.
+
+**Exit ticket:** write the `while` line for a loop that runs until at least one sensor is on
+tape. (`while not is_either_on_line():`)
+
+**Next:** in Lesson 2-8 the robot turns on the cross and finds the next line by itself.
+
+</TeacherNote>
+
+<OptionalExtension title="The LineSensor class">
+
+The five functions work, but their parts are spread out: `reflectance` and `THRESHOLD` at the
+top of the file, and five functions below that need them. A **class** keeps the values and the
+functions that use them together in one place. This is the first class in the course, and it's
+small on purpose.
+
+**What a class is**
+
+A class is a blueprint that groups related **data** and **actions** together.
+
+<Figure
+  src="/img/lesson-m2-07/class-and-objects.svg"
+  alt="An architect's blueprint of a house labeled 'class House:' with four arrows leading down to four built houses. All four have the same shape, roof, door and windows, but one is red, one is yellow with a chimney, one is blue with a dark door, and one is green with flower boxes. Under each house is the code that built it: House('red'), House('yellow'), House('blue'), House('green')."
+  caption="One plan, many houses. The class is the drawing; each object is a house built from it. They all follow the plan, and each one can still be a little different."
+/>
+
+- **The class is just a definition.** Writing `class House:` is like drawing the plan.
+  Nothing gets built.
+- **An object is one thing built from it.** `House("red")` builds one house;
+  `LineSensor()` builds one sensor object. The parentheses are what build it. The word
+  for a built object is an **instance**.
+- **You can build as many as you want from one plan,** and each can be a little
+  different, depending on what you pass to the **constructor** when you build it.
+
+You've used classes all along — `DifferentialDrive`, `Reflectance` and `Board` are
+classes. Now you'll write one.
+
+**`__init__` and `self`**
+
+```python
+class LineSensor:
+    def __init__(self):
+        self.reflectance = Reflectance.get_default_reflectance()
+        self.threshold = 0.5
+```
+
+- `class LineSensor:` defines a new type (capitalized by convention).
+- `def __init__(self):` is the **constructor** — Python runs it automatically when you
+  write `LineSensor()`.
+- `self` is the object itself. `self.threshold = 0.5` means "*this* object's threshold
+  is 0.5", and it sticks around as long as the object does.
+
+```python
+sensor = LineSensor()     # __init__ runs now
+print(sensor.threshold)   # 0.5
+```
+
+**Methods**
+
+A **method** is a function that lives inside a class and takes `self` as its first
+parameter — that's how it reaches the object's own data.
+
+Here are two of your functions next to the same two as methods:
+
+<SideBySide>
+<div>
+
+```python
+THRESHOLD = 0.5
+
+def get_left():
+    return reflectance.get_left()
+
+def get_error():
+    return get_left() - get_right()
+
+
+error = get_error()
+```
+
+</div>
+<div>
+
+```python
+class LineSensor:
+    def __init__(self):
+        self.reflectance = Reflectance.get_default_reflectance()
+        self.threshold = 0.5
+
+    def get_left(self):
+        return self.reflectance.get_left()
+
+    def get_error(self):
+        return self.get_left() - self.get_right()
+
+sensor = LineSensor()
+error = sensor.get_error()
+```
+
+</div>
+</SideBySide>
+
+Compare them line by line. Only four things change, and they're the same four every
+time:
+
+- The functions move inside `class LineSensor:`, and each gets `self` as its first
+  parameter.
+- `reflectance` and `THRESHOLD` move from the top of the file into the object. They're set up
+  once in `__init__` as `self.reflectance` and `self.threshold`.
+- Inside the methods, those values and calls to sibling methods get `self.` in front.
+- Calls from outside go through the object: `get_error()` becomes `sensor.get_error()`.
+  You never pass `self` yourself; Python supplies it.
+
+So what does the class buy? `LineSensor()` brings everything with it — copy the class
+into a new program and nothing is forgotten. And because each object has its own
+`self.threshold`, two sensor objects can have two different thresholds, which one `THRESHOLD`
+for the whole file can't do.
+
+**Build it.** This is the class-track skeleton for the section. Paste it in place of
+the LINE SENSOR functions (keep `THRESHOLD` out — it's `self.threshold` now), and
+translate your five bodies into the five methods. Your tests (`test_sensors()`,
+`test_bounce()`, `test_follow()` and the rest) stay where they are; each sensor call
+in them gets `sensor.` in front. The object is created right under
+its class, and `test_sensors()` changes to call `sensor.get_left()` and so on.
+
+```python
+# ===== LINE SENSOR (Lesson 2-7, class version) =====
+# One LineSensor object owns the reflectance sensor and its
+# threshold, and answers questions about the line: how far off
+# it we are (get_error) and whether we are on a cross or on a
+# line at all. Nothing in here drives. Everything that drives,
+# from here on, asks this object.
+class LineSensor:
+    def __init__(self):
+        self.reflectance = Reflectance.get_default_reflectance()
+        self.threshold = 0.5
+
+    def get_left(self):
+        pass
+
+    def get_right(self):
+        pass
+
+    def get_error(self):
+        pass
+
+    def is_at_cross(self):
+        pass
+
+    def is_either_on_line(self):
+        pass
+
+sensor = LineSensor()
+```
+
+Run `test_sensors()` again when you're done: same four positions, same answers — and
+then `test_follow()`, which should drive exactly as before. From here on the lessons'
+skeletons come in both versions, and you take the class one.
+
+<Reveal title="Check your LineSensor" hint="translate all five methods first">
+
+```python
+    def get_left(self):
+        return self.reflectance.get_left()
+
+    def get_right(self):
+        return self.reflectance.get_right()
+
+    def get_error(self):
+        return self.get_left() - self.get_right()
+
+    def is_at_cross(self):
+        return self.get_left() > self.threshold and self.get_right() > self.threshold
+
+    def is_either_on_line(self):
+        return self.get_left() > self.threshold or self.get_right() > self.threshold
+```
+
+</Reveal>
+
+The classic slips: forgetting `self` in a method's parameter list; forgetting `self.`
+in front of an attribute or a sibling method; mis-indenting a method out of the class.
+(Lesson 4-6's extension has the picture that makes those errors easy to read.)
+
+</OptionalExtension>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

@@ -20,15 +20,36 @@
  *   reads     the variables it looks up to do that
  *   error     the message Python stops with
  *
+ * For the programs that drive on sensor readings (Module 2):
+ *   roll      {cm, deg}: how far the robot rolls while this line runs, because
+ *             the motors were left on
+ *   sense     {left, right}: what the line sensors read now
+ *   act       a motor command that doesn't finish by itself, for the tests
+ *   ask       [function, answer]: a sensor question this line asks, for the tests
+ *   stuck     true on the last step of a program that would never end
+ *
  * A program can also have
  *   blocks(o)  the same program in Blockly: one row for each line, or null
  *   view       'pairs' (blocks beside Python), 'blocks' (blocks only), 'memory'
  *              (boxes in place of the robot), or 'shell' (the shell only)
+ *   showVars   true to show the variables in the 'shell' view too
+ *   box        [x0, x1, y0, y1] in cm: a fixed view of the floor, for programs
+ *              that never end or that have tape on the floor
+ *   tape(o)    strips of black tape: [x0, y0, x1, y1] in cm, 1.9 cm wide
+ *   pace       how long a line takes, compared with the others (1)
+ *   counted    what "One line" is called when the rows aren't Python lines
+ *   keepNote   true to leave the last line and its note showing at the end
  *
  * The robot starts at (0, 0) facing right; degrees are counterclockwise, as in
  * drivetrain.turn(). To add a program, add an entry here; the component and the
  * tests need no change.
  */
+
+import {LS, lineValue} from './lineFollowCore.js';
+
+const rad = (d) => (d * Math.PI) / 180;
+const EDGE_X = 26; // cm: where the tape is in the drive-to-the-line program
+const CROSS_X = 28; // cm: where the cross is in the tracking program
 
 const straight = (line, cm) => ({line, move: {cm}, note: cm === 0 ? 'drives 0 cm, so nothing moves' : `drives ${cm} cm`});
 const turn = (line, deg) => ({line, move: {deg}, note: `turns ${deg} degrees`});
@@ -276,6 +297,261 @@ export const PROGRAMS = {
     },
   },
 
+  /* ---------- while and if (Lessons 2-2 and 2-3) ---------- */
+
+  // A while loop with no sensor in it: the sides grow until one is too long.
+  spiral: {
+    options: {
+      limit: {label: 'Line 2: while side <', choices: [20, 25, 30], start: 25},
+      grow: {label: 'Line 5: side = side +', choices: [5, 10], start: 5},
+    },
+    lines: (o) => ['side = 10', `while side < ${o.limit}:`, '    drivetrain.straight(side)', '    drivetrain.turn(90)', `    side = side + ${o.grow}`, 'print("Done. side is", side)'],
+    *run(o) {
+      let side = 10;
+      yield {line: 0, vars: {side}, note: 'side is 10'};
+      while (side < o.limit) {
+        yield {line: 1, note: `${side} < ${o.limit} is True, so the loop runs`};
+        yield straight(2, side);
+        yield turn(3, 90);
+        side += o.grow;
+        yield {line: 4, vars: {side}, note: `side is ${side}`};
+      }
+      yield {line: 1, note: `${side} < ${o.limit} is False, so the loop is over`};
+      yield say(5, `Done. side is ${side}`);
+    },
+  },
+
+  // Comparisons are worked out to True or False.
+  compare: {
+    view: 'memory',
+    options: {
+      left: {label: 'left =', choices: [0.2, 0.5, 0.8], start: 0.2},
+      op: {label: 'Comparison', choices: ['<', '>', '==', '!='], start: '<'},
+    },
+    lines: (o) => [`left = ${o.left}`, `print(left ${o.op} 0.5)`],
+    *run(o) {
+      const v = {'<': o.left < 0.5, '>': o.left > 0.5, '==': o.left === 0.5, '!=': o.left !== 0.5}[o.op] ? 'True' : 'False';
+      yield {line: 0, calc: [`${o.left}`], vars: {left: o.left}, note: `stores ${o.left} in left`};
+      yield {...say(1, v), reads: ['left'], calc: [`left ${o.op} 0.5`, `${o.left} ${o.op} 0.5`, v]};
+    },
+  },
+
+  // Drive to the tape. Where the sensor is read decides whether it ever stops.
+  edge: {
+    box: [-13, 45, -17, 17],
+    tape: () => [[EDGE_X, -17, EDGE_X, 17]],
+    pace: 0.7,
+    options: {
+      read: {label: 'Read the sensor', choices: ['again', 'once', 'cond'], names: ['before and inside the loop', 'only before the loop', 'in the while line'], start: 'again'},
+    },
+    lines: (o) => [
+      ...(o.read === 'cond' ? ['while get_left() < THRESHOLD:'] : ['left = get_left()', 'while left < THRESHOLD:']),
+      '    drivetrain.set_effort(0.3, 0.3)',
+      ...(o.read === 'again' ? ['    left = get_left()'] : []),
+      'drivetrain.stop()',
+      'print("Line!")',
+    ],
+    *run(o) {
+      const cond = o.read === 'cond';
+      const at = cond ? {loop: 0, go: 1, stop: 2, say: 3} : o.read === 'once' ? {read: 0, loop: 1, go: 2, stop: 3, say: 4} : {read: 0, loop: 1, go: 2, again: 3, stop: 4, say: 5};
+      const step = cond ? 0.7 : o.read === 'once' ? 1.6 : 0.5; // cm for each line
+      let x = 0;
+      let rolling = false;
+      const read = () => Number(lineValue(x + LS.aheadOfAxle - EDGE_X, LS.tapeCm / 2).toFixed(2));
+      const roll = () => { if (!rolling) return {}; x += step; return {roll: {cm: step}}; };
+      let left = read();
+      if (!cond) yield {line: at.read, vars: {left}, sense: {left}, ask: [['get_left', left]], note: `left is ${left}`};
+      for (;;) {
+        if (cond) left = read();
+        const yes = left < 0.5;
+        const here = read();
+        yield {line: at.loop, ...(cond ? {ask: [['get_left', left]]} : {}), sense: {left: here}, ...roll(), note: `${left} < 0.5 is ${yes ? 'True, so go round again' : 'False, so the loop is over'}`};
+        if (!yes) break;
+        if (o.read === 'once' && x > 40) {
+          yield {line: at.loop, stuck: true, note: `left is still ${left}, so this loop never ends`};
+          return;
+        }
+        rolling = true;
+        yield {line: at.go, act: ['effort', 0.3, 0.3], ...roll(), note: 'the motors are on'};
+        if (at.again) { left = read(); yield {line: at.again, vars: {left}, sense: {left}, ask: [['get_left', left]], ...roll(), note: `left is ${left}`}; }
+      }
+      yield {line: at.stop, act: ['stop'], note: 'the motors are off'};
+      yield say(at.say, 'Line!');
+    },
+  },
+
+  // if and else: one branch each time.
+  branch: {
+    options: {
+      test: {label: 'Line 2: if', choices: ['side < 2', 'side == 3', 'side > 5'], start: 'side < 2'},
+    },
+    lines: (o) => ['for side in range(4):', `    if ${o.test}:`, '        drivetrain.straight(30)', '    else:', '        drivetrain.straight(15)', '    drivetrain.turn(90)'],
+    *run(o) {
+      yield* forRange(0, 'side', 4, function* (i) {
+        const yes = {'side < 2': i < 2, 'side == 3': i === 3, 'side > 5': i > 5}[o.test];
+        yield {line: 1, note: `${o.test.replace('side', i)} is ${yes ? 'True' : 'False'}`};
+        if (yes) yield straight(2, 30);
+        else yield straight(4, 15);
+        yield turn(5, 90);
+      });
+    },
+  },
+
+  // or and and, with two questions that have nothing to do with tape.
+  either: {
+    view: 'memory',
+    options: {
+      battery: {label: 'battery =', choices: [80, 15], start: 80},
+      distance: {label: 'distance =', choices: [40, 5], start: 40},
+      op: {label: 'Between them', choices: ['or', 'and'], start: 'or'},
+    },
+    lines: (o) => [`battery = ${o.battery}`, `distance = ${o.distance}`, `print(battery < 20 ${o.op} distance < 10)`],
+    *run(o) {
+      yield {line: 0, calc: [`${o.battery}`], vars: {battery: o.battery}, note: `stores ${o.battery} in battery`};
+      yield {line: 1, calc: [`${o.distance}`], vars: {distance: o.distance}, note: `stores ${o.distance} in distance`};
+      const py = (b) => (b ? 'True' : 'False');
+      const [a, b] = [o.battery < 20, o.distance < 10];
+      const v = py(o.op === 'or' ? a || b : a && b);
+      yield {...say(2, v), reads: ['battery', 'distance'], calc: [`${o.battery} < 20 ${o.op} ${o.distance} < 10`, `${py(a)} ${o.op} ${py(b)}`, v]};
+    },
+  },
+
+  // The bounce: which branch runs, all the way across and back.
+  bounce: {
+    box: [-24, 24, -15, 15],
+    tape: () => [[-22, -15, -22, 15], [22, -15, 22, 15]],
+    pace: 0.7,
+    options: {},
+    lines: () => ['while True:', '    if get_left() > THRESHOLD:', '        drivetrain.stop()', '        drivetrain.turn(180)', '    else:', '        drivetrain.set_effort(0.3, 0.3)'],
+    *run() {
+      let x = 0;
+      let dir = 1;
+      let rolling = false;
+      const roll = () => { if (!rolling) return {}; x += dir * 0.6; return {roll: {cm: 0.6}}; };
+      for (;;) {
+        yield {line: 0, ...roll(), note: 'True is always True'};
+        const nose = x + dir * LS.aheadOfAxle;
+        const left = Number(Math.max(lineValue(nose - 22, LS.tapeCm / 2), lineValue(nose + 22, LS.tapeCm / 2)).toFixed(2));
+        const yes = left > 0.5;
+        yield {line: 1, ask: [['get_left', left]], sense: {left}, ...(yes ? {} : roll()), note: `${left} > 0.5 is ${yes ? 'True: the tape' : 'False: the floor'}`};
+        if (yes) {
+          rolling = false;
+          yield {line: 2, act: ['stop'], note: 'the motors are off'};
+          yield turn(3, 180);
+          dir = -dir;
+        } else {
+          rolling = true;
+          yield {line: 5, act: ['effort', 0.3, 0.3], ...roll(), note: 'the motors are on'};
+        }
+      }
+    },
+  },
+
+  /* ---------- The remainder (Lesson 2-5) ---------- */
+
+  every: {
+    view: 'shell',
+    showVars: true,
+    options: {
+      n: {label: 'Line 2: count %', choices: [2, 3, 5], start: 3},
+    },
+    lines: (o) => ['for count in range(11):', `    if count % ${o.n} == 0:`, '        print(count)'],
+    *run(o) {
+      yield* forRange(0, 'count', 11, function* (i) {
+        yield {line: 1, note: `${i} % ${o.n} is ${i % o.n}`};
+        if (i % o.n === 0) yield say(2, `${i}`);
+      });
+    },
+  },
+
+  /* ---------- Following to a cross, and turning on it (Lessons 2-7 and 2-8) ---------- */
+
+  track: {
+    box: [-12, 46, -17, 17],
+    tape: () => [[-12, 0, 46, 0], [CROSS_X, -5, CROSS_X, 5]],
+    pace: 0.6,
+    startY: (o) => -o.from, // the screen's y grows downward
+    options: {
+      from: {label: 'Start', choices: [0, 0.8, -0.8], names: ['on the line', 'left of the line', 'right of the line'], start: -0.8},
+    },
+    lines: () => ['while not is_at_cross():', '    correction = get_error() * KP', '    drivetrain.arcade(BASE_EFFORT, correction)', 'drivetrain.stop()', 'drivetrain.straight(8.75)'],
+    *run(o) {
+      const w = {x: 0, y: o.from, h: 0};
+      let rolling = null;
+      const readings = () => {
+        const [c, s] = [Math.cos(rad(w.h)), Math.sin(rad(w.h))];
+        const at = (side) => {
+          const [x, y] = [w.x + LS.aheadOfAxle * c - side * s, w.y + LS.aheadOfAxle * s + side * c];
+          const cross = Math.abs(y) < 5 ? lineValue(x - CROSS_X, LS.tapeCm / 2) : LS.white;
+          return Number(Math.max(lineValue(y, LS.tapeCm / 2), cross).toFixed(2));
+        };
+        return {left: at(LS.gapCm / 2), right: at(-LS.gapCm / 2)};
+      };
+      const roll = () => {
+        if (!rolling) return {};
+        const go = {cm: 0.55, deg: rolling.turn * 4};
+        w.h += go.deg;
+        w.x += go.cm * Math.cos(rad(w.h));
+        w.y += go.cm * Math.sin(rad(w.h));
+        return {roll: go};
+      };
+      for (;;) {
+        const s = readings();
+        const cross = s.left > 0.5 && s.right > 0.5;
+        yield {line: 0, sense: s, ask: [['is_at_cross', cross]], ...(cross ? {} : roll()), note: cross ? 'both sensors see tape, so the loop is over' : 'not at a cross, so keep following'};
+        if (cross) break;
+        const now = readings();
+        const correction = (now.left - now.right) * 0.5;
+        yield {line: 1, sense: now, ask: [['get_error', now.left - now.right]], vars: {correction: correction.toFixed(2)}, ...roll(), note: Math.abs(correction) < 0.005 ? 'no correction' : `the line is to the ${correction > 0 ? 'left' : 'right'}`};
+        rolling = {turn: correction};
+        yield {line: 2, act: ['arcade', 0.3, correction], ...roll(), note: Math.abs(correction) < 0.005 ? 'drives straight' : `steers ${correction > 0 ? 'left' : 'right'}`};
+      }
+      yield {line: 3, act: ['stop'], note: 'the motors are off, with the sensors on the cross'};
+      yield straight(4, 8.75);
+    },
+  },
+
+  // What ends a turn. The rows are in English: students write the Python.
+  spin: {
+    view: 'blocks',
+    counted: 'One step',
+    keepNote: true,
+    box: [-19, 19, -15, 15],
+    tape: (o) => [[-19, 0, 19, 0], o.floor === 'grid' ? [0, -15, 0, 15] : [0, -5, 0, 5]],
+    pace: 0.35,
+    options: {
+      blind: {label: 'Step 1 turns', choices: [10, 60, 120], names: ['10 degrees', '60 degrees', '120 degrees'], start: 60},
+      floor: {label: 'The floor', choices: ['short', 'grid'], names: ['your short cross', 'a long cross street'], start: 'short'},
+    },
+    lines: (o) => [`drivetrain.turn(-${o.blind}, TURN_EFFORT)`, 'drivetrain.arcade(0, -TURN_EFFORT)', 'while not is_either_on_line():', '    pass', 'drivetrain.stop()'],
+    blocks: (o) => [
+      blk('plain', `1. Turn ${o.blind} degrees without looking`), blk('plain', '2. Start spinning'),
+      blk('plain', '3. Does a sensor see tape?'), blk('plain', 'No: keep spinning', 1), blk('plain', '4. Yes: stop'),
+    ],
+    *run(o) {
+      const arm = o.floor === 'grid' ? 15 : 5;
+      let a = 0; // degrees turned, clockwise
+      const reading = (side) => {
+        const [c, s] = [Math.cos(rad(-a)), Math.sin(rad(-a))];
+        const [x, y] = [LS.aheadOfAxle * c - side * s, LS.aheadOfAxle * s + side * c];
+        return Number(Math.max(lineValue(y, LS.tapeCm / 2), Math.abs(y) < arm ? lineValue(x, LS.tapeCm / 2) : LS.white).toFixed(2));
+      };
+      const sense = () => ({left: reading(LS.gapCm / 2), right: reading(-LS.gapCm / 2)});
+      a = o.blind;
+      yield {line: 0, move: {deg: -o.blind}, note: `turns ${o.blind} degrees, whatever the sensors see`};
+      yield {line: 1, act: ['arcade', 0, -0.25], sense: sense(), note: 'the motors stay on'};
+      for (;;) {
+        const s = sense();
+        const yes = s.left > 0.5 || s.right > 0.5;
+        yield {line: 2, sense: s, ask: [['is_either_on_line', yes]], note: yes ? 'yes, there is tape' : 'no tape yet'};
+        if (yes) break;
+        a += 4;
+        yield {line: 3, roll: {deg: -4}, note: 'still spinning'};
+      }
+      yield {line: 4, act: ['stop'], note: `stopped after about ${Math.round(a / 10) * 10} degrees`};
+    },
+  },
+
   /* ---------- Loops (Lesson 1-10) ---------- */
 
   // How many times, and how far to turn.
@@ -398,9 +674,18 @@ export const PACE = {line: 0.55, calc: 0.9, cmPerS: 32, degPerS: 150, fast: 5};
 
 export const freshRun = (name, o) => ({
   gen: PROGRAMS[name].run(o), step: null, left: 0, wait: 0,
-  x: 0, y: 0, h: 0, trail: [[0, 0]], vars: {}, printed: [], line: -1, note: '', done: false,
-  frames: [], waiting: [], calc: null, error: '', hold: false, stored: '',
+  ...((at) => ({x: 0, y: at, h: 0, trail: [[0, at]]}))(PROGRAMS[name].startY ? PROGRAMS[name].startY(o) : 0), vars: {}, printed: [], line: -1, note: '', done: false,
+  frames: [], waiting: [], calc: null, error: '', hold: false, stored: '', sense: null, stuck: false,
+  pace: PROGRAMS[name].pace || 1, keepNote: !!PROGRAMS[name].keepNote,
 });
+
+// Turn the robot, or drive it along the way it faces.
+function shift(w, cm, deg) {
+  w.h += deg;
+  if (!cm) return;
+  w.x += cm * Math.cos(rad(w.h));
+  w.y -= cm * Math.sin(rad(w.h));
+}
 
 // Store what the line worked out, and print.
 function settle(w, s) {
@@ -420,13 +705,16 @@ export function nextLine(w) {
     w.done = true;
     w.step = null;
     w.waiting = [];
-    if (!w.error) { w.line = -1; w.note = 'the program is over'; }
+    if (!w.error && !w.stuck && !w.keepNote) { w.line = -1; w.note = 'the program is over'; }
     return false;
   }
   w.step = s;
   w.line = s.line;
   w.note = s.note;
-  w.wait = PACE.line;
+  w.wait = PACE.line * w.pace;
+  if (s.sense) w.sense = s.sense;
+  if (s.stuck) w.stuck = true;
+  if (s.roll) w.rolling = {cm: (s.roll.cm || 0) / w.wait, deg: (s.roll.deg || 0) / w.wait, time: w.wait};
   w.waiting = s.waiting || [];
   w.hold = !!s.hold;
   w.calc = null;
@@ -438,7 +726,7 @@ export function nextLine(w) {
   if (s.calc) { // work it out on screen first; settle() stores or prints it
     w.calc = {stages: s.calc, shown: 1, reads: s.reads || []};
     w.wait = PACE.calc * (s.calc.length + 1);
-    w.note = s.print !== undefined ? `looks up ${s.reads[0]}` : 'works out the right side';
+    w.note = s.print !== undefined ? `looks up ${s.reads.join(' and ')}` : 'works out the right side';
   } else settle(w, s);
   w.left = s.move ? (s.move.cm ?? s.move.deg) : 0;
   if (s.move && s.move.cm) w.trail.push([w.x, w.y]);
@@ -450,6 +738,12 @@ export function advance(w, dt) {
   const s = w.step;
   if (!s) return true;
   if (w.hold) return false;
+  if (s.roll && w.rolling.time > 0) {
+    const t = Math.min(dt, w.rolling.time);
+    w.rolling.time -= t;
+    shift(w, w.rolling.cm * t, w.rolling.deg * t);
+    if (w.rolling.cm) w.trail.push([w.x, w.y]);
+  }
   w.wait -= dt;
   if (w.calc) {
     const n = s.calc.length;
@@ -462,11 +756,8 @@ export function advance(w, dt) {
     const most = (isCm ? PACE.cmPerS : PACE.degPerS) * dt;
     const d = Math.sign(w.left) * Math.min(Math.abs(w.left), most);
     w.left -= d;
-    if (isCm) {
-      w.x += d * Math.cos((w.h * Math.PI) / 180);
-      w.y -= d * Math.sin((w.h * Math.PI) / 180);
-      w.trail[w.trail.length - 1] = [w.x, w.y];
-    } else w.h += d;
+    shift(w, isCm ? d : 0, isCm ? 0 : d);
+    if (isCm) w.trail[w.trail.length - 1] = [w.x, w.y];
   }
   if (w.left === 0 && w.wait <= 0) { w.step = null; return true; }
   return false;

@@ -7,71 +7,71 @@ sidebar_position: 1
 <LessonHeader
   eyebrow="Module 2 · Line Tracking"
   title="Lesson 2-1 · The Reflectance Sensor"
-  meta={['50–60 min', 'Sensors', 'First look at sensing', 'One file for the course']}
+  meta={['50–60 min', 'Sensors', 'One file for the course']}
 />
 
 <TeacherBanner>
-Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-right)
+Teacher mode is on. The gray boxes are yours only. Flip the switch (bottom-right)
 to preview the student view.
 </TeacherBanner>
 
-In Module 1 the robot only ever did what you told it, step by step. Now it gets to
-**sense** the world. This lesson introduces the XRP's reflectance sensors — the
-"eyes" it uses to tell a white surface from a black line — and you'll record the
-readings you'll rely on for the rest of the module.
+Under the front of your robot are two small sensors that look at the floor. Today you'll find
+out what they see, and start the program that you'll keep for the rest of the course.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Explain how a reflectance sensor tells light surfaces from dark ones
-- Read the left and right sensors with `get_left()` and `get_right()`
-- Start `robot.py`, the one program file you'll build on for the rest of the course, and write your first two functions in it
-- Interpret sensor values (roughly `0.0` on white to `1.0` on black)
-- Pick a **threshold** that separates "on the line" from "off the line"
-- Record calibration data for your own robot and tape
+- Explain how a reflectance sensor tells black tape from a white floor
+- Read both sensors in Python
+- Start `robot.py` and write your first two functions in it
+- Choose a number that separates tape from floor, using your own robot's readings
 
 </Objectives>
 
 <QuizLink id="module-02-line-tracking/lesson-01-reflectance-sensor" />
 
-## How the robot "sees" a line
+## What does the robot see?
 
-Flip an XRP over and you'll find two small reflectance sensors underneath. Each one
-is a pair of parts sitting side by side: an **LED** that shines light down at the
-surface, and a **phototransistor** right next to it that measures how much of that
-light comes back.
+Each sensor gives a number from 0 to 1. **Predict:** which gives the bigger number, the white
+floor or the black tape? Drag the robot across the tape to find out.
+
+<LineReadingSim />
+
+Can you put the robot where **one** sensor reads high and the other reads low? What do you
+know about the robot when that happens?
+
+<Reveal title="Why does it work that way?" hint="drag it across first">
+
+Each sensor is a small light with a light detector beside it. White bounces most of the light
+back, and black soaks it up. **More black, bigger number.**
 
 <Figure
   src="/img/lesson-m2-01/reflectance-sensor.svg"
   alt="Two diagrams of a reflectance sensor. In each, an LED and a phototransistor point down from a sensor board. Over white, the light from the LED bounces strongly into the phototransistor and the reading is about 0.2. Over black tape, most of the light is absorbed, only a faint amount returns, and the reading is about 0.8."
-  caption="The LED shines, the phototransistor listens. White bounces most of the light back — a low reading; black tape soaks it up — a high reading."
+  caption="It doesn't see color. It only measures how much light comes back."
 />
 
-Nothing in there measures color. The sensor only knows *how much light came back*,
-which is why anything dark reads like a line and anything light reads like the
-floor.
+When only one sensor reads high, you know which side of the robot the tape is on. That's why
+there are two.
 
-So white reads **low** (around `0.2`) and black tape reads **high** (around `0.8`).
-The XRP has a **left** and a **right** sensor, each with its own reading. Drag the
-robot across the tape and watch both:
-
-<LineReadingSim />
+</Reveal>
 
 <KnowledgeCheck
-  question="Your sensor reads 0.8. What is it most likely over?"
+  question="A sensor reads 0.75 over a dark blue sticker. What does that tell you?"
   options={[
-    {text: 'A white surface'},
-    {text: 'A black line', correct: true},
-    {text: 'The edge of the line'},
-    {text: 'Nothing — that value is impossible'},
+    {text: 'The sensor is broken, because the sticker is not black'},
+    {text: 'Not much light came back, so the sensor treats it like tape', correct: true},
+    {text: 'The sensor can see blue'},
+    {text: 'The robot is moving'},
   ]}
-  explanation="High values (near 1.0) mean little light came back — a dark surface absorbs it. White gives low values near 0.0."
+  explanation="The sensor only measures how much light comes back. Anything dark gives a big number."
 />
 
-## Read the sensors in Python
+## Reading the sensors in Python
 
-Reading a sensor is just importing its class and calling a method:
+It's the same three steps as the drivetrain in Lesson 1-8. Type this into a new file and run it
+with the robot on the floor:
 
 ```python
 from XRPLib.reflectance import Reflectance
@@ -81,67 +81,43 @@ reflectance = Reflectance.get_default_reflectance()
 board = Board.get_default_board()
 
 board.wait_for_button()
-
-left = reflectance.get_left()
-right = reflectance.get_right()
-print("Left sensor:", left)
-print("Right sensor:", right)
+print("Left:", reflectance.get_left())
+print("Right:", reflectance.get_right())
 ```
 
-Run it and you get two numbers. Then the program ends.
+Now slide the robot onto the tape. What happens to the numbers? Why?
 
-That's worth sitting with for a second, because it's the first thing that will
-frustrate you. Those two `get_left()` and `get_right()` calls happen **once**, at
-the instant you press the button — they are a snapshot, not a live feed. Python
-reaches the bottom of the file and the program is over, so sliding the robot across
-the tape afterwards changes nothing on screen. The numbers you're looking at are
-from wherever the robot was sitting when you pressed the button, and they'll stay
-that way until you press RUN again.
+<Reveal title="Why don't they change?" hint="try it first">
 
-Which is a problem, because what you actually want to know is how the readings
-*change* as the robot moves. To see that, the reading has to happen over and over
-— so it goes in a loop. Before you write that loop, though, there's one new tool
-you'll need.
+The program read each sensor **once**, printed two numbers, and ended. It's a photo, not a
+video. To watch the numbers change, the program has to keep reading.
 
-### Pausing a program with `time.sleep()`
+</Reveal>
 
-A loop with nothing slowing it down runs *fast*. Fifty sensor readings would print
-in a fraction of a second — long before you could move the robot — and then the
-loop would be over. You need the program to take a short breath between readings.
-
-Python comes with a built-in module called `time` for exactly this. It isn't part
-of XRPLib; it ships with Python itself (and with MicroPython, the version of Python
-running on the XRP). Like any module, you bring it into your program with an
-`import` at the top:
+You know how to repeat something. But a loop is so fast that fifty readings are over before
+you can move the robot. It needs a short wait on every pass:
 
 ```python
 import time
+
+time.sleep(0.1)     # wait a tenth of a second
 ```
 
-That one line gives you access to everything in the module. The piece you want is
-`sleep()`, and you reach it with a dot — `time.sleep()` means "the `sleep`
-function that lives in the `time` module," the same way `reflectance.get_left()`
-means "the `get_left` method that belongs to the reflectance sensor."
+`time` comes with Python. `sleep()` pauses the program for that many seconds.
 
-`time.sleep()` takes one number: **how many seconds to pause**. Whole numbers and
-decimals both work:
+<TeacherNote title="Getting good readings">
 
-- `time.sleep(1)` — wait one second
-- `time.sleep(0.5)` — wait half a second
-- `time.sleep(0.1)` — wait a tenth of a second
+Press the tape down flat. Watch out for sunlight and bright lamps, because they change the
+readings. The sensors should sit a few millimeters above the floor.
 
-While it's sleeping, your program simply stops at that line and does nothing until
-the time is up; then it carries on with the next line. (Anything already in motion
-keeps going, though — if the motors were running when the program went to sleep,
-they're still running.)
+This is the last time a wait belongs in a program for its own sake. From here on the robot
+moves until it senses something.
 
-## Starting `robot.py`
+</TeacherNote>
 
-The loop you're about to write is the first piece of code you'll *keep*. Until now
-every lesson started a new program. From here on you have **one file**, and each
-lesson adds to it: the sensor functions through this module, the driving functions,
-grid driving in Module 3, and so on to the end. Create it now — call it `robot.py` —
-and paste in this start:
+## Start `robot.py`
+
+This is the file you'll keep. Make a new file called `robot.py` and paste this in:
 
 ```python
 from XRPLib.reflectance import Reflectance
@@ -159,26 +135,19 @@ board.wait_for_button()
 # call ONE test function here
 ```
 
-Two rules keep it working all year. **New code goes above the `RUN` block, never
-below it.** Python runs a file top to bottom, so the run block has to be the last
-thing, and everything it calls has to be defined above it. Each lesson gives you a
-**skeleton** to paste in there: a banner comment naming the section, a few lines
-saying what the section does, the settings it needs, the outlines of the functions
-you're going to write, and a **test function** that exercises them. Then the one
-line under `RUN` calls whichever test you're working on. **One test at a time** —
-change the call, don't stack them. If you ever lose the file or join partway
-through, the [robot.py templates](/templates) page has it as it stands after
-every lesson, skeletons pasted and nothing written.
+Two rules keep it working all year:
 
-<Figure
-  src="/img/lesson-m2-01/robot-py-one-file.svg"
-  alt="robot.py drawn as one long sheet divided into sections: setup at the top, then one band per module — Module 2 line tracking (LINE SENSOR and LINE TRACKING), Module 3 grid driving, Module 4 Manhattan, Module 5 pathfinding, an optional Module 6 Dijkstra — and the RUN block last. A zoomed view of LINE SENSOR shows its banner and comment, its functions get_left, get_right, get_error, is_either_on_line and is_at_cross, then its tests test_sensors, test_drive_to_line and test_bounce. get_left, get_right and test_sensors are marked as today's."
-  caption="One file, one section per job. Each module adds its sections above RUN, and inside every section the functions come first, then the tests that try them. Today you start LINE SENSOR with three of them."
-/>
+- **New code goes above `RUN`.** Python reads from the top, so everything has to be defined
+  before the last lines use it.
+- **`RUN` calls one test at a time.** Change the call when you work on something else.
 
-### Your first two functions: `get_left()` and `get_right()`
+If you ever lose the file, the [robot.py templates](/templates) page has a copy for every
+lesson.
 
-Here is this lesson's skeleton. Paste it above `RUN`.
+## Activity · Your first two functions
+
+Each lesson gives you a **skeleton** to paste in above `RUN`. The comments say what each part
+has to do, and you write the Python.
 
 ```python
 # ===== LINE SENSOR =====
@@ -204,58 +173,25 @@ def test_sensors():
         time.sleep(0.1)
 ```
 
-`get_left()` and `get_right()` are one line each: they `return` the reading from
-`reflectance`. You wrote functions with `return` in Lesson 1-11, and the only new
-thing here is that these use `reflectance` without being handed it — it was created at
-the top of the file, outside any function, so every function below can see it, the
-same way `polygon()` used `drivetrain` in Module 1.
+A function can't be empty, so `pass` holds the place. It does nothing.
 
-**Where the returned value goes.** Think of a function call as a question and `return`
-as its answer. When `test_sensors()` reaches its `print` line, Python stops at
-`get_left()`, runs your function, and the value after its `return` takes the place of
-the call. By the time `print` runs, it is as if you had typed the number itself,
-say `0.23`, where `get_left()` was. Every program from here on
-works that way: you ask `get_left()`, and you get a number back to print, compare or
-do arithmetic with.
+### Step 1 · Run it before you write anything
 
-**Two things with the same name.** Your `get_left()` reads the sensor with
-`reflectance.get_left()`, and that second one is *not* your function calling itself.
-The `reflectance.` in front makes it the sensor's own method, the one you met above.
-Yours is a plain function in your file that asks the sensor and passes its answer on.
+Put `test_sensors()` under `RUN` and run it. What does it print?
 
-**If it prints `None`, the `return` is missing.** A body that reads the sensor but
-doesn't `return` the reading takes the reading and throws it away. A function that
-ends without a `return` hands back `None`, which is Python's word for "nothing", so
-`test_sensors()` prints `Left: None  Right: None` however you move the robot. The
-sensor is fine; the number just never left the function.
+<Reveal title="What is None?" hint="run it first">
 
-<KnowledgeCheck
-  question="test_sensors() prints Left: None  Right: None every time, even while you slide the robot across the tape. What is the most likely cause?"
-  options={[
-    {text: 'The reflectance sensor is unplugged'},
-    {text: 'get_left() and get_right() read the sensor but never return the reading', correct: true, feedback: 'None is what a function hands back when it ends without a return.'},
-    {text: 'The robot is not over the tape'},
-    {text: 'print() cannot show sensor readings'},
-  ]}
-  explanation="A function that ends without a return statement gives back None. The sensor was read inside the function, but the value never came out of it. Put return in front of the read."
-/>
+`None` is Python's word for "nothing". A function that ends without a `return` hands back
+`None`. If you ever see it where you expected a number, look for a missing `return`.
 
-Why wrap one line in a function? Because from now on **every** program you write
-asks for a sensor reading by *this* name, and only this one place knows how the
-hardware is read. In six lessons these two will be the bottom of a toolkit of
-functions, and they will not have changed.
+</Reveal>
 
-**`pass` holds the place.** Every indented block, like a function body or a loop body,
-needs at least one line of code, or Python stops with a syntax error. `pass` is a line
-that does nothing, so the file runs before you've written the body. Delete it when the
-real line goes in.
+### Step 2 · Write both functions
 
-Write the two bodies, set the run line to `test_sensors()`, and run. Same two
-readings as before; they just happen fifty times now, a tenth of a second apart,
-which gives you about five seconds to slide the robot across the tape and watch the
-numbers follow it. That shift — from *read it once* to *keep reading* — is the whole
-idea behind the `while` loop in the next lesson, where the robot reads its sensors for
-as long as it's driving.
+Each one is a single line. Then run the test again and slide the robot slowly across the tape.
+
+**You've succeeded when** the numbers follow the robot: one side goes up first, and then the
+other.
 
 <Reveal title="Check your two functions" hint="run test_sensors() first">
 
@@ -267,105 +203,119 @@ def get_right():
     return reflectance.get_right()
 ```
 
+The two names look alike, but they're different. `get_left()` is **your** function.
+`reflectance.get_left()` belongs to the sensor.
+
 </Reveal>
 
-<Figure src="/img/lesson-m2-01/slide-across-tape.svg"
-  alt="An animation, close up and seen from above, of test_sensors() running while the robot is slid by hand across a strip of black tape and back. Beside it, the shell scrolls the printed lines. Both readings are about 0.20 on the white floor. As the robot crosses, the left sensor reaches the tape first and reads about 0.80 while the right still reads 0.20; with the tape between them both read about 0.5; then the right one reads 0.80 as the left one leaves; past the tape both fall back to about 0.20."
-  caption="Slide the robot slowly across the line and watch the readings climb from about 0.2 to about 0.8, one sensor at a time." />
+<KnowledgeCheck
+  question="A student's test prints Left: None every time, even on the tape. What is missing?"
+  code={'def get_left():\n    reflectance.get_left()'}
+  options={[
+    {text: 'The robot has to be moving'},
+    {text: 'The word return', correct: true},
+    {text: 'A time.sleep()'},
+    {text: 'A second sensor'},
+  ]}
+  explanation="The function reads the sensor and then throws the number away. return hands it back."
+/>
 
-<TeacherNote title="Setup that makes or breaks the readings">
+<TeacherNote title="Why wrap one line in a function?">
 
-Press the black tape down flat (no bubbles), keep the sensors a few millimeters
-off the surface, and watch out for direct sunlight or bright overhead lights —
-they shift the values (calibration handles this). Emphasize `print()` as the
-number-one debugging tool all module. Have students **save their calibration data**;
-they'll reuse it in Lessons 2-2 through 2-8.
+From here on, every program asks for a reading by this name, and only this one place knows how
+the sensor works. These two functions never change again, through Module 6.
 
-**This is also where `robot.py` is born.** Make the two file rules a ritual today —
-new code above `RUN`, one test call — because they're what keeps Module 5's file
-readable. The two wrapper functions are deliberately trivial: the point is that
-students call `get_left()` from here to the end of the course, and that when the
-sensor toolkit is finished in Lesson 2-7 these two have been in use for six lessons.
+Make the two file rules a habit today. They're what keeps the file readable in Module 5.
 
 </TeacherNote>
 
-## Activity · Calibrate and pick a threshold
+## Activity · Where does tape begin?
 
-Every surface and every roll of tape is a little different, so you **calibrate** —
-measure your own values — instead of trusting a textbook number. Run
-`test_sensors()` and record readings in three positions: both sensors on white, both
-on the black line, and one on the edge.
+Your robot will have to decide: is this number floor, or tape?
 
-Then pick a **threshold** halfway between your highest white reading and your lowest
-black reading. That's the number your programs will use to decide "on the line" vs.
-"off."
+### Step 1 · Collect readings
 
-> threshold = (highest white value + lowest black value) ÷ 2
+Run `test_sensors()` and write down three readings from each place.
+
+| Place | 1st | 2nd | 3rd |
+|---|---|---|---|
+| Both sensors on the floor | ____ | ____ | ____ |
+| Both sensors on the tape | ____ | ____ | ____ |
+
+### Step 2 · Choose your number
+
+Pick one number so that every floor reading is below it and every tape reading is above it.
+Leave as much room as you can on both sides. How did you choose it?
+
+<Reveal title="One good way to choose" hint="pick yours first">
+
+Take your **highest** floor reading and your **lowest** tape reading, and go halfway between:
+
+> threshold = (highest floor reading + lowest tape reading) ÷ 2
+
+The number that separates two things is called a **threshold**. Measuring your own values
+instead of guessing is called **calibrating**.
+
+</Reveal>
+
+Write your threshold down. You'll need it in every lesson of this module.
+
+> My threshold: ______
 
 <KnowledgeCheck
-  question="Your 'off line' (white) values average 0.2 and your 'on line' (black) values average 0.8. What threshold should you choose?"
+  question="Floor readings go up to 0.30, and tape readings go down to 0.70. Which threshold leaves the most room for mistakes?"
   options={[
-    {text: '0.2'},
-    {text: '0.5', correct: true},
-    {text: '0.8'},
-    {text: '1.0'},
+    {text: '0.30'},
+    {text: '0.35'},
+    {text: '0.50', correct: true},
+    {text: '0.70'},
   ]}
-  explanation="Halfway between 0.2 and 0.8 is 0.5. A reading above it means the line; below it means white."
+  explanation="0.50 is halfway, 0.20 away from both. A threshold of 0.35 would call a slightly dark patch of floor tape."
 />
 
-<KnowledgeCheck
-  question="Why does the XRP have two reflectance sensors instead of one?"
-  options={[
-    {text: 'As a spare in case one breaks'},
-    {text: 'So it can tell which side of the line it is on', correct: true},
-    {text: 'To read the line twice as fast'},
-    {text: 'One reads white, the other reads black'},
-  ]}
-  explanation="Two independent readings let the robot tell whether it's drifting left or right of the line — essential for following it later."
-/>
+<TeacherNote title="Why not just use 0.5?">
 
-<TeacherNote title="Why calibrate instead of just using 0.5?">
+It's a fair first guess, and many robots end up there. But a shiny floor, faded tape or a
+bright lamp can move it. Students who measure get a line follower that works in Lesson 2-5.
+Students who guess spend that lesson hunting for the problem in the wrong place.
 
-0.5 is a fine starting guess, but a glossy surface, a faded line, or bright room
-lighting can push the real edge value well off 0.5. Students who calibrate get
-line-following that actually works in Lessons 2-5 and 2-6; students who guess spend those
-lessons fighting a bad threshold. Frame calibration as the professional habit it
-is — real robots calibrate their sensors on startup.
+**Common slip:** averaging all six numbers. It works here, but not if one side has more
+readings than the other.
 
 </TeacherNote>
 
 ## Real-world connections
 
-Reflectance sensing shows up all over the automated world:
-
 <CardGrid>
-  <InfoCard tag="Retail" title="Barcode scanners">
-    Scanners read the pattern of light and dark bars exactly the way your sensor reads tape.
+  <InfoCard tag="Stores" title="Barcode scanners">
+    They read light and dark bars the way your sensor reads tape.
   </InfoCard>
-  <InfoCard tag="Warehouses" title="Line-following AGVs">
-    Automated guided vehicles follow lines taped or painted on warehouse floors.
+  <InfoCard tag="Warehouses" title="Robots on lines">
+    Some warehouse robots follow tape on the floor.
   </InfoCard>
-  <InfoCard tag="Phones" title="Ambient light sensors">
-    Your phone dims its screen using the same idea — measuring reflected/available light.
+  <InfoCard tag="Hospitals" title="Pulse sensors">
+    A clip shines light through your finger and measures how much gets through.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- Does a higher reading mean lighter or darker? (Darker — less light bounced back.)
-- What is a threshold, and how do you pick one? (The cutoff between line and white; halfway between your calibrated values.)
-- Why two sensors? (To tell which side of the line the robot is on.)
+- Does a big reading mean light or dark?
+- Your function prints `None`. What do you look for?
+- How do you choose a threshold?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** can students read and interpret sensor values, and explain how the
-sensor works? **Exit ticket:** given white avg 0.2 and black avg 0.8, choose a
-threshold (0.5). **Preview:** next lesson `THRESHOLD` goes into the LINE SENSOR
-section and a `while` loop drives the robot forward until `get_left()` says it has
-found the line.
+1. Dark. Less light came back.
+2. A missing `return`.
+3. Halfway between the highest floor reading and the lowest tape reading.
+
+**Exit ticket:** floor readings are 0.18 to 0.24, and tape readings are 0.76 to 0.85. Choose a
+threshold. (0.50)
+
+**Next:** Lesson 2-2 drives the robot until it finds the tape.
 
 </TeacherNote>
-
 
 ## Resources
 

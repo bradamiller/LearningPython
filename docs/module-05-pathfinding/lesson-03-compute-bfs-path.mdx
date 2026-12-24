@@ -261,9 +261,11 @@ def test_distances():
     print_grid(ROWS, COLS, BLOCKED, bfs_distances((3, 0)))
 ```
 
-`BLOCKED = ...` inside a function points the name at a new list, so the test needs
-`global BLOCKED`, as `set_threshold()` needed `global THRESHOLD` in Lesson 2-7. Without
-it, the test makes a local `BLOCKED` that `get_neighbors()` never sees. Set the line at
+The first line is new. In Lesson 1-11 you saw that a variable made inside a function belongs to
+that function. So `BLOCKED = ...` in here would make a new, local `BLOCKED`, and
+`get_neighbors()` would never see it. **`global BLOCKED`** tells Python that you mean the one at
+the top of the file. A function needs it only to **assign** to that name. Reading it, as
+`get_neighbors()` does, needs nothing. Set the line at
 the top of GRID GRAPH back to `BLOCKED = []`: from here on, each test sets its own.
 
 Set the run line to `test_distances()`. It should print the wall grid you numbered in Lesson 5-1:

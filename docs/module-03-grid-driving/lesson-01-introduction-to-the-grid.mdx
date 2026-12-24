@@ -48,7 +48,7 @@ at once.
 />
 
 That's the whole insight: you already built everything needed to drive a grid. The
-LINE TRACKING section you finished in Lesson 2-9 has the three functions that do it all:
+LINE TRACKING section you finished in Lesson 2-8 has the three functions that do it all:
 
 - `track_to_intersection()` — follow the line to the next intersection and stop with the robot's center on it.
 - `turn_clockwise()` — turn onto the perpendicular line to the right.
@@ -68,7 +68,7 @@ So where a test outline in this module says "arrive at the intersection," your b
 says `tracker.track_to_intersection()`, and
 the helper you write in Lesson 3-2 calls the tracker the same way. Notice what you
 *don't* have to carry along: no threshold constant at the top of the file, no sensor
-to hand in, nothing shared through `global`. The tracker brought its sensor and its
+to hand in. The tracker brought its sensor and its
 settings with it. That is what the class bought you, and it shows up on every line
 from here to the end of the course.
 
@@ -199,7 +199,7 @@ Your prints can say anything; the calls, and their order, are what matter.
 <TeacherNote title="Solution (teacher copy)">
 
 The GRID DRIVING section of `robot.py` as this lesson leaves it, plus the run block;
-the rest of the file is as the Lesson 2-10 teacher copy left it. The whole file at
+the rest of the file is as the Lesson 2-9 teacher copy left it. The whole file at
 the end of the module is in the [Module 3 sample programs](/teacher-guide/sample-programs/module-3). Class-track
 students have the same two tests with `tracker.` in front of each driving call.
 

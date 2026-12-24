@@ -7,308 +7,287 @@ sidebar_position: 2
 <LessonHeader
   eyebrow="Module 2 · Line Tracking"
   title="Lesson 2-2 · Drive to the Edge and Stop"
-  meta={['50–60 min', 'while loops', 'Sensor-driven control']}
+  meta={['50–60 min', 'while loops', 'Stopping on a sensor']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Last lesson the robot read the sensor but sat still. Now you'll make it **drive and
-watch at the same time** — rolling forward until the sensor spots the line, then
-stopping. The tool that makes this possible is the **`while` loop**.
+Your robot can see the tape. Today it drives until it gets there, and stops, no matter how far
+away the tape is.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Write a `while` loop that repeats until a condition changes
-- Use comparison operators (`<`, `>`, `==`, `!=`, `<=`, `>=`)
-- Drive the robot with `set_effort()` while checking a sensor each pass
-- Write a drive-until-the-line test function from a comment outline, in your `robot.py`
-- Explain why the sensor must be re-read *inside* the loop
-- Say how a `while` loop differs from a `for` loop
+- Write a `while` loop that repeats until something changes
+- Compare two values and predict `True` or `False`
+- Drive the robot and check a sensor at the same time
+- Find out why a loop never ends, and fix it
 
 </Objectives>
 
 <QuizLink id="module-02-line-tracking/lesson-02-drive-to-the-edge" />
 
-## `for` vs. `while`
+## How many times?
 
-In Module 1 the `for` loop repeated a **fixed** number of times — `for i in
-range(4)` draws four sides. But "drive until you hit the line" has no fixed count;
-you don't know how many steps it'll take. That's a job for `while`, which repeats as
-long as a condition stays true:
+You put the robot somewhere inside a taped circle, and it has to stop at the tape.
+
+**Talk about it:** you could write `for i in range(____)` and drive 1 cm on every pass. What
+number would you put in the blank?
+
+<Reveal title="Why is that hard?" hint="talk it over first">
+
+You don't know how far away the tape is, so you don't know how many passes it takes. A `for`
+loop needs a count before it starts. This job needs a loop that keeps going **until something
+happens**.
+
+</Reveal>
+
+## A loop that checks before every pass
+
+That loop is called **`while`**. This one draws longer and longer sides.
+
+**Predict:** how long is the last side the robot draws? What number does the last line print?
+
+<CodeRunSim program="spiral" />
+
+Change the limit or the amount it grows, and predict again.
+
+<Reveal title="When does it check?" hint="try three versions first">
+
+Python checks the comparison **before every pass**. If it's `True`, the whole loop body runs.
+If it's `False`, the loop is over. So `side` can get bigger than the limit during a pass, and
+the loop only finds out at the next check.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="How many times does this loop print?"
+  code={'n = 1\nwhile n < 10:\n    print(n)\n    n = n * 2'}
+  options={[
+    {text: '3'},
+    {text: '4', correct: true},
+    {text: '9'},
+    {text: '10'},
+  ]}
+  explanation="It prints 1, 2, 4 and 8. Then n is 16, and 16 < 10 is False."
+/>
+
+## True or False
+
+The part after `while` is a question with two possible answers. **Predict** each one before
+you run it.
+
+<CodeRunSim program="compare" />
+
+| Python | Means |
+|---|---|
+| `<` and `>` | less than, greater than |
+| `<=` and `>=` | less than or equal, greater than or equal |
+| `==` | equal to |
+| `!=` | not equal to |
+
+One `=` stores a value. Two of them ask a question.
+
+<KnowledgeCheck
+  question="Your threshold is 0.5 and white floor reads about 0.2. Which comparison is True while the robot is still on the floor?"
+  options={[
+    {text: 'left > 0.5'},
+    {text: 'left < 0.5', correct: true},
+    {text: 'left == 0.5'},
+    {text: 'left = 0.5'},
+  ]}
+  explanation="0.2 < 0.5 is True. On the tape the reading is about 0.8, and then it's False."
+/>
+
+## Driving while you look
+
+`drivetrain.straight(30)` doesn't give the program back until the robot has driven 30 cm, so
+nothing can check a sensor on the way. You need the command from Lesson 1-5 that only
+**starts** the motors:
 
 ```python
-while left < THRESHOLD:
-    # this runs over and over while the sensor is on white
-    # the moment left >= THRESHOLD, the loop stops
+drivetrain.set_effort(0.3, 0.3)     # left effort, right effort
 ```
 
-A `while` loop needs a **condition** — a test that's either `True` or `False`. We
-build those with comparison operators:
+The next line runs right away, with the robot still rolling. The motors stay on until you
+stop them:
 
 ```python
-0.3 < 0.5    # True  (less than)
-0.8 > 0.5    # True  (greater than)
-0.5 == 0.5   # True  (equal to)
-0.9 != 0.5   # True  (not equal to)
+drivetrain.stop()
 ```
 
 <KnowledgeCheck
-  question="Which loop fits the task 'drive until the robot detects a line'?"
+  question="What does the robot do when it runs these two lines?"
+  code={'drivetrain.set_effort(0.3, 0.3)\ndrivetrain.stop()'}
   options={[
-    {text: 'A for loop — you know it takes exactly 4 steps'},
-    {text: 'A while loop — you repeat until a condition changes, however long that takes', correct: true},
-    {text: 'Neither — you cannot loop with sensors'},
-    {text: 'Both work exactly the same here'},
+    {text: 'Drives 30 cm and stops'},
+    {text: 'Barely moves', correct: true},
+    {text: 'Drives for 0.3 seconds'},
+    {text: 'Drives until it sees tape'},
   ]}
-  explanation="You don't know the number of steps in advance, so you loop while the sensor says 'no line' — that's a while loop."
+  explanation="set_effort starts the motors and moves on at once, so stop runs a tiny moment later."
 />
 
-## Driving inside a loop: `set_effort()`
+## Activity · Drive until the line
 
-One more tool before you write the program. Every drive so far has been
-`straight()` or `turn()`, and both **block**: they finish their distance before the
-next line runs, so you can't watch a sensor while they're going. `set_effort(left,
-right)` is different — it sets the motor power and returns *immediately*. The robot
-keeps rolling while your program goes on to the next line, which means a loop can
-drive and check a sensor on every pass:
+You need a taped circle on the floor or on a whiteboard panel.
+
+First, put your threshold from Lesson 2-1 into `robot.py`, just above `get_left()`. Capital
+letters tell the reader that it's a setting, and that the program won't change it:
 
 ```python
-drivetrain.set_effort(0.3, 0.3)    # both motors at 30%, and come straight back
+THRESHOLD = 0.5          # use YOUR number
 ```
 
-The motors stay on until something changes them — `drivetrain.stop()` turns them off.
-
-<TeacherNote title="set_effort vs. straight()">
-
-Worth stating outright: `straight()` **blocks** — it finishes its distance before
-the next line runs, so you can't watch a sensor during it. `set_effort()` sets
-motor power and returns instantly, which is exactly what a sensor loop needs. Keep
-the speed low (`0.3` or less); momentum at higher speeds carries the robot past the
-line before it can stop.
-
-</TeacherNote>
-
-## This lesson's additions to `robot.py`
-
-Two things. First, the threshold you picked last lesson becomes a **setting** in the
-LINE SENSOR section — add this line right under the section's comment, above
-`get_left()`. Capitals mean *this is a setting, not a value that changes while the
-program runs*; Python doesn't enforce that, readers rely on it.
-
-```python
-THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
-```
-
-Second, a test function to paste above `RUN`. This time the test *is* the exercise:
-the outline is inside it, and you write the body.
+Then paste this in above `RUN`:
 
 ```python
 def test_drive_to_line():
-    # read the left sensor into a variable
-    # while that reading says "white":
-    #     drive forward
-    #     read the sensor again
+    # start inside the circle
+    # drive forward for as long as the left sensor sees floor
     # stop the motors
     # print the reading that ended the loop
     pass
 ```
 
-You know everything it needs: `get_left()` from last lesson, `THRESHOLD`, how to
-write a `while` loop, and now how to drive inside one.
-
-## Activity · Drive until the line
-
-<Figure
-  src="/img/lesson-m2-02/drive-to-line.svg"
-  alt="An animation, seen from above. The robot starts in the middle of a taped circle pointing at the edge. Beside it, the outline of test_drive_to_line() highlights the line that is running, and a box shows each reading: about 0.2 on white, so left is less than THRESHOLD and the loop goes round again while the robot creeps forward. When the sensor reaches the tape the reading jumps to 0.84, the comparison is False, the loop ends, the robot stops on the line and prints the reading. Put back in the middle pointing at a different part of the edge, it stops at the line there too."
-  caption="What step 1 should look like. The loop checks the reading before every pass, and the first reading on the tape ends it."
-/>
-
 ### Step 1 · Write it and run it
 
-Turn the comments into code and set the run line to `test_drive_to_line()`. Start the
-robot inside the taped circle pointing at an edge, press the button, and watch it stop
-at the line. If it stops as soon as you press the button, the sensor was already
-reading "black" — check your threshold. If it never stops, read on.
+Turn the comments into Python and set the run line to `test_drive_to_line()`. Point the robot
+at the tape. **Keep a hand near it** the first time.
 
-### Step 2 · Either sensor
+- **It stops right away:** what did the sensor read? Print it.
+- **It never stops:** good, now you have a real bug to find. Pick the robot up, and answer
+  this: which line of your program changes the value that `while` checks?
 
-Switch to `get_right()` and make sure it still works. Then make the loop keep going
-only while **both** sensors are still on white, so the robot stops when *either* one
-hits the line — you'll need `and` between two conditions, and a second sensor read
-inside the loop. (More on `and` and `or` next lesson.)
+**You've succeeded when** the robot stops at the tape from three different distances.
 
-### Step 3 · Read the sensors in the condition
+<Reveal title="My robot doesn't stop. Show me why." hint="look for it yourself first">
 
-Once step 2 works, try reading the sensors *in the condition itself*:
+This is the same job, written three ways. Run each one and watch the **left sensor** and the
+variable `left`.
 
-```python
-while get_left() < THRESHOLD and get_right() < THRESHOLD:
-```
+<CodeRunSim program="edge" />
 
-Now there's no variable to remember to update — the sensors are read fresh every
-time the condition is checked, which is every pass. Your loop body shrinks to one
-line, and the two reads before the loop go away. Most sensor loops in this course
-are written this way.
-
-## Avoiding infinite loops
-
-Did your robot drive forever in step 1? Then your loop is missing its most important
-line. If the sensor is read once *before* the loop and never again, the variable in the
-condition never changes — so the condition never becomes false, and the robot drives
-until you catch it. That's an **infinite loop**, and it is the most common bug in
-every sensor program you'll ever write.
-
-> The rule: always update the variable your `while` loop is checking, inside the loop —
-> or put the sensor call in the condition, so there's no variable to forget.
-
-<KnowledgeCheck
-  question="A student's robot drives forward and never stops, even over the line. What did they most likely forget?"
-  options={[
-    {text: 'The board.wait_for_button() line'},
-    {text: 'To re-read the sensor inside the loop, so the condition never changes', correct: true},
-    {text: 'To import the drivetrain'},
-    {text: 'To charge the battery'},
-  ]}
-  explanation="Without updating left inside the loop, the condition stays true forever — a classic infinite loop."
-/>
-
-<KnowledgeCheck
-  question="THRESHOLD is 0.5 and the sensor reads 0.3. Is `left < THRESHOLD` True or False?"
-  options={[
-    {text: 'True — 0.3 is less than 0.5', correct: true},
-    {text: 'False — 0.3 is greater than 0.5'},
-    {text: 'True — they are equal'},
-    {text: 'It causes an error'},
-  ]}
-  explanation="0.3 < 0.5 is True, so the loop keeps running — the robot is still on white and should keep driving."
-/>
-
-<Reveal title="Check your test" hint="run yours on the robot first">
-
-Step 1, with a variable:
-
-```python
-def test_drive_to_line():
-    left = get_left()
-    while left < THRESHOLD:
-        drivetrain.set_effort(0.3, 0.3)
-        left = get_left()            # <- read again every pass!
-    drivetrain.stop()
-    print("Line detected! Sensor value:", left)
-```
-
-Step 3, with the reads in the condition:
-
-```python
-def test_drive_to_line():
-    while get_left() < THRESHOLD and get_right() < THRESHOLD:
-        drivetrain.set_effort(0.3, 0.3)
-    drivetrain.stop()
-    print("Line detected!")
-```
+If the sensor is read only once, `left` never changes, so the question never changes its
+answer. A loop that can't end is called an **infinite loop**. Either read the sensor again on
+every pass, or read it in the `while` line itself.
 
 </Reveal>
 
-<TeacherNote title="Solution (teacher copy)">
+### Step 2 · Whichever sensor gets there first
 
-`robot.py` at the end of this lesson, in its step 3 form. The whole file at the end
-of the module is in the [Module 2 sample programs](/teacher-guide/sample-programs/module-2). This lesson used to hand
-students the whole program; now the setup is the file they already have, and the loop
-is theirs, because they have every piece by this point. Expect a third of the room to
-write the infinite loop on the first try — that is the lesson, and the section below
-the activity is written to be read *after* it happens. The variable version (step 1)
-is the one that *can* fall into the trap, which is why students write it first; the
-condition-read version is where they end up.
+If the robot meets the tape at an angle, the right sensor may get there before the left one.
+Make it stop when **either** sensor finds the tape.
+
+You can ask two questions in one `while` line by putting `and` between them. Then both have to
+be `True` for the loop to go on. Say it in words first: *keep driving while ...*
+
+**You've succeeded when** it stops at the tape from both sides, at an angle.
+
+<Reveal title="Check your test" hint="run yours on the robot first">
 
 ```python
-from XRPLib.reflectance import Reflectance
-from XRPLib.differential_drive import DifferentialDrive
-from XRPLib.board import Board
-import time
-
-reflectance = Reflectance.get_default_reflectance()
-drivetrain = DifferentialDrive.get_default_differential_drive()
-board = Board.get_default_board()
-
-# ===== LINE SENSOR =====
-# Reads the two reflectance sensors and answers questions
-# about them. Starts here with the two raw readings; over this
-# module it grows to answer "how far off the line am I?" and
-# "am I on a line? on a cross?" Nothing in here drives.
-# Everything that drives asks these functions instead of the
-# hardware.
-THRESHOLD = 0.5
-
-def get_left():
-    return reflectance.get_left()
-
-def get_right():
-    return reflectance.get_right()
-
-def test_sensors():
-    for i in range(50):
-        print("Left:", get_left(), "  Right:", get_right())
-        time.sleep(0.1)
-
 def test_drive_to_line():
     while get_left() < THRESHOLD and get_right() < THRESHOLD:
         drivetrain.set_effort(0.3, 0.3)
     drivetrain.stop()
-    print("Line detected!")
+    print("Line detected!", get_left(), get_right())
+```
+
+Reading the sensors in the `while` line means there's no variable to forget. Most loops in
+this course are written this way.
+
+</Reveal>
+
+**Challenge:** what's the highest effort that still stops on the tape? What happens above it,
+and why?
+
+<TeacherNote title="Running the activity">
+
+**Expect about a third of the class to write an infinite loop.** That's the lesson. Don't warn
+them. The outline says "for as long as the left sensor sees floor" and leaves out reading it
+again on purpose. Ask the question in Step 1 before you let them open the animation.
+
+**It stops right away:** the threshold is too low, or the robot started on the tape.
+
+**Challenge:** the robot coasts, and the loop only checks once per pass. At high effort it can
+roll over the tape between two checks.
+
+**More support:** give them the first line, `left = get_left()`, and the `while` line.
+
+</TeacherNote>
+
+<TeacherNote title="Solution (teacher copy)">
+
+This lesson's additions to `robot.py`. The whole file at the end of the module is in the
+[Module 2 sample programs](/teacher-guide/sample-programs/module-2).
+
+```python
+# in the LINE SENSOR section, above get_left():
+THRESHOLD = 0.5
+
+# above RUN:
+def test_drive_to_line():
+    while get_left() < THRESHOLD and get_right() < THRESHOLD:
+        drivetrain.set_effort(0.3, 0.3)
+    drivetrain.stop()
+    print("Line detected!", get_left(), get_right())
 
 # ===== RUN =====
 board.wait_for_button()
 test_drive_to_line()
 ```
 
-</TeacherNote>
+Step 1 with a variable is just as good:
 
-<TeacherNote title="Differentiation">
-
-**More support:** start with a non-robot counting loop (`count = 0; while count <
-5: ...`) so the loop mechanics are clear before sensors enter, and give the first
-line (`left = get_left()`) of the body. Use effort `0.2` so there's time
-to observe. **More challenge:** count the loop iterations before the line is found,
-or flash the LED on detection.
+```python
+def test_drive_to_line():
+    left = get_left()
+    while left < THRESHOLD:
+        drivetrain.set_effort(0.3, 0.3)
+        left = get_left()
+    drivetrain.stop()
+    print("Line detected!", left)
+```
 
 </TeacherNote>
 
 ## Real-world connections
 
-"Keep going until a condition is met" runs countless real systems:
-
 <CardGrid>
-  <InfoCard tag="Home" title="Thermostats">
-    The furnace runs *while* the room is below the set temperature, then stops — a while loop in hardware.
+  <InfoCard tag="Home" title="Heating">
+    The furnace runs while the room is colder than the setting.
   </InfoCard>
-  <InfoCard tag="Software" title="Downloads">
-    A download loops "grab the next chunk" while there's more file left to fetch.
+  <InfoCard tag="Garage" title="Garage doors">
+    The motor runs until a switch at the end of the track is pressed.
   </InfoCard>
   <InfoCard tag="Games" title="Game loops">
-    A game repeats "update and draw" while the game is still running.
+    Draw, check the buttons, repeat, while the player is still in the game.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- When do you reach for `while` instead of `for`? (When you repeat until a condition changes, not a fixed count.)
-- What's the one line you must never forget in a sensor `while` loop? (Re-reading the sensor inside the loop.)
-- What does `set_effort()` do that `straight()` can't? (Runs the motors without blocking, so the loop can keep checking.)
+- When do you use `while` instead of `for`?
+- When does Python check the comparison?
+- Your robot never stops. What do you look for first?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** correct `while` syntax, and explaining the infinite-loop trap.
-**Exit ticket:** "What happens if you don't update the sensor inside the loop?"
-(infinite loop). **Preview:** next lesson we add `if/else` so that instead of
-stopping at the line, the robot decides to turn around — bounce driving.
+1. When you don't know how many passes it will take.
+2. Before every pass.
+3. Something in the loop has to change what the `while` line checks. Is the sensor read again?
+
+**Exit ticket:** write a loop that turns the robot on the spot until the right sensor sees
+tape. (`while get_right() < THRESHOLD:` around `drivetrain.set_effort(-0.3, 0.3)`, then
+`stop()`.)
+
+**Next:** in Lesson 2-3 the robot turns around at the tape and keeps going.
 
 </TeacherNote>
-
 
 ## Resources
 

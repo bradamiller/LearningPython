@@ -2252,6 +2252,21 @@ the old lessons.
   The old 1-12 said it did.
 - 1-10 no longer uses `from XRPLib.defaults import *`; it uses 1-8's setup lines.
 
+**Nano-style rework of Module 2 (2026-12-24, same draft branch, not live; Brad: "Draft Module
+2").** Same pattern and the same hold on supporting materials.
+- **Renumbered:** old 2-7 and 2-8 are now 2-7 (`lesson-07-detecting-intersections`), old 2-9 is
+  2-8 (`lesson-08-line-tracking-functions`) and old 2-10 is 2-9 (`lesson-09-final-project`).
+  `slides.json`, `build_templates.py`, the templates, sample programs and teacher guide still
+  use the old numbers.
+- **Cut:** `set_threshold()` (nothing after 2-7 used it) and `test_sweep()`. `global` is now
+  taught in 5-3, the first place that needs it.
+- **New `CodeRunSim` programs:** `spiral`, `compare`, `edge` (2-2), `branch`, `either`, `bounce`
+  (2-3), `every` (2-5), `track` (2-7), `spin` (2-8). A program can now draw tape (`tape`), show
+  the sensor readings, and keep its last note on screen (`keepNote`).
+- `<LineErrorSim ask />` hides the steering until the student presses "Show the steering".
+- 2-7's cross strip is 10 cm, so a 90 degree turn can't put the sensors (8.75 cm out) on it.
+  Students check that turn by hand over a ruler instead.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

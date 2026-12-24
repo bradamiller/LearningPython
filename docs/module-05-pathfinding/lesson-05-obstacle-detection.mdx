@@ -164,7 +164,7 @@ After `turn_to()`, the robot is facing `next_pos`. So a short reading right then
 ## Adding to the blocked list while driving
 
 Your tests set the whole list at once, which reassigns the name, so they needed
-`global BLOCKED` (Lesson 2-7's `set_threshold()` did the same):
+`global BLOCKED` (as in Lesson 5-3):
 
 ```python
     BLOCKED = [(1, 0), (1, 1)]         # REASSIGNS the name -- needs global

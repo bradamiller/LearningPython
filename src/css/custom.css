@@ -1727,6 +1727,10 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .codeSim__blk.is-drive { background: #864f42; }
 .codeSim__blk.is-loop { background: #3f7a37; }
 .codeSim__blk.is-func { background: #7a4590; }
+.codeSim__blk.is-plain { background: #2b3745; }
+.codeSim__sense { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.codeSim__var.is-sensor { border-color: #fbbf24; }
+.codeSim__var.is-sensor span { background: #4a3510; color: #fde68a; }
 .codeSim__blk.is-on { box-shadow: 0 0 0 3px #fbbf24; }
 .codeSim__blk.is-waiting { box-shadow: 0 0 0 2px #a8842c; }
 .codeSim__press:not(:disabled) { background: #fbbf24; color: #3b2a00; }
