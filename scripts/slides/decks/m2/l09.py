@@ -1,297 +1,185 @@
 DECK = {
     'module': 2, 'lesson': 9,
-    'doc': 'module-02-line-tracking/lesson-09-line-tracking-functions',
-    'title': 'Line-Tracking Functions',
+    'doc': 'module-02-line-tracking/lesson-09-final-project',
+    'title': 'Final Project',
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Say what **ends** each of the three driving functions, and why none of them is a timer',
-             'Write `turn_clockwise()` and `turn_counterclockwise()` as **sensor-ended** turns: a blind start, then spin until `is_either_on_line()`',
-             'Drive a follow, turn, follow course with **three function calls**, from a test function in your one file',
+             'Combine both sections of `robot.py` into one complete, working program',
+             'Write a short, readable project function that is mostly **calls to your own functions**',
+             'Test and debug a real robot behavior **systematically**',
+             'Explain and demonstrate your design',
          ],
-         'notes': '60 minutes. This lesson finishes the driving toolkit. The rule to say out loud: '
-                  'nothing here stops because a clock ran out. The names learned today are used '
-                  'through Module 5.'},
+         'notes': 'Multi-day capstone. Treat it as an arc: plan, build, test, present. The final '
+                  'project is the summative assessment for Module 2.'},
 
-        {'kind': 'bullets', 'title': 'Finish the driving toolkit',
+        {'kind': 'bullets', 'title': 'Put it all together',
          'bullets': [
-             'Last lesson the robot followed the line to a cross and stopped with its **center on it**',
-             'Today: two turns that **spin on the cross** until a sensor finds the next line',
-             'Built on the five sensor functions from Lesson 2-7, written one at a time, each tested before the next',
+             '`robot.py` has two finished sections',
+             ['**LINE SENSOR** reads the tape', '**LINE TRACKING** drives on it'],
+             'This project is the first program built **entirely** out of them',
+             'Follow the taped circle, detect the cross, reverse direction, repeat four times, then stop',
          ],
-         'callout': 'With `track_to_intersection()`, that\'s three driving functions. They drive every '
-                    'robot program for the rest of the course.',
+         'callout': 'The capstone of Module 2: sensors, control loops, decisions, and functions built '
+                    'on functions',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Add to robot.py: one setting, two outlines',
-         'code': 'TURN_EFFORT = 0.25       # spin speed during a turn\n'
-                 '\n'
-                 'def turn_clockwise():\n'
-                 '    # 1. blind turn, about 60 deg: get BOTH sensors off this line\n'
-                 '    # 2. keep spinning in place (no forward speed, only turn)\n'
-                 '    # 3. wait until a sensor sees a line\n'
-                 '    # 4. stop\n'
+        {'kind': 'bullets', 'title': 'The project',
+         'lead': 'Your robot must:',
+         'lead_h': 0.6,
+         'bullets': [
+             'Follow the taped circle with `track_to_intersection()`',
+             'Detect the cross intersection',
+             'Reverse direction',
+             'Keep following, and repeat for **4 total reversals**',
+             'Stop and print a completion message',
+         ],
+         'size': 24,
+         'split': 0.56,
+         'figure': '/img/lesson-m2-10/final-project-reverse.svg',
+         'frame': 0.0,
+         'crop': (0.0, 0.08, 0.6, 1.0),
+         'callout': 'Built the classes? Use `tracker.track_to_intersection()` wherever the list says '
+                    '`track_to_intersection()`',
+         'tone': 'teal'},
+
+        {'kind': 'frames', 'title': 'What the finished project looks like',
+         'figure': '/img/lesson-m2-10/final-project-reverse.svg',
+         'crop': (0.0, 0.08, 0.6, 1.0),
+         'frames': [(0.09, '**At the cross:** park, one clockwise turn'),
+                    (0.18, '**Next leg:** following the other way'),
+                    (0.91, '**Done:** four reversals, it stops')],
+         'callout': 'The cross is too short to stop a turn, so one clockwise turn reverses the robot, '
+                    'and it meets the cross once a lap',
+         'tone': 'teal',
+         'notes': 'On the lesson page this is an animation of the whole run, with a panel naming '
+                  'each stage. The cross is one short strip, about half as long as the robot is '
+                  'wide: long enough for both sensors to see it, too short to stop the turn.'},
+
+        {'kind': 'cards', 'title': 'Pick your option',
+         'cards': [
+             ('Option A', 'Standard', 'The mission, using your two sections unchanged. Focus on a '
+                                      'clean project function and solid debugging.'),
+             ('Option B', 'Enhanced', 'Use a `turn_around()` function (the Lesson 2-9 challenge; '
+                                      'write it now if not), count each leg, and flash the LED or '
+                                      'beep at every reversal.'),
+             ('Option C', 'Advanced', 'Add line-loss recovery, or speed up on later laps. Invent your '
+                                      'own twist (teacher-approved).'),
+         ],
+         'height': 3.9},
+
+        {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton',
+         'lead': 'Paste it above `RUN`, at the end of LINE TRACKING. Two tests, and the second one **is** the project.',
+         'lead_h': 0.75,
+         'code': 'def test_reversal():\n'
+                 '    # follow to the cross, turn around (one clockwise turn\n'
+                 '    # does it here), then follow back to the cross\n'
                  '    pass\n'
                  '\n'
-                 'def turn_counterclockwise():\n'
-                 '    # the mirror image: same four moves, opposite direction\n'
+                 'def test_final_project():\n'
+                 '    # the mission: follow to the cross, reverse,\n'
+                 '    # four times in all; then stop and print "Done!"\n'
+                 '    # write your plan here as comments first, then the code\n'
                  '    pass',
-         'code_size': 15,
-         'notes': 'Paste the whole skeleton above RUN, at the end of the LINE TRACKING section. It '
-                  'opens with a section comment: track_to_intersection() stops with the robot\'s '
-                  'center on the cross, and the two turns spin there until a LINE SENSOR function '
-                  'sees the next line, so no turn depends on a timer. The slide leaves that comment '
-                  'out to fit; the tests are on the next slide and on the Step 4 slide.'},
+         'code_size': 17,
+         'callout': 'Both bodies are yours. The outline is short on purpose: the plan is the first '
+                    'part of the project.',
+         'tone': 'orange',
+         'notes': 'There are no new driving functions in this lesson. The skeleton on the lesson page opens with a section comment: the module project '
+                  'laps the circle, reversing at the cross, four times, then stops; nothing new is '
+                  'defined for it; it is a list of calls to the three driving functions, because the '
+                  'sections did the work and the project assembles them. The slide leaves that '
+                  'comment out to fit.'},
 
-        {'kind': 'code', 'title': 'Add to robot.py: the tests',
-         'lead': 'Also in the skeleton, under the outlines (`test_course()` comes in Step 4). One more '
-                 'change, in the LINE TRACKING settings: raise `BASE_EFFORT` to **0.4**.',
-         'lead_h': 1.15,
-         'code': 'def test_turn():\n'
-                 '    # follow to the cross, then turn until a sensor finds a\n'
-                 '    # line: on the circle, that is all the way around\n'
-                 '    track_to_intersection()\n'
-                 '    turn_clockwise()',
-         'code_size': 18,
-         'notes': 'BASE_EFFORT goes up because the steering is now tuned and the robot can go a little '
-                  'faster. If a robot weaves at 0.4, drop it back (Step 1 checks this).'},
+        {'kind': 'steps', 'title': 'Activity · Plan before you build',
+         'steps': [
+             'Pseudocode `test_final_project()` first, in **plain English**, before you type any Python',
+             'Write your plan as `#` comments inside the function, **one step per line**',
+             'It will be shorter than you expect: the two sections do the heavy lifting, so each line of the plan is close to one line of code',
+         ],
+         'callout': 'When you\'re done, each comment will have its line of code under it',
+         'tone': 'teal',
+         'notes': 'The lesson page has a closed reveal with one possible plan; students write theirs '
+                  'first. If a plan has many more steps, ask: what work are you doing by hand that a '
+                  'function in LINE TRACKING already does? The button wait is not part of the plan: '
+                  'the RUN block does that before every test.'},
 
-        {'kind': 'table', 'title': 'Three driving functions and what stops each one',
-         'lead': 'For each: what it does, and what makes it **stop**. The design is the lesson; the typing is yours.',
-         'headers': ['Function', 'What it does', 'What ends it'],
-         'widths': [3.6, 4.2, 2.2],
-         'rows': [
-             ['`track_to_intersection()`', 'follows the line, then puts its center on the cross (you have it)', 'a **cross**, then a **distance**'],
-             ['`turn_clockwise()`', 'spins until a sensor finds a line', 'a **line**'],
-             ['`turn_counterclockwise()`', 'the mirror image', 'a **line**'],
+        {'kind': 'check',
+         'question': 'For the final project, do you need to rewrite the sensor and driving logic from scratch?',
+         'options': ['Yes: copy it all into the project function',
+                     'No: reuse the tested LINE SENSOR and LINE TRACKING sections of `robot.py`',
+                     'Yes: functions cannot be reused in a new program',
+                     'Only the sensor part'],
+         'answer': 1,
+         'explanation': 'That\'s the whole point of building the file one tested function at a time: '
+                        'the project is a handful of calls to functions you already trust.'},
+
+        {'kind': 'steps', 'title': 'Build it in pieces',
+         'lead': 'You have every part already. Build in this order, and don\'t go on until each step works:',
+         'steps': [
+             '**Stop on the cross.** Run `test_track()` from Lesson 2-8 once more. Does the robot stop with its center on the cross?',
+             '**One turn.** Run `test_turn()`. Does the turn find the line again?',
+             '**One full reversal.** Write the body of `test_reversal()` and run it: track, one clockwise turn, follow back to the same cross',
+             '**The loop.** Write `test_final_project()` under your plan comments and set the run line to it',
          ],
          'size': 20,
-         'callout': 'Each one ends on something the robot can **sense** or measure. None is a timer.',
-         'tone': 'teal'},
+         'tag': 'Activity',
+         'notes': 'Insist on incremental testing: test_track(), then test_turn(), then '
+                  'test_reversal(), then the four-rep loop. If a student did the Lesson 2-9 challenge, '
+                  'test_turn_around() is test_reversal() already. The teacher copy of the solution '
+                  'is for unsticking a team, not a handout: the assembly and tuning is the graded '
+                  'work, and there is no student reveal for it.'},
 
-        {'kind': 'bullets', 'title': 'Following the line: `track_to_intersection()`',
-         'bullets': [
-             '`track_to_intersection()` is the control loop with `is_at_cross()` as the **exit condition**',
-             'Until you\'re at a cross, steer toward the line; then stop',
-             'All the sensor arithmetic is behind `get_error()` and `is_at_cross()`',
-             'Nothing in the function reads the hardware directly',
+        {'kind': 'steps', 'title': 'Activity · Test, tune, present',
+         'lead': 'Work up in stages, and keep a note of what you tuned:',
+         'steps': [
+             'Does `test_track()` follow and stop with the robot\'s center on the cross?',
+             'Does one turn in `test_turn()` find the line again?',
+             'Does `test_reversal()` work end to end?',
+             'Do all four reversals in `test_final_project()` run and stop?',
          ],
-         'callout': 'Its loop ends on a **cross**, and a measured 8.75 cm puts the robot\'s center on '
-                    'it. The two turns also end on something the robot can sense.',
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'Turning until a sensor says stop',
-         'bullets': [
-             'How far should a turn go?',
-             ['On the grid in Module 3: a **quarter turn**, onto the cross street',
-              'On your circle the cross is too short for the sensors to touch while the robot spins, '
-              'so the next line is the **circle behind**: all the way around'],
-             'You could time either one, and it would be right **until the battery dropped**',
-             'Instead, turn until the sensors **find the next line**, wherever it is',
-         ],
-         'callout': '`turn_counterclockwise()` is the mirror image: swap the sign on **both** the blind '
-                    'turn and the spin',
-         'tone': 'teal'},
-
-        {'kind': 'figure', 'title': 'The four moves of turn_clockwise()',
-         'figure': '/img/lesson-m2-09/sensor-ended-turn.svg',
-         'crop': (0.0, 0.0, 1.0, 0.665),
-         'caption': 'Drawn on a grid intersection. On your circle the same four moves carry on round '
-                    'to the circle behind. A sensor, not a clock, ends the turn.',
-         'notes': 'Walk the four panels in order: the blind turn clears the old line, the motors '
-                  'stay on while the program goes on, is_either_on_line() becomes True, stop.'},
-
-        {'kind': 'bullets', 'title': 'Why a blind turn, and why pass?',
-         'bullets': [
-             'The turn starts with the sensors **on** the line: without the blind turn, `is_either_on_line()` is already `True` and the wait ends before the robot moves',
-             'Move 2 is `arcade()` with **no forward speed**, only a turn value',
-             'The waiting loop has nothing to do: the motors are already running. Python needs something in the body, so you write `pass`',
-         ],
-         'split': 0.5,
-         'code': 'def turn_clockwise():\n'
-                 '    # 1. blind turn, about 60 deg:\n'
-                 '    #    get BOTH sensors off this line\n'
-                 '    # 2. keep spinning in place\n'
-                 '    #    (no forward speed, only turn)\n'
-                 '    # 3. wait until a sensor sees a line\n'
-                 '    # 4. stop\n'
-                 '    pass',
-         'code_size': 16,
-         'notes': 'pass is the same word as in the outlines, with the same meaning: nothing to do '
-                  'here. The outline comments are wrapped onto two lines on this slide to fit.'},
-
-        {'kind': 'figure', 'title': 'Why 60° and not 90°?',
-         'figure': '/img/lesson-m2-09/sensor-ended-turn.svg',
-         'crop': (0.0, 0.665, 1.0, 1.0),
-         'caption': 'The sensor finishes the turn, so the blind part only has to **clear the old line**. '
-                    'Too small: the wait ends at once. Too big: the sensors swing past the new line.',
-         'notes': 'The bottom row of the lesson figure. Not so little that a sensor is still on the old '
-                  'line, not so much that the sensors swing past the new one. The two functions are '
-                  'mirror images: swap the sign on both the blind turn and the spin, and the direction '
-                  'swaps.'},
+         'size': 20,
+         'notes': 'The common fixes are all tuning: THRESHOLD (cross not detected), the blind part '
+                  'of the turn or TURN_EFFORT (the loop ends on the old line, or spins past the new '
+                  'one), and BASE_EFFORT (overshoots the cross). Frame that tuning as the real '
+                  'engineering, not failure. Two successful reversals already show mastery; four is '
+                  'the goal.'},
 
         {'kind': 'check',
-         'question': 'Why does `turn_clockwise()` start with a blind 60-degree turn before the while loop?',
-         'options': ['To make the turn faster',
-                     'Both sensors start on the old line, so `is_either_on_line()` is already `True`',
-                     'Because 60 + 30 = 90',
-                     'To recharge the battery'],
+         'question': 'Your robot follows the line but blows past the cross without stopping. '
+                     'What\'s the best first thing to try?',
+         'options': ['Rewrite both toolkits',
+                     'Lower `BASE_EFFORT` (and/or check `THRESHOLD`) so it detects the cross in time',
+                     'Delete the turn methods',
+                     'Increase Kp to 5'],
          'answer': 1,
-         'explanation': 'The sensor-ended loop needs a moment when neither sensor is on tape. The blind '
-                        'turn provides it; the loop then finishes the turn on the next line it finds.'},
+         'explanation': 'Overshooting is usually too much speed or a threshold that\'s too high. Slow '
+                        'down and re-check calibration before touching anything else.'},
 
-        {'kind': 'check',
-         'question': 'What does `pass` do inside the while loop?',
-         'options': ['Skips the turn',
-                     'Nothing: a placeholder; the loop re-checks `is_either_on_line()` while the motors run',
-                     'Pauses the program',
-                     'Passes the robot to the next line'],
-         'answer': 1,
-         'explanation': '`pass` is a do-nothing statement. The motors were already told to spin; the '
-                        'loop\'s body has nothing to add, and Python needs something there.'},
-
-        {'kind': 'steps', 'title': 'Step 1 · track_to_intersection(), at the new speed',
-         'lead': 'Every step: robot on the circle-with-cross, pointed along the circle. The run block waits for the button.',
-         'steps': [
-             'Nothing to write, but the speed went up: set the run call to `test_track()`',
-             'It should follow the line and stop with its **center on the cross**',
-             'If it weaves at the new speed, drop `BASE_EFFORT` back to 0.3',
-         ],
-         'callout': 'Don\'t go on until the function you\'re building on works',
-         'tone': 'orange',
-         'notes': 'Expect the class to spread out: some pairs will be tuning a turn while others are '
-                  'still on the first follow. Nothing in one pair\'s step depends on a neighbor\'s. The '
-                  'cross must be clearly perpendicular to the circle and short, about 10 cm: long '
-                  'enough for both sensors at once, short enough that they swing clear when the '
-                  'robot spins on it.'},
-
-        {'kind': 'steps', 'title': 'Step 2 · turn_clockwise()',
-         'steps': [
-             'Write the four moves, with `TURN_EFFORT` at 0.25 to start, and run `test_turn()`',
-             'Watch the blind part: it should carry **both sensors clear** of the circle',
-             'Then the spin carries on until a sensor meets the circle again, the robot **facing back** the way it came',
-         ],
-         'notes': 'The check on the lesson page is a closed reveal; students write and test both '
-                  'functions before opening it. If theirs differs and still works, they keep it; if '
-                  'it differs and does not, compare the two signs in each turn first.'},
-
-        {'kind': 'table', 'title': 'Step 2 · Two things to fix',
-         'headers': ['What you see', 'Why', 'Fix'],
-         'widths': [3.6, 4.2, 2.4],
-         'rows': [
-             ['The turn **stops at once**, barely moving',
-              'The blind part was too small: a sensor was still on the old line', 'Increase the 60°'],
-             ['The turn stops **a quarter of the way round**, facing along the cross',
-              'The cross is too long: the sensors found it during the spin', 'Trim it to about 10 cm'],
-         ],
-         'size': 22},
-
-        {'kind': 'steps', 'title': 'Step 3 · turn_counterclockwise()',
-         'steps': [
-             'Mirror step 2: same four moves, **both signs flipped**',
-             'Change `test_turn()` to call it instead, and run it from the cross',
-             'Confirm it also turns all the way around, this time **the other way**',
-         ]},
-
-        {'kind': 'code', 'title': 'Step 4 · Three lines to drive a course',
-         'lead': 'With all three working, run `test_course()`. The part that actually **drives** is three calls.',
-         'code': 'def test_course():\n'
-                 '    # follow, turn around, follow the circle back to the\n'
-                 '    # cross: the whole lesson in three calls\n'
-                 '    track_to_intersection()\n'
-                 '    turn_clockwise()\n'
-                 '    track_to_intersection()\n'
-                 '    print("Done!")',
-         'code_size': 20,
-         'callout': 'All the sensor reading and motor control lives in the sections above. Compare it '
-                    'to the wall of code this was back in Lesson 2-6.',
-         'tone': 'green'},
-
-        {'kind': 'bullets', 'title': 'Challenge: turn_around()',
+        {'kind': 'bullets', 'title': 'Wrap-up',
          'bullets': [
-             'Add `turn_around()` to the section, and a `test_turn_around()` for it',
-             'On your circle its body is **one call**: `turn_clockwise()` already ends facing back the way it came',
-             'Why write a function for one call?',
-             ['The **name** says what you mean',
-              'On a grid, turning around takes two calls: `turn_around()` is the one place that would change'],
+             'You started Module 2 reading **a single sensor value**',
+             'You finish it with two cooperating sections of one file that follow a line, detect intersections, and navigate a course',
+             'Sensing and driving cleanly separated, each built on the layer below, each function tested the lesson it was written',
          ],
-         'notes': 'More support: give the finished sensor toolkit and have students write only the '
-                  'two turns. More challenge: a '
-                  'timeout so a turn that never finds a line gives up (count loop passes, not '
-                  'seconds), or a track_for_distance() using the drivetrain encoders rather than a '
-                  'timer.'},
+         'callout': 'That is exactly how professional robot code is structured, and the next module '
+                    'adds a section on top of it',
+         'tone': 'green',
+         'notes': 'Students who did the class extensions have the same thing as LineSensor and '
+                  'LineTrack objects, and that is the version they should have used for the project.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
-         'cards': [
-             ('Robots', 'Skill stacks', '\nPerception feeds motion feeds planning: each layer built on '
-                                        'the one below, as driving is built on sensing.'),
-             ('Cars', 'Sensor-ended actions', '\nParking assist stops when the sensors say the space '
-                                              'is reached, not after a set number of seconds.'),
-             ('Software', 'Libraries on libraries', '\nAlmost every library is built on another one, '
-                                                    'calling its functions rather than re-reading the hardware.'),
-         ],
-         'height': 4.0,
-         'notes': 'Layered toolkits are how robot software is organized.'},
-
-        {'kind': 'wrapup',
+        {'kind': 'wrapup', 'title': 'Demo and reflect',
          'questions': [
-             'What ends each of the three driving functions?',
-             'Why the blind 60° at the start of a turn?',
+             'What was hardest?',
+             'How did building the file one tested function at a time make the project easier?',
+             'What would you add with more time?',
          ],
-         'next': 'the final project: lap the circle, reversing at the cross',
-         'notes': 'Answers: a cross and then a distance, a line, a line. To get the sensors off the '
-                  'old line so the loop can end on the new one. Exit ticket: "Write '
-                  'track_and_turn_clockwise() that follows to a cross and turns."'},
-
-        {'kind': 'bullets', 'title': 'Optional: the LineTrack class',
-         'tag': 'Optional extension',
-         'bullets': [
-             'Built `LineSensor` in Lesson 2-7? The driving toolkit can become a class too',
-             'A car **has an** engine. `LineTrack` **has a** `LineSensor` and **has a** drivetrain, and coordinates them: **composition**',
-             'Same three methods, same names, with `tracker.` in front',
-             '**From here on, use your class.** Lesson 3-1 says `track_to_intersection()`: you write `tracker.track_to_intersection()`',
-         ],
-         'split': 0.55,
-         'code': 'tracker = LineTrack()\n'
-                 '\n'
-                 'tracker.track_to_intersection()\n'
-                 'tracker.turn_clockwise()\n'
-                 'tracker.track_to_intersection()',
-         'code_size': 16,
-         'notes': 'Optional extension, for students who built the LineSensor class. The lessons ahead '
-                  'are written with the function names; class-track students use the same names with '
-                  'tracker. in front. LineTrack makes the LineSensor it uses, so the separate '
-                  'sensor = LineSensor() line is no longer needed; keep it for test_sensors() or '
-                  'delete it. The whole class-track file at the end of the module is in the Teacher '
-                  'Guide: learningpython.bradhouse.com/teacher-guide/sample-programs/module-2 (teacher mode).'},
-
-        {'kind': 'code', 'title': 'Optional: move your three bodies in',
-         'tag': 'Optional extension',
-         'lead': 'Put `self.` in front of every sensor call, drivetrain call and setting: '
-                 '`get_error()` becomes `self.sensor.get_error()`, `KP` becomes `self.kp`.',
-         'lead_h': 0.95,
-         'code': 'class LineTrack:\n'
-                 '    def __init__(self):\n'
-                 '        self.sensor = LineSensor()           # has-a LineSensor\n'
-                 '        self.drivetrain = DifferentialDrive.get_default_differential_drive()\n'
-                 '        self.base_effort = 0.4\n'
-                 '        self.kp = 0.5\n'
-                 '        self.turn_effort = 0.25\n'
-                 '\n'
-                 '    def track_to_intersection(self):\n'
-                 '        # your function, with self. in front of the sensor,\n'
-                 '        # the drivetrain and the settings\n'
-                 '        pass\n'
-                 '\n'
-                 '    # turn_clockwise() and turn_counterclockwise():\n'
-                 '    # the same, each with self\n'
-                 'tracker = LineTrack()',
-         'code_size': 14,
-         'notes': 'The class-track skeleton replaces the section\'s settings and three functions; the '
-                  'test functions stay. On the lesson page all three methods are pass outlines and '
-                  'there is a header comment; the slide folds the last two methods into one comment '
-                  'to fit. __init__ is the new idea, so it is given. Each test call gets tracker. in '
-                  'front, and test_course() is the check that nothing else changed. The finished '
-                  'methods are behind a reveal on the lesson page and are not shown here.'},
+         'next': 'Module 3 · Grid Driving',
+         'notes': 'The final project is the summative assessment: a 50-point rubric across code '
+                  'organization, functionality, testing and debugging, and presentation works well. '
+                  'Reward process and tuning, not just a flawless demo. Module 3 adds a GRID DRIVING '
+                  'section to robot.py: track_to_intersection() becomes the way the robot drives from '
+                  'one intersection to the next, the foundation for the navigation and pathfinding in '
+                  'Modules 4 and 5.'},
     ],
 }

@@ -1,161 +1,186 @@
 DECK = {
     'module': 3, 'lesson': 2,
-    'doc': 'module-03-grid-driving/lesson-02-driving-multiple-intersections',
-    'title': 'Driving Multiple Intersections',
+    'doc': 'module-03-grid-driving/lesson-02-turning-on-the-grid',
+    'title': 'Turning on the Grid',
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Drive through one intersection to reach the next',
-             'Use a `for` loop to drive a chosen number of intersections',
-             'Write `drive_intersections(count)` from its docstring, test it, and use it',
+             'Sequence drive and turn operations into a **path**',
+             'Turn at intersections with `turn_clockwise()` and `turn_counterclockwise()`, and say '
+             'why the turn pivots on the intersection',
+             'Navigate an **L-shaped path**, as a test function written from a description',
+             'Plan a path on paper before you write the code',
          ],
-         'notes': '40 to 50 minutes. The loop itself is short: the heart of the lesson is tracing '
-                  'where the robot is after each pass.'},
+         'notes': '40 to 50 minutes. Sequencing and planning. There is no new function this lesson: '
+                  'a path is calls to what students already have.'},
 
-        {'kind': 'bullets', 'title': 'From the first intersection to the third',
+        {'kind': 'bullets', 'title': 'Turning corners',
          'bullets': [
-             'Reaching the **first** intersection is easy',
-             'Reaching the **third** is the same call, three times',
-             'That is what a `for` loop is for',
-             'Today "arrive at an intersection" becomes a building block you can repeat a chosen number of times',
+             'You can drive straight along the grid',
+             'Now you\'ll turn corners, sequencing drives and turns to trace an **L-shaped path**',
+             'Any route across a grid is really just a sequence of "drive some segments, turn, drive '
+             'some more"',
          ],
-         'callout': 'The first real **function** in the GRID DRIVING section',
+         'callout': 'A path is a list of drives and turns',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton (1 of 2)',
-         'lead': 'Paste it above `RUN`, at the end of the GRID DRIVING section. First, one function '
-                 'outline:',
-         'lead_h': 0.75,
-         'code': '# --- Lesson 3-2: a run of intersections ---\n'
-                 '# drive_intersections(count) is track_to_intersection() in a\n'
-                 '# loop.\n'
-                 '# It ends parked on the count-th intersection, so Lessons 3-3\n'
-                 '# and 3-4 build every path out of it and the two turns.\n'
-                 '\n'
-                 'def drive_intersections(count):\n'
-                 '    """Arrive at count intersections in a row, printing\n'
-                 '    which one it is each time. Ends parked on the last one\n'
-                 '    with the sensors past it, ready to turn or to go on."""\n'
-                 '    pass',
-         'code_size': 18,
-         'notes': 'The skeleton on the lesson page is one block: this slide and the next split it '
-                  'in two to fit.'},
-
-        {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton (2 of 2)',
-         'lead': 'Then two tests, right under the function:',
+        {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton',
+         'lead': 'Paste it above `RUN`, at the end of GRID DRIVING. No new function this time: two tests.',
          'lead_h': 0.7,
-         'code': 'def test_two_by_hand():\n'
-                 '    # track_to_intersection() written out twice, no loop: the\n'
-                 '    # robot should end parked on the SECOND intersection\n'
+         'code': '# --- Lesson 3-3: turning on the grid ---\n'
+                 '# No new function: a path is drive_intersections(), a turn,\n'
+                 '# drive_intersections() again. The turn works because the\n'
+                 '# helper leaves the wheels parked on the intersection.\n'
+                 '\n'
+                 'def test_l_shape():\n'
+                 '    # drive 2 intersections, turn right, drive 2 more, then\n'
+                 '    # print that the L is complete\n'
                  '    pass\n'
                  '\n'
-                 'def test_drive_run():\n'
-                 '    # drive_intersections(3), then print that it is done\n'
+                 'def test_my_path():\n'
+                 '    # the path you planned on paper, one leg per line\n'
                  '    pass',
-         'code_size': 20,
-         'callout': 'One function outline and two tests',
+         'code_size': 18},
+
+        {'kind': 'bullets', 'title': 'Turning a corner on the grid',
+         'bullets': [
+             'Turning a corner on the grid is just like walking city streets',
+             'Go to the intersection, then turn',
+             'In code: `drive_intersections()`, then a turn, then `drive_intersections()` again',
+         ],
+         'callout': 'Three lines for an L: one per leg or corner',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'A docstring, not step comments',
-         'bullets': [
-             'The function has a **docstring** (Lesson 1-12) instead of step comments',
-             'The string under the `def` line says what the function does and what ends it',
-             'That\'s all the help you get: the steps are yours to work out',
-             'Keep the docstring when you write the body: it belongs to the function',
-         ],
-         'callout': 'This lesson tells you enough to write it',
-         'tone': 'orange'},
+        {'kind': 'figure', 'title': 'An L-shape',
+         'figure': '/img/lesson-m3-03/l-path-xy.svg',
+         'caption': 'Two intersections, a right turn, two more. The plan beside it is the paper '
+                    'sketch from Step 2.',
+         'notes': 'The robot starts parked on the bottom-left intersection, the corner nearest you, '
+                  'facing away from you. The numbers are the intersections it arrives at: it turns '
+                  'parked on 2 and ends parked on 4.'},
 
-        {'kind': 'bullets', 'title': 'Drive a set number with a `for` loop',
+        {'kind': 'check',
+         'question': 'Which sequence drives an L-shape: two segments, a right turn, then two more '
+                     'segments?',
+         'options': ['First `turn_clockwise()`, then `drive_intersections(2)`, then '
+                     '`drive_intersections(2)`',
+                     'First `drive_intersections(2)`, then `turn_clockwise()`, then '
+                     '`drive_intersections(2)`',
+                     '`drive_intersections(4)`',
+                     '`turn_clockwise(); turn_clockwise()`'],
+         'answer': 1,
+         'explanation': 'Drive to the corner, turn, then continue: the drive/turn/drive order is what '
+                        'makes the L.',
+         'notes': 'Answer: B. The lesson writes the first two options as one line of calls separated '
+                  'by semicolons; the slide spells them out with "then" so they fit.'},
+
+        {'kind': 'bullets', 'title': 'Why the turn lands on the new line',
          'bullets': [
-             'Two calls in a row reach two intersections: each one ends with the sensors **past** the tape (Lesson 2-8), so the next has a line to follow',
-             'Writing the call out by hand for each intersection is repetitive, and wrong the moment you want a different number',
-             'A `for` loop over `range(count)` repeats it a chosen number of times',
-             'Same shape as `polygon()` in Module 1: a loop and a count, packaged into a function '
-             'with the count as its parameter',
-             'Nothing in the loop body changes from pass to pass. The loop variable is only good for the print ("Intersection 1 of 3"), and it starts at 0',
+             '`drive_intersections()` leaves the robot parked with its **center over** the last '
+             'intersection, sensors just past it',
+             'That is exactly the position a turn needs',
+             'The robot pivots about its center of rotation (Lesson 2-8), so it spins **on** the '
+             'intersection',
+             'The blind 60° plus the sensor-ended finish from Lesson 2-9 bring the sensors down on '
+             'the crossing line',
          ],
-         'size': 23,
-         'callout': 'No special case for the last intersection: each call ends with the robot\'s '
-                    'center on the cross, exactly where you want to be',
+         'size': 24,
+         'callout': 'After the turn, the next `drive_intersections()` starts with a line to follow: '
+                    'no extra step in between',
          'tone': 'teal'},
 
         {'kind': 'check',
-         'question': 'After two `track_to_intersection()` calls in a row, where is the robot?',
-         'options': ['Halfway between the second and third intersections',
-                     'Parked with its center on the second intersection, sensors just past it',
-                     'On the first intersection',
-                     'It depends on the battery'],
+         'question': 'After `turn_clockwise()`, what has to happen before the next '
+                     '`drive_intersections()`?',
+         'options': ['A short drive forward to clear the cross',
+                     'Nothing: the turn ends with a sensor on the new line, and the next track '
+                     'follows it',
+                     'A short `time.sleep()`',
+                     'A second turn to straighten up'],
          'answer': 1,
-         'explanation': 'Each call ends with the robot\'s center on the cross the sensors just found. '
-                        'Two calls, two intersections, and the robot is sitting on the second one, '
-                        'which is why there is no special case for the last intersection.',
-         'notes': 'Answer: B. Older versions of this lesson taught a timed nudge after each '
-                  'intersection, with an if i < count - 1 guard to skip it on the last one. '
-                  'track_to_intersection() now ends with the robot\'s center on the cross, so there '
-                  'is nothing to skip. Walk the loop with i = 0, 1, 2 on the board and have students '
-                  'say where the robot is after each pass.'},
+         'explanation': 'The turn finishes when `is_either_on_line()` sees the crossing line. The '
+                        'robot is on the intersection, facing the new direction, with a sensor on '
+                        'tape: ready to track.',
+         'notes': 'Answer: B. The rule that trips students up: the robot must be parked on an '
+                  'intersection to turn. You cannot turn mid-segment, and drive_intersections() '
+                  'always leaves it parked.'},
 
-        {'kind': 'frames', 'title': 'Two by hand, then `drive_intersections()`',
+        {'kind': 'frames', 'title': 'Activity · Drive an L, then your own path',
          'tag': 'Activity',
-         'figure': '/img/lesson-m3-02/drive-run.svg',
+         'figure': '/img/lesson-m3-03/l-and-plan.svg',
          'crop': (0.02, 0.09, 0.57, 1.0),
-         'frames': [(0.35, '**Step 1:** two calls reach the second intersection'),
-                    (0.95, '**Step 2:** `drive_intersections(3)` reaches the third')],
-         'callout': 'Every step starts on a line segment, facing the next intersection, with at '
-                    'least three intersections ahead',
+         'frames': [(0.42, '**Step 1:** the L, parked on the fourth intersection'),
+                    (0.8, '**Step 2 example:** three, a left turn, one more')],
+         'callout': 'Your own plan in Step 2 will draw something else',
          'tone': 'teal',
-         'notes': 'On the lesson page this is one animation of both tests, with the step running '
-                  'highlighted beside the grid. These are the end of each step.'},
+         'notes': 'On the lesson page this is one animation: the L from step 1, then the example plan '
+                  'from step 2 from a different start. These are the end of each run.'},
 
-        {'kind': 'steps', 'title': 'Step 1 · test_two_by_hand()',
+        {'kind': 'steps', 'title': 'Step 1 · test_l_shape()',
          'steps': [
-             'Write the body: `track_to_intersection()` twice, no loop, and a print at the end',
-             'Set the run line to `test_two_by_hand()` and run',
-             'It should end parked on the **second** intersection. Don\'t go on until it does',
+             'Write the body from its comment: three calls and a print',
+             'Start the robot on a line segment with at least two intersections ahead and room to the '
+             'right. Set the run line to `test_l_shape()` and run',
+             'It should drive two segments, pivot on the second intersection, drive two more, and '
+             'stop parked on the fourth. Don\'t go on until it does',
          ],
-         'notes': 'More support: step 1 already has students write two intersections by hand, two '
-                  'calls, before the loop; some will need to trace it on the board with i = 0, 1, 2 '
-                  'before they write the function.'},
+         'notes': 'The lesson has a closed reveal with the L; students run theirs first. '
+                  'Class-track students call the turns on the tracker; the helper call is the same '
+                  'for everyone.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · drive_intersections(count)',
+        {'kind': 'steps', 'title': 'Step 2 · Plan on paper, then test_my_path()',
+         'lead': 'A plan reads like directions: **leg 1:** three segments; **corner:** left; '
+                 '**leg 2:** one segment.',
+         'lead_h': 0.7,
          'steps': [
-             'Write the function from its docstring: one parameter, a `for` loop over it, '
-             '`track_to_intersection()` inside, and a print so you can follow along',
-             'Write the body of `test_drive_run()`: one call, `drive_intersections(3)`, and a print',
-             'Set the run line to `test_drive_run()` and run. It should arrive three times, '
-             'printing each one, and end parked on the third intersection',
+             'Sketch the path: mark the start, the direction the robot faces, how many segments each '
+             'leg is, and where the turns go',
+             'Translate it into `test_my_path()`, one leg or corner per line, with a comment saying '
+             'which is which',
+             'Set the run line to `test_my_path()` and run. Did the robot end where your sketch says?',
          ],
-         'callout': 'Then `drive_intersections(4)` drives four segments in one clean line: the '
-                    'building block of the next two lessons',
-         'tone': 'green',
-         'notes': 'The lesson has a closed reveal with the function; students write and test theirs '
-                  'first. If a student\'s version has an if in it, ask what it is guarding against. '
-                  'Class-track students call the tracker inside the helper; the helper itself stays '
-                  'a plain function in this section. More challenge: a speed parameter that changes '
-                  'BASE_EFFORT before the loop and restores it after (needs global, Lesson 2-7), or '
-                  'a running count checked against the grid.'},
+         'callout': 'If not, the sketch and the code disagree somewhere: find the line',
+         'tone': 'orange',
+         'notes': 'test_my_path() is the student\'s own, so there is nothing to check it against but '
+                  'their sketch. Planning on paper first prevents most sequencing mistakes. More '
+                  'support: give students a drawn path and have them write the matching sequence. '
+                  'More challenge: a test_u_turn() (drive, turn right, drive one, turn right, '
+                  'drive), a good reminder that two right turns only reverse direction if you drive '
+                  'a segment between them.'},
+
+        {'kind': 'check',
+         'question': 'Starting at the bottom-left corner facing away from you, the robot runs: '
+                     '`drive_intersections(3)`, `turn_clockwise()`, `drive_intersections(2)`. '
+                     'Where does it end up?',
+         'options': ['Back at the start',
+                     '3 intersections up from the start, then 2 intersections to the right from there',
+                     '2 up, then 3 to the right',
+                     'It never turns'],
+         'answer': 1,
+         'explanation': 'It drives 3 up, away from you, turns right (now facing right), and drives 2 '
+                        'to the right: an L ending 3 up and 2 across.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
-             ('Elevators', 'Floor counting', 'An elevator counts floor sensors as it rises and stops '
-                                             'on the Nth: same detect-and-count idea.'),
-             ('Manufacturing', 'Indexing lines', 'Assembly lines advance a fixed number of steps '
-                                                 'between stations, clearing each position.'),
-             ('Transit', 'Counting stops', 'Automated shuttles track how many stops they\'ve passed '
-                                           'to know when to pull over.'),
+             ('Maps', 'Turn-by-turn directions', '"Go 3 blocks, turn right, go 2 blocks" is the same '
+                                                 'drive/turn sequence you just wrote.'),
+             ('Warehouses', 'Pick routes', 'A warehouse robot\'s route is a list of segment-drives and '
+                                           'turns between shelf intersections.'),
+             ('Manufacturing', 'Toolpaths', 'CNC and pick-and-place machines follow planned sequences '
+                                            'of moves and direction changes.'),
          ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What loop drives a set number of segments?',
-             'Where is the robot after the last pass?',
+             'What\'s the basic shape of any grid path?',
+             'What has to come before a turn?',
+             'What comes after a turn?',
          ],
-         'next': 'turns, and L-shaped paths across the grid',
-         'notes': 'Answers: a for loop over range(count), with track_to_intersection() inside. '
-                  'Parked on the last intersection: every track ends with the robot\'s center on '
-                  'the cross. Formative: drive exactly N intersections with a loop. Exit ticket: '
-                  '"Why is there no special case for the last intersection?" (every track ends with '
-                  'the robot\'s center on the cross, not past it).'},
+         'next': 'the final project: four drive-and-turn legs in a loop, a complete square',
+         'notes': 'Answers: a sequence of drives and turns. An arrival: the robot parked on the '
+                  'intersection. The next drive: a sensor is already on the new line. Formative: '
+                  'sequence drives and turns for a described path, and explain why the turn must '
+                  'wait until the robot is parked on the intersection. Exit ticket: "Write the calls for drive 2, turn left, '
+                  'drive 1."'},
     ],
 }

@@ -1,186 +1,199 @@
 DECK = {
     'module': 3, 'lesson': 3,
-    'doc': 'module-03-grid-driving/lesson-03-turning-on-the-grid',
-    'title': 'Turning on the Grid',
+    'doc': 'module-03-grid-driving/lesson-03-final-project',
+    'title': 'Final Project',
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Sequence drive and turn operations into a **path**',
-             'Turn at intersections with `turn_clockwise()` and `turn_counterclockwise()`, and say '
-             'why the turn pivots on the intersection',
-             'Navigate an **L-shaped path**, as a test function written from a description',
-             'Plan a path on paper before you write the code',
+             'Design a test function that drives a closed **square** path on the grid',
+             'Use a `for` loop to repeat a drive-and-turn sequence',
+             'Test and tune a real robot until the path closes',
+             'Verify the robot returns to its starting position',
          ],
-         'notes': '40 to 50 minutes. Sequencing and planning. There is no new function this lesson: '
-                  'a path is calls to what students already have.'},
+         'notes': '50 to 60 minutes. The capstone of Module 3 and its summative assessment. Treat it '
+                  'as plan, build, test, present.'},
 
-        {'kind': 'bullets', 'title': 'Turning corners',
+        {'kind': 'bullets', 'title': 'Tie the module together',
          'bullets': [
-             'You can drive straight along the grid',
-             'Now you\'ll turn corners, sequencing drives and turns to trace an **L-shaped path**',
-             'Any route across a grid is really just a sequence of "drive some segments, turn, drive '
-             'some more"',
+             'Your robot will drive a complete **square** on the grid',
+             'Two intersections per side, a right turn at each corner, four times',
+             'It ends up right back where it started',
+             'Same `robot.py`, no new Python: just your sections, put to work',
          ],
-         'callout': 'A path is a list of drives and turns',
+         'callout': 'Everything you need is already in the file',
          'tone': 'teal'},
+
+        {'kind': 'frames', 'title': 'The project',
+         'figure': '/img/lesson-m3-04/square-run.svg',
+         'crop': (0.02, 0.07, 0.585, 0.875),
+         'frames': [(0.2, '**Side 1 done:** turning right at the corner'),
+                    (0.5, '**Side 3 of 4**'),
+                    (0.95, '**Square complete:** back at the start')],
+         'callout': 'Each side is two arrivals at an intersection; each corner is one right turn',
+         'tone': 'teal',
+         'notes': 'On the lesson page this is one animation of the whole run, with a panel naming '
+                  'each step: Ready, Side N of 4, Turning right, Square complete. The robot starts '
+                  'parked on the bottom-left corner, nearest you, facing away, and ends there facing '
+                  'the way it began.'},
+
+        {'kind': 'bullets', 'title': 'Your program must',
+         'bullets': [
+             'Use the LINE TRACKING section and `drive_intersections()` **unchanged**',
+             'Drive the square with a `for` loop (not four copied blocks)',
+             'Print progress',
+             'Return to start',
+         ],
+         'callout': 'These four are what the project is graded on',
+         'tone': 'orange',
+         'notes': 'A 50-point rubric works well: using the earlier sections unchanged, using a loop, '
+                  'completing four sides, returning to start, and progress prints.'},
 
         {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton',
-         'lead': 'Paste it above `RUN`, at the end of GRID DRIVING. No new function this time: two tests.',
+         'lead': 'Paste it above `RUN`, at the end of GRID DRIVING. One setting and two tests; the '
+                 'second test is the project.',
          'lead_h': 0.7,
-         'code': '# --- Lesson 3-3: turning on the grid ---\n'
-                 '# No new function: a path is drive_intersections(), a turn,\n'
-                 '# drive_intersections() again. The turn works because the\n'
-                 '# helper leaves the wheels parked on the intersection.\n'
+         'code': '# --- Lesson 3-4: final project, the square ---\n'
+                 '# The module project: four sides of SIDE intersections with a\n'
+                 '# right turn at every corner, back to the start. Built from\n'
+                 '# drive_intersections() and one turn; nothing new is defined.\n'
+                 'SIDE = 2                 # intersections per side\n'
                  '\n'
-                 'def test_l_shape():\n'
-                 '    # drive 2 intersections, turn right, drive 2 more, then\n'
-                 '    # print that the L is complete\n'
+                 'def test_one_side():\n'
+                 '    # one side of the square: drive SIDE intersections, then\n'
+                 '    # turn right\n'
                  '    pass\n'
                  '\n'
-                 'def test_my_path():\n'
-                 '    # the path you planned on paper, one leg per line\n'
+                 'def test_square():\n'
+                 '    # the project. A for loop that runs one side per pass,\n'
+                 '    # printing which side it is on; then the finish message\n'
                  '    pass',
-         'code_size': 18},
+         'code_size': 17,
+         'notes': '`SIDE` is a setting, in capitals like the others, so the size of the square is '
+                  'one number at the top of the sub-section and not a literal buried in a loop.'},
 
-        {'kind': 'bullets', 'title': 'Turning a corner on the grid',
+        {'kind': 'bullets', 'title': 'Driving the square with a loop',
          'bullets': [
-             'Turning a corner on the grid is just like walking city streets',
-             'Go to the intersection, then turn',
-             'In code: `drive_intersections()`, then a turn, then `drive_intersections()` again',
-         ],
-         'callout': 'Three lines for an L: one per leg or corner',
-         'tone': 'teal'},
-
-        {'kind': 'figure', 'title': 'An L-shape',
-         'figure': '/img/lesson-m3-03/l-path-xy.svg',
-         'caption': 'Two intersections, a right turn, two more. The plan beside it is the paper '
-                    'sketch from Step 2.',
-         'notes': 'The robot starts parked on the bottom-left intersection, the corner nearest you, '
-                  'facing away from you. The numbers are the intersections it arrives at: it turns '
-                  'parked on 2 and ends parked on 4.'},
-
-        {'kind': 'check',
-         'question': 'Which sequence drives an L-shape: two segments, a right turn, then two more '
-                     'segments?',
-         'options': ['First `turn_clockwise()`, then `drive_intersections(2)`, then '
-                     '`drive_intersections(2)`',
-                     'First `drive_intersections(2)`, then `turn_clockwise()`, then '
-                     '`drive_intersections(2)`',
-                     '`drive_intersections(4)`',
-                     '`turn_clockwise(); turn_clockwise()`'],
-         'answer': 1,
-         'explanation': 'Drive to the corner, turn, then continue: the drive/turn/drive order is what '
-                        'makes the L.',
-         'notes': 'Answer: B. The lesson writes the first two options as one line of calls separated '
-                  'by semicolons; the slide spells them out with "then" so they fit.'},
-
-        {'kind': 'bullets', 'title': 'Why the turn lands on the new line',
-         'bullets': [
-             '`drive_intersections()` leaves the robot parked with its **center over** the last '
-             'intersection, sensors just past it',
-             'That is exactly the position a turn needs',
-             'The robot pivots about its center of rotation (Lesson 2-8), so it spins **on** the '
-             'intersection',
-             'The blind 60° plus the sensor-ended finish from Lesson 2-9 bring the sensors down on '
-             'the crossing line',
+             'The whole square is a **four-iteration loop**: each pass drives one side, then turns '
+             'the corner',
+             'The piece that drives a side is `drive_intersections(count)`, built and tested in '
+             'Lesson 3-2',
+             'Sketch the loop body in English first: what happens **once per side**?',
+             'The loop body is two calls and a print or two. If yours is longer, ask what the extra '
+             'lines are for',
          ],
          'size': 24,
-         'callout': 'After the turn, the next `drive_intersections()` starts with a line to follow: '
-                    'no extra step in between',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'After `turn_clockwise()`, what has to happen before the next '
-                     '`drive_intersections()`?',
-         'options': ['A short drive forward to clear the cross',
-                     'Nothing: the turn ends with a sensor on the new line, and the next track '
-                     'follows it',
-                     'A short `time.sleep()`',
-                     'A second turn to straighten up'],
-         'answer': 1,
-         'explanation': 'The turn finishes when `is_either_on_line()` sees the crossing line. The '
-                        'robot is on the intersection, facing the new direction, with a sensor on '
-                        'tape: ready to track.',
-         'notes': 'Answer: B. The rule that trips students up: the robot must be parked on an '
-                  'intersection to turn. You cannot turn mid-segment, and drive_intersections() '
-                  'always leaves it parked.'},
-
-        {'kind': 'frames', 'title': 'Activity · Drive an L, then your own path',
-         'tag': 'Activity',
-         'figure': '/img/lesson-m3-03/l-and-plan.svg',
-         'crop': (0.02, 0.09, 0.57, 1.0),
-         'frames': [(0.42, '**Step 1:** the L, parked on the fourth intersection'),
-                    (0.8, '**Step 2 example:** three, a left turn, one more')],
-         'callout': 'Your own plan in Step 2 will draw something else',
+         'callout': 'Nothing goes between the drive and the turn: the helper leaves the robot parked '
+                    'on the corner, and the turn ends on the next side\'s line',
          'tone': 'teal',
-         'notes': 'On the lesson page this is one animation: the L from step 1, then the example plan '
-                  'from step 2 from a different start. These are the end of each run.'},
+         'notes': 'The teacher copy of the solution is on the lesson page, to unstick a team. The '
+                  'loop is the graded work, and there is no student reveal for it. Class-track '
+                  'students call the turn on the tracker.'},
 
-        {'kind': 'steps', 'title': 'Step 1 · test_l_shape()',
-         'steps': [
-             'Write the body from its comment: three calls and a print',
-             'Start the robot on a line segment with at least two intersections ahead and room to the '
-             'right. Set the run line to `test_l_shape()` and run',
-             'It should drive two segments, pivot on the second intersection, drive two more, and '
-             'stop parked on the fourth. Don\'t go on until it does',
+        {'kind': 'bullets', 'title': 'Four right turns',
+         'bullets': [
+             'Each right turn is 90°',
+             'Four of them add up to a full **360°**',
+             'That is why the robot comes back to its starting **heading** as well as its starting '
+             'intersection',
          ],
-         'notes': 'The lesson has a closed reveal with the L; students run theirs first. '
-                  'Class-track students call the turns on the tracker; the helper call is the same '
-                  'for everyone.'},
-
-        {'kind': 'steps', 'title': 'Step 2 · Plan on paper, then test_my_path()',
-         'lead': 'A plan reads like directions: **leg 1:** three segments; **corner:** left; '
-                 '**leg 2:** one segment.',
-         'lead_h': 0.7,
-         'steps': [
-             'Sketch the path: mark the start, the direction the robot faces, how many segments each '
-             'leg is, and where the turns go',
-             'Translate it into `test_my_path()`, one leg or corner per line, with a comment saying '
-             'which is which',
-             'Set the run line to `test_my_path()` and run. Did the robot end where your sketch says?',
-         ],
-         'callout': 'If not, the sketch and the code disagree somewhere: find the line',
-         'tone': 'orange',
-         'notes': 'test_my_path() is the student\'s own, so there is nothing to check it against but '
-                  'their sketch. Planning on paper first prevents most sequencing mistakes. More '
-                  'support: give students a drawn path and have them write the matching sequence. '
-                  'More challenge: a test_u_turn() (drive, turn right, drive one, turn right, '
-                  'drive), a good reminder that two right turns only reverse direction if you drive '
-                  'a segment between them.'},
+         'callout': 'Back on the start corner, facing the way it began',
+         'tone': 'green'},
 
         {'kind': 'check',
-         'question': 'Starting at the bottom-left corner facing away from you, the robot runs: '
-                     '`drive_intersections(3)`, `turn_clockwise()`, `drive_intersections(2)`. '
-                     'Where does it end up?',
-         'options': ['Back at the start',
-                     '3 intersections up from the start, then 2 intersections to the right from there',
-                     '2 up, then 3 to the right',
-                     'It never turns'],
-         'answer': 1,
-         'explanation': 'It drives 3 up, away from you, turns right (now facing right), and drives 2 '
-                        'to the right: an L ending 3 up and 2 across.'},
+         'question': 'The square loop runs `turn_clockwise()` once per side, four times. How many '
+                     'total degrees does the robot turn?',
+         'options': ['90°', '180°', '360°', '270°'],
+         'answer': 2,
+         'explanation': 'Four right turns × 90° each = 360°: one full rotation, which is why a '
+                        'four-sided loop returns the robot to its starting heading.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
-         'cards': [
-             ('Maps', 'Turn-by-turn directions', '"Go 3 blocks, turn right, go 2 blocks" is the same '
-                                                 'drive/turn sequence you just wrote.'),
-             ('Warehouses', 'Pick routes', 'A warehouse robot\'s route is a list of segment-drives and '
-                                           'turns between shelf intersections.'),
-             ('Manufacturing', 'Toolpaths', 'CNC and pick-and-place machines follow planned sequences '
-                                            'of moves and direction changes.'),
-         ]},
-
-        {'kind': 'wrapup',
-         'questions': [
-             'What\'s the basic shape of any grid path?',
-             'What has to come before a turn?',
-             'What comes after a turn?',
+        {'kind': 'steps', 'title': 'Activity · Test one side at a time',
+         'lead': 'Don\'t run all four sides first. Build up, one test at a time:',
+         'lead_h': 0.65,
+         'steps': [
+             '**One side.** Write `test_one_side()` and set the run line to it. It should drive `SIDE` '
+             'intersections, pivot on the corner, and stop facing along the next side. Don\'t go on '
+             'until it does',
+             '**Two sides.** Write `test_square()` with `range(2)` for now. What shape should that '
+             'give you? Predict, then run',
+             '**Full square.** Change it to `range(4)`. Does it close back to the start?',
          ],
-         'next': 'the final project: four drive-and-turn legs in a loop, a complete square',
-         'notes': 'Answers: a sequence of drives and turns. An arrival: the robot parked on the '
-                  'intersection. The next drive: a sensor is already on the new line. Formative: '
-                  'sequence drives and turns for a described path, and explain why the turn must '
-                  'wait until the robot is parked on the intersection. Exit ticket: "Write the calls for drive 2, turn left, '
-                  'drive 1."'},
+         'notes': 'The lesson has a closed reveal with an animation of what each test should look '
+                  'like; it is left off the slides because it shows the loop running. Insist on '
+                  'incremental testing: one side, then two, then four.'},
+
+        {'kind': 'check',
+         'question': 'A student wrote `for leg in range(3):` and added '
+                     '`drivetrain.straight(8.75, 0.5)` right before `turn_clockwise()`. What are the '
+                     'two bugs?',
+         'options': ['Nothing is wrong',
+                     '`range(3)` makes only 3 sides (needs 4), and the extra drive moves the center '
+                     'of rotation 8.75 cm past the corner',
+                     '`turn_clockwise()` should be `turn_counterclockwise()`, and sides should be 4',
+                     'The loop should be a while loop, and print is missing'],
+         'answer': 1,
+         'explanation': 'A square needs `range(4)`. And `drive_intersections()` already ends with the '
+                        'robot\'s center on the corner; an extra 8.75 cm moves it off, so the turn '
+                        'pivots in the wrong place.',
+         'notes': 'Answer: B. The common fixes are all tuning: turns that aren\'t quite 90° (the '
+                  'blind part of the turn too long, or TURN_EFFORT too high, so the sensor-ended '
+                  'finish spins past the line), an 8.75 cm distance in track_to_intersection() that doesn\'t '
+                  'match the robot\'s sensor-to-axle gap, or too much BASE_EFFORT. Frame that as real '
+                  'engineering. Returning approximately to start is success; a perfectly closed '
+                  'square on real tape is a bonus. Two clean sides already show mastery.'},
+
+        {'kind': 'table', 'title': 'Activity · Extend it',
+         'tag': 'Activity',
+         'lead': 'Once the square works, try a variation:',
+         'headers': ['Variation', 'What to try'],
+         'widths': [3.2, 8],
+         'rows': [
+             ['**Bigger:** 3-per-side square', 'Set `SIDE = 3` for a larger square. Does it still close?'],
+             ['**Rectangle:** alternating legs', 'Write `test_rectangle()`: a list `[2, 3, 2, 3]` '
+                                                 'indexed by the loop variable, so opposite sides differ'],
+             ['**Mirror:** left-turn square', 'Swap in `turn_counterclockwise()` to drive the square '
+                                              'the other way around'],
+         ],
+         'size': 20,
+         'callout': 'Each variation changes one thing',
+         'tone': 'teal',
+         'notes': 'For teams whose square works. On the lesson page these are three cards; the slide '
+                  'makes them a table so the function names fit on one line.'},
+
+        {'kind': 'frames', 'title': 'The three extensions',
+         'tag': 'Activity',
+         'figure': '/img/lesson-m3-04/extensions.svg',
+         'crop': (0.02, 0.09, 0.57, 1.0),
+         'frames': [(0.35, '**Bigger:** `SIDE = 3`'),
+                    (0.6, '**Rectangle:** 2, 3, 2, 3'),
+                    (0.8, '**Mirror:** left turns')],
+         'callout': 'Each changes one thing, and still closes on its start corner',
+         'tone': 'teal',
+         'notes': 'On the lesson page this is one animation of the three runs. The mirror square '
+                  'starts from the bottom-right corner and goes round counterclockwise.'},
+
+        {'kind': 'wrapup', 'title': 'Activity · Reflect',
+         'questions': [
+             'What was hardest to get working, and how did you fix it?',
+             'Why is the `for` loop better than copying the side code four times?',
+             'How is this different from the polygon function in Module 1?',
+         ],
+         'notes': 'Demo the square, then reflect. On the polygon question: there you set distances '
+                  'and angles; here you count intersections and follow real lines.'},
+
+        {'kind': 'bullets', 'title': 'Wrap-up',
+         'bullets': [
+             'You reused functions you wrote weeks ago on a brand-new surface',
+             'You learned to count intersections, and sequenced drives and turns into real paths',
+             '`robot.py` grew a GRID DRIVING section with one function and a record of every test it '
+             'passed',
+         ],
+         'callout': 'Every route here was one **you** planned and hard-coded. That\'s about to change.',
+         'tone': 'green',
+         'notes': 'Coming in Module 4, Manhattan Navigation: instead of students hard-coding the path, '
+                  'the computer calculates it. "Go to (2, 3)" means two across and three up from the '
+                  'corner nearest you, and the robot works out the drives and turns itself, using '
+                  'coordinates, tuples and lists, in new sections of the same file. Reward the '
+                  'tuning process in the assessment.'},
     ],
 }
