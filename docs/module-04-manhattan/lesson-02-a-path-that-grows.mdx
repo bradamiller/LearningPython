@@ -33,14 +33,14 @@ By the end of this lesson you will be able to:
 
 ## Discuss · What does the planner have to do?
 
-Look at the first delivery, from (0, 0) to (2, 3). You planned it in Lesson 4-0:
+**Leg 1** is the first delivery, from (0, 0) to (2, 3). You planned it in Lesson 4-0:
 
 **(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)**
 
 1. From one intersection on the list to the next, what changes, and by how much?
 2. How does the planner know when to stop going east?
 3. Without writing the list, how can you tell how many intersections are on it?
-4. The next trip goes from (2, 3) to (1, 0). What's different?
+4. **Leg 2** goes from (2, 3) to (1, 0). What's different?
 
 <TeacherNote title="Leading the discussion (8–10 min)">
 
@@ -127,12 +127,6 @@ Typing the path only works for one trip. The planner has to **work the path out*
 
 Your first two `append()` lines did the same thing: add 1 to x, and record the new spot. That's
 one loop. The next three did it with y. That's another.
-
-<Figure
-  src="/img/lesson-m4-03/appends-to-loops.svg"
-  alt="The five typed lines for (0, 0) to (2, 3), under path = []. The first two, in red, append (1, 0) and (2, 0), each x + 1, and are bracketed to loop 1: while x < dest_x, x = x + 1, path.append((x, y)). The last three, in green, append (2, 1), (2, 2) and (2, 3), each y + 1, and are bracketed to loop 2, the same loop for y."
-  caption="Each append is one trip around a loop."
-/>
 
 Replace the whole function with this one, and add `test_planner()` under it. The east loop is
 done.
