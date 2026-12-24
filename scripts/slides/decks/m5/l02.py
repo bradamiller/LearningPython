@@ -1,574 +1,468 @@
 """Module 5, Lesson 5-2 · Numbers and Neighbors in Python.
 
-Same order as the lesson page. Worksheet 2 comes in two parts, each just before the
-code that does the same job. The discussion ("What does the program have to
-remember?") runs one question per slide, then its answer; the slide notes hold that step
-of the lesson's teacher note. Each
-activity step is a slide to predict on, then a slide to check against. Grids:
-fig/make_discuss_grids.py.
+A question or predict slide, then one with the answer. Grids:
+scripts/figures/stills/m5a.js.
 """
+
 FIG = './decks/m5/fig/'
 
 
-def ask(n, total, question, figure=None, notes=None):
-    s = {'kind': 'bullets', 'title': f'Question {n} of {total}', 'tag': 'Discuss',
-         'bullets': question, 'size': 28}
-    if figure:
-        s.update(figure=figure, split=0.55)
-    if notes:
-        s['notes'] = notes
-    return s
+def side(title, tag, bullets, figure, notes=None, **more):
+    """Text on the left, a grid on the right."""
+    return {'kind': 'bullets', 'title': title, 'tag': tag, 'bullets': bullets,
+            'figure': FIG + figure, 'split': 0.5, 'size': 28, 'notes': notes, **more}
 
 
-def answer(n, total, points, rule=None, figure=None, notes=None):
-    s = {'kind': 'bullets', 'title': f'Answer {n} of {total}', 'tag': 'Discuss',
-         'bullets': points, 'size': 28}
-    if figure:
-        s.update(figure=figure, split=0.55)
-    if rule:
-        s.update(callout=rule, tone='green')
-    if notes:
-        s['notes'] = notes
-    return s
-
-
-def step(title, code, predict, notes=None, lead=None, size=20):
-    s = {'kind': 'code', 'title': title, 'tag': 'Activity', 'code': code, 'code_size': size,
-         'callout': '**Predict:** ' + predict, 'tone': 'orange'}
-    if lead:
-        s.update(lead=lead, lead_h=1.0)
-    if notes:
-        s['notes'] = notes
-    return s
-
-
-def check(title, output, says, notes=None, size=20):
-    s = {'kind': 'code', 'title': title, 'tag': 'Activity', 'code': output, 'code_size': size,
-         'callout': says, 'tone': 'green'}
-    if notes:
-        s['notes'] = notes
-    return s
-
-
-GRAPH_3X3 = '/img/lesson-m5-01/graph-3x3-sides-xy.svg'
 DECK = {
     'module': 5, 'lesson': 2,
     'doc': 'module-05-pathfinding/lesson-02-numbers-and-neighbors',
     'title': 'Numbers and Neighbors in Python',
     'slides': [
-
         {'kind': 'title',
          'objectives': [
-             'Walk downhill on a numbered grid, and tell from the start\'s number when there '
-             'is no path',
-             'Create a dictionary, store and look up a value by key, check for a key with `in`, '
-             'and loop over its keys',
-             'Describe the grid as a graph, and write `get_neighbors(position)` with a bounds '
-             'check and a blocked check for each direction',
-             'Keep the known blocked intersections in one list, `BLOCKED`, that '
-             '`get_neighbors()` reads every time',
+             'Keep the numbers in a dictionary, and look one up',
+             'Check whether an intersection has a number yet',
+             'Write a function that finds the neighbors of any intersection',
+             'Leave out the blocked ones by changing one line',
          ],
-         'notes': '80 to 90 minutes, about two periods, robot on the desk. A natural break is '
-                  'after the neighbors activity: day one is Part A, the discussion, the '
-                  'dictionary activity and the graph (about 50 minutes); day two is Part B, '
-                  'get_neighbors() and the blocked check (about 35 minutes). One discussion names what the program needs about every '
-                  'intersection, a number and its neighbors, and then sorts them: the number has '
-                  'to be kept, so it gets a dictionary; the neighbors follow a rule, so they get '
-                  'a function. Each worksheet part does by hand just before the code does it.'},
+         'notes': '65 to 80 minutes, about two periods, robot on the desk. A natural break is after the '
+                  'dictionary activity: day one is Part A, the discussion and the dictionary, and day '
+                  'two is the graph, Part B and get_neighbors().'},
 
-        # --- Activity · Worksheet 2, Part A: walk downhill ---
+        {'kind': 'bullets', 'title': 'The program has no paper',
+         'bullets': [
+             'You can find a path on paper',
+             'Today you give the program the two things you looked at all the time:',
+             ['the **number** on an intersection', 'its **neighbors**'],
+         ],
+         'size': 32},
+
+        # --- Worksheet 2, Part A ---
         {'kind': 'bullets', 'title': 'Worksheet 2, Part A: walk downhill', 'tag': 'Activity',
          'bullets': [
-             'The numbers are already on the grids: this is **only the walk**',
-             'From S, step to a neighbor **one less**',
-             'Check neighbors **left, right, down, up**',
-             'Stop at 0',
+             'The numbers are already there',
+             'From S, step to a neighbor **one less** until you reach 0',
+             'Check the neighbors in the order **left, right, down, up**',
          ],
-         'size': 28,
-         'callout': 'Part B comes later in the lesson',
-         'tone': 'teal',
-         'notes': '10 minutes. A warm-up on Lesson 5-1 and a preview of Lesson 5-3: the walk '
-                  'downhill and question 4\'s "no number means []" are exactly what '
-                  'compute_bfs_path() does after the wave. Listen for students who walk by eye '
-                  'toward D instead of to one less: on grid 1 that still works, so ask them to '
-                  'say the number of each step out loud.'},
+         'figure': FIG + 's5-2-part-a.svg', 'split': 0.38, 'size': 28,
+         'notes': '10 minutes, a warm-up on Lesson 5-1. The worksheet and its answer key are linked on '
+                  'the lesson page. Watch for students who head for D by eye. Ask them to say each '
+                  'number out loud.'},
 
-        {'kind': 'bullets', 'title': 'Check Part A', 'tag': 'Activity',
-         'bullets': [
-             '**1.** `[(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]`',
-             ['Left, right, down, up: S\'s first one-less neighbor is the one to the right'],
-             '**2.** No: (1, 0) and (0, 1) are both 5, either way is 6 steps',
-             '**3.** 6 steps: S\'s number says so',
-             '**4.** The wave never reached S: no path, so the planner returns `[]`',
-         ],
-         'size': 22,
-         'callout': 'There can be more than one shortest path',
-         'tone': 'green',
-         'notes': 'The answer key has the path drawn. Question 4 is the one to linger on: S is '
-                  'walled in, so it never got a number, and "no number" is how the program will '
-                  'know there is no path.'},
-
-        {'kind': 'bullets', 'title': 'From paper to program',
-         'bullets': [
-             'Lesson 5-1 ended with the algorithm in plain words',
-             'On paper you wrote a number on every intersection',
-             'and you could **see** which intersections were next to each other',
-             'The program has no paper',
-         ],
-         'size': 28},
+        side('Check Part A', 'Activity', [
+            '1. `[(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]`',
+            '2. No. (1, 0) and (0, 1) are both 5, and either way is 6 steps.',
+            '3. 6 steps. S\'s number, 6, says so.',
+            '4. The wave never reached S, so there is **no path**. The planner returns an empty list, '
+            '`[]`.',
+        ], 's5-2-part-a-done.svg',
+            '1: checking left, right, down, up, S\'s first one-less neighbor is the one to the right. '
+            '2: there can be more than one shortest path. 4: S is walled in on the second grid.',
+            size=24),
 
         # --- Discuss · What does the program have to remember? ---
-        {'kind': 'bullets', 'title': 'What must the program remember?', 'tag': 'Discuss',
+        side('Question 1 of 3', 'Discuss', [
+            '(2, 3) is the **current intersection**, and its number is 1',
+            'What **two things** does the program have to know about (2, 3) before it can write the '
+            'next numbers?',
+        ], 's5-2-remember.svg', '5 to 8 minutes for the three questions.'),
+        side('Answer 1 of 3', 'Discuss', [
+            '**Its number**, because the neighbors get one more',
+            '**Its neighbors**',
+        ], 's5-2-remember.svg'),
+
+        side('Question 2 of 3', 'Discuss', [
+            'One of them can be worked out from x and y, any time. **Which one?**',
+            'What about the other?',
+        ], 's5-2-remember.svg'),
+        side('Answer 2 of 3', 'Discuss', [
+            '**The neighbors:** left, right, below and above. That\'s a rule, so it can be a '
+            '**function**.',
+            '**The number** came from the wave. Nothing about (2, 3) says "1." It has to be '
+            '**written down**.',
+        ], 's5-2-remember.svg'),
+
+        side('Question 3 of 3', 'Discuss', [
+            'A list finds things by their place: `path[0]`, `path[1]`',
+            'Why is that no good for finding the number of (2, 3)?',
+        ], 's5-2-remember.svg'),
+        side('Answer 3 of 3', 'Discuss', [
+            'Nobody knows which place (2, 3) is in',
+            'We want to look things up **by intersection**',
+        ], 's5-2-remember.svg',
+            'Then ask: "Where in real life do you look something up by name, and read what\'s next to '
+            'it?" A dictionary, or the contacts on a phone.'),
+
+        # --- The dictionary ---
+        {'kind': 'bullets', 'title': 'A dictionary',
          'bullets': [
-             'The open 4×4 grid, numbered from D',
-             'The steps from Lesson 5-1: take a current intersection, number its neighbors, walk downhill',
+             'Python\'s way to look things up by name is called a **dictionary**',
+             'You look up a **key**, and you get its **value**',
+             'Here the keys are **intersections**, and the values are their **numbers**',
          ],
-         'split': 0.55, 'size': 26,
-         'figure': FIG + 'dc-full.svg',
-         'notes': 'Leading the discussion, 10 minutes. Put Lesson 5-1\'s open 4×4 grid, '
-                  'numbered from D, and its steps back on the board. Ask each question '
-                  'and wait for the class\'s answer before opening the next. The class should end '
-                  'with the two things the program needs, and how it gets each: the numbers '
-                  'written down in a dictionary, the neighbors worked out by a function.'},
+         'size': 32},
 
-        ask(1, 4, ['(2,3) is the current intersection',
-                   'What does the computer need to know about (2,3)?',
-                   'Every current intersection needs the same. So what does the program '
-                   'have to remember?'],
-            FIG + 'dc-full.svg',
-            notes='Write both on the board and leave them up for the rest of the lesson. If the '
-                  'class names only the number, ask: "Which intersections get a 2?" On paper you '
-                  'found the neighbors by looking at the grid. The program needs them too; '
-                  'Question 2 decides how it gets them.'),
-        answer(1, 4, ['Its **number**, 1: each neighbor with no number gets one more',
-                      'Its **neighbors**, (1,3), (3,3) and (2,2): which intersections to look at',
-                      'With the to-visit list from Lesson 5-1, that\'s everything'],
-               rule='**Two things to remember about every intersection.**',
-               figure=FIG + 'dc-full.svg'),
+        {'kind': 'bullets', 'title': 'What does each version print?', 'tag': 'Try it',
+         'lead': '**Predict** what each line 4 prints. One of them stops with an error.',
+         'lead_h': 1.35, 'size': 26,
+         'bullets': [
+             '`print(distance[(2, 3)])`',
+             '`print(distance[(0, 0)])`',
+             '`print((2, 3) in distance)`',
+             '`print((0, 0) in distance)`',
+             '`print(1 in distance)`',
+         ],
+         'code': '''
+distance = {}
+distance[(3, 3)] = 0
+distance[(2, 3)] = 1
+# line 4 goes here
+''',
+         'code_size': 22, 'split': 0.52,
+         'notes': 'On the lesson page this is an animation: choose a line 4, then press Run. Try all '
+                  'five. An empty pair of curly brackets makes an empty dictionary. The next two lines '
+                  'each store a number under a key.'},
 
-        ask(2, 4, ['Which of the two could the program work out again, any time, from the '
-                   'intersection\'s x and y alone?',
-                   'Which must it write down?'],
-            FIG + 'dc-full.svg',
-            notes='If the class says "write both down," ask: "On paper, how did you find '
-                  '(2,3)\'s neighbors?" You looked left, right, down and up. That\'s a rule, and a '
-                  'rule is a function. A number has no rule; it has to be kept.'),
-        answer(2, 4, ['**Neighbors: worked out.** Always left, right, below and above, if on '
-                      'the grid',
-                      '**Numbers: written down.** (2,3)\'s 1 came from the wave; nothing about '
-                      '(2,3) says 1'],
-               rule='Write down the numbers; work out the neighbors with a function',
-               figure=FIG + 'dc-full.svg'),
+        {'kind': 'table', 'title': 'Check your predictions', 'tag': 'Try it',
+         'headers': ['Line 4', 'It prints', 'Why'],
+         'widths': [4.4, 2.9, 5], 'size': 20, 'row_h': 0.64,
+         'rows': [
+             ['`print(distance[(2, 3)])`', '`1`', 'the value stored under (2, 3)'],
+             ['`print(distance[(0, 0)])`', '`KeyError: (0, 0)`', 'there is no key (0, 0)'],
+             ['`print((2, 3) in distance)`', '`True`', '(2, 3) is one of the keys'],
+             ['`print((0, 0) in distance)`', '`False`', '(0, 0) is not one of the keys'],
+             ['`print(1 in distance)`', '`False`', '1 is a value. `in` only looks at the keys'],
+         ],
+         'callout': 'When you\'re not sure a key is there, ask with `in` first',
+         'tone': 'green'},
 
-        ask(3, 4, ['Where could the program keep the numbers, so it can find the one for '
-                   '(2,3)?'],
-            notes='Someone will suggest a list. Ask: "Which position in the list is (2,3)\'s '
-                  'number?" There isn\'t a good answer; that\'s the problem.'),
-        answer(3, 4, ['**In something it can look up by intersection**',
-                      'Give it (2,3), get back 1',
-                      'A list finds things by **position**, like `path[0]`, so it would search '
-                      'the whole list every time']),
+        {'kind': 'code', 'title': 'A dictionary with things already in it',
+         'lead': 'You can also write one like this. Python prints them the same way:',
+         'code': 'distance = {(3, 3): 0, (2, 3): 1}',
+         'code_size': 30,
+         'notes': 'Each key comes first, then a colon, then its value.'},
 
-        ask(4, 4, ['Where in real life do you look something up by **name**, and read what\'s '
-                   'written beside it?'],
-            notes='A phone\'s contacts work too: a name gets you a number.'),
-        answer(4, 4, ['**A dictionary**: look up a word, read its definition',
-                      'Python has one too, also called a **dictionary**',
-                      'Look up a **key**, get its **value**'],
-               figure='/img/lesson-m5-02/word-dictionary.svg'),
-
-        {'kind': 'code', 'title': 'Python\'s dictionary',
-         'lead': 'The numbers go in a dictionary called `distance`. The key is an intersection, '
-                 'the value its steps from D:',
-         'lead_h': 0.9,
-         'code': 'distance = {}              # an empty dictionary\n'
-                 'distance[(3, 3)] = 0       # store: key (3, 3), value 0\n'
-                 'print(distance[(3, 3)])    # look up: 0\n'
-                 '\n'
-                 'distance = {(3, 3): 0, (2, 3): 1}   # entries already in it',
-         'code_size': 20,
-         'callout': 'A key can\'t change, like a number or a tuple, so an `(x, y)` tuple works',
-         'tone': 'teal',
-         'notes': 'distance = {(3, 3): 0, ...} writes a dictionary with its entries already in '
-                  'it: each key, a colon, its value. That\'s also how Python prints one.'},
-
-        {'kind': 'figure', 'title': 'The numbers in a dictionary',
-         'figure': FIG + 'd53-distance.svg',
-         'caption': 'The numbers on the grid, in a dictionary called distance.'},
+        {'kind': 'check',
+         'question': '`distance` is `{(2, 2): 0, (1, 2): 1}`. What does `(1, 2) in distance` tell you?',
+         'options': ['`True`: (1, 2) already has a number',
+                     '`False`: (1, 2) is blocked',
+                     '`1`: its number',
+                     'It stops with a `KeyError`'],
+         'answer': 0,
+         'explanation': '(1, 2) is a key, so `in` says `True`. To get the number itself, look it up: '
+                        '`distance[(1, 2)]` is 1.'},
 
         # --- Activity · The numbers in a dictionary ---
-        {'kind': 'code', 'title': 'Try it: try_distance()', 'tag': 'Activity',
-         'lead': 'Above `RUN` in `robot.py`. Set the run line to `try_distance()`. The robot '
-                 'stays on the desk.',
-         'lead_h': 1.0,
-         'code': 'def try_distance():\n'
-                 '    distance = {}\n'
-                 '    distance[(3, 3)] = 0\n'
-                 '    distance[(2, 3)] = 1\n'
-                 '    distance[(3, 2)] = 1',
-         'code_size': 22,
-         'notes': 'Practice only: students delete it at the end of the activity. Lesson 5-3 '
-                  'writes the real distance dictionary.'},
+        {'kind': 'code', 'title': 'The numbers in a dictionary', 'tag': 'Activity',
+         'lead': 'Put this practice function above `RUN` in `robot.py`, and set the run line to '
+                 '`try_distance()`:',
+         'code': '''
+def try_distance():
+    distance = {}
+    distance[(3, 3)] = 0
+    distance[(2, 3)] = 1
+    distance[(3, 2)] = 1
+''',
+         'code_size': 26},
 
-        step('Step 1 · Store and look up',
-             '    print(distance[(2, 3)])\n'
-             '    print(len(distance))\n'
-             '    print(distance)',
-             'the three lines it prints',
-             lead='Add to the end of `try_distance()`:', size=22),
-        check('Step 1 · Check your output',
-              '1\n3\n{(3, 3): 0, (2, 3): 1, (3, 2): 1}',
-              '`len()` counts the keys. On the robot, the keys may print in a different order',
-              notes='The robot runs MicroPython, which may not keep keys in the order they were '
-                    'stored. That\'s fine: a dictionary is for looking up by key, not by position.',
-              size=22),
-
-        step('Step 2 · Number a neighbor one higher',
-             '    distance[(2, 2)] = distance[(2, 3)] + 1\n'
-             '    print(distance[(2, 2)])',
-             'what it prints',
-             lead='Visiting (2,3) gives its neighbor (2,2) one more than (2,3)\'s number. Add:',
-             size=22),
-        check('Step 2 · Check your output', '2',
-              'That one line is how BFS writes a number. You\'ll use it in Lesson 5-3', size=24),
-
-        step('Step 3 · Does it have a number yet?',
-             '    print((2, 2) in distance)\n'
-             '    print((0, 0) in distance)\n'
-             '    print(1 in distance)\n'
-             '    print(distance[(0, 0)])',
-             'each line',
-             lead='A neighbor gets a number only if it has none yet. `in` asks whether a key is '
-                  'there. Add:', size=22,
-             notes='The KeyError is meant to happen.'),
-        check('Step 3 · Check your output',
-              'True\nFalse\nFalse\nKeyError: (0, 0)',
-              '`in` checks only the **keys**, so `1 in distance` is False. Check with `in` before '
-              'you look up a key that might be missing',
-              notes='1 is a value, not a key. On a list, in checks every item. Delete the last '
-                    'line once they\'ve seen the error.', size=22),
-
-        step('Step 4 · Loop over every entry',
-             '    for node in distance:\n'
-             '        print(node, distance[node])',
-             'how many lines will the loop print?',
-             lead='A `for` loop over a dictionary hands you each **key** in turn, and the key '
-                  'looks up its value. Add:', size=22),
-        check('Step 4 · Check your output',
-              '(3, 3) 0\n(2, 3) 1\n(3, 2) 1\n(2, 2) 2',
-              'One line per key: four. On the robot they may come out in another order',
-              notes='"Does this neighbor have a number yet?" is one in. When done, delete '
-                    'try_distance(); Lesson 5-3 writes the real distance, and the to-visit list '
-                    'beside it, a plain list called to_visit.', size=22),
-
-        {'kind': 'check',
-         'question': 'Given `distance = {(2,2): 0, (1,2): 1}`, what does `(1,2) in distance` return, '
-                     'and what does it mean?',
-         'options': ['True: (1,2) already has a number',
-                     'False: (1,2) is blocked',
-                     '1: its number',
-                     'A KeyError'],
-         'answer': 0,
-         'explanation': 'in checks whether a key exists. (1,2) is a key, so it returns True: it '
-                        'already has a number, and must not get another. distance[(1,2)] would '
-                        'give 1, the number itself.'},
-
-        # --- The neighbors: the grid as a graph ---
-        {'kind': 'bullets', 'title': 'The neighbors: a graph',
-         'bullets': [
-             'Now the neighbors',
-             'Every point and the points it\'s joined to: a **graph**',
-             'Every intersection is a **node**, named like `(1, 2)`',
-             'Every line between neighbors is an **edge**',
-             'A node\'s **neighbors** are the nodes its edges lead to',
+        {'kind': 'steps', 'title': 'Add your lines', 'tag': 'Activity',
+         'steps': [
+             'Print the number of (2, 3)',
+             'Give (2, 2) a number that is **one more than the number of (2, 3)**. Then print it. '
+             'Don\'t type a 2: look up (2, 3) and add 1.',
+             'Print whether (0, 0) has a number yet',
+             'Print the whole dictionary. How many keys does it have?',
          ],
-         'split': 0.55, 'size': 24,
-         'figure': GRAPH_3X3,
-         'notes': 'A road map is a graph (intersections and streets), so is a social network '
-                  '(people and friendships). In computer science, "graph" never means a bar '
-                  'chart. A corner has 2 neighbors, a side node 3, an interior node 4.'},
+         'size': 24,
+         'callout': '**Predict** what each one prints before you run it', 'tone': 'orange'},
 
-        {'kind': 'check',
-         'question': 'On a 3×3 grid, how many neighbors does the interior node (1,1) have?',
-         'options': ['2', '3', '4', '8'],
-         'answer': 2,
-         'explanation': '(1,1) connects left, right, down and up: (0,1), (2,1), (1,0), (1,2). '
-                        'No diagonals, so four.'},
+        {'kind': 'code', 'title': 'Check your lines', 'tag': 'Activity',
+         'code': '''
+    print(distance[(2, 3)])
+    distance[(2, 2)] = distance[(2, 3)] + 1
+    print(distance[(2, 2)])
+    print((0, 0) in distance)
+    print(distance)
+''',
+         'code_size': 26,
+         'callout': 'You just wrote the line that makes the numbers grow', 'tone': 'green',
+         'notes': 'Show this after they have written and run all four.'},
 
-        {'kind': 'bullets', 'title': 'Today: open grid first',
+        {'kind': 'code', 'title': 'Check your output', 'tag': 'Activity',
+         'code': '''
+1
+2
+False
+{(3, 3): 0, (2, 3): 1, (3, 2): 1, (2, 2): 2}
+''',
+         'code_size': 26,
+         'callout': 'Four keys. On the robot they may print in another order. That\'s fine: you look '
+                    'things up by key, not by place.',
+         'tone': 'green',
+         'notes': 'Students delete try_distance() when they\'re done.'},
+
+        {'kind': 'bullets', 'title': 'Challenge', 'tag': 'Activity',
          'bullets': [
-             'Start with the open grid, with nothing blocked',
-             'Blocked intersections come at the end of the lesson',
+             'A `for` loop over a dictionary gives you one **key** each time',
+             'Print every intersection next to its number',
          ],
-         'size': 28},
+         'size': 32,
+         'notes': 'The answer is in the page\'s teacher mode. Nothing later in the course needs this '
+                  'loop. The page also has an optional box on why a dictionary is fast.'},
 
-        # --- Activity · Worksheet 2, Part B: find the neighbors ---
-        {'kind': 'bullets', 'title': 'Worksheet 2, Part B: find the neighbors', 'tag': 'Activity',
+        # --- The grid as a graph ---
+        {'kind': 'bullets', 'title': 'The grid as a graph',
          'bullets': [
-             'The neighbors of a **middle**, a **corner** and a **side** intersection',
-             'Cross out any that fall off the grid',
-             'Then the **four checks** that keep a neighbor on the grid',
+             'Points with lines between them are called a **graph**',
+             'The points are **nodes**. Every intersection is one.',
+             'The lines are **edges**: the tape between two intersections',
+             'A node\'s **neighbors** are the nodes at the other end of its edges',
          ],
-         'size': 28,
-         'callout': 'You\'ll turn your answers into code next',
-         'tone': 'teal',
-         'notes': '10 minutes. The point of question 5 is that each direction can only fall off '
-                  'one edge, so each check compares one number. Students who write 0 <= x - 1 '
-                  '<= 3 are right but doing twice the work; ask which half can ever fail. On the '
-                  '4 by 4 grid the last column is 3, which the code writes as COLS - 1.'},
+         'size': 28, 'split': 0.52,
+         'figure': '/img/lesson-m5-01/graph-3x3-sides-xy.svg', 'crop': (0.1, 0.15, 0.88, 0.9),
+         'notes': 'A road map is a graph too.'},
+
+        {'kind': 'bullets', 'title': 'Question',
+         'bullets': [
+             'Some nodes have 2 neighbors, some have 3 and one has 4',
+             '**Which ones, and why?**',
+         ],
+         'size': 30, 'split': 0.52,
+         'figure': '/img/lesson-m5-01/graph-3x3-sides-xy.svg', 'crop': (0.1, 0.15, 0.88, 0.9)},
+
+        {'kind': 'bullets', 'title': 'Answer',
+         'bullets': [
+             'The four corners have **2**: two of their sides are off the grid',
+             'The four nodes on the sides have **3**',
+             'The one in the middle has **4**',
+         ],
+         'size': 30, 'split': 0.52,
+         'figure': '/img/lesson-m5-01/graph-3x3-sides-xy.svg', 'crop': (0.1, 0.15, 0.88, 0.9)},
+
+        # --- Worksheet 2, Part B ---
+        {'kind': 'table', 'title': 'Worksheet 2, Part B: find the neighbors', 'tag': 'Activity',
+         'lead': 'On a 4 by 4 grid, write the four intersections around each one. Cross out any that '
+                 'are off the grid.',
+         'headers': ['Intersection', 'Left', 'Right', 'Down', 'Up'],
+         'widths': [2.6, 2, 2, 2, 2], 'size': 24, 'row_h': 0.72,
+         'rows': [['(1, 2) middle', '', '', '', ''], ['(0, 0) corner', '', '', '', ''],
+                  ['(3, 1) side', '', '', '', '']],
+         'callout': 'Question 5: which check is true only when that neighbor is on the grid? '
+                    'Question 6: if (1, 1) is blocked, which neighbor of (1, 2) is skipped?',
+         'tone': 'orange',
+         'notes': '10 minutes. Then students check their three intersections in the animation on the '
+                  'lesson page, and try some more: click an intersection, then press Check the four '
+                  'sides. Question 5 is the important one: each direction can only fall off one edge, '
+                  'so each check compares one number.'},
+
+        {'kind': 'figure', 'title': 'Check the four sides', 'tag': 'Activity',
+         'figure': FIG + 's5-2-part-b.svg',
+         'caption': 'Green is a neighbor. Red is off the grid.'},
 
         {'kind': 'table', 'title': 'Check Part B', 'tag': 'Activity',
          'headers': ['Intersection', 'Left', 'Right', 'Down', 'Up'],
-         'widths': [2.2, 1.6, 1.6, 1.6, 1.6],
-         'rows': [
-             ['(1, 2) middle', '(0, 2)', '(2, 2)', '(1, 1)', '(1, 3)'],
-             ['(0, 0) corner', 'off grid', '(1, 0)', 'off grid', '(0, 1)'],
-             ['(3, 1) side', '(2, 1)', 'off grid', '(3, 0)', '(3, 2)'],
-         ],
-         'callout': '**5.** Left `x > 0`, right `x < 3`, down `y > 0`, up `y < 3`. '
-                    '**6.** The down neighbor, (1, 1): each check needs one more test',
+         'widths': [2.6, 2, 2, 2, 2], 'size': 24, 'row_h': 0.72,
+         'rows': [['(1, 2) middle', '(0, 2)', '(2, 2)', '(1, 1)', '(1, 3)'],
+                  ['(0, 0) corner', 'off the grid', '(1, 0)', 'off the grid', '(0, 1)'],
+                  ['(3, 1) side', '(2, 1)', 'off the grid', '(3, 0)', '(3, 2)'],
+                  ['**The check**', '`x > 0`', '`x < 3`', '`y > 0`', '`y < 3`']],
+         'callout': 'Question 6: (1, 1), the down neighbor. Each check needs one more test: the '
+                    'neighbor must not be blocked.',
          'tone': 'green',
-         'notes': 'Question 6 is a preview: the not-blocked test comes at the end of the lesson. '
-                  'Hold on to it.'},
+         'notes': 'The crossed-out ones are (-1, 0), (0, -1) and (4, 1). A student who writes '
+                  '0 <= x - 1 <= 3 is right, but does twice the work. Ask which half can ever fail. '
+                  'The last column is 3, which the code writes as COLS - 1. Hold on to question 6. It '
+                  'comes at the end of the lesson.'},
 
-        # --- This lesson's skeleton ---
-        {'kind': 'code', 'title': 'Add to robot.py: GRID GRAPH',
-         'lead': 'Above `RUN`, after the NAVIGATOR section. Nothing in it drives.',
-         'lead_h': 0.7,
-         'code': '# ===== GRID GRAPH =====\n'
-                 '# The grid as a graph: every intersection is a node, joined to\n'
-                 '# the intersections left, right, below and above it.\n'
-                 '# get_neighbors() works them out whenever the BFS PLANNER\n'
-                 '# asks, leaving out anything in BLOCKED (added at the end of\n'
-                 '# Lesson 5-2), so a blocked one is never anyone\'s neighbor.\n'
-                 'ROWS = 4                 # the grid is ROWS x COLS intersections\n'
-                 'COLS = 4\n'
-                 '\n'
-                 'def get_neighbors(position):\n'
-                 '    """Return the intersections next to position that are on\n'
-                 '    the grid, in the order left, right, down, up."""\n'
-                 '    pass',
-         'code_size': 15,
-         'notes': 'A new section for a new kind of data. Like the MANHATTAN PLANNER, nothing in '
-                  'it drives. ROWS and COLS are the size of the taped grid.'},
+        # --- Activity · Write get_neighbors() ---
+        {'kind': 'code', 'title': 'Write get_neighbors()', 'tag': 'Activity',
+         'lead': 'Paste this above `RUN`, after the NAVIGATOR section:', 'lead_h': 0.6,
+         'code': '''
+# ===== GRID GRAPH =====
+# The grid as a graph: every intersection is a node, joined to
+# the intersections left, right, below and above it.
+# get_neighbors() works them out whenever the BFS PLANNER
+# asks, leaving out anything in BLOCKED (added at the end of
+# Lesson 5-2), so a blocked one is never anyone's neighbor.
+ROWS = 4                 # the grid is ROWS x COLS intersections
+COLS = 4
 
-        # --- Activity · Find the neighbors, one piece at a time ---
-        {'kind': 'bullets', 'title': 'Activity · Find the neighbors', 'tag': 'Activity',
-         'bullets': [
-             'Grow `get_neighbors()` in **three** small steps',
-             'Before every run, **write down** what you expect',
-             'Run line while you work: `print(get_neighbors((0, 0)))`',
-             'The robot stays on the desk',
-         ],
-         'size': 28,
-         'notes': 'Insist on the written prediction: it is what turns "it printed something" into '
-                  '"it printed what I meant".'},
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid, in the order left, right, down, up."""
+    pass
+''',
+         'code_size': 18,
+         'notes': 'Every student needs a working get_neighbors() before Lesson 5-3.'},
 
-        {'kind': 'bullets', 'title': 'Step 1 · List all four', 'tag': 'Activity',
-         'bullets': [
-             'Replace `pass`. Unpack `position` into `x, y`',
-             'Make an empty list `neighbors`',
-             'Append the four next to `(x, y)`: **left, right, down, up**',
+        {'kind': 'steps', 'title': 'Step 1 · All four', 'tag': 'Activity',
+         'lead': 'Set the run line to `print(get_neighbors((0, 0)))`. In place of `pass`:',
+         'steps': [
+             'Unpack `position` into `x, y`, and make an empty list called `neighbors`',
+             'Append the four intersections around it. Keep the order **left, right, down, up**.',
              'Return the list',
          ],
-         'size': 26,
-         'callout': '**Predict:** what will `(0, 0)` print?',
+         'size': 24,
+         'callout': '**Predict** what (0, 0) will print. Which of the four aren\'t really there?',
          'tone': 'orange',
-         'notes': 'Unpacking is as in Module 4. Left, right, down, up is the order Lesson 5-1\'s '
-                  'trace used, so the program\'s paths will match the paper ones.'},
-        check('Step 1 · Check your output',
-              '[(-1, 0), (1, 0), (0, -1), (0, 1)]',
-              'A corner has only 2 neighbors. **Circle** every one that isn\'t really there. What '
-              'do they have in common?',
-              notes='Wrong on purpose. The moment they circle (-1, 0) is the moment they need the '
-                    'bounds checks.', size=24),
+         'notes': 'The worksheets use the same order, so the program\'s paths match the paper ones.'},
 
-        {'kind': 'bullets', 'title': 'Step 2 · Throw out the ones off the grid', 'tag': 'Activity',
-         'bullets': [
-             'Off the grid: a number below 0, or past the last row or column',
-             'Put an `if` in front of each `append`',
-             'Each direction gets its own test; each test compares **one number**, with 0 or '
-             'with `COLS` or `ROWS`',
-         ],
-         'size': 26,
-         'callout': '**Predict:** what will `(0, 0)` print now?',
-         'tone': 'orange',
-         'notes': 'Let them write the four tests before anyone sees the answer.'},
-        check('Step 2 · Check your output',
-              '[(1, 0), (0, 1)]',
-              'These tests are called **bounds checks**', size=24),
-        {'kind': 'figure', 'title': 'Step 2 · Bounds checks', 'tag': 'Activity',
-         'figure': '/img/lesson-m5-02/bounds-checks-caps-xy.svg',
-         'caption': 'A failed check is a neighbor that would be off the grid, so it is never '
-                    'appended.'},
+        {'kind': 'code', 'title': 'Step 1 · Check your output', 'tag': 'Activity',
+         'code': '[(-1, 0), (1, 0), (0, -1), (0, 1)]',
+         'code_size': 28,
+         'callout': '(-1, 0) and (0, -1) are off the grid', 'tone': 'green'},
 
-        {'kind': 'bullets', 'title': 'Step 3 · A corner, a side and the middle', 'tag': 'Activity',
-         'bullets': [
-             'Write `test_neighbors()`',
-             'Print the neighbors of `(0, 0)`, `(0, 1)`, `(1, 1)` and `(3, 3)`, one line each',
-             'Set the run line to `test_neighbors()`',
-         ],
-         'size': 26,
-         'callout': '**Predict:** how many neighbors should each one have?',
-         'tone': 'orange'},
-        check('Step 3 · Check your output',
-              '[(1, 0), (0, 1)]\n'
-              '[(1, 1), (0, 0), (0, 2)]\n'
-              '[(0, 1), (2, 1), (1, 0), (1, 2)]\n'
-              '[(2, 3), (3, 2)]',
-              'Corners 2, sides 3, the middle 4. (3, 3): right and up fail the checks against '
-              '`COLS` and `ROWS`',
-              notes='The finished get_neighbors() is behind the Step 3 reveal on the lesson page. '
-                    'If a student\'s differs but prints the same four lines, they keep theirs. '
-                    'Every student needs a working copy: the blocked check comes at the end of '
-                    'this lesson, and Lesson 5-3\'s search calls it.', size=22),
-
-        {'kind': 'check',
-         'question': 'On the 4×4 grid, what does `get_neighbors((3, 1))` return?',
-         'options': ['[(2, 1), (3, 0), (3, 2)]: x = 3 is the last column, so no right neighbor',
-                     '[(2, 1), (4, 1), (3, 0), (3, 2)]',
-                     '[(2, 1), (3, 2)]',
-                     '[(3, 0), (3, 2), (2, 1)]'],
-         'answer': 0,
-         'explanation': '(3, 1) is on the right edge. The right check, x < COLS - 1, fails, so '
-                        '(4, 1) is never appended. The other three come in the order left, down, '
-                        'up.'},
-
-        {'kind': 'code', 'title': 'Blocked intersections: where does the program keep them?',
-         'lead': 'For now the planner knows every blocked intersection **before** the robot moves: '
-                 'plan first, then drive. Add one line under `COLS`:',
-         'lead_h': 1.2,
-         'code': 'BLOCKED = []             # intersections the robot must not drive through',
-         'code_size': 22,
-         'callout': 'A setting, like `ROWS` and `COLS`: capitals, like `THRESHOLD`. To plan around '
-                    'obstacles, you list them here.',
-         'tone': 'teal',
-         'notes': 'An empty list: nothing is blocked yet. In Lesson 5-5 the robot finds obstacles '
-                  'while it drives and adds them to this list itself; until then a list typed into '
-                  'the program is all the planner needs. Save the function that adds to the list '
-                  'for Lesson 5-5.'},
-
-        {'kind': 'bullets', 'title': 'Activity · Leave out blocked intersections',
-         'bullets': [
-             '**Step 1:** blocked intersections are nobody\'s neighbor',
-             '**Step 2:** test with a blocked intersection',
-         ],
-         'callout': 'Paper tests: the robot stays on the desk',
-         'tone': 'teal',
-         'notes': 'The thing to listen for is a blocked check missing from one of the four ifs: the '
-                  'search then walks into a wall in that one direction, and only in Lesson 5-3. '
-                  'Catch it here.'},
-
-        # --- Step 1 · Blocked intersections are nobody's neighbor ---
-        {'kind': 'bullets', 'title': 'Step 1 · Blocking removes a node', 'tag': 'Activity',
-         'bullets': [
-             'A blocked intersection is **removed**: the node and all its edges',
-             'Block (1,1) on a 3×3 grid',
-             '(0,1), (1,0), (1,2) and (2,1) each lose a neighbor',
-         ],
-         'split': 0.55, 'size': 24,
-         'figure': '/img/lesson-m5-01/graph-blocked-xy.svg',
-         'notes': 'The node goes, and so do the edges into it. In code both are the one check: a '
-                  'blocked intersection is never anyone\'s neighbor, and the search only ever '
-                  'reaches an intersection as somebody\'s neighbor. The one way in that is left, '
-                  'starting the search on a blocked destination, is a single if in Lesson 5-3.'},
-
-        {'kind': 'check',
-         'question': 'After (1,1) is blocked, how many neighbors does (0,1) have?',
-         'options': ['3: nothing changed', '2: it lost its connection to the right, to (1,1)',
-                     '4', '0'],
-         'answer': 1,
-         'explanation': '(0,1) used to connect to (0,0), (0,2) and (1,1). With (1,1) removed, two '
-                        'remain.'},
-
-        {'kind': 'bullets', 'title': 'Step 1 · One more test in each `if`', 'tag': 'Activity',
-         'bullets': [
-             'Each `if` already asks: is it **on the grid**?',
-             'Now it also asks: is it **open**?',
-             'Add `and` and a second test: the neighbor is **not in** `BLOCKED`',
-             'Keep the order **left, right, down, up** (the worksheets\' order)',
-         ],
-         'size': 26,
-         'callout': 'Then `get_neighbors()` never hands back a blocked intersection',
-         'tone': 'teal',
-         'notes': 'The change is in place, in GRID GRAPH: no new function. The order matters '
-                  'because it is why the worksheets\' numbers match the keys.'},
-
-        {'kind': 'steps', 'title': 'Step 1 · Test it again', 'tag': 'Activity',
-         'notes': 'Nothing is blocked yet, so the new tests change nothing: the output must be '
-                  'exactly what test_neighbors() printed.',
+        {'kind': 'steps', 'title': 'Step 2 · Only the ones on the grid', 'tag': 'Activity',
          'steps': [
-             'Run `test_neighbors()` again',
-             'Nothing blocked: the four lines match **test_neighbors()**',
+             'Put an `if` in front of each `append()`. Your four checks from Part B tell you what to '
+             'ask.',
+             'Use `COLS - 1` and `ROWS - 1` where you wrote 3',
+             'Write `test_neighbors()`, which prints the neighbors of (0, 0), (0, 1), (1, 1) and '
+             '(3, 3)',
          ],
-         'callout': 'Don\'t go on until they do',
-         'tone': 'orange'},
-
-        {'kind': 'check',
-         'question': '(1,1) is blocked on the 4×4 grid. What does `get_neighbors((1, 2))` return?',
-         'options': ['[(0, 2), (2, 2), (1, 3)]: down is (1, 1), which is blocked',
-                     '[(0, 2), (2, 2), (1, 1), (1, 3)]',
-                     '[(0, 2), (2, 2)]',
-                     '[]: (1, 2) touches a blocked intersection'],
-         'answer': 0,
-         'explanation': 'Left (0, 2), right (2, 2) and up (1, 3) are on the grid and open. Down is '
-                        '(1, 1): on the grid, but in BLOCKED, so its if fails and it is never '
-                        'appended.'},
-
-        # --- Step 2 · Test with a blocked intersection ---
-        {'kind': 'code', 'title': 'Step 2 · Test with a blocked intersection', 'tag': 'Activity',
-         'lead': 'Change the line under `COLS` to block (1, 1):',
-         'lead_h': 0.7,
-         'code': 'BLOCKED = [(1, 1)]       # intersections the robot must not drive through',
-         'code_size': 22,
-         'callout': 'Then write `test_blocked_neighbors()`: print the blocked list, then the '
-                    'neighbors of `(0, 1)` and of `(1, 0)`. Set the run line to it.',
-         'tone': 'orange',
-         'notes': 'The lesson page describes the test in words; students write it. The expected '
-                  'output is on the next slide.'},
+         'size': 24,
+         'callout': '**Predict:** how many should each one have?', 'tone': 'orange'},
 
         {'kind': 'code', 'title': 'Step 2 · Check your output', 'tag': 'Activity',
-         'code': 'Blocked: [(1, 1)]\n'
-                 'Neighbors of (0,1): [(0, 0), (0, 2)]\n'
-                 'Neighbors of (1,0): [(0, 0), (2, 0)]',
-         'code_size': 22, 'width': 9,
-         'callout': '`(1, 1)` gone from both lists. You changed **one line**: `get_neighbors()` '
-                    'reads `BLOCKED` every time it is called',
-         'tone': 'green',
-         'notes': 'The two neighbor lines each check a different direction: (0,1) loses its right '
-                  'neighbor, (1,0) its up neighbor. A missing check shows here. Lesson 5-5 counts '
-                  'on get_neighbors() reading BLOCKED every call, when the robot adds to the list '
-                  'while it drives. Challenge for early finishers: BLOCKED = [(1, 0), (1, 1)] and '
-                  'the neighbors of every intersection in the left column.'},
+         'code': '''
+[(1, 0), (0, 1)]
+[(1, 1), (0, 0), (0, 2)]
+[(0, 1), (2, 1), (1, 0), (1, 2)]
+[(2, 3), (3, 2)]
+''',
+         'code_size': 28,
+         'callout': '**Success:** 2, 3, 4 and 2 neighbors', 'tone': 'green',
+         'notes': 'A -1 or a 4 in the list: one of the checks is missing, or uses <= and not <. A corner '
+                  'has only one neighbor: a check is too strict. Look at COLS - 1.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
+        {'kind': 'code', 'title': 'Step 2 · Check your code', 'tag': 'Activity',
+         'code': '''
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1:
+        neighbors.append((x + 1, y))     # right
+    if y > 0:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
+''',
+         'code_size': 20,
+         'notes': 'Show this after their own four lines are right.'},
+
+        # --- Activity · Leave out the blocked ones ---
+        side('Leave out the blocked ones', 'Activity', [
+            'A blocked intersection should be **nobody\'s neighbor**. Then a search can never step onto '
+            'it.',
+            'Here (1, 1) and (2, 2) are blocked',
+            '**Which neighbors does (2, 1) have?**',
+        ], 's5-2-blocked-ask.svg',
+            'On the lesson page this is an animation: click to block a few, choose "moves there" to '
+            'pick the current intersection, and press Check the four sides.'),
+
+        side('Check the four sides', 'Activity', [
+            '**(3, 1) and (2, 0)**',
+            'Left and up are blocked',
+        ], 's5-2-blocked-check.svg'),
+
+        {'kind': 'check',
+         'question': '(1, 1) is blocked. Which neighbors does (1, 2) have on the 4×4 grid?',
+         'options': ['(0, 2), (2, 2) and (1, 3)', '(0, 2), (2, 2), (1, 1) and (1, 3)',
+                     '(0, 2) and (2, 2)', 'None, because it touches a blocked one'],
+         'answer': 0,
+         'explanation': 'Only the one below, (1, 1), is blocked. The other three are on the grid and '
+                        'open.'},
+
+        {'kind': 'code', 'title': 'The blocked ones are a setting', 'tag': 'Activity',
+         'lead': 'For now you know every blocked intersection before the robot moves. So add this line '
+                 'under `COLS`:',
+         'code': 'BLOCKED = []             # intersections the robot must not drive through',
+         'code_size': 24,
+         'callout': 'Each `if` now asks **two** questions: is the neighbor on the grid, **and** is it '
+                    'not in `BLOCKED`?',
+         'tone': 'teal'},
+
+        {'kind': 'steps', 'title': 'Ask the second question', 'tag': 'Activity',
+         'steps': [
+             'Add the second question to **all four** lines',
+             'Run `test_neighbors()` again. Nothing is blocked yet, so nothing should change.',
+             'Change the list to `[(1, 1)]`. Write `test_blocked_neighbors()`, which prints `BLOCKED` '
+             'and the neighbors of (0, 1) and (1, 0).',
+         ],
+         'size': 24,
+         'callout': '**Predict** what it prints', 'tone': 'orange',
+         'notes': 'The mistake to catch today is a second question missing from one of the four lines. '
+                  'In Lesson 5-3 the search then goes through a wall in one direction only, and that\'s '
+                  'hard to find.'},
+
+        {'kind': 'code', 'title': 'Check your output', 'tag': 'Activity',
+         'code': '''
+Blocked: [(1, 1)]
+Neighbors of (0,1): [(0, 0), (0, 2)]
+Neighbors of (1,0): [(0, 0), (2, 0)]
+''',
+         'code_size': 28,
+         'callout': 'If (1, 1) is still in one of them, look at that direction\'s `if`', 'tone': 'green',
+         'notes': 'The test checks two directions, right and up. Have pairs check the other two on '
+                  '(1, 2) and (2, 1). If students finish early: block (1, 0) and (1, 1), and print the '
+                  'neighbors of every intersection in the left column. Can you still get to x = 2 from '
+                  'there? Through which one?'},
+
+        {'kind': 'code', 'title': 'Check get_neighbors()', 'tag': 'Activity',
+         'code': '''
+def get_neighbors(position):
+    """Return the intersections next to position that are on
+    the grid and not blocked, in the order left, right, down, up."""
+    x, y = position
+    neighbors = []
+    if x > 0 and (x - 1, y) not in BLOCKED:
+        neighbors.append((x - 1, y))     # left
+    if x < COLS - 1 and (x + 1, y) not in BLOCKED:
+        neighbors.append((x + 1, y))     # right
+    if y > 0 and (x, y - 1) not in BLOCKED:
+        neighbors.append((x, y - 1))     # down
+    if y < ROWS - 1 and (x, y + 1) not in BLOCKED:
+        neighbors.append((x, y + 1))     # up
+    return neighbors
+''',
+         'code_size': 19,
+         'notes': 'Show this after they have run test_blocked_neighbors(). The finished section of '
+                  'robot.py, with both tests, is in the page\'s teacher mode.'},
+
+        {'kind': 'bullets', 'title': 'One line changed the neighbors', 'tag': 'Activity',
+         'bullets': [
+             '`get_neighbors()` reads `BLOCKED` **every time** you call it',
+             'So changing that one line was enough',
+         ],
+         'callout': 'In Lesson 5-5 the robot will add to that list itself',
+         'tone': 'teal', 'size': 32},
+
+        {'kind': 'cards',
          'cards': [
-             ('Navigation', 'Road maps',
-              'Streets as a graph: intersections are nodes, roads are edges, and a closed road '
-              'is an edge taken out.'),
-             ('Web', 'User profiles', 'A username maps to a profile, found instantly by key.'),
-             ('Robotics', 'Maps that grow', 'A robot vacuum\'s map fills in as bumps and sensors '
-              'report walls: the robot\'s BLOCKED list, with thousands of entries.'),
+             ('Maps', 'Streets as a graph',
+              'A navigation app keeps every crossing as a node and every street as an edge. A closed '
+              'road is an edge taken out.'),
+             ('Phones', 'Contacts',
+              'You look up a name, and you get a number. That\'s a dictionary.'),
          ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'How can you tell from the numbers that there is no path?',
-             'What two things does the program have to remember about every intersection?',
-             'Why does it write down the numbers but work out the neighbors?',
-             'Why keep the numbers in a dictionary, not a list?',
-             'Why does `get_neighbors((0, 0))` return only two intersections?',
-             'What does blocking an intersection remove?',
-             'Why does changing the `BLOCKED` line change the neighbors, with nothing else to update?',
+             'Why does the program write the numbers down, but work the neighbors out?',
+             'Why a dictionary, and not a list?',
+             'What does a blocked intersection lose?',
          ],
-         'next': 'the planner: the wave of numbers from the destination, then the walk downhill',
-         'notes': 'Answers: the start has no number. Its number and its neighbors. A number comes '
-                  'from the wave; the neighbors come from x and y, any time. It looks them up by '
-                  'intersection, not by position. Left and down fail their bounds checks. '
-                  'The intersection and all its edges. get_neighbors() reads BLOCKED every time '
-                  'it is called. Exit ticket: write a '
-                  'dictionary with two entries: (3, 3) is 0 steps from the destination, and (3, 2) '
-                  'is 1 step. (distance = {(3, 3): 0, (3, 2): 1}.) Second exit ticket: the '
-                  'get_neighbors((1, 2)) check with (1, 1) blocked.'},
+         'next': 'put the two together, and write the planner',
+         'notes': 'Answers: 1. A number comes from the wave, so it has to be kept. The neighbors come '
+                  'from x and y, any time. 2. The program looks up a number by intersection, not by '
+                  'place. 3. All its edges. It\'s nobody\'s neighbor. Exit ticket: write a dictionary '
+                  'where (3, 3) is 0 steps from the destination and (3, 2) is 1. Then write the line '
+                  'that asks whether (0, 0) has a number. Answer: distance = {(3, 3): 0, (3, 2): 1} and '
+                  '(0, 0) in distance.'},
     ],
 }
