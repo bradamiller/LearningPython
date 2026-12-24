@@ -1,4 +1,9 @@
-"""Module 4, Lesson 4-5 · Turning."""
+"""Module 4, Lesson 4-5 · Turning.
+
+Stills of the page's animations: scripts/figures/stills/m4b.js.
+"""
+
+FIG = './decks/m4/fig/s4-5-'
 
 DECK = {
     'module': 4, 'lesson': 5,
@@ -7,136 +12,191 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Design a turn as a loop: one clockwise quarter turn at a time until the heading '
-             'matches',
-             'Wrap the heading from 3 back to 0 with `(heading + 1) % 4`',
-             'Write the real `turn_to()` and count its turns in the delivery run\'s printout',
+             'Work out how many times the robot has to turn',
+             'Write a loop that turns until the robot faces the right way',
+             'Make a number go 0, 1, 2, 3 and back to 0',
          ],
-         'notes': '40 to 50 minutes, robot on the desk. Right now turn_to() is a stub: the robot '
-                  'faces whichever way it\'s told, instantly. A real robot turns a quarter turn at a '
-                  'time with the Module 2 turn_clockwise(). Today students write the real turn_to(), '
-                  'with one more stub standing in for the turn itself, so every quarter turn shows '
-                  'up as a printed line.'},
+         'notes': '35 to 45 minutes. The robot stays on the desk. The driver knows which way to '
+                  'face, and the turn_to() stub jumps straight there. A real robot turns one corner '
+                  'at a time.'},
 
-        {'kind': 'code', 'title': 'This lesson\'s skeleton',
-         'code': 'def fake_turn_clockwise():\n'
-                 '    print("turning clockwise")\n'
-                 '\n'
-                 'def turn_to(current_heading, desired_heading):\n'
-                 '    # while current_heading is not desired_heading:\n'
-                 '    #     fake_turn_clockwise()\n'
-                 '    #     current_heading goes up by 1, wrapping 3 back to 0\n'
-                 '    # return current_heading\n'
-                 '    pass',
-         'code_size': 18,
-         'notes': 'Replace the turn_to() stub with this, and put the new stub next to '
-                  'fake_track_to_intersection(). The slide leaves out the docstrings to fit; '
-                  'students copy the block from the lesson page.'},
-
-        {'kind': 'figure', 'title': 'Step 1 · Predict the turns',
-         'tag': 'Activity',
+        # --- How many turns? ---
+        {'kind': 'bullets', 'title': 'How many turns?', 'tag': 'Try it',
+         'bullets': [
+             'This robot only turns **clockwise**, a quarter turn at a time, until it faces the '
+             'way it wants to go',
+             'Click the first path in order: (1, 0), (2, 0), (2, 1), (2, 2), (2,\u00a03)',
+             '**Before each click,** write down how many quarter turns it will make',
+         ],
+         'size': 30},
+        {'kind': 'figure', 'title': 'Before each click: how many quarter turns?', 'tag': 'Try it',
+         'figure': FIG + 'turns-start.svg',
+         'caption': 'The path: (1, 0), (2, 0), (2, 1), (2, 2), (2, 3)',
+         'notes': 'On the lesson page this is an animation: click the next intersection. Have the '
+                  'class call out each number before you click. The red needle is the way the robot '
+                  'faces now, and the green one is the way it wants to face.'},
+        {'kind': 'figure', 'title': 'The turns are 1, 0, 3, 0, 0', 'tag': 'Try it',
+         'caption': 'The third move: from East, clockwise to North, is **three** quarter turns: '
+                    'South, West, North',
          'figure': '/img/lesson-m4-05/turn-to-sim-still.svg',
-         'caption': 'Drive Leg 1 on the lesson page. Before each click: how many quarter turns?',
-         'notes': 'On the projector, open Step 1 of the lesson page and click Leg 1: (1, 0), (2, 0), '
-                  '(2, 1), (2, 2), (2, 3). Have the class call out each prediction first. Answer: '
-                  '1, 0, 3, 0, 0. This picture is the third move: facing East, wanting North, so '
-                  'South, West, North. The loop never asks which way is shorter.'},
-
-        {'kind': 'bullets', 'title': 'Step 1 · What changed?',
-         'tag': 'Activity',
-         'bullets': ['Press **Start over**, then **Turn it by hand** once',
-                     'Click (1, 0) again',
-                     'What changed: the green needle, or the number of turns?'],
-         'size': 28,
-         'notes': 'The usual mix-up: "face East" is a direction on the grid, "turn right" depends '
-                  'on where the robot points now.'},
-
-        {'kind': 'bullets', 'title': 'Step 1 · Answer',
-         'tag': 'Activity',
-         'bullets': ['Only the number of turns',
-                     'Which way to face comes from where the next intersection is',
-                     'How many turns comes from which way the robot faces now'],
-         'size': 28,
-         'notes': 'After the hand turn the robot already faces East, so the green needle is the '
-                  'same and the turn count drops from 1 to 0.'},
-
-        {'kind': 'code', 'title': 'Step 2 · Wrap 3 back to 0',
-         'tag': 'Activity',
-         'lead': 'West is 3, and 3 + 1 is 4: not a heading. `%` from Lesson 2-5 wraps it. Predict '
-                 'the four lines, then run this in the shell:',
-         'lead_h': 1.1,
-         'code': 'for h in range(4):\n'
-                 '    print(h, (h + 1) % 4)',
-         'code_size': 28,
-         'notes': 'Output: 0 1, 1 2, 2 3, 3 0 (one pair per line). For 1, 2 and 3, the remainder '
-                  'after dividing by 4 is the number itself. 4 % 4 is 0, so after West comes North. '
-                  'Get students standing and turning clockwise a quarter at a time, calling out 0, '
-                  '1, 2, 3, 0: the kinesthetic bit cements the wrap.'},
-
-        {'kind': 'check',
-         'question': 'The robot faces West (3) and makes one clockwise turn. What does '
-                     '`(heading + 1) % 4` give?',
-         'options': ['4', '0, North: 4 % 4 is 0, so the heading wraps around',
-                     '3, because West is the last heading',
-                     'An error, because there is no heading 4'],
-         'answer': 1,
-         'explanation': '3 + 1 is 4, and the remainder of 4 divided by 4 is 0. One clockwise turn '
-                        'from West faces North.'},
-
-        {'kind': 'steps', 'title': 'Step 3 · Write it and run it',
-         'tag': 'Activity',
+         'notes': 'The picture is the third move, just before it turns. Have students stand up, turn '
+                  'clockwise a quarter at a time, and call out their heading: 0, 1, 2, 3, 0.'},
+        {'kind': 'steps', 'title': 'Now turn the robot by hand first', 'tag': 'Try it',
          'steps': [
-             'Write `turn_to()` from its outline, using `(current_heading + 1) % 4`',
-             'Predict: how many `turning clockwise` lines will Leg 2 print, from (2, 3) to (1, 0)?',
-             'Run `test_delivery()` and compare',
+             'Press **Start over**',
+             'Turn the robot by hand once',
+             'Click (1, 0) again',
          ],
-         'callout': 'Already facing the right way? The condition is False on the first check: no '
-                    'special case needed',
+         'size': 28,
+         'callout': 'What **changed**, and what **stayed the same**?',
          'tone': 'teal',
-         'notes': 'Each turning: line from last lesson becomes zero to three turning clockwise '
-                  'lines. Leg 2 prints six: three to face West, three more to face South. The run '
-                  'still ends with new position: (0, 0) heading: S. The finished turn_to() and the '
-                  'full printout are behind a reveal on the lesson page.'},
+         'notes': 'On the lesson page, press Start over, then Turn it by hand, then click (1, 0). '
+                  'This is aimed at the usual mix-up. "Face East" is a direction on the grid. "Turn '
+                  'right" depends on where the robot points now.'},
+        {'kind': 'figure', 'title': 'What changed: the number of turns', 'tag': 'Try it',
+         'figure': FIG + 'by-hand.svg',
+         'caption': '**Same:** the way it has to face. That only depends on where the next '
+                    'intersection is.\n**Changed:** the number of turns. That also depends on which '
+                    'way the robot faces now.'},
 
-        {'kind': 'steps', 'title': 'Step 4 · Break it on purpose',
-         'tag': 'Activity',
-         'steps': [
-             'Change the update line to `current_heading = current_heading + 1`, with no `% 4`',
-             'Predict what happens at Leg 1\'s third move, East to North',
-             'Run it, and press **Stop** when you\'ve seen enough',
-             'Put `% 4` back and run it again',
+        # --- After West comes North ---
+        {'kind': 'code', 'title': 'After West comes North', 'tag': 'Try it',
+         'lead': 'Every quarter turn adds 1 to the heading. That goes wrong somewhere.',
+         'lead_h': 0.7,
+         'code': '''heading = 2
+for quarter_turn in range(3):
+    heading = heading + 1
+    print(heading)''',
+         'code_size': 28,
+         'callout': '**Predict** what it prints. Then predict it with '
+                    '`heading = (heading + 1) % 4`, and starting from 0 and 3',
+         'tone': 'teal',
+         'notes': 'On the lesson page this is an animation: choose line 3 and the starting '
+                  'heading, then run it. Have students write down all six predictions first.'},
+        {'kind': 'table', 'title': 'Check your six predictions', 'tag': 'Try it',
+         'headers': ['Start', 'heading + 1', '(heading + 1) % 4'],
+         'widths': [1, 2, 2],
+         'rows': [['0', '1, 2, 3', '1, 2, 3'],
+                  ['2', '3, 4, 5', '3, 0, 1'],
+                  ['3', '4, 5, 6', '0, 1, 2']],
+         'row_h': 0.85, 'size': 28},
+        {'kind': 'bullets', 'title': 'What % 4 does',
+         'bullets': [
+             '3 + 1 is 4, and there\'s **no heading 4**',
+             '`%` gives the remainder, as it did in Lesson 2-5',
+             'The remainder of 4 divided by 4 is 0, so after West comes North',
+             'For 1, 2 and 3 nothing changes',
          ],
-         'notes': 'turning clockwise scrolls forever. The heading goes 1, 2, 3, 4, 5... and never '
-                  'comes back to 0, so the loop\'s condition never becomes False. On the floor, '
-                  'that\'s a robot spinning in place, and the screen version is much easier to stop '
-                  'and read. Show students where Stop is before they run it.'},
-
+         'size': 30},
         {'kind': 'check',
-         'question': 'A student\'s printout shows `turning clockwise` forever after the first move. '
-                     'What\'s the likely bug?',
-         'options': ['The planner returned the wrong path',
-                     '`turn_to()` never changes `current_heading` inside the loop, so the '
-                     'condition never becomes False',
-                     '`HEADING_NAMES` is in the wrong order',
-                     'The robot is not on the grid'],
+         'question': 'The robot faces South, which is 2. It makes three quarter turns clockwise. '
+                     'What is its heading now?',
+         'options': ['5', '1, East', '3, West', '0, North'],
          'answer': 1,
-         'explanation': 'The loop ends only when current_heading equals desired_heading. If the '
-                        'heading never changes, or counts past 3 without wrapping, it never matches '
-                        'and the loop never ends.'},
+         'explanation': '2, then 3, then 0, then 1. Each turn adds 1, and 3 is followed by 0.'},
+
+        # --- Activity · Write turn_to() ---
+        {'kind': 'code', 'title': 'Write turn_to()', 'tag': 'Activity',
+         'code': '''def fake_turn_clockwise():
+    """STUB for turn_clockwise(): print instead of
+    turning. Lesson 4-6 swaps in the real one."""
+    print("turning clockwise")
+
+def turn_to(current_heading, desired_heading):
+    """Turn clockwise a quarter turn at a time until
+    current_heading is desired_heading; return the new
+    heading."""
+    # while current_heading is not desired_heading:
+    #     fake_turn_clockwise()
+    #     current_heading goes up by 1, wrapping 3 back to 0
+    # return current_heading
+    pass''',
+         'code_size': 18,
+         'notes': 'The first function goes next to fake_track_to_intersection(). The second goes in '
+                  'place of the turn_to() stub. More support: point at the lines in the turning '
+                  'animation as they light up. They match the comments in the outline.'},
+        {'kind': 'steps', 'title': 'Write it and run it', 'tag': 'Activity',
+         'steps': [
+             'Write `turn_to()` from its outline',
+             '**On paper:** how many `turning clockwise` lines will the second delivery print, '
+             'from (2,\u00a03) to (1,\u00a00)? The robot starts it facing North',
+             'Set the run line to `test_delivery()` and run it',
+         ],
+         'size': 23,
+         'callout': '**You\'ve succeeded when** it prints 77 lines and ends with '
+                    '`new position: (0,\u00a00) heading:\u00a0S`',
+         'tone': 'green',
+         'notes': 'Show students where Stop is before anyone runs a loop without the % 4.'},
+        {'kind': 'table', 'title': 'If it goes wrong', 'tag': 'Activity',
+         'headers': ['What you see', 'Where to look'],
+         'widths': [1, 1.4],
+         'rows': [['`turning clockwise` never stops',
+                   'Press Stop. Either the heading never changes inside the loop, or it counts '
+                   'past 3'],
+                  ['It stops with a `TypeError` after a turn',
+                   '`turn_to()` didn\'t hand the new heading back']],
+         'row_h': 1.2, 'size': 24},
+        {'kind': 'figure', 'title': 'The second delivery turns 6 times', 'tag': 'Activity',
+         'figure': FIG + 'delivery-2.svg',
+         'notes': 'Three turns to face West, and three more to face South. On the lesson page this '
+                  'is an animation, inside "Check your run, line by line": press One line and '
+                  'compare with your own printout.'},
+        {'kind': 'code', 'title': 'Check your turn_to()', 'tag': 'Activity',
+         'code': '''def turn_to(current_heading, desired_heading):
+    """Turn clockwise a quarter turn at a time until
+    current_heading is desired_heading; return the new
+    heading."""
+    while current_heading != desired_heading:
+        fake_turn_clockwise()
+        current_heading = (current_heading + 1) % 4
+    return current_heading''',
+         'code_size': 21,
+         'callout': 'Already facing the right way? The condition is False the first time, so it '
+                    'doesn\'t turn',
+         'tone': 'teal',
+         'notes': 'Three turns to go left is on purpose. It\'s the simplest rule that always works. '
+                  'Students will notice. Agree with them: Lesson 4-6 has a challenge about it. The '
+                  'whole program, in one file that runs with no robot, is in the page\'s teacher '
+                  'mode.'},
+        {'kind': 'bullets', 'title': 'Challenge · The fewest turns', 'tag': 'Activity',
+         'bullets': [
+             'The five deliveries take **26** quarter turns',
+             'Visit the same four stops in another order, and still come home to (0, 0) at the end',
+             'What\'s the **fewest** turns you can find?',
+         ],
+         'size': 30,
+         'notes': '10 turns, with (1, 0), (2, 2), (2, 3), (3, 1) and then (0, 0). In the delivery '
+                  'animation, My own stops counts the turns for any order.'},
+        {'kind': 'check',
+         'question': 'A robot spins at its first corner and never stops. What\'s the most likely '
+                     'mistake?',
+         'options': ['The planner made the wrong path',
+                     'The loop in `turn_to()` never changes `current_heading`',
+                     '`HEADING_NAMES` is in the wrong order',
+                     'The robot started in the wrong place'],
+         'answer': 1,
+         'explanation': 'The loop ends when current_heading is the heading it wants. If '
+                        'current_heading never changes, that never happens.'},
+
+        {'kind': 'cards', 'cards': [
+            ('Clocks', 'After 12 comes 1',
+             'A clock counts around and starts again, just as a heading does. Programs use `%` for '
+             'both.'),
+            ('Delivery trucks', 'Turning one way',
+             'Some delivery companies plan routes that avoid left turns across traffic, even when '
+             'the route is a bit longer.'),
+        ]},
 
         {'kind': 'wrapup',
          'questions': [
              'How does `turn_to()` know when to stop?',
-             'Why `(heading + 1) % 4`?',
-             'Why does the robot sometimes turn three times?',
+             'Why does the program need `% 4`?',
+             'Why does this robot turn three times to face left?',
          ],
-         'next': 'the stubs out, the robot on the grid',
-         'notes': 'Answers: its loop runs until the heading equals the one it wants; already facing '
-                  'it means zero turns. Each clockwise turn adds 1, and % 4 wraps 4 back to 0. The '
-                  'loop always turns clockwise, so a quarter turn left takes three quarter turns '
-                  'right. The long way round is on purpose: it is the simplest turn that always '
-                  'works. Students will spot the three-turn corners; agree, and point them at the '
-                  'optional challenge in Lesson 4-6. Three sensor-ended turns take three times as '
-                  'long as one and give the line sensors three chances to miss.'},
+         'next': 'Lesson 4-6, the program goes on the robot',
+         'notes': 'Answers: 1. Its loop ends when the heading is the one it wants. 2. So that the '
+                  'heading after 3 is 0. There\'s no heading 4. 3. It only turns clockwise. Exit '
+                  'ticket: the robot faces West and has to face South. How many quarter turns does '
+                  'it make? (Three.)'},
     ],
 }
