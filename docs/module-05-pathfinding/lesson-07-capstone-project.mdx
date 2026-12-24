@@ -7,63 +7,55 @@ sidebar_position: 7
 <LessonHeader
   eyebrow="Module 5 · Pathfinding Around Obstacles"
   title="Lesson 5-7 · Capstone Project"
-  meta={['Multi-day', 'Full integration', 'Your graduation project']}
+  meta={['Multi-day', 'Module project', 'Python + robot']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-This is it: every piece you've built, in one autonomous system. The robot visits
-several destinations, plans with BFS, senses obstacles, reroutes on the fly, and starts
-the next run knowing what this one found. You won't write much new code. The challenge
-is **integration**: making working parts work together.
+Your robot is a delivery vehicle. It visits four stops in order, on a grid with boxes that it doesn't
+know about. It plans, looks, plans again and arrives. Then it does the whole thing a second time, and
+better. Almost all the code is in your file already. The work today is to **connect** it.
 
 <Objectives>
 
 By the end of this project you will be able to:
 
-- Integrate the BFS planner, Module 4's driving toolkit and rangefinder detection into one program
-- Visit four or more destinations while detecting and avoiding obstacles
-- Start a run from the obstacles a previous run discovered, and report what this one found
-- Demonstrate learning: Run 2 outperforms Run 1, with numbers to prove it
-- Debug integration issues: parts that work alone but not together
+- Connect your planner, your driver and your sensor in one program
+- Find out which part a problem is in
+- Show with numbers that Run 2 is better than Run 1
 
 </Objectives>
 
 <QuizLink id="module-05-pathfinding/lesson-07-capstone-project" />
 
-## The project
+## Know what you should see
 
-Your robot is an autonomous delivery vehicle. It visits four or more grid destinations
-in order. For each leg it plans a path, drives it while watching for obstacles, and
-reroutes whenever the rangefinder finds one. Everything you need is already in
-`robot.py`, from Lessons 5-2 to 5-6. Today you connect them.
+Run this once. Then run it again with the list. Pause it anywhere, and say what the robot will do
+**next**.
 
-You'll demonstrate with **two runs**:
+<DetectSim mode="stops" />
 
-- **Run 1** starts with an empty blocked list, discovers obstacles the hard way, and
-  prints what it found.
-- **Run 2** starts with that list typed in, so it plans around them and reroutes less.
+- **Run 1** starts with an empty list, and finds the boxes the hard way.
+- **Run 2** starts with what Run 1 found.
 
-The drop in steps between runs *is* the learning.
+Now move the boxes. Can you find a place for three of them where Run 2 doesn't save any steps?
 
 <KnowledgeCheck
-  question="What is the main challenge of the capstone?"
+  question="The program can print the plan for leg 1 before the robot moves. Why not for legs 2, 3 and 4?"
   options={[
-    {text: 'Inventing a new pathfinding algorithm'},
-    {text: 'Integrating components you already built so they work together as one system', correct: true},
-    {text: 'Building a new robot from parts'},
-    {text: 'Rewriting BFS from scratch'},
+    {text: 'compute_bfs_path() only works once'},
+    {text: 'They depend on the boxes it finds on the way, and nobody knows those yet', correct: true},
+    {text: 'It would not fit on the screen'},
+    {text: 'The button only allows one print'},
   ]}
-  explanation="Every component already exists and was tested in earlier lessons. The capstone is about connecting them correctly: integration, not new algorithms."
+  explanation="Each leg is planned when it starts, with everything that's in BLOCKED by then."
 />
 
-## This lesson's skeleton
+## Activity · Build it in three levels
 
-Paste this at the end of the OBSTACLES section, above `RUN`. Nothing new is defined:
-one setting, a paper test that prints every leg's path without moving the robot, and the
-project itself, which is a test function like every program in this course.
+Paste this at the end of the OBSTACLES section:
 
 ```python
 # --- Lesson 5-7: capstone, the delivery run ---
@@ -95,106 +87,16 @@ def test_capstone():
     pass
 ```
 
-The name is `CAPSTONE_DESTINATIONS` because Module 4's `test_delivery()` still reads
-`DELIVERY_STOPS`, and a finished section is not edited from another one.
+If something goes wrong in a big program, you want to know which part it's in. So start with the planner
+alone, then add the driving, and add the real boxes last.
 
-The **blocked list is the thread** tying it together: you type last run's list into the
-`BLOCKED` line, the planner reads it on every call, detection adds to it with
-`add_blocked()`, and step 4 prints it for the next run. The planner reads only `BLOCKED`,
-so it never knows whether an entry came from you or from the rangefinder.
+### Level 1 · The planner, on the screen
 
-<Figure
-  src="/img/lesson-m5-09/capstone-thread-xy-v3.svg"
-  alt="Left: the 4 by 4 grid with the robot at home, the four capstone destinations numbered in order, (1, 3), (3, 3), (3, 0) and (0, 0), and three pretend obstacles at (1, 0), (2, 2) and (3, 1). Right: Run 1 starts with an empty blocked list; leg 1 adds (1, 0), leg 3 adds (3, 1) and (2, 2). Run 1 totals 20 steps and 3 reroutes and prints the list, which you type into the BLOCKED line; Run 2 starts with all three and takes 18 steps with 0 reroutes."
-  caption="The dry run with SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)], leg by leg. One list grows across the run and starts the next."
-/>
+Write `test_capstone_paper()`. It plans each leg, prints the path and its length, and then pretends that
+the robot is there.
 
-<KnowledgeCheck
-  question="What single data structure connects the start of the run, pathfinding, detection, and what you carry into the next run?"
-  options={[
-    {text: 'The distance dictionary'},
-    {text: 'The blocked list — filled at the start, planned from, added to on detection, then printed at the end', correct: true},
-    {text: 'The to_visit list'},
-    {text: 'The heading number'},
-  ]}
-  explanation="BLOCKED flows through every stage: start → planner → detection → the next run. If it doesn't flow correctly, the whole system breaks."
-/>
-
-## The destination loop
-
-`navigate_with_detection()` (Lesson 5-6) already handles one trip. The new code is a
-loop that calls it once per destination, feeding each trip's end pose into the next.
-The call is the one from your Lesson 5-6 test, with the leg's destination:
-
-```python
-        position, heading, steps, reroutes = navigate_with_detection(
-            position, heading, dest, rangefinder, OBSTACLE_CM
-        )
-```
-
-Two details are easy to get wrong:
-
-- **Assign the pose (`position` and `heading`) from the return value.** Forget the
-  `position, heading, ... =` part and leg 2 plans from (0, 0) while the robot sits
-  somewhere else.
-- **Print only the *first* leg before the button.** Later legs are planned from wherever
-  the robot actually ends up, around obstacles it hasn't found yet.
-
-With the `Navigator` class there is no `position, heading, ... =` line: the method
-updates `navigator.position` and `navigator.heading` itself and returns the two counts.
-With the `BFS` class, the planner calls are `planner.compute_path()` and
-`planner.add_blocked()`, you type last run's list in as `planner.blocked = [...]` under
-`planner = BFS()`, and you print `planner.blocked` at the end.
-
-<KnowledgeCheck
-  question="Why can the program print the plan for leg 1 before the button, but not for legs 2 to 4?"
-  options={[
-    {text: 'compute_bfs_path only works once per program'},
-    {text: 'Later legs are planned from wherever leg 1 actually ends, with whatever obstacles were found on the way — neither is known yet', correct: true},
-    {text: 'Printing more than one path would overflow the screen'},
-    {text: 'The button only allows one print'},
-  ]}
-  explanation="Each leg is planned when it starts, from the robot's real position and the current BLOCKED list. Only leg 1's inputs are known before the robot moves."
-/>
-
-<KnowledgeCheck
-  question="A team's robot drives leg 1 correctly, then on leg 2 turns the wrong way and tracks off the grid. The most likely cause?"
-  options={[
-    {text: 'The rangefinder threshold is too low'},
-    {text: 'They called navigate_with_detection() without assigning its returned position and heading, so leg 2 was planned from the starting point', correct: true},
-    {text: 'BFS found a non-shortest path'},
-    {text: 'The destinations list is too long'},
-  ]}
-  explanation="If position and heading aren't updated from the return value, the planner thinks the robot is still at (0, 0) facing north. Its path is right for that spot and wrong for where the robot is."
-/>
-
-## Activity · Test in three levels
-
-Do **not** jump straight to the full run: if something breaks, you won't know which
-piece. Build up, one test on the run line at a time:
-
-1. **Planner alone (no robot).** Write `test_capstone_paper()` from its outline and
-   set the run line to it. It is Module 4's on-screen run on today's destinations with
-   the BFS planner: the four paths on screen, with their step counts, planned around
-   whatever is in `BLOCKED`. On Run 1 that list is empty; type in a pretend one and
-   run again to see the legs bend around it.
-2. **Dry run on the grid.** Write `test_capstone()` from its outline. Put the simulated
-   sensor in `navigate_with_detection()`'s look-ahead line (Lesson 5-6, step 1) and
-   set `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, three intersections the paper
-   paths cross. No obstacles on the grid. Check that paths compute, pretend obstacles
-   register, the blocked list grows across all four legs, and the final list is the one
-   to start the next run with.
-3. **The real thing.** Put the look-ahead line back to `rangefinder.distance()`, put
-   obstacles on the grid, and run twice: Run 1 with `BLOCKED = []`, then Run 2 with
-   the printed list typed into the `BLOCKED` line.
-
-Watch for the classic integration bugs:
-
-- The blocked list reset between destinations. One `BLOCKED` serves the whole run: never
-  set it back to `[]` between legs.
-- `position` and `heading` not assigned from the return value.
-- A destination that is itself in `BLOCKED`: the planner returns `[]` and the leg
-  is skipped with "No path".
+With nothing blocked, the four legs are 4, 2, 3 and 3 steps. Then type an intersection into `BLOCKED`,
+and run it again. Which legs change?
 
 <Reveal title="Check your paper test" hint="write and run it first">
 
@@ -207,29 +109,70 @@ def test_capstone_paper():
         position = dest
 ```
 
-`position = dest` stands in for the position `navigate_with_detection()` hands back:
-on paper the robot always arrives. With nothing blocked the four legs are 4, 2, 3 and 3
-steps.
-
 </Reveal>
 
+### Level 2 · A dry run
+
+Write `test_capstone()`. The new part is a loop that calls your function from Lesson 5-6 once for each
+stop, and keeps what it hands back:
+
+```python
+position, heading, steps, reroutes = navigate_with_detection(
+    position, heading, dest, rangefinder, OBSTACLE_CM
+)
+```
+
+Use the pretend sensor. Set `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, and leave the grid
+**empty**. These are the three boxes that the animation starts with.
+
+**You've succeeded when** your printout matches the animation, for both runs.
+
+### Level 3 · Real boxes
+
+Go back to `rangefinder.distance()`, and put real boxes down. Run 1 starts with `BLOCKED = []`. Type what
+it prints into the `BLOCKED` line for Run 2.
+
+If something goes wrong, look here first:
+
+- **Leg 2 goes the wrong way from the start.** Did you keep the position and the heading that came back?
+- **It finds the same box twice.** Something sets `BLOCKED` back to `[]` between legs.
+- **It says "No path" for a stop.** Is that stop in `BLOCKED`? Or did it take something else for a box?
+
 <KnowledgeCheck
-  question="Which is a classic capstone integration bug to watch for?"
+  question="Leg 1 works. On leg 2 the robot turns the wrong way and drives off the grid. What's the most likely reason?"
   options={[
-    {text: 'Using too few comments'},
-    {text: 'Resetting the blocked list between destinations, so the robot forgets obstacles mid-run', correct: true},
-    {text: 'Naming the robot'},
-    {text: 'Printing the path'},
+    {text: 'The threshold is too low'},
+    {text: 'Nobody kept the position and heading that came back from leg 1', correct: true},
+    {text: 'BFS found a path that is too long'},
+    {text: 'There are too many stops'},
   ]}
-  explanation="BLOCKED must persist across all destinations in a run. Clearing it each leg throws away everything learned so far. (Also common: not assigning position and heading from navigate_with_detection's return value.)"
+  explanation="The program thinks the robot is still at (0, 0), facing North. The path is right for that place, and wrong for where the robot really is."
 />
+
+<TeacherNote title="Running the project">
+
+Plan two or three 50-minute periods: levels 1 and 2, level 3, and the demos.
+
+**Nobody goes to level 3** until the printout matches the animation.
+
+**When a robot goes wrong,** ask for the printout first. If the printout is wrong, the problem is in the
+program. If it's right, look at the floor, the sensor and the batteries.
+
+**At the demo,** ask **why** Run 2 is better. Listen for "it knew where the boxes were," and not "it's
+smarter."
+
+**Where Run 2 doesn't save steps:** about half of all placements, because the way around is often just as
+short. (1, 0), (2, 0) and (1, 1) is one. Run 2 still has no reroutes.
+
+**Can Run 2 find something new?** Once in a while. With boxes on (1, 1), (2, 1), (3, 1) and (0, 3), it takes
+another way and meets one that Run 1 never drove toward.
+
+</TeacherNote>
 
 <TeacherNote title="Solution (teacher copy)">
 
-This lesson's addition to the OBSTACLES section of `robot.py`, plus the run block;
-the rest of the file is as the Lesson 5-6 teacher copy left it. The whole file is
-in the [Module 5 sample programs](/teacher-guide/sample-programs/module-5). `test_capstone()` is the graded
-work, and there is no student reveal for it; the paper test has one.
+This lesson's part of the OBSTACLES section, plus the run block. The rest of the file is as Lesson 5-6
+left it.
 
 ```python
 # --- Lesson 5-7: capstone, the delivery run ---
@@ -267,7 +210,7 @@ def test_capstone():
 
         total_steps = total_steps + steps
         total_reroutes = total_reroutes + reroutes
-        print("  Arrived at", dest)
+        print("  Now at", position)
 
     print("=== FINAL REPORT ===")
     print("Total steps:", total_steps)
@@ -279,20 +222,16 @@ board.wait_for_button()
 test_capstone()
 ```
 
-With the simulated sensor and `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, Run 1
-prints 20 steps and 3 reroutes and discovers all three; Run 2 with that list typed
-into the `BLOCKED` line prints 18 steps and 0 reroutes. Useful numbers to have in your
-pocket when a team's dry run looks off.
+With the pretend sensor and `SIMULATED_OBSTACLES = [(1, 0), (2, 2), (3, 1)]`, Run 1 takes 20 steps with 3
+reroutes. Run 2, with that list typed in, takes 18 steps with none.
 
-**Class track:** the loop body is `steps, reroutes =
-navigator.navigate_with_detection(dest, rangefinder, OBSTACLE_CM)` and the final
-line prints `planner.blocked`; there is no `position, heading` to drop.
+**Class versions:** the call is `steps, reroutes = navigator.navigate_with_detection(dest, rangefinder,
+OBSTACLE_CM)`, and the last line prints `planner.blocked`. There's no position or heading to keep,
+because the navigator has them. Students who built the classes should use them here.
 
 </TeacherNote>
 
-## The rubric and demo
-
-You're graded on the integrated system, component by component:
+## The rubric
 
 | Category | Points | What it takes |
 |---|---|---|
@@ -304,86 +243,46 @@ You're graded on the integrated system, component by component:
 | Demonstration | 5 | Run 1 discovers & reroutes; Run 2 avoids known obstacles |
 | Code quality | 5 | Readable, uses functions, meaningful comments |
 
-For the demo, run twice and have your numbers ready: "Run 1 took X steps with Y reroutes;
-Run 2 took A steps with B reroutes."
+For the demo, have your numbers ready: "Run 1 took ___ steps and ___ reroutes. Run 2 took ___ steps and
+___ reroutes."
 
-**Finished early?** Try an extension:
+**If you finish early:**
 
-- Visit the nearest destination next.
-- Obstacle expiration: re-check old obstacles after a few runs.
-- A `print_grid()` map of the distances after each leg.
-- If you did the class extensions: a `Navigator` object that owns `position` and
-  `heading`, so the destination loop has nothing to pass back and forth.
-
-<KnowledgeCheck
-  question="In the demo, what evidence shows the robot 'learned'?"
-  options={[
-    {text: 'It drives faster'},
-    {text: 'Run 2 has fewer reroutes and/or fewer steps than Run 1, because it started out knowing where the obstacles were', correct: true},
-    {text: 'It makes a sound at each intersection'},
-    {text: 'Run 2 visits fewer destinations'},
-  ]}
-  explanation="The measured improvement from Run 1 to Run 2 (fewer reroutes and steps) is the evidence. Same algorithm, better data to start from."
-/>
+- Visit the **nearest** stop next, and not the next one on the list. `len()` of a path tells you how far
+  it is.
+- Draw a map after each leg with `print_grid()`.
+- Boxes can move. Make the robot forget the oldest one on the list after each run.
 
 ## Real-world connections
 
-You've built, in miniature, what real autonomous systems do:
-
 <CardGrid>
-  <InfoCard tag="Robotics" title="SLAM">
-    Real robots build and reuse maps of their surroundings: the grown-up version of your obstacle memory.
+  <InfoCard tag="Warehouses" title="Aisles that close">
+    When something falls in an aisle, one robot finds it, and all the others go another way.
   </InfoCard>
-  <InfoCard tag="Vehicles" title="Self-driving">
-    Sense, plan, act, and learn from fleet data: the same loop at massive scale.
-  </InfoCard>
-  <InfoCard tag="Engineering" title="System integration">
-    Connecting tested components into a reliable whole is the core of professional software work.
+  <InfoCard tag="Cars" title="Sense, plan, act">
+    A self-driving car does what your robot does, many times a second.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- What connects all the components? (The blocked list: filled at the start, planned from, added to on detection, printed for the next run.)
-- Why test in simulation before the robot? (Separate logic bugs from hardware bugs.)
-- What proves the robot learned? (Run 2's measured improvement over Run 1.)
+- Which list does every part of the program use? Who reads it, and who adds to it?
+- Why test on the screen before you put a box down?
+- What shows that the robot did better the second time?
 
-<TeacherNote title="Integration is the hard part — simulate first, celebrate the journey">
+<TeacherNote title="Answers, and the end of the course">
 
-Students underestimate how hard connecting working parts is. The recurring bugs: not
-assigning `position, heading` from the return value, clearing `BLOCKED` between legs, and
-a destination that sits on a known obstacle. Insist everyone gets the dry-run version
-working before an obstacle touches the grid — logic first, hardware second. Use the rubric as a
-self-assessment checklist; each row maps to a lesson. At the demo, ask *why* Run 2 is
-better and listen for "better data," not "the robot is smarter." For 50-minute periods
-this spans 2–3 days (assembly/simulation, robot testing, demos). Finally: take a moment
-to mark how far students have come — from "Hello, World" to an autonomous robot that
-navigates, senses, and learns. That's a real accomplishment.
+1. `BLOCKED`. The planner reads it, the detection adds to it, and you type it in for the next run.
+2. Then a mistake can only be in the program. When the boxes come in, only the sensor and the driving are
+   new.
+3. Fewer reroutes, and usually fewer steps.
 
-**The full program** is the teacher copy above; the student page has the outline of
-`test_capstone()` and nothing more, with the toolkit already in their `robot.py`.
-Students who did the class extensions should run the capstone with their `Navigator`
-and `BFS` objects rather than the functions — that is the version of the course they
-have been building since Lesson 2-8. Nothing in the rubric changes.
+**Take a moment to look back.** Students started with "drive forward." Now their robot finds its own way,
+sees what's in front of it and changes its plan. It's all in one file that has grown since Lesson 2-1.
+
+**Next, if you have time:** in Module 6 some roads are slow, and the shortest way isn't the fastest.
 
 </TeacherNote>
-
-## Course wrap-up
-
-<TeacherNote title="The whole journey">
-
-Trace the arc for students: Module 1 Python foundations, Module 2 sensors and functions,
-Module 3 the grid, Module 4 Manhattan pathfinding and turning at intersections, Module 5
-graphs, BFS, sensing, and learning — and one file, `robot.py`, that grew a section at a
-time from Lesson 2-1 to today. The plan-vs-drive split (a planner that is *told* where
-the robot is, driving functions that don't know what a path is) and the shared
-planner interface are ideas they'll meet again in any serious software work. If there is
-time, Module 6 adds Dijkstra's algorithm as a third planner behind the same interface.
-These skills open doors to CS (data structures, algorithms, AI), robotics (SLAM, motion
-planning), and software engineering (integration, testing, modular design).
-
-</TeacherNote>
-
 
 ## Resources
 

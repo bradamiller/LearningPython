@@ -5,95 +5,88 @@ sidebar_position: 0
 ---
 
 <LessonHeader
-  eyebrow="Module 6 · Dijkstra's Algorithm"
-  title="The Same Algorithm, One Upgrade"
-  meta={['15–20 min', 'Optional module · 1–2 weeks', 'After Module 5']}
+  eyebrow="Module 6 · Dijkstra's Algorithm (Optional)"
+  title="The Shortest Way Isn't Always the Fastest"
+  meta={['10–15 min', 'Optional module · 1–2 weeks', 'After Module 5']}
 />
 
 <TeacherBanner>
-Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-right)
-to preview the student view.
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Module 5 ended with a robot that finds its own way around blocked intersections.
-It uses breadth-first search, which finds the path with the **fewest steps**, and
-on a grid where every block takes the same time, that is also the fastest path.
+BFS finds the path with the **fewest steps**. When every block takes the same time, that's also the
+fastest path. But look at the left side of this grid. The tape between (0, 1) and (0, 2) winds back and
+forth, so the robot takes much longer there.
 
-But what if one block *doesn't* take the same time? Suppose one segment of the
-grid takes a long, winding detour between two intersections, so that driving it
-takes as long as five ordinary blocks. The map still says it's one step. BFS
-will happily send the robot down it, because BFS only counts steps.
+Two robots go from S to D. **Robot A** takes the route with the fewest steps. **Robot B** goes around.
+Which one wins?
 
-This module fixes that. **Dijkstra's algorithm** is your BFS with two changes,
-and it finds the path that takes the least *time*, not the fewest steps.
+<RaceSim />
 
-<Figure src="/img/lesson-m6-00/slow-road-xy.svg"
-  alt="A 4 by 4 grid with one slow, winding segment between (0, 1) and (0, 2), on the left edge. BFS goes straight up the left edge through it: 3 steps, cost 7. Dijkstra goes around through x = 1: 5 steps, cost 5."
-  caption="The same trip, two planners. BFS counts steps and takes the slow road; Dijkstra adds up time and goes around it." />
+Your BFS planner would choose Robot A's route. It counts the winding road as one step, like any other.
+In this module you build a planner that chooses the **fastest** route. It uses **Dijkstra's algorithm**
+(say "DIKE-struh"), and you make it from a copy of your BFS with two changes.
 
 <Objectives>
 
-By the end of this module you will be able to:
+By the end of this overview you will be able to:
 
-- Measure a slow segment and turn it into a number: its **weight**
-- Add a cost check to the Module 5 test harness, and show BFS failing it
-- Turn your `compute_bfs_path()` into `compute_dijkstra_path()` by making two changes to a copy
-- Read a cost grid and explain every number on it
-- Run three planners through one harness and say exactly where they agree and disagree
+- Say why the path with the fewest steps can be the slower one
+- Say what stays the same from Module 5
 
 </Objectives>
 
-## What stays the same from Module 5
+<QuizLink id="module-06-dijkstra/lesson-00-overview" />
 
-It is not a new kind of programming. There is no new Python syntax in it.
-`get_neighbors()`, the `BLOCKED` list, the wave from the destination, the walk downhill
-and the harness are all the ones you built in Module 5, in the same `robot.py` — the harness
-gains one case, and the file gains two sections above `RUN`: WEIGHTED GRAPH and DIJKSTRA
-PLANNER. The two changes are made to a copy of your BFS:
+## What stays the same
 
-1. Take the **closest** intersection off the to-visit list instead of the oldest one.
-2. Count the segment's **weight** instead of one step, in the wave and in the walk, and
-   keep the cheaper total if the wave reaches the same place a second time.
+Almost everything. The new planner takes a start and a destination, and returns a list of
+intersections. So your driver and your tests work with it, and the wave still starts at the
+destination. There's no new Python in the planner.
 
-That's it. The rest of the module is about seeing *why* those two changes matter.
-
-## The lessons
-
-| Lesson | What happens |
+| Lesson | What you do |
 |---|---|
-| **6-1 · Segments That Cost More** | Time a normal block and the slow segment with a stopwatch. Work out, on paper, which of two routes is really faster. |
-| **6-2 · Weights in the Graph** | Start the WEIGHTED GRAPH section: the slow list, `weight()`, `path_cost()` and a cost check. Run the check on BFS — and watch it fail. |
-| **6-3 · From BFS to Dijkstra** | Start the DIJKSTRA PLANNER section: copy your BFS, rename it, make the two changes. Print the cost grid. Run Manhattan, BFS and Dijkstra through the same harness. |
-| **6-4 · Driving the Dijkstra Path** | The robot on the slow-segment grid: a BFS run, then a Dijkstra run, one test and one changed name. |
-| **6-5 · Three Planners, One Harness** *(optional extension)* | The `Dijkstra` class, and all three planners as objects through the Module 5 class harness. |
+| **6-1 · Segments That Cost More** | Time the slow road, and turn it into a number |
+| **6-2 · Weights in the Graph** | Put that number in the program, and show that BFS misses it |
+| **6-3 · From BFS to Dijkstra** | Copy your BFS, and make the two changes |
+| **6-4 · Driving the Dijkstra Path** | Race the two planners on the real grid |
+| **6-5 · Three Planners, One Harness** | Optional: the `Dijkstra` class |
 
-<TeacherNote title="Why this is a separate, optional module">
+<KnowledgeCheck
+  question="Every block on a grid takes the same time. How do BFS and Dijkstra's algorithm compare?"
+  options={[
+    {text: 'Dijkstra finds a shorter path'},
+    {text: 'Their paths are the same length. They only differ when some roads are slower', correct: true},
+    {text: 'BFS finds a shorter path'},
+    {text: 'Dijkstra can\'t work on a grid'},
+  ]}
+  explanation="When every block costs the same, the fewest steps and the least time are the same thing."
+/>
 
-The course is complete at the end of Module 5; nothing later depends on this. It
-is its own module, rather than an extension inside Module 5, for two reasons. A
-module is the unit you plan by, so it can be dropped cleanly. And Dijkstra only
-makes sense if the **physical grid changes**: one segment has to be genuinely
-slow, something students can time. That is a whole-class setup, not a
-per-student extra. The leading candidate is a winding tape detour between two
-adjacent intersections, which needs nothing under the tape and does not disturb
-line following. Try it on your grid before scheduling the module.
+<TeacherNote title="Before you plan this module">
 
-**Pacing:** 1–2 weeks (weeks 19–20 of an 18-week course, or a second semester).
+The course is complete at the end of Module 5. Nothing later needs this.
+
+**The grid has to change.** One segment must really be slow, so that students can time it. The best idea
+so far is tape that winds back and forth between two neighboring intersections. Try it on your own grid
+before you put the module on the calendar. Lesson 6-1 says how long it has to be.
+
+**Pacing:** one to two weeks.
 
 </TeacherNote>
 
-<KnowledgeCheck
-  question="On a grid where every segment takes the same time, how do BFS and Dijkstra's algorithm compare?"
-  options={[
-    {text: 'Dijkstra finds a shorter path'},
-    {text: 'They find paths of the same length — Dijkstra only differs when segments have different costs', correct: true},
-    {text: 'BFS finds a shorter path'},
-    {text: 'Dijkstra cannot run on a grid'},
-  ]}
-  explanation="With every segment costing 1, fewest steps and least cost are the same thing, so the two agree on every test. The slow segment is what separates them."
-/>
+## Wrap-up
 
-<QuizLink id="module-06-dijkstra/lesson-00-overview" />
+- Why would BFS choose the slower route?
+- What can you use again from Module 5?
+
+<TeacherNote title="Answers">
+
+1. It counts steps, and the slow road is one step.
+2. `get_neighbors()`, the blocked list, the wave from the destination, the walk downhill, the tests and
+   the driver.
+
+</TeacherNote>
 
 ## Resources
 

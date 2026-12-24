@@ -2299,6 +2299,21 @@ names, the order stays top-down, and every function name and printed line is unc
 - The five deliveries take 26 quarter turns always clockwise, 10 the shorter way, and 10 always
   clockwise in the best order: (1, 0), (2, 2), (2, 3), (3, 1), (0, 0).
 
+**Nano-style rework of Modules 5 and 6 (2026-12-24, live the same day on Brad's "Let's push all of it").**
+Lesson pages only: the slides, teacher guide, templates and sample programs follow separately. Lesson numbers, file names and function names are unchanged. Students
+read about 40% less. Older entries in this file that quote 5-x or 6-x page text describe the old pages.
+- **New animations.** `WaveSims.js` (arithmetic in `waveCore.js`): `<WalkSim />`, `<NumberSim />`, `<WaveSim />`,
+  `<StepSim />` (5-1), `<StepSim choose="end" />` (5-3), `<StepSim choose="cost" />` (6-3), `<NeighborsSim [blocks] />`
+  (5-2), `<PathCheckSim />` (5-4). `ObstacleSims.js`: `<DetectSim mode="once|until|stops" />` (5-5, 5-6, 5-7), whose
+  printed lines match the lessons' programs. `CostSims.js`: `<RaceSim [slider] [planners] />` (6-0, 6-1, 6-4),
+  `<CostSim />` (6-2). New `CodeRunSim` programs: `lookup`, `queue`, `setlist`, `handover`, `addlist`, `biggest`, `shape`.
+- **Code that changed:** 5-6's "No path" check is `len(path) == 0 and current_position != destination`; its test
+  prints `Now at:` (was `Arrived at:`); 5-7 prints `  Now at`, position. The BFS class comment no longer says "Rule 1".
+- **A false claim is gone:** 5-6 said Run 2 can find an obstacle that Run 1 missed. For one trip on the 4 by 4
+  grid it never can (every placement was checked). With 5-7's four stops it happens rarely.
+- `code-pencil-downhill.svg` is out of 5-3 because it shows every line of `bfs_distances()` that students write.
+- The worksheets are unchanged, and 5-1's steps still match them word for word.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

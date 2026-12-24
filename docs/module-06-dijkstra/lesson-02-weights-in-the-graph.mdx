@@ -7,39 +7,47 @@ sidebar_position: 2
 <LessonHeader
   eyebrow="Module 6 · Dijkstra's Algorithm (Optional)"
   title="Lesson 6-2 · Weights in the Graph"
-  meta={['50 min', 'No robot needed', 'A new harness property']}
+  meta={['45–55 min', 'Adding up a route', 'Robot stays on the desk']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-You have a weight. Now the program needs it. This lesson starts a new section of
-`robot.py` with a list of slow segments next to the blocked list, a `weight()` function
-that answers "what does this edge cost?", and a `path_cost()` that adds a route up —
-and then adds *cost* to the Module 5 harness as one more thing it checks. BFS,
-unchanged, fails that check. On screen, with the path printed, before any robot is
-involved. That failure is the reason the next lesson exists.
+You have a weight on paper. Today you put it in the program, and write a function that adds up any route.
+Then you test BFS with it.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Store slow segments in `SLOW_EDGES` as `(a, b, cost)` entries
-- Write `weight(a, b)` so it returns the slow cost in either direction and 1 otherwise
-- Write `path_cost(position, path)` by walking the path and summing weights
-- Write `check_cost()`, the cost check, and explain what its FAIL line means
-- State BFS's limitation precisely: it minimizes steps, and cost is not steps
+- Store a slow segment so that it counts in both directions
+- Write a function that adds up the cost of a route
+- Show that BFS doesn't always find the cheapest route
 
 </Objectives>
 
 <QuizLink id="module-06-dijkstra/lesson-02-weights-in-the-graph" />
 
-## This lesson's skeleton
+## Activity · Find the cheapest routes
 
-Paste this into `robot.py` above `RUN`. It starts the WEIGHTED GRAPH section: one
-list, three function outlines, no tests yet — you'll write those as you go, as you did
-in Module 5.
+Click out a route from S to D, and watch the cost. For each trip, find the cheapest one. Every road without a
+number costs 1.
+
+<CostSim />
+
+Write down the lowest cost for all three trips. Then look at "The way back." Is the slow road slow in that
+direction too?
+
+<Reveal title="Check your costs" hint="find all three first">
+
+All three can be done for **5**. The road is just as slow the other way.
+
+</Reveal>
+
+## Activity · Teach the program about slow roads
+
+Paste this into `robot.py`, above `RUN`:
 
 ```python
 # ===== WEIGHTED GRAPH =====
@@ -67,78 +75,69 @@ def check_cost(test_name, start, destination, path, expected_cost):
     pass
 ```
 
-## Storing slow segments in `SLOW_EDGES`
-
-Module 5 kept the walls in one list, `BLOCKED`, typed in as a setting and set by
-each test. Slow segments get the same treatment: one list, `SLOW_EDGES`.
-
-A slow segment is a property of the *edge* between two intersections, not of either
-intersection, so each entry holds both ends and the weight you measured. One slow
-segment from (0, 1) to (0, 2), weight 5:
+A slow road belongs to **two** intersections, so each entry has both ends and then the cost. This is one slow
+road with a weight of 5:
 
 ```python
 SLOW_EDGES = [((0, 1), (0, 2), 5)]
 ```
 
-A test sets it the way your Module 5 tests set `BLOCKED`, with `global SLOW_EDGES`
+### Step 1 · weight()
+
+`weight(a, b)` says what it costs to drive from a to b. Go through the list. If this road is on it, return its
+cost. If the loop ends and nothing matched, return 1.
+
+- To take an entry apart, unpack it in the `for` line: `for (end1, end2, cost) in SLOW_EDGES:`
+- The robot can drive the road either way. So it matches when a is one end and b is the other, **or** the other
+  way around.
+
+Write `test_weights()`. It sets `SLOW_EDGES` to your own slow segment (with `global SLOW_EDGES` first). Then it
+prints the weight of that segment, of the same one **backward**, and of an ordinary one.
+
+**You've succeeded when** you get your weight, your weight and 1.
+
+### Step 2 · path_cost()
+
+This does what you did in the animation: it goes along the path, and adds up the weights. You need two
+variables: the total so far, and `here`, where the robot is now.
+
+Add two lines to `test_weights()`, for Route A and Route B from Lesson 6-1. Work out what they should print
 first.
 
-Then one function answers the question every planner will ask: `weight(a, b)`. It
-loops over `SLOW_EDGES` looking for the pair, and returns 1 if it never finds it. Read
-the docstring's "in either order" carefully. The robot might drive the segment from
-(0, 1) to (0, 2) or from (0, 2) to (0, 1), and it's slow both ways, so the test inside
-the loop has to match the pair *either* way round — that's an `or` of two comparisons.
-Anything not in the list costs 1: a normal block.
+```python
+    print(path_cost((0, 0), [(0, 1), (0, 2), (0, 3)]))
+    print(path_cost((0, 0), [(1, 0), (1, 1), (1, 2), (0, 2), (0, 3)]))
+```
+
+**You've succeeded when** they print what you worked out. With a weight of 5, that's 7 and 5.
+
+- **Both are 1 too small.** The path doesn't have the start in it. The first road goes from `position` to
+  `path[0]`, and it counts too.
 
 <KnowledgeCheck
-  question="SLOW_EDGES holds ((0, 1), (0, 2), 5). What do weight((0, 2), (0, 1)) and weight((1, 1), (1, 2)) return?"
+  question="Why does path_cost() need the position? The path is right there."
   options={[
-    {text: '5 and 5'},
-    {text: '5 and 1 — the slow segment matches in either order; a segment not in the list is a normal block', correct: true},
-    {text: '1 and 1'},
-    {text: 'An error, because the first pair is backwards'},
+    {text: 'It doesn\'t. It\'s never used'},
+    {text: 'The start is not in the path, and the first road begins there', correct: true},
+    {text: 'To check that the path is not empty'},
+    {text: 'To know which way the robot faces'},
   ]}
-  explanation="The or in the if makes the match direction-free; the final return 1 is the default for every ordinary segment."
+  explanation="A path is the intersections to drive TO. Without the position, the first road would be left out."
 />
 
-## Adding up a route
+### Step 3 · Test BFS
 
-A path from the planner is a list of intersections to drive to, not including the
-start. Its cost is the weight of every segment driven: from the start to the first
-step, from that step to the next, and so on.
+`check_cost()` compares the cost of a path with the number you expect. It prints PASS or FAIL, as your tests in
+Lesson 5-4 did, and returns `True` or `False`.
 
-So `path_cost()` keeps a running total and a `here` that starts at the robot's
-position and moves forward one step each pass — the same shape as `drive_path()`'s
-`current_position = next_pos`. For `[(0, 1), (0, 2), (0, 3)]` from (0, 0), with the slow edge
-at 5, that's 1 + 5 + 1 = 7.
+Write `test_cost_check()`. It plans (0, 0) to (0, 3) with `compute_bfs_path()`, twice:
 
-<Figure src="/img/lesson-m6-02/path-cost.svg"
-  alt="path_cost from (0, 0) along (0, 1), (0, 2), (0, 3): segment weights 1, 5, 1 and a running total of 1, 6, 7. Starting at path[0] instead of position misses the first segment and gives 6."
-  caption="The path leaves out the start, but the first segment begins there. That is why path_cost() is handed position." />
+1. With `BLOCKED` and `SLOW_EDGES` both empty. The cheapest route costs 3.
+2. With the slow road, at a weight of 5. The cheapest route costs 5.
 
-<KnowledgeCheck
-  question="Why does path_cost() need the position parameter, when the path is right there?"
-  options={[
-    {text: 'It does not; position is unused'},
-    {text: 'The path excludes the start (Lesson 4-3\'s promise 1), so the first segment runs from position to path[0], and only the caller knows position', correct: true},
-    {text: 'To check the path is not empty'},
-    {text: 'Because weight() requires three arguments'},
-  ]}
-  explanation="Every planner in the course returns the intersections to drive TO. The segment from where the robot is to the first of those is part of the trip, and its weight counts."
-/>
+Predict PASS or FAIL for each.
 
-## A sixth test: the cheapest cost
-
-The Module 5 harness checks five properties of a path. Add a sixth: the path's cost
-equals the cheapest possible. For now you work out the cheapest by hand — trace the
-routes on the grid and add them up — and type the number in; the next lesson writes
-the planner that finds it.
-
-`check_cost()` is shaped like Lesson 5-4's `run_no_path_test()`: it prints a PASS
-line or a FAIL line in the same format and returns `True` on a pass, so that the
-harness can count it. The one difference is that it is handed the *path*, not the
-planner, so you can point it at any planner's answer. A PASS line and a FAIL line as
-they should look:
+<Reveal title="Check your output" hint="predict first">
 
 ```text
   PASS  open grid  [(0, 1), (0, 2), (0, 3)]  cost: 3
@@ -146,58 +145,9 @@ they should look:
           - the cheapest route costs 5
 ```
 
-## Activity · Build it, then watch BFS fail
+BFS didn't make a mistake. It found the fewest steps, as it promised. Nobody ever told it about cost.
 
-Every test today is a paper test: it prints numbers or paths, the robot stays on the
-desk, and you check each line against what you predicted.
-
-### Step 1 · The list and `weight()`
-
-Write `weight()`. Then write a test — say `test_weights()` — that sets `SLOW_EDGES` to
-your segment from Lesson 6-1 and prints `weight()` for the slow pair in both orders and
-for one ordinary pair. Set the
-run line to it: your weight, your weight, 1.
-
-### Step 2 · `path_cost()`
-
-Write the body and add two lines to `test_weights()`: the cost of Route A and Route B
-from Lesson 6-1, from `(0, 0)`, typed in as lists. The numbers you worked out by hand
-— 7 and 5 with a weight of 5 — should come back. If Route A comes out one too small,
-your loop started at `path[0]` instead of `position` and missed the first segment.
-
-### Step 3 · `check_cost()`, against BFS
-
-Write `check_cost()`. Then a second test — `test_cost_check()` — that runs it against
-BFS twice. First on the open grid: set `BLOCKED` *and* `SLOW_EDGES` to empty lists, plan
-`(0, 0)` to `(0, 3)` with `compute_bfs_path()`, and check it against a cost of 3.
-Then set `SLOW_EDGES` to the slow segment at weight 5, plan the same trip, and check it
-against 5 —
-the cost of the detour you added up in Lesson 6-1. Set the run line to it:
-
-```text
-  PASS  open grid  [(0, 1), (0, 2), (0, 3)]  cost: 3
-  FAIL  slow grid  [(0, 1), (0, 2), (0, 3)]  cost: 7
-          - the cheapest route costs 5
-```
-
-There it is. Not a crash, not a wrong turn on the floor: a FAIL line with the path
-printed, and you can see exactly what BFS did. It drove the slow road, because it
-counts steps and 3 is less than 5.
-
-If you built the `BFS` class, the plan comes from `planner.compute_path()` and the
-blocked list is emptied with `planner.blocked = []`; the slow list is this section's
-own, so `SLOW_EDGES` is set as written.
-
-<KnowledgeCheck
-  question="BFS passes every Module 5 property on the slow grid and fails only the cost check. What does that tell you?"
-  options={[
-    {text: 'BFS is broken and must be rewritten from scratch'},
-    {text: 'BFS does exactly what it promises — fewest steps — and cost is a different thing it was never asked to minimize', correct: true},
-    {text: 'The harness is wrong'},
-    {text: 'The slow segment should be blocked instead'},
-  ]}
-  explanation="A property test tells you precisely which promise failed. The path is valid, connected, unblocked and shortest in steps. It is not cheapest — and nothing in BFS ever looks at a weight."
-/>
+</Reveal>
 
 <Reveal title="Check your three functions" hint="run both tests first">
 
@@ -232,20 +182,38 @@ def check_cost(test_name, start, destination, path, expected_cost):
     return False
 ```
 
-The `for` line unpacks each three-part entry into the segment's two ends, `end1` and
-`end2`, and its `cost` as the loop goes: unpacking, as in Lesson 4-1, done once per
-pass. The parentheses around the three names are optional; Python reads the line the
-same way without them. (They are not called `x` and `y`: those are the two numbers
-*inside* one intersection, and each end here is a whole intersection.) If yours differs and
-both tests give the numbers above, keep yours.
-
 </Reveal>
+
+<KnowledgeCheck
+  question="On the slow grid, BFS passes every test from Module 5 and fails only this one. What does that tell you?"
+  options={[
+    {text: 'BFS has to be written again from the start'},
+    {text: 'It does what it promised, the fewest steps, and cost is something else', correct: true},
+    {text: 'The test is wrong'},
+    {text: 'The slow road should be blocked'},
+  ]}
+  explanation="The path is connected, open and as short as possible in steps. It just isn't the cheapest."
+/>
+
+<TeacherNote title="Running the activity">
+
+**Students work out the expected cost by hand.** If the program tells them what to expect, the test tests
+nothing.
+
+**The missing `or`** is the mistake to look for in `weight()`. The backward line in `test_weights()` catches it.
+
+**Say it exactly:** BFS finds the fewest steps, and never looks at a weight. Don't say that BFS is wrong. Most
+of it is used again in the next lesson.
+
+**Class versions:** the plan comes from `planner.compute_path()`, and `planner.blocked = []` empties the blocked
+list. `SLOW_EDGES` is set as it's written here.
+
+</TeacherNote>
 
 <TeacherNote title="Solution (teacher copy)">
 
-The WEIGHTED GRAPH section of `robot.py` as this lesson leaves it, plus the run block;
-the rest of the file is as the Lesson 5-7 teacher copy left it. The whole file at
-the end of the module is in the [Module 6 sample programs](/teacher-guide/sample-programs/module-6).
+The WEIGHTED GRAPH section as this lesson leaves it, plus the run block. The rest of the file is as Lesson 5-7
+left it.
 
 ```python
 # ===== WEIGHTED GRAPH =====
@@ -315,58 +283,35 @@ test_cost_check()
 
 </TeacherNote>
 
-<TeacherNote title="On paper, with the path printed — that is the pedagogy">
-
-This is Lesson 5-4's idea doing its job: the failure is a FAIL line with the offending
-path, found at a desk, not a robot taking the long way while everyone wonders. Make
-students write the expected cost by hand before they run the check; if they let the
-program tell them what to expect, the test tests nothing (Lesson 4-3's point).
-
-Two things to watch. The `or` in `weight()` is easy to drop, and then the check passes
-or fails depending on which way the robot happens to drive the segment — a good bug to
-plant. And `path_cost()` must start from `position`, not from `path[0]`; students who
-start at `path[0]` miss the first segment and get costs one too small (step 2 of the
-activity is written to catch exactly that).
-
-`check_cost()` prints in the 5-4 harness's format and returns `True` on a pass for a
-reason: next lesson it becomes the seventh case inside `run_all_tests()` (the sixth
-property, checked on the slow grid), and the count line becomes "of 7". The harness also sets `SLOW_EDGES = []` before its
-open-grid cases, for the same reason: they have to run with no slow edges, or Dijkstra's five-step
-detour would fail the step-count property.
-
-Name the limitation exactly: *BFS minimizes steps; it never looks at a weight.* Don't
-say BFS is wrong. Next lesson keeps 90% of it.
-
-</TeacherNote>
-
 ## Real-world connections
 
 <CardGrid>
-  <InfoCard tag="Maps" title="Edge attributes">
-    Road networks store a speed, a length and a toll on every edge — exactly a weight table, far larger than yours.
+  <InfoCard tag="Maps" title="A number on every road">
+    A map of a country has millions of roads, and each one has a length, a speed and sometimes a toll.
   </InfoCard>
-  <InfoCard tag="Testing" title="A new requirement, a new test">
-    When the requirement changed from "fewest steps" to "least time", the first move was a test for it, not a rewrite. Working code that fails a new test is the normal way software grows.
-  </InfoCard>
-  <InfoCard tag="Networks" title="Symmetric links">
-    Most links cost the same in both directions, which is what the or in weight() encodes; one-way streets are the exception, and a good extension question.
+  <InfoCard tag="Cities" title="One-way streets">
+    There, driving a road backward costs something else. What would you change in `weight()`?
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- Where does a slow segment live? (In `SLOW_EDGES`, as an `(a, b, cost)` entry.)
-- What does `weight(a, b)` return for an ordinary segment? (1.)
-- Why does `path_cost()` take `position`? (The path excludes the start.)
-- What exactly did BFS fail? (The cost check — it minimized steps, as promised.)
+- What does `weight()` return for an ordinary road?
+- Why does `weight()` need an `or`?
+- What did BFS get wrong, and what did it get right?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** write `weight()` with the `or`; trace `path_cost()` on a three-step path;
-read a FAIL line and say what BFS did. **Exit ticket:** "Why does BFS pass the
-open-grid cost check and fail the slow one?" **Preview:** the cost check goes into
-`run_all_tests()` as case seven; then copy `compute_bfs_path`, rename it, change two
-places, and the FAIL becomes a PASS.
+1. 1.
+2. The robot can drive the road from either end.
+3. It got the fewest steps. It didn't get the lowest cost, because it never looks at cost.
+
+**One-way streets:** take out the second half of the `or`, and put in one entry for each direction.
+
+**Exit ticket:** "Why does BFS pass the test on the open grid and fail on the slow one?" On the open grid every
+road costs 1, so the fewest steps is also the lowest cost.
+
+**Next:** in Lesson 6-3, two changes turn that FAIL into a PASS.
 
 </TeacherNote>
 

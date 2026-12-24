@@ -14,8 +14,9 @@ import {PROGRAMS, startOptions, wholeRun, freshRun, nextLine, advance, pressButt
  * grow and nested (1-10), call, answer, local and default (1-11), spiral,
  * compare and edge (2-2), branch, either and bounce (2-3), every (2-5), track
  * (2-7), spin (2-8), arrive and several (3-1), route and around (3-2), square
- * (3-3), keep and stops (4-1), append and samelist (4-2), check (4-3), pick (4-4)
- * and wrap (4-5). Some show Blockly blocks, some show memory boxes in place of the robot, and a program
+ * (3-3), keep and stops (4-1), append and samelist (4-2), check (4-3), pick (4-4),
+ * wrap (4-5), lookup (5-2), queue and setlist (5-3), handover (5-4), addlist
+ * (5-5), biggest (6-3) and shape (6-5). Some show Blockly blocks, some show memory boxes in place of the robot, and a program
  * that waits for the robot's button gets a button to press. `caption` is the
  * line under the figure.
  *
