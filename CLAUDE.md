@@ -2253,8 +2253,8 @@ the old lessons.
   The old 1-12 said it did.
 - 1-10 no longer uses `from XRPLib.defaults import *`; it uses 1-8's setup lines.
 
-**Nano-style rework of Module 2 (2026-12-24, same draft branch, not live; Brad: "Draft Module
-2").** Same pattern and the same hold on supporting materials.
+**Nano-style rework of Module 2 (2026-12-24, live the same day on Brad's "make draft modules
+1-3 live now").** Same pattern and the same hold on supporting materials.
 - **Renumbered:** old 2-7 and 2-8 are now 2-7 (`lesson-07-detecting-intersections`), old 2-9 is
   2-8 (`lesson-08-line-tracking-functions`) and old 2-10 is 2-9 (`lesson-09-final-project`).
   `slides.json`, `build_templates.py`, the templates, sample programs and teacher guide still
@@ -2268,8 +2268,7 @@ the old lessons.
 - 2-7's cross strip is 10 cm, so a 90 degree turn can't put the sensors (8.75 cm out) on it.
   Students check that turn by hand over a ruler instead.
 
-**Nano-style rework of Module 3 (2026-12-24, same draft branch, not live; Brad: "Draft Module
-3").** Same pattern and the same hold on supporting materials.
+**Nano-style rework of Module 3 (2026-12-24, live with Module 2).** Same pattern and the same hold on supporting materials.
 - **Renumbered:** old 3-1 and 3-2 are now 3-1 (`lesson-01-driving-on-the-grid`), old 3-3 is 3-2
   (`lesson-02-turning-on-the-grid`) and old 3-4 is 3-3 (`lesson-03-final-project`). Image folders
   keep their old names. `slides.json`, `build_templates.py`, the templates, sample programs,
@@ -2281,8 +2280,8 @@ the old lessons.
   rectangle option is a loop that repeats twice.
 - "Segment" (the tape between two intersections) is defined in 3-1. Module 6 relies on it.
 - **Not taught anywhere in Modules 1 to 3:** `global` (now 5-3), `set_threshold()` and `elif`.
-  The same draft branch has 5-3 explain `elif` and drops 6-3's false claim that students found
-  the biggest number in a list in Module 1.
+  5-3 now explains `elif`, and 6-3 no longer claims that students found the biggest number in a
+  list in Module 1.
 
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
