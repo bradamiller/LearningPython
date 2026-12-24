@@ -1,4 +1,6 @@
-"""Module 4, Lesson 4-3 · The Planner: Every Direction."""
+"""Module 4, Lesson 4-3 · The Planner: Every Direction. Grid: scripts/figures/stills/m4a.js."""
+
+FIG = './decks/m4/fig/'
 
 DECK = {
     'module': 4, 'lesson': 3,
@@ -7,304 +9,290 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Compare two tuples, or two lists, with `==`',
-             'Test a function with `run_test()` against paths you traced by hand',
-             'Write the west and south loops, with no `if/else`',
-             'State the planner\'s three promises',
+             'Work out the right answer by hand before you run the code',
+             'Compare two lists in one line',
+             'Write a test that says PASS or FAIL',
+             'Plan a path between any two intersections',
          ],
-         'notes': '50 to 60 minutes, robot on the desk. Last lesson\'s delivery run fell apart on '
-                  'Leg 2: the planner can only go right and up. Today students write tests that say '
-                  'exactly what\'s wrong, then add the two missing loops and watch the tests turn '
-                  'to PASS. Every step of the activity is predict, run, compare: students write '
-                  'down what they expect before each run.'},
+         'notes': '45 to 55 minutes, robot on the desk. Students make an answer key, write a test '
+                  'that checks it, then add the west and south loops until every test passes.'},
 
-        {'kind': 'table', 'title': 'Activity · Make your answer key',
-         'tag': 'Activity',
-         'lead': 'Trace each path by hand: across first, then up or down. Then: what is different '
-                 'about **Leg 2**?',
+        {'kind': 'bullets', 'title': 'Today: the other two directions',
+         'bullets': [
+             'Your planner can only go east and north',
+             'Today it learns **west and south**',
+         ],
+         'callout': 'First you\'ll write a **test** that tells you when every path is right',
+         'tone': 'teal', 'size': 32},
+
+        # --- Answer key ---
+        {'kind': 'table', 'title': 'Make your answer key', 'tag': 'Activity',
+         'lead': 'Work out these five paths by hand: across first, then up or down. The start isn\'t '
+                 'part of the path.',
          'headers': ['Test', 'From, to', 'Expected path'],
-         'widths': [2, 2.4, 5.6],
+         'widths': [2, 2.6, 5.4], 'row_h': 0.68, 'size': 22,
          'rows': [['Leg 1', '(0, 0) to (2, 3)', ''],
                   ['Leg 2', '(2, 3) to (1, 0)', ''],
                   ['Same column', '(2, 0) to (2, 3)', ''],
                   ['Same row', '(0, 2) to (3, 2)', ''],
                   ['Same spot', '(1, 1) to (1, 1)', '']],
-         'row_h': 0.5,
-         'notes': 'About 10 minutes on a big grid. Check the sheets before students go on: a wrong '
-                  'key sends them hunting for a bug that isn\'t there. Answers: Leg 1 [(1, 0), '
-                  '(2, 0), (2, 1), (2, 2), (2, 3)]; Leg 2 [(1, 3), (1, 2), (1, 1), (1, 0)]; same '
-                  'column [(2, 1), (2, 2), (2, 3)]; same row [(1, 2), (2, 2), (3, 2)]; same spot []. '
-                  'Leg 1 goes right and up, so x and y get bigger; Leg 2 goes left and down, so they '
-                  'get smaller. Same spot is empty because the robot is already there.'},
+         'notes': 'About 10 minutes. Students check themselves with the animation on the lesson '
+                  'page: click any two intersections, and step through the path.'},
 
-        # Step 1
-        {'kind': 'code', 'title': 'Step 1 · Comparing paths with `==`', 'tag': 'Activity',
-         'lead': '`==` works on tuples and on lists. Type these into the shell:',
-         'code': 'print((1, 2) == (1, 2))\n'
-                 'print((1, 2) == (2, 1))\n'
-                 'print([(1, 0), (2, 0)] == [(1, 0), (2, 0)])\n'
-                 'print([(1, 0), (2, 0)] == [(1, 0)])',
-         'code_size': 22,
-         'callout': '**Predict:** what does each line print?',
-         'tone': 'teal',
-         'notes': 'Last lesson students checked printed paths by eye. With five paths, and a re-run '
-                  'after every change, that gets slow. Answer on the next slide.'},
+        {'kind': 'bullets', 'title': 'Four rules: question', 'tag': 'Discuss',
+         'bullets': [
+             'The planner on the lesson page has four rules: east, west, north, south',
+             'For one trip, **how many of them ever do anything?**',
+             'What do the others do?',
+         ],
+         'size': 30,
+         'notes': 'Let students step through two or three trips on the page first. It counts how '
+                  'many times each rule is used.'},
 
-        {'kind': 'code', 'title': 'Step 1 · Check your output', 'tag': 'Activity',
-         'code': 'True\n'
-                 'False\n'
-                 'True\n'
-                 'False',
+        {'kind': 'table', 'title': 'Check your answer key', 'tag': 'Activity',
+         'headers': ['Test', 'Expected path'],
+         'widths': [2.4, 7.6], 'row_h': 0.72, 'size': 24,
+         'rows': [['Leg 1', '`[(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)]`'],
+                  ['Leg 2', '`[(1, 3), (1, 2), (1, 1), (1, 0)]`'],
+                  ['Same column', '`[(2, 1), (2, 2), (2, 3)]`'],
+                  ['Same row', '`[(1, 2), (2, 2), (3, 2)]`'],
+                  ['Same spot', '`[]`']],
+         'notes': 'Look at every sheet before the class goes on. A wrong key sends a student hunting '
+                  'for a bug that isn\'t there.'},
+
+        {'kind': 'bullets', 'title': 'Four rules: answer', 'tag': 'Discuss',
+         'bullets': [
+             '**At most two** do anything: one for x and one for y',
+             'The others stop before they start',
+             'So same column, same row and same spot need nothing special',
+         ],
+         'figure': FIG + 's4-3-leg2-done.svg', 'split': 0.5, 'size': 28,
+         'notes': 'The picture is Leg 2: west once, then south three times. East and north do '
+                  'nothing.'},
+
+        # --- Step 1 ---
+        {'kind': 'code', 'title': 'Step 1 · A test that checks itself', 'tag': 'Activity',
+         'lead': '`==` asks whether two things are equal, and it works on whole lists.',
+         'code': '''
+expected = [(1, 0), (2, 0)]
+path = [(1, 0), (2, 0)]
+if path == expected:
+    print("PASS")
+else:
+    print("FAIL")
+''',
          'code_size': 24,
-         'callout': 'Equal means equal items, in the same order, and the same number of them. One '
-                    '`==` checks a whole path.',
+         'callout': '**Predict** PASS or FAIL. Then try `[(2, 0), (1, 0)]`, `[(1, 0)]` and `[]` for '
+                    '`path`.',
+         'tone': 'orange',
+         'notes': 'On the lesson page this is an animation: choose one of the four lists for line 2 '
+                  'and press Run.'},
+
+        {'kind': 'table', 'title': 'Step 1 · When are two lists equal?', 'tag': 'Activity',
+         'lead': '`expected` is `[(1, 0), (2, 0)]`',
+         'headers': ['`path`', 'It prints'],
+         'widths': [6, 4], 'row_h': 0.65, 'size': 24,
+         'rows': [['`[(1, 0), (2, 0)]`', '`PASS`'],
+                  ['`[(2, 0), (1, 0)]`', '`FAIL`'],
+                  ['`[(1, 0)]`', '`FAIL`'],
+                  ['`[]`', '`FAIL`']],
+         'callout': 'When they hold the same things, in the same order, and the same number of them',
          'tone': 'green'},
 
-        {'kind': 'check',
-         'question': 'Does `(1, 3) == (3, 1)` evaluate to True?',
-         'options': ['Yes: they contain the same numbers',
-                     'No: the parts must match in order, and these are swapped',
-                     'Yes: tuples ignore order',
-                     'It causes an error'],
-         'answer': 1,
-         'explanation': '(1, 3) is x = 1, y = 3; (3, 1) is x = 3, y = 1. Different intersections, '
-                        'so False.'},
+        {'kind': 'code', 'title': 'Step 1 · Add run_test()', 'tag': 'Activity',
+         'lead': 'Put it below `compute_manhattan_path()`:',
+         'code': '''
+def run_test(test_name, start, destination, expected):
+    """Plan start -> destination and compare the result
+    with expected; print test_name with PASS or FAIL."""
+    actual = compute_manhattan_path(start, destination)
+    if actual == expected:
+        print(test_name, "- PASS")
+    else:
+        print(test_name, "- FAIL")
+        print("  Expected:", expected)
+        print("  Actual:  ", actual)
+''',
+         'code_size': 22,
+         'notes': 'Keep run_test(). Module 5 uses it again.'},
 
-        # Step 2
-        {'kind': 'code', 'title': 'Step 2 · Run the tests first', 'tag': 'Activity',
-         'lead': 'Add `run_test()` below `compute_manhattan_path()`:',
-         'code': 'def run_test(test_name, start, destination, expected):\n'
-                 '    actual = compute_manhattan_path(start, destination)\n'
-                 '    if actual == expected:\n'
-                 '        print(test_name, "- PASS")\n'
-                 '    else:\n'
-                 '        print(test_name, "- FAIL")\n'
-                 '        print("  Expected:", expected)\n'
-                 '        print("  Actual:  ", actual)',
-         'code_size': 20,
-         'notes': 'The slide leaves out the docstring to fit; students copy the block from the '
-                  'lesson page.'},
+        {'kind': 'code', 'title': 'Step 1 · A new test_planner()', 'tag': 'Activity',
+         'lead': 'Put this in place of the old one, and type **your** paths into the empty lists:',
+         'code': '''
+def test_planner():
+    # expected = your answer key, traced by hand
+    run_test("Leg 1",       (0, 0), (2, 3), [(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)])
+    run_test("Leg 2",       (2, 3), (1, 0), [])   # your answer key
+    run_test("Same column", (2, 0), (2, 3), [])   # your answer key
+    run_test("Same row",    (0, 2), (3, 2), [])   # your answer key
+    run_test("Same spot",   (1, 1), (1, 1), [])   # your answer key
+''',
+         'code_size': 17,
+         'callout': 'Don\'t copy what the program prints. Then the test would only say that the '
+                    'program agrees with itself.',
+         'tone': 'orange',
+         'notes': 'Watch for the student who runs the code first and pastes its output into '
+                  'expected.'},
 
-        {'kind': 'code', 'title': 'Step 2 · Run the tests first', 'tag': 'Activity',
-         'lead': 'Replace last lesson\'s `test_planner()`. Each `[]` becomes the path from your '
-                 'answer key (Same spot stays `[]`).',
-         'code': 'def test_planner():\n'
-                 '    # expected = your answer key, traced by hand\n'
-                 '    run_test("Leg 1",       (0, 0), (2, 3), [(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)])\n'
-                 '    run_test("Leg 2",       (2, 3), (1, 0), [])   # your answer key\n'
-                 '    run_test("Same column", (2, 0), (2, 3), [])   # your answer key\n'
-                 '    run_test("Same row",    (0, 2), (3, 2), [])   # your answer key\n'
-                 '    run_test("Same spot",   (1, 1), (1, 1), [])   # your answer key',
-         'code_size': 16,
-         'callout': 'Run line: `test_planner()`. **Predict:** with only east and north written, '
-                    'which tests will pass?',
-         'tone': 'teal',
-         'notes': 'The expected lists must come from the students\' own tracing. Watch for the '
-                  'student who runs the code first and pastes its output into expected: then the '
-                  'test only checks that the code agrees with itself.'},
+        # --- Step 2 ---
+        {'kind': 'bullets', 'title': 'Step 2 · Run the test before the fix', 'tag': 'Activity',
+         'bullets': [
+             'Set the run line to `test_planner()`',
+             'You\'ve only written east and north',
+         ],
+         'callout': '**Predict:** which tests will pass?',
+         'tone': 'orange', 'size': 32,
+         'notes': 'Running the test before the fix is on purpose. Students see a FAIL that says what '
+                  'to write, and then watch it change.'},
 
         {'kind': 'code', 'title': 'Step 2 · Check your output', 'tag': 'Activity',
-         'code': 'computing path from: (0, 0) to: (2, 3)\n'
-                 'Leg 1 - PASS\n'
-                 'computing path from: (2, 3) to: (1, 0)\n'
-                 'Leg 2 - FAIL\n'
-                 '  Expected: [(1, 3), (1, 2), (1, 1), (1, 0)]\n'
-                 '  Actual:   []\n'
-                 'computing path from: (2, 0) to: (2, 3)\n'
-                 'Same column - PASS\n'
-                 'computing path from: (0, 2) to: (3, 2)\n'
-                 'Same row - PASS\n'
-                 'computing path from: (1, 1) to: (1, 1)\n'
-                 'Same spot - PASS',
+         'code': '''
+computing path from: (0, 0) to: (2, 3)
+Leg 1 - PASS
+computing path from: (2, 3) to: (1, 0)
+Leg 2 - FAIL
+  Expected: [(1, 3), (1, 2), (1, 1), (1, 0)]
+  Actual:   []
+computing path from: (2, 0) to: (2, 3)
+Same column - PASS
+computing path from: (0, 2) to: (3, 2)
+Same row - PASS
+computing path from: (1, 1) to: (1, 1)
+Same spot - PASS
+''',
          'code_size': 18,
-         'callout': 'The one FAIL says exactly what\'s missing: the steps left and down',
-         'tone': 'green',
-         'notes': 'Running the tests before the fix is deliberate: students see a FAIL that tells '
-                  'them what to write, then watch it change. That\'s the habit to build.'},
-
-        # Step 3
-        {'kind': 'code', 'title': 'Step 3 · West: copy and flip', 'tag': 'Activity',
-         'lead': 'Add this comment between the east loop and the north loop. Under it, copy the '
-                 'east loop and flip `<` to `>` and `+ 1` to `- 1`.',
-         'lead_h': 1.2,
-         'code': '    # West: copy east, flip < to > and + to -',
-         'code_size': 24,
-         'callout': '**Predict:** run `test_planner()`. What will Leg 2\'s `Actual:` be now?',
-         'tone': 'teal',
-         'notes': 'The comment goes between east and north so the path still goes across first. '
-                  'Answer: Leg 2 still fails, but Actual: is now [(1, 3)]. The step left is there; '
-                  'the steps down are not.'},
-
-        {'kind': 'figure', 'title': 'Step 3 · Check your output', 'tag': 'Activity',
-         'figure': '/img/lesson-m4-03/one-x-loop-runs.svg',
-         'caption': 'Leg 2\'s `Actual:` is now `[(1, 3)]`. Going left, `x < dest_x` is False on '
-                    'the first check, so the east loop never runs.',
-         'notes': 'The step left is there; the steps down are not. Two x loops can sit next to '
-                  'each other because a while loop checks its condition before its first trip. For '
-                  'any trip, at most one of the two x loops runs, and the same goes for the two y '
-                  'loops. Students reaching for if x < dest_x ... elif: steer them back. The four '
-                  'loops handle every case, including same spot (all four skipped, []).'},
-
-        # Step 4
-        {'kind': 'code', 'title': 'Step 4 · South', 'tag': 'Activity',
-         'lead': 'After the north loop, before `return path`, add this comment and write the '
-                 'south loop the same way:',
-         'lead_h': 1.2,
-         'code': '    # South: copy north, flip < to > and + to -',
-         'code_size': 24,
-         'callout': 'Run `test_planner()`: five PASS lines. Same column, same row and same spot '
-                    'need no code of their own.',
-         'tone': 'green',
-         'notes': 'A loop with nothing to do never runs.'},
-
-        {'kind': 'code', 'title': 'Step 4 · Check your loops', 'tag': 'Activity',
-         'code': '    # West: copy east, flip < to > and + to -\n'
-                 '    while x > dest_x:\n'
-                 '        x = x - 1\n'
-                 '        path.append((x, y))\n'
-                 '\n'
-                 '    # South: copy north, flip < to > and + to -\n'
-                 '    while y > dest_y:\n'
-                 '        y = y - 1\n'
-                 '        path.append((x, y))',
-         'code_size': 22,
-         'callout': 'Laid out differently and passes all five tests? Keep yours.',
+         'callout': 'The one FAIL tells you what\'s missing',
          'tone': 'green'},
 
-        {'kind': 'figure', 'title': 'Three trips, the same four loops',
-         'figure': '/img/lesson-m4-03/four-loops-run.svg',
-         'caption': 'A False on the first check means a loop never runs at all.',
-         'notes': 'Trip one, (0, 0) to (2, 3): east and north run. Trip two, (3, 3) to (1, 0): '
-                  'west and south run. Trip three, (1, 1) to (1, 1): all four are skipped and the '
-                  'path is empty.'},
+        # --- Step 3 ---
+        {'kind': 'code', 'title': 'Step 3 · Write west and south', 'tag': 'Activity',
+         'lead': 'Add these two comments, and write a loop under each one. Your east and north loops '
+                 'are the model.\n**West** goes between east and north. **South** goes after north, '
+                 'before `return path`.',
+         'lead_h': 1.5,
+         'code': '''
+    # West: copy east, flip < to > and + to -
 
-        {'kind': 'check',
-         'question': 'For a trip that goes up and to the right, how many of the four while loops '
-                     'actually run?',
-         'options': ['All four',
-                     'Two: the east loop and the north loop',
-                     'Just one',
-                     'None: it needs if/else'],
-         'answer': 1,
-         'explanation': 'At most one x loop (east OR west) and one y loop (north OR south) run for '
-                        'any trip. The other two find their condition False on the first check.'},
-
-        {'kind': 'steps', 'title': 'The planner\'s three promises',
-         'tag': 'Remember',
-         'steps': [
-             'The path **never includes the start**',
-             'The path **ends at the destination**',
-             'The path is **empty** if the robot is already there',
-         ],
-         'notes': 'Every planner in this course keeps them. Keep run_test() in the file: Module 5 '
-                  'comes back to it.'},
-
-        # Step 5
-        {'kind': 'code', 'title': 'Step 5 · Break it on purpose', 'tag': 'Activity',
-         'lead': 'In the west loop, swap the two lines so the `append` comes **before** '
-                 '`x = x - 1`:',
-         'code': '    while x > dest_x:\n'
-                 '        path.append((x, y))\n'
-                 '        x = x - 1',
+    # South: copy north, flip < to > and + to -
+''',
          'code_size': 24,
-         'callout': '**Predict:** which tests fail, and what is Leg 2\'s `Actual:`? Then run '
-                    '`test_planner()`.',
-         'tone': 'teal',
-         'notes': 'This breaks promise 1 on purpose because it\'s the one that bites later: a path '
-                  'that includes the start gives the driver a zero-length move in Lesson 4-4. '
-                  'Don\'t let students "break it" by flipping a + 1 in the east or north loop '
-                  'instead: that loop never ends.'},
-
-        {'kind': 'code', 'title': 'Step 5 · What happened?', 'tag': 'Activity',
-         'code': 'Leg 2 - FAIL\n'
-                 '  Expected: [(1, 3), (1, 2), (1, 1), (1, 0)]\n'
-                 '  Actual:   [(2, 3), (1, 2), (1, 1), (1, 0)]',
-         'code_size': 22,
-         'callout': 'The other four pass. Appending first records where the robot **was**: the '
-                    'start sneaks in and (1, 3) is lost. Promise 1 is broken.',
+         'callout': 'Run the test after **each** loop. **Predict:** what will Leg 2 say when only '
+                    'west is done?',
          'tone': 'orange',
-         'notes': 'The other four pass because the west loop doesn\'t run for them.'},
+         'notes': 'West goes between east and north so the path still goes across first. With only '
+                  'west done, Leg 2 still says FAIL, and Actual is [(1, 3)]. If someone reaches for '
+                  'if and else, ask what a while loop does when its condition is False at the '
+                  'start.'},
 
-        {'kind': 'code', 'title': 'Step 5 · Watch the function run', 'tag': 'Activity',
-         'lead': 'When a test fails, don\'t guess. In every loop, right after the `append`, add:',
-         'code': '        print("  added:", (x, y))',
-         'code_size': 24,
-         'callout': 'Run it: the first `added:` is `(2, 3)`, the start. Swap the lines back, run '
-                    'until all five pass, then **remove the debug prints**.',
-         'tone': 'teal',
-         'notes': 'The added: lines show which loop ran and what it added. Removing them keeps the '
-                  'output clean for the next step.'},
+        {'kind': 'table', 'title': 'Step 3 · If Leg 2 still says FAIL', 'tag': 'Activity',
+         'lead': 'You\'ve succeeded when you see **five PASS lines**. If not, compare `Actual:` with '
+                 '`Expected:`',
+         'headers': ['Actual', 'What to check'],
+         'widths': [3.6, 6.4], 'row_h': 0.75, 'size': 23,
+         'rows': [['It starts with (2, 3)', 'The west loop appends before it changes x'],
+                  ['It stops at (1, 3)', 'The south loop never ran. Check its `>`'],
+                  ['It never finishes', 'Press Stop. A loop is stepping the wrong way']],
+         'notes': 'A student who is stuck can print (x, y) right after each append(), watch which '
+                  'loop ran, and take the prints out again.'},
+
+        {'kind': 'code', 'title': 'Step 3 · Check your loops', 'tag': 'Activity',
+         'lead': 'West goes between east and north. South goes after north.',
+         'code': '''
+    # West: copy east, flip < to > and + to -
+    while x > dest_x:
+        x = x - 1
+        path.append((x, y))
+
+    # South: copy north, flip < to > and + to -
+    while y > dest_y:
+        y = y - 1
+        path.append((x, y))
+''',
+         'code_size': 22,
+         'notes': 'Show this after they pass all five tests. The whole planner is in the page\'s '
+                  'teacher mode.'},
+
+        {'kind': 'steps', 'title': 'Your planner makes three promises', 'tag': 'Remember',
+         'steps': [
+             'The start is never in the path',
+             'The path ends at the destination',
+             'If the robot is already there, the path is empty',
+         ],
+         'size': 28,
+         'notes': 'Every planner in this course makes the same three.'},
 
         {'kind': 'check',
-         'question': 'A classmate gets `[(3, 3), (2, 3), (1, 2), (1, 1), (1, 0)]` for (3, 3) to '
-                     '(1, 0). What went wrong?',
-         'options': ['Nothing: that is a valid Manhattan path',
-                     'The west loop appends before it subtracts 1 from x, so the start is '
-                     'included and (1, 3) is skipped: promise 1 is broken',
-                     'The destination tuple is backwards',
-                     'The south loop ran before the west loop'],
+         'question': 'A classmate gets `[(3, 3), (2, 3), (1, 2), (1, 1), (1, 0)]` for the trip from '
+                     '(3, 3) to (1, 0). What went wrong?',
+         'options': ['Nothing. It ends at the destination',
+                     'The west loop appends before it subtracts 1 from x',
+                     'The south loop ran before the west loop',
+                     'The destination is backwards'],
          'answer': 1,
-         'explanation': 'Swapping the two lines inside a loop (append first, then change x) shifts '
-                        'that leg by one: the start appears and the corner is missed. The first '
-                        'element should never equal the start.'},
+         'explanation': 'The start is in the path, which breaks the first promise, and (1, 3) is '
+                        'missing. Each spot going west was recorded one step too early.'},
 
-        # Step 6
-        {'kind': 'code', 'title': 'Step 6 · Run the main program', 'tag': 'Activity',
-         'lead': 'Set the run line back to:',
-         'code': 'test_delivery()',
-         'code_size': 26,
-         'callout': '**Predict:** where does Leg 3 start, and what heading does every line show?',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'Step 6 · Check your output', 'tag': 'Activity',
-         'code': 'computing path from: (0, 0) to: (2, 3)\n'
-                 '[(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)]\n'
-                 'moving: from (0, 0) to: (1, 0)\n'
-                 '...\n'
-                 'new position: (2, 3) heading: 0\n'
-                 'computing path from: (2, 3) to: (1, 0)\n'
-                 '[(1, 3), (1, 2), (1, 1), (1, 0)]\n'
-                 '...\n'
-                 'new position: (1, 0) heading: 0\n'
-                 'computing path from: (1, 0) to: (3, 1)\n'
-                 '...',
-         'code_size': 18,
-         'callout': 'Leg 3 starts at (1, 0), where Leg 2 ended. The driver is still a stub, so the '
-                    'heading is still 0.',
-         'tone': 'green',
-         'notes': 'Trimmed; the full printout is in the reveal on the lesson page. Every path '
-                  'starts one step from where its leg began, goes across first, and ends at the '
-                  'destination. Legs 3 to 5: [(2, 0), (3, 0), (3, 1)], [(2, 1), (2, 2)], '
-                  '[(1, 2), (0, 2), (0, 1), (0, 0)]; the run ends new position: (0, 0) '
-                  'heading: 0.'},
-
-        {'kind': 'bullets', 'title': 'Optional: unit tests and the Manhattan class',
-         'tag': 'Optional',
+        # --- Step 4 ---
+        {'kind': 'bullets', 'title': 'Step 4 · Run the main program', 'tag': 'Activity',
          'bullets': [
-             '`test_planner()` is a set of **unit tests**: each checks one function on its own, '
-             'against an answer worked out separately',
-             'The planner only computes, so it can be tested on any computer: **separation of '
-             'concerns**',
-             'Students who did the Module 2 class extensions can write the planner as a '
-             '`Manhattan` class with a `compute_path()` method',
+             'Set the run line back to `test_delivery()`',
+             'The last line should be `new position: (0, 0) heading: 0`',
+             'The five paths should have 5, 4, 3, 2 and 4 intersections',
          ],
-         'size': 22,
-         'notes': 'Both extensions are optional and nothing later depends on them. The class holds '
-                  'no state; it exists only so it has the same shape as the Module 5 and 6 planners. '
-                  'From then on, class-track students write planner.compute_path(robot_position, '
-                  'delivery_destination). The lesson page has the skeleton and the reveal.'},
+         'size': 30,
+         'notes': 'The heading stays 0, because the driver is still a stub.'},
+
+        {'kind': 'check',
+         'question': 'For a trip that goes west and north, how many of the four loops run?',
+         'options': ['All four', 'Two', 'One', 'None'],
+         'answer': 1,
+         'explanation': 'West and north. The conditions of the other two are False the first time '
+                        'they\'re checked, so Python skips them.'},
+
+        {'kind': 'bullets', 'title': 'Challenge', 'tag': 'Activity',
+         'bullets': [
+             'Change only the **order** of the loops, so the robot goes up or down first and then '
+             'across',
+             'How many tests fail? Which ones still pass, and why?',
+             'Then put the loops back',
+         ],
+         'size': 30,
+         'notes': 'Leg 1 and Leg 2 fail. The other three pass, because each of them moves in one '
+                  'direction or none. The new paths are just as short, but they aren\'t the ones in '
+                  'the answer key.'},
+
+        {'kind': 'bullets', 'title': 'Optional: unit tests, and a planner class', 'tag': 'Optional',
+         'bullets': [
+             '`test_planner()` is a set of **unit tests**. Each one checks one small piece of a '
+             'program on its own, against an answer worked out separately.',
+             'If you did the class extensions in Module 2, you can write the planner as a class, '
+             '`Manhattan`',
+         ],
+         'size': 28,
+         'notes': 'Nothing later depends on either one. Both are at the end of the lesson page, with '
+                  'the class outline to paste and a check for it. Students who write the class use '
+                  'planner.compute_path( wherever a lesson says compute_manhattan_path(.'},
+
+        {'kind': 'cards',
+         'cards': [
+             ('Software', 'Tests come first',
+              'Many programmers write the test before the code. When it says PASS, they\'re done.'),
+             ('Space', 'Check it on the ground',
+              'Mars rover drives are planned and checked on Earth before they\'re sent to the '
+              'rover.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'Why four while loops instead of `if/else`?',
-             'When are two paths equal with `==`?',
-             'What are the planner\'s three promises?',
              'Where does a test\'s expected path come from?',
+             'Why doesn\'t the planner need an `if`?',
+             'What are the planner\'s three promises?',
          ],
          'next': 'the driver',
-         'notes': 'Answers: a loop whose condition starts False never runs, so only the right ones '
-                  'do. Same positions, in the same order, and the same number of them. No start in '
-                  'the path; it ends at the destination; [] when already there. Your own hand '
-                  'trace, before you run the code.'},
+         'notes': 'Answers: 1. From your own hand trace, before you run the code. 2. A loop whose '
+                  'condition starts out False never runs, so only the right loops do anything. '
+                  '3. The start isn\'t in the path. It ends at the destination. It\'s empty if the '
+                  'robot is already there. Exit ticket: write the run_test() line for a trip from '
+                  '(3, 0) to (1, 1). The expected path is [(2, 0), (1, 0), (1, 1)].'},
     ],
 }
