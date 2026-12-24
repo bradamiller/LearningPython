@@ -7,34 +7,88 @@ sidebar_position: 5
 <LessonHeader
   eyebrow="Module 4 · Manhattan Navigation"
   title="Lesson 4-5 · Turning"
-  meta={['40–50 min', 'Python code', 'A loop with a wrap-around', 'Robot stays on the desk']}
+  meta={['35–45 min', 'A loop that wraps around', 'Robot stays on the desk']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Right now `turn_to()` is a stub: the robot faces whichever way it's told, instantly. A
-real robot turns a quarter turn at a time, with the Module 2 `turn_clockwise()`. Today
-you write the real `turn_to()`, with one more stub standing in for the turn itself, so
-every quarter turn shows up as a printed line.
+Your driver knows which way to face. The `turn_to()` stub jumps straight there, but a real robot
+turns one corner at a time. Today you write the last part of the program that needs any thinking.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Design a turn as a loop: one clockwise quarter turn at a time until the heading matches
-- Wrap the heading from 3 back to 0 with `(heading + 1) % 4`
-- Write the real `turn_to()` and count its turns in the delivery run's printout
+- Work out how many times the robot has to turn
+- Write a loop that turns until the robot faces the right way
+- Make a number go 0, 1, 2, 3 and back to 0
 
 </Objectives>
 
 <QuizLink id="module-04-manhattan/lesson-05-turning" />
 
-## This lesson's skeleton
+## How many turns?
 
-Replace the `turn_to()` stub function with this, and add the new stub next to the
-`fake_track_to_intersection()` function:
+This robot only turns **clockwise**, a quarter turn at a time, until it faces the way it wants to
+go. Click the first path in order: (1, 0), (2, 0), (2, 1), (2, 2), (2, 3). **Before each click,**
+write down how many quarter turns it will make.
+
+<TurnToSim />
+
+Now press **Start over**, turn the robot by hand once, and click (1, 0) again. What changed, and
+what stayed the same?
+
+<Reveal title="Check your answers" hint="try it first">
+
+The turns are 1, 0, 3, 0, 0.
+
+When you turned the robot first, the way it had to **face** stayed the same, because that only
+depends on where the next intersection is. The **number of turns** changed, because that also
+depends on which way the robot faces now.
+
+</Reveal>
+
+<TeacherNote title="On the projector">
+
+Have the class call out each number before you click. Then have students stand up, turn clockwise
+a quarter at a time, and call out their heading: 0, 1, 2, 3, 0.
+
+Turning by hand is aimed at the usual mix-up. "Face East" is a direction on the grid. "Turn right"
+depends on where the robot points now.
+
+</TeacherNote>
+
+## After West comes North
+
+Every quarter turn adds 1 to the heading. That goes wrong somewhere. Predict what each version
+prints, and then try all six:
+
+<CodeRunSim program="wrap" />
+
+<Reveal title="What does % 4 do?" hint="try all six first">
+
+3 + 1 is 4, and there's no heading 4. `%` gives the remainder, as it did in Lesson 2-5. The
+remainder of 4 divided by 4 is 0, so after West comes North. For 1, 2 and 3 nothing changes.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="The robot faces South, which is 2. It makes three quarter turns clockwise. What is its heading now?"
+  options={[
+    {text: '5'},
+    {text: '1, East', correct: true},
+    {text: '3, West'},
+    {text: '0, North'},
+  ]}
+  explanation="2, then 3, then 0, then 1. Each turn adds 1, and 3 is followed by 0."
+/>
+
+## Activity · Write turn_to()
+
+Put the first function next to `fake_track_to_intersection()`. Put the second in place of your
+`turn_to()` stub:
 
 ```python
 def fake_turn_clockwise():
@@ -53,84 +107,25 @@ def turn_to(current_heading, desired_heading):
     pass
 ```
 
-## Activity · Build turn_to(), one piece at a time
+Set the run line to `test_delivery()`. **On paper,** how many `turning clockwise` lines will the
+second delivery print, from (2, 3) to (1, 0)? The robot starts it facing North.
 
-Each step prints something. Before every run, **write down what you expect to see**, then
-run it and compare.
+**You've succeeded when** the whole run prints 77 lines and ends with
+`new position: (0, 0) heading: S`.
 
-### Step 1 · Predict the turns
+- **`turning clockwise` never stops.** Press Stop. Either the heading never changes inside the loop, or it
+  counts past 3.
+- **It stops with a `TypeError` after a turn.** `turn_to()` didn't hand the new heading back.
 
-The real `turn_to()` only turns **clockwise**, a quarter turn at a time, until it faces
-the way it wants. Drive Leg 1 below: (1, 0), (2, 0), (2, 1), (2, 2), (2, 3). Before each
-click, write down how many quarter turns it will make.
+<Reveal title="Check your run, line by line" hint="get your own run first">
 
-<TurnToSim />
+<DeliverySim />
 
-Now press **Start over**, then **Turn it by hand** once, and click (1, 0) again. What
-changed: the green needle, or the number of turns?
-
-<Reveal title="Check your answer" hint="try it first">
-
-Only the number of turns. Which way to face comes from where the next intersection is.
-How many turns it takes comes from which way the robot faces now.
+The second delivery turns 6 times: three to face West, and three more to face South.
 
 </Reveal>
 
-<TeacherNote title="Step 1 on the projector">
-
-Leg 1 is 1, 0, 3, 0, 0 turns. Have the class call out each prediction before you click.
-The hand-turn question targets the usual mix-up: "face East" is a direction on the grid,
-"turn right" depends on where the robot points now.
-
-</TeacherNote>
-
-### Step 2 · Wrap 3 back to 0
-
-Each clockwise quarter turn adds 1 to the heading. But West is 3, and 3 + 1 is 4, which
-isn't a heading. The remainder operator `%` from Lesson 2-5 wraps it. Predict the four
-lines, then run this in the shell:
-
-```python
-for h in range(4):
-    print(h, (h + 1) % 4)
-```
-
-<Reveal title="Check your output" hint="predict first">
-
-```text
-0 1
-1 2
-2 3
-3 0
-```
-
-For 1, 2 and 3, the remainder after dividing by 4 is the number itself. `4 % 4` is 0, so
-after West comes North.
-
-</Reveal>
-
-<KnowledgeCheck
-  question="The robot faces West (3) and makes one clockwise turn. What does (heading + 1) % 4 give?"
-  options={[
-    {text: '4'},
-    {text: '0, North: 4 % 4 is 0, so the heading wraps around', correct: true},
-    {text: '3, because West is the last heading'},
-    {text: 'An error, because there is no heading 4'},
-  ]}
-  explanation="3 + 1 is 4, and the remainder of 4 divided by 4 is 0. One clockwise turn from West faces North."
-/>
-
-### Step 3 · Write it and run it
-
-Write `turn_to()` from its outline, using `(current_heading + 1) % 4`. If the robot
-already faces the right way, the loop's condition is False on the first check and it does
-nothing: no special case needed.
-
-Each `turning:` line from last lesson becomes zero to three `turning clockwise` lines.
-Before you run `test_delivery()`: how many `turning clockwise` lines will Leg 2 print, from
-(2, 3) to (1, 0)?
-
-<Reveal title="Check your turn_to() and its output" hint="predict first">
+<Reveal title="Check your turn_to()" hint="write it and run it first">
 
 ```python
 def turn_to(current_heading, desired_heading):
@@ -143,129 +138,37 @@ def turn_to(current_heading, desired_heading):
     return current_heading
 ```
 
-
-```text
-computing path from: (0, 0) to: (2, 3)
-[(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)]
-moving: from (0, 0) to: (1, 0) heading: E
-turning clockwise
-tracking to intersection
-moving: from (1, 0) to: (2, 0) heading: E
-tracking to intersection
-moving: from (2, 0) to: (2, 1) heading: N
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (2, 1) to: (2, 2) heading: N
-tracking to intersection
-moving: from (2, 2) to: (2, 3) heading: N
-tracking to intersection
-new position: (2, 3) heading: N
-computing path from: (2, 3) to: (1, 0)
-[(1, 3), (1, 2), (1, 1), (1, 0)]
-moving: from (2, 3) to: (1, 3) heading: W
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (1, 3) to: (1, 2) heading: S
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (1, 2) to: (1, 1) heading: S
-tracking to intersection
-moving: from (1, 1) to: (1, 0) heading: S
-tracking to intersection
-new position: (1, 0) heading: S
-computing path from: (1, 0) to: (3, 1)
-[(2, 0), (3, 0), (3, 1)]
-moving: from (1, 0) to: (2, 0) heading: E
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (2, 0) to: (3, 0) heading: E
-tracking to intersection
-moving: from (3, 0) to: (3, 1) heading: N
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-new position: (3, 1) heading: N
-computing path from: (3, 1) to: (2, 2)
-[(2, 1), (2, 2)]
-moving: from (3, 1) to: (2, 1) heading: W
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (2, 1) to: (2, 2) heading: N
-turning clockwise
-tracking to intersection
-new position: (2, 2) heading: N
-computing path from: (2, 2) to: (0, 0)
-[(1, 2), (0, 2), (0, 1), (0, 0)]
-moving: from (2, 2) to: (1, 2) heading: W
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (1, 2) to: (0, 2) heading: W
-tracking to intersection
-moving: from (0, 2) to: (0, 1) heading: S
-turning clockwise
-turning clockwise
-turning clockwise
-tracking to intersection
-moving: from (0, 1) to: (0, 0) heading: S
-tracking to intersection
-new position: (0, 0) heading: S
-```
-
-Leg 2 prints six: three to face West, three more to face South. The run still ends with
-`new position: (0, 0) heading: S`.
-
 </Reveal>
 
-### Step 4 · Break it on purpose
+Nothing special is needed when the robot already faces the right way. The loop's condition is
+False the first time, so it doesn't turn.
 
-Change the update line to `current_heading = current_heading + 1`, with no `% 4`. Predict
-what happens at Leg 1's third move, East to North. Then run it, and press **Stop** when
-you've seen enough.
-
-<Reveal title="What happened?" hint="predict first">
-
-`turning clockwise` scrolls forever. The heading goes 1, 2, 3, 4, 5... and never comes
-back to 0, so the loop's condition never becomes False. On the floor, that's a robot
-spinning in place.
-
-</Reveal>
-
-Put `% 4` back and run it again.
+**Challenge:** the five deliveries take 26 quarter turns. Visit the same four stops in another
+order, and still come home to (0, 0) at the end. What's the fewest turns you can find?
 
 <KnowledgeCheck
-  question="A student's printout shows turning clockwise forever after the first move. What's the likely bug?"
+  question="A robot spins at its first corner and never stops. What's the most likely mistake?"
   options={[
-    {text: 'The planner returned the wrong path'},
-    {text: 'turn_to() never changes current_heading inside the loop, so the condition never becomes False', correct: true},
+    {text: 'The planner made the wrong path'},
+    {text: 'The loop in turn_to() never changes current_heading', correct: true},
     {text: 'HEADING_NAMES is in the wrong order'},
-    {text: 'The robot is not on the grid'},
+    {text: 'The robot started in the wrong place'},
   ]}
-  explanation="The loop ends only when current_heading equals desired_heading. If the heading never changes, or counts past 3 without wrapping, it never matches and the loop never ends."
+  explanation="The loop ends when current_heading is the heading it wants. If current_heading never changes, that never happens."
 />
 
-<TeacherNote title="The long way round is on purpose">
+<TeacherNote title="Running the activity">
 
-Get students standing and turning clockwise a quarter at a time, calling out 0, 1, 2, 3,
-0: the kinesthetic bit cements the wrap. The loop always turns clockwise because it is
-the simplest turn that always works. Students will spot the three-turn corners; agree, and
-point them at the optional challenge in Lesson 4-6. Three sensor-ended turns take three
-times as long as one and give the line sensors three chances to miss.
+**Three turns to go left is on purpose.** It's the simplest rule that always works. Students will
+notice. Agree with them, and tell them that Lesson 4-6 has a challenge about it.
 
-Step 4's endless printout is the screen version of a robot spinning forever, and much
-easier to stop and read. Show students where Stop is before they run it.
+**More support:** point at the lines in the turning animation as they light up. They match the
+comments in the outline.
+
+**Show students where Stop is** before anyone runs a loop without the `% 4`.
+
+**The challenge:** 10 turns, with (1, 0), (2, 2), (2, 3), (3, 1) and then (0, 0). In the delivery animation,
+**My own stops** counts the turns for any order.
 
 </TeacherNote>
 
@@ -384,11 +287,36 @@ test_delivery()
 
 </TeacherNote>
 
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Clocks" title="After 12 comes 1">
+    A clock counts around and starts again, just as a heading does. Programs use `%` for both.
+  </InfoCard>
+  <InfoCard tag="Delivery trucks" title="Turning one way">
+    Some delivery companies plan routes that avoid left turns across traffic, even when the route
+    is a bit longer.
+  </InfoCard>
+</CardGrid>
+
 ## Wrap-up
 
-- How does `turn_to()` know when to stop? (Its loop runs until the heading equals the one it wants; already facing it means zero turns.)
-- Why `(heading + 1) % 4`? (Each clockwise turn adds 1, and `% 4` wraps 4 back to 0.)
-- Why does the robot sometimes turn three times? (The loop always turns clockwise, so a quarter turn left takes three quarter turns right.)
+- How does `turn_to()` know when to stop?
+- Why does the program need `% 4`?
+- Why does this robot turn three times to face left?
+
+<TeacherNote title="Answers and what's next">
+
+1. Its loop ends when the heading is the one it wants.
+2. So that the heading after 3 is 0. There's no heading 4.
+3. It only turns clockwise.
+
+**Exit ticket:** the robot faces West and has to face South. How many quarter turns does it make?
+Three.
+
+**Next:** the whole program works on the screen. In Lesson 4-6 it goes on the robot.
+
+</TeacherNote>
 
 ## Resources
 

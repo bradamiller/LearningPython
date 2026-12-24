@@ -7,28 +7,25 @@ sidebar_position: 4
 <LessonHeader
   eyebrow="Module 4 · Manhattan Navigation"
   title="Lesson 4-4 · The Driver"
-  meta={['65–75 min', 'Python code', 'Headings as numbers', 'Robot stays on the desk']}
+  meta={['50–60 min', 'Headings as numbers', 'Lists by position', 'Robot stays on the desk']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-The planner is real. Now the driver stub goes. First, as a class, work out what the robot
-does to get from one intersection on the path to the next. Then you write the loop that
-does it and the function that works out which way to face. Turning and driving stay stubs
-for now, so every move shows up as printed lines.
+The planner is finished, so now the driver stub goes. The driver takes a path and works through
+it, one intersection at a time. Today it learns **which way to face**. The turning and the
+driving are still only printed.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Break driving a path into two steps at each intersection: turn, then drive
-- Read one item of a list or one part of a tuple by its index, counting from 0
-- Loop over a list's indexes with `range(len(...))`
-- Write `get_desired_heading(position, next_pos)`, which turns a one-step move into a heading (0 = N, 1 = E, 2 = S, 3 = W)
-- Write the real `drive_path()` loop, with stubs for turning and driving
-- (Optional) Catch a mistake early by raising an error when a function is asked something it can't answer
+- Say what the robot does at every intersection on a path
+- Work out which way to face from two positions
+- Pick one thing out of a list by its place
+- Write the loop that drives a path
 
 </Objectives>
 
@@ -36,105 +33,72 @@ By the end of this lesson you will be able to:
 
 ## Discuss · Driving the path
 
-Draw Leg 1's path on a 4×4 grid: (1,0), (2,0), (2,1), (2,2), (2,3). The planner's job is
-done. Now the robot has to drive that path, one intersection at a time. Answer each
-question before you open its answer.
+The planner hands you this path: (1, 0), (2, 0), (2, 1), (2, 2), (2, 3). The robot is at (0, 0),
+facing North.
 
-<TeacherNote title="Leading the discussion (8–10 min)">
+1. What are the first two things the robot has to do?
+2. When it gets to (1, 0), what does it have to work out again?
+3. At which intersections does it turn?
 
-Run it like the planner discussion in Lesson 4-2: draw on the board, ask, and let the
-class answer. Park talk of motors and sensors: driving on the tape is Module 2's code, and
-it goes on the robot in Lesson 4-6.
+<TeacherNote title="Leading the discussion (5 min)">
+
+1. Turn to face East, and drive to (1, 0).
+2. Which way the next intersection is, compared with the way it's facing now.
+3. At (0, 0), from North to East, and at (2, 0), from East to North.
+
+Write the loop on the board: *for each intersection on the path, work out which way to face, turn
+to face it, drive there.* Leave talk of motors and sensors for Lesson 4-6.
 
 </TeacherNote>
 
-**Question 1.** The robot is at (1,0), and the next intersection on the path is (2,0).
-Which way must the robot face? How do you know?
+## Which way to face?
 
-<Reveal title="Answer 1" hint="discuss first">
+The four directions have numbers. They go around clockwise from North, so one turn to the right
+adds 1:
 
-**East.** x went up by 1.
+| 0 | 1 | 2 | 3 |
+|---|---|---|---|
+| North | East | South | West |
+
+Click an intersection next to the robot. Then choose the heading that points at it. Try to get
+all four directions right on the first press.
+
+<HeadingSim />
+
+What did you look at to decide? Fill in the last two columns:
+
+| From, to | What changes? | Heading |
+|---|---|---|
+| (1, 1) to (2, 1) | x goes up by 1 | 1, East |
+| (1, 1) to (0, 1) | | |
+| (1, 1) to (1, 2) | | |
+| (1, 1) to (1, 0) | | |
+
+<Reveal title="Check your table" hint="fill it in first">
+
+| From, to | What changes? | Heading |
+|---|---|---|
+| (1, 1) to (2, 1) | x goes up by 1 | 1, East |
+| (1, 1) to (0, 1) | x goes down by 1 | 3, West |
+| (1, 1) to (1, 2) | y goes up by 1 | 0, North |
+| (1, 1) to (1, 0) | y goes down by 1 | 2, South |
 
 </Reveal>
 
-<TeacherNote title="Question 1">
-
-Ask "How do you know?" until someone names the number that changed and which way.
-
-</TeacherNote>
-
-**Question 2.** What if the next intersection is (1,1)? What if it's (0,0)?
-
-<Reveal title="Answer 2" hint="discuss first">
-
-**(1,1) is North:** y went up by 1. **(0,0) is West:** x went down by 1. The direction
-comes from **comparing the two positions**: which number changed, and which way. Today you
-write that as `get_desired_heading()`.
-
-<Figure
-  src="/img/lesson-m4-discuss/m4d-44-a2.svg"
-  alt="The robot at (1, 0), with an arrow up to (1, 1) labeled North and an arrow left to (0, 0) labeled West."
+<KnowledgeCheck
+  question="The robot has to go from (1, 3) to (1, 2). Which heading is that?"
+  options={[
+    {text: '0, North'},
+    {text: '1, East'},
+    {text: '2, South', correct: true},
+    {text: '3, West'},
+  ]}
+  explanation="x stays the same and y goes down by 1. North is away from you, so y gets bigger that way. South makes it smaller."
 />
 
-</Reveal>
+## Activity · Build the driver
 
-<TeacherNote title="Question 2">
-
-It's the planner's comparison read the other way: the planner made each step, and now the
-driver works out which way the step went. Ask "What would South be?" (y goes down by 1.)
-
-</TeacherNote>
-
-**Question 3.** The robot faces North and needs to face East. What does it do? What if it
-faces North and needs to face South?
-
-<Reveal title="Answer 3" hint="discuss first">
-
-**Turn right once.** For South, **turn right twice** (left twice works too). Lesson 4-5
-writes this as `turn_to()`.
-
-</Reveal>
-
-<TeacherNote title="Question 3">
-
-Someone will ask about West: right three times, or left once. Always turning right is fine
-for now; the short way is an optional challenge in Lesson 4-6.
-
-</TeacherNote>
-
-**Question 4.** Once the robot faces the next intersection, what's left?
-
-<Reveal title="Answer 4" hint="discuss first">
-
-**Drive to it**, following the tape, with `track_to_intersection()` from Module 2. Then do
-the same for the next intersection, until the path runs out. At every intersection on the
-path: **work out which way to face, turn to face it, drive there.**
-
-</Reveal>
-
-<TeacherNote title="Question 4">
-
-Those three steps are `drive_path()`'s loop, one pass per intersection. Write them on the
-board; Step 3 turns them into the loop's numbered comments.
-
-</TeacherNote>
-
-## Heading is a number
-
-Since Lesson 4-1 the program has carried a `robot_heading` that never changed. Now it gets
-used. The four directions are numbered clockwise from North:
-
-| Heading | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| Direction | North | East | South | West |
-
-Numbers are easy to do arithmetic on (a clockwise quarter turn adds 1), but `0` in a
-printout is hard to read, so the program also needs each heading's letter.
-
-## This lesson's skeleton
-
-Put these above the `drive_path()` function: the list of letters, the function you write,
-a quick test for it, and two new stubs.
+Paste these above the `drive_path()` function:
 
 ```python
 HEADING_NAMES = ["N", "E", "S", "W"]    # HEADING_NAMES[2] -> "S"
@@ -168,9 +132,7 @@ def fake_track_to_intersection():
     print("tracking to intersection")
 ```
 
-
-Then fill in the `drive_path()` stub you already have. Its loop gets four new steps, and
-the docstring changes:
+Then give your `drive_path()` stub its new loop:
 
 ```python
 def drive_path(path, current_position, current_heading):
@@ -186,109 +148,54 @@ def drive_path(path, current_position, current_heading):
     return current_position, current_heading
 ```
 
-
-In `test_delivery()`, make the `new position:` print show the letter:
+And in `test_delivery()`, make the last print show the heading's letter:
 
 ```python
         print("new position:", robot_position,
               "heading:", HEADING_NAMES[robot_heading])
 ```
 
-## Activity · Build the driver, one piece at a time
+### Step 1 · A heading's letter
 
-Each step prints something. Before every run, **write down what you expect to see**, then
-run it and compare.
+A heading is a number, and a letter is easier to read. `HEADING_NAMES` is a list of the four
+letters. Predict what this prints for each heading, including 4:
 
-### Step 1 · A heading's letter, by index
+<CodeRunSim program="pick" />
 
-Every item in a list has a position number, its **index**, counting from **0**. Square
-brackets after the name pick one item out. Predict each line, then type them into the
-shell:
+<Reveal title="How does the number pick the letter?" hint="try all five first">
 
-```py
-HEADING_NAMES = ["N", "E", "S", "W"]
-print(HEADING_NAMES[0])
-print(HEADING_NAMES[2])
-heading = 3
-print(HEADING_NAMES[heading])
-```
-
-<Reveal title="Check your output" hint="predict first">
-
-```text
-N
-S
-W
-```
-
-The headings were numbered 0 to 3 so that a heading **is** the index of its own letter.
+Everything in a list has a place, called its **index**. The first place is **0**, so four things
+have the places 0, 1, 2 and 3. There's no place 4, so Python stops with an error.
 
 </Reveal>
 
-To visit every index in order, loop over `range(len(...))`: `len()` is how many items
-there are, and `range()` counts from 0 up to one less. Predict, then run:
+An index can also come from a loop. `len()` is 4 here, so `range()` counts 0, 1, 2, 3:
 
 ```python
 for i in range(len(HEADING_NAMES)):
     print(i, HEADING_NAMES[i])
 ```
 
-<Reveal title="Check your output" hint="predict first">
-
-```text
-0 N
-1 E
-2 S
-3 W
-```
-
-Four items, indexes 0 to 3. Now try `HEADING_NAMES[4]`: there is no fifth item, so Python
-stops with an `IndexError`.
-
-</Reveal>
-
-A tuple is indexed the same way: for a position, `next_pos[0]` is x and `next_pos[1]` is
-y. This program still unpacks positions, as the planner does, because it usually wants
-both numbers.
-
 <KnowledgeCheck
   question="What does this print?"
-  code={'path = [(1, 0), (2, 0), (2, 1)]\nlast = path[2]\nprint(last[1])'}
+  code={'path = [(1, 0), (2, 0), (2, 1)]\nprint(path[1])'}
   options={[
-    {text: '(2, 0)'},
-    {text: '1', correct: true},
-    {text: '2'},
-    {text: 'An IndexError'},
+    {text: '(1, 0)'},
+    {text: '(2, 0)', correct: true},
+    {text: '0'},
+    {text: '(2, 1)'},
   ]}
-  explanation="Indexes count from 0, so path[2] is the third item, (2, 1). Then last[1] is its second part, y: 1."
+  explanation="Places start at 0, so path[1] is the second thing in the list."
 />
 
-### Step 2 · Which way to face?
+### Step 2 · Write get_desired_heading()
 
-Between two *adjacent* intersections, either x changes by one **or** y changes by one,
-never both. That's four cases:
+Use your table: one `if` for each row. Set the run line to `test_headings()`, which asks for the
+four intersections around (1, 1).
 
-| Coordinate change | Direction | Heading |
-|---|---|---|
-| y +1 (up, away from you) | North | 0 |
-| x +1 (right) | East | 1 |
-| y −1 (down, toward you) | South | 2 |
-| x −1 (left) | West | 3 |
+**You've succeeded when** the four answers match your table.
 
-x comes first in the tuple, but North and South change the *second* number. **North is
-away from you**, so moving North makes y *bigger*.
-
-<Figure
-  src="/img/lesson-m4-05/headings-xy.svg"
-  alt="The robot at an intersection facing north, with a card at each neighbor. North is heading 0, y goes up by 1. East is 1, x goes up by 1. South is 2, y goes down by 1. West is 3, x goes down by 1. Curved arrows between them, each marked +1, show that every clockwise turn adds 1, wrapping from 3 back to 0."
-  caption="The four neighbors of an intersection, the coordinate change that reaches each one, and its heading. Clockwise adds 1."
-/>
-
-Write the body of `get_desired_heading()` from its outline: one `if` per row of the table.
-Then, from the table, work out the four headings `test_headings()` will print: from (1, 1)
-to (0, 1), (1, 2), (2, 1) and (1, 0). Set the run line to `test_headings()` and run it.
-
-<Reveal title="Check your get_desired_heading() and its output" hint="predict first">
+<Reveal title="Check your get_desired_heading() and its output" hint="write it and run it first">
 
 ```python
 def get_desired_heading(position, next_pos):
@@ -302,7 +209,6 @@ def get_desired_heading(position, next_pos):
     if next_x < x: return 3   # West
 ```
 
-
 ```text
 (1, 1) to (0, 1) : 3 W
 (1, 1) to (1, 2) : 0 N
@@ -310,38 +216,33 @@ def get_desired_heading(position, next_pos):
 (1, 1) to (1, 0) : 2 S
 ```
 
-(0, 1) is one step left of (1, 1), so it's West.
+</Reveal>
+
+### Step 3 · Write the drive_path() loop
+
+Fill in steps 1 to 4 of the loop. `turn_to()` hands back the way the robot faces now, so keep it.
+
+Set the run line to `test_delivery()`. The headings of the first delivery are E, E, N, N, N. **On
+paper,** write the headings of the second one, from (2, 3) to (1, 0). Then run it.
+
+**You've succeeded when** every `turning:` line starts from the heading that the one before it
+ended on, and the last line is `new position: (0, 0) heading: S`.
+
+- **Every line says `turning: from N`.** Something was handed back, and nobody kept it.
+- **It stops with a `TypeError`.** `get_desired_heading()` handed back nothing. One of its four `if`
+  lines is missing or never true.
+
+<Reveal title="Check your run, line by line" hint="get your own run first">
+
+This is the program you just wrote. Press **One line** and compare with yours.
+
+<DeliverySim stub />
+
+The second delivery is W, S, S, S.
 
 </Reveal>
 
-<KnowledgeCheck
-  question="The robot moves from (2, 3) to (3, 3). Which direction is that, and what heading?"
-  options={[
-    {text: 'North, heading 0'},
-    {text: 'South, heading 2'},
-    {text: 'East, heading 1', correct: true},
-    {text: 'West, heading 3'},
-  ]}
-  explanation="x went 2 to 3 (x +1) and y stayed 3. Increasing x is moving right, East: heading 1."
-/>
-
-### Step 3 · The `drive_path()` loop
-
-Step through what the loop will do on Leg 1, one pass per intersection:
-
-<StepFigure
-  src="/img/lesson-m4-04/drive-path-steps.svg"
-  alt="A step-through animation of drive_path() on Leg 1 of the delivery run, seen from above on a 4 by 4 grid. The robot starts at (0, 0) facing North; the destination (2, 3) is ringed. Beside it, the drive_path() loop with the running line highlighted and a box naming the pass. Pass 1: next_pos is (1, 0), desired heading 1, East; the robot turns to face East and drives to (1, 0). Pass 2: (2, 0), East again: no turn, drive. Pass 3: (2, 1), North: the robot turns to face North and drives. Passes 4 and 5: (2, 2) and (2, 3), North: no turn, drive. drive_path() returns (2, 3) and heading 0."
-  caption="Each pass: work out the heading, turn to face it, drive there. Press Step to go one move at a time, or Play to watch the whole leg." />
-
-Fill in steps 1 to 4 of the loop. `turn_to()` hands back the new heading, so step 3 keeps
-`current_heading` up to date, the same way the main program keeps `robot_position` up to
-date.
-
-Leg 1's letters are E, E, N, N, N. Before you run `test_delivery()`: what are Leg 2's
-letters, from (2, 3) to (1, 0)? And what will the last line say?
-
-<Reveal title="Check your drive_path() and its output" hint="predict first">
+<Reveal title="Check your drive_path()" hint="write it and run it first">
 
 ```python
 def drive_path(path, current_position, current_heading):
@@ -357,165 +258,66 @@ def drive_path(path, current_position, current_heading):
     return current_position, current_heading
 ```
 
-
-```text
-computing path from: (0, 0) to: (2, 3)
-[(1, 0), (2, 0), (2, 1), (2, 2), (2, 3)]
-moving: from (0, 0) to: (1, 0) heading: E
-turning: from N to: E
-tracking to intersection
-moving: from (1, 0) to: (2, 0) heading: E
-turning: from E to: E
-tracking to intersection
-moving: from (2, 0) to: (2, 1) heading: N
-turning: from E to: N
-tracking to intersection
-moving: from (2, 1) to: (2, 2) heading: N
-turning: from N to: N
-tracking to intersection
-moving: from (2, 2) to: (2, 3) heading: N
-turning: from N to: N
-tracking to intersection
-new position: (2, 3) heading: N
-computing path from: (2, 3) to: (1, 0)
-[(1, 3), (1, 2), (1, 1), (1, 0)]
-moving: from (2, 3) to: (1, 3) heading: W
-turning: from N to: W
-tracking to intersection
-moving: from (1, 3) to: (1, 2) heading: S
-turning: from W to: S
-tracking to intersection
-moving: from (1, 2) to: (1, 1) heading: S
-turning: from S to: S
-tracking to intersection
-moving: from (1, 1) to: (1, 0) heading: S
-turning: from S to: S
-tracking to intersection
-new position: (1, 0) heading: S
-computing path from: (1, 0) to: (3, 1)
-[(2, 0), (3, 0), (3, 1)]
-moving: from (1, 0) to: (2, 0) heading: E
-turning: from S to: E
-tracking to intersection
-moving: from (2, 0) to: (3, 0) heading: E
-turning: from E to: E
-tracking to intersection
-moving: from (3, 0) to: (3, 1) heading: N
-turning: from E to: N
-tracking to intersection
-new position: (3, 1) heading: N
-computing path from: (3, 1) to: (2, 2)
-[(2, 1), (2, 2)]
-moving: from (3, 1) to: (2, 1) heading: W
-turning: from N to: W
-tracking to intersection
-moving: from (2, 1) to: (2, 2) heading: N
-turning: from W to: N
-tracking to intersection
-new position: (2, 2) heading: N
-computing path from: (2, 2) to: (0, 0)
-[(1, 2), (0, 2), (0, 1), (0, 0)]
-moving: from (2, 2) to: (1, 2) heading: W
-turning: from N to: W
-tracking to intersection
-moving: from (1, 2) to: (0, 2) heading: W
-turning: from W to: W
-tracking to intersection
-moving: from (0, 2) to: (0, 1) heading: S
-turning: from W to: S
-tracking to intersection
-moving: from (0, 1) to: (0, 0) heading: S
-turning: from S to: S
-tracking to intersection
-new position: (0, 0) heading: S
-```
-
-Leg 2 is W, S, S, S. Each `turning:` starts from the heading the one before ended on, and
-the last move of the run goes South.
-
 </Reveal>
+
+**Challenge:** can you find a stop that makes the robot face **three** different ways on its way
+there? Try some in `DELIVERY_STOPS`, or say why it can't be done.
 
 <KnowledgeCheck
-  question="Going from (1, 3) to (1, 2), what does get_desired_heading() return?"
+  question="A student writes turn_to(current_heading, desired_heading) with nothing in front of it. What would the real robot do?"
   options={[
-    {text: '0 (North)'},
-    {text: '1 (East)'},
-    {text: '2 (South)', correct: true},
-    {text: '3 (West)'},
+    {text: 'Nothing different'},
+    {text: 'Believe it still faces the way it started, and turn the wrong amount', correct: true},
+    {text: 'Stop at the first intersection'},
+    {text: 'Drive backwards'},
   ]}
-  explanation="x is unchanged; y went 3 to 2 (y −1). Decreasing y is moving toward you: South, heading 2."
+  explanation="turn_to() hands back the new heading. If nobody keeps it, current_heading stays 0, and every turn is worked out as if the robot still faced North."
 />
-
-### Step 4 · Break it on purpose
-
-In `drive_path()`, change `current_heading = turn_to(current_heading, desired_heading)` to
-just `turn_to(current_heading, desired_heading)`. Predict what every `turning:` line will
-start from, then run it.
-
-<Reveal title="What happened?" hint="predict first">
-
-Every one says `turning: from N`, and every `new position:` line says `heading: N`. It's
-the dropped return from Lesson 4-1, one level down: `turn_to()` hands back the new heading,
-and nobody caught it. On the floor, the robot would think it still faced North and turn
-the wrong amount at every corner.
-
-</Reveal>
-
-Put `current_heading =` back and run it again.
 
 <OptionalExtension title="Catching mistakes early" gate="Optional: open it if you have time. Nothing later depends on it.">
 
-`get_desired_heading()` expects the next intersection to be **one step away**. What if
-none of the four `if` lines is true? **When would that happen?** Think about it before
-you open the answer.
+`get_desired_heading()` expects the next intersection to be **one step away**. When would none of
+the four `if` lines be true?
 
 <Reveal title="When would none of the four be true?" hint="make a guess first">
 
-When `next_pos` is the same spot as `position`: nothing is bigger and nothing is smaller.
-That only happens when there's a **bug in the planner**: a path that includes the start
-(promise 1), so the first "move" goes nowhere.
+When `next_pos` is the same as `position`. That only happens when the planner has a mistake in it:
+a path that includes the start.
 
 </Reveal>
 
-Without a check, `get_desired_heading()` reaches its end and quietly returns `None`. The
-program then stops one line later, in `drive_path()`, with
-`TypeError: list indices must be integers`: an error in the wrong place, about the wrong
-thing. With a check, the program stops where the mistake was noticed and says which two
-positions caused it:
+Without a check, the function hands back `None`, and the program stops somewhere else, with an
+error about something else. With a check, it stops where the problem is, and tells you which two
+positions caused it. Add this as the function's last line:
 
 ```python
-raise ValueError(str(next_pos) + " is not one step from " + str(position))
+    raise ValueError(str(next_pos) + " is not one step from " + str(position))
 ```
 
-`raise` stops the program on the spot and prints your message. `ValueError` is Python's
-name for "the values I was given make no sense". `str(position)` turns a tuple into text.
-
-**Try it:** add step 3 to `get_desired_heading()`. Then add one more line at the *end* of
-`test_headings()`:
+`raise` stops the program and prints your message. `str()` turns a position into text. To try it,
+add this at the end of `test_headings()`, run it, and then take it out:
 
 ```python
     get_desired_heading((1, 1), (1, 1))
 ```
 
-Run it: the four answers print as before, then the program stops with your message.
-
-This check catches a move that goes nowhere. A jump of two blocks, or a diagonal, still
-gets a heading, because the four `if` lines only ask which number changed. The planner's
-own tests are what rule those out.
-
 </OptionalExtension>
 
-<TeacherNote title="What to watch">
+<TeacherNote title="Running the activity">
 
-The grid orientation (x first in the tuple, but North is +y, away from you) is the #1
-confusion; draw it, point at it, quiz it. The four `if` lines trust the planner's promise
-that every step is to a neighbor, which `test_planner()` already checked.
+**x is first in the tuple, but North changes y.** That's the biggest mix-up in this lesson. Have
+students point at the grid and say "away from me, y goes up."
 
-The animation draws each turn the short way. The `turn_to()` stub just hands back the
-heading it was asked for; how the robot really gets there is Lesson 4-5. Indexing and
-`range(len(...))` are new here; Module 5 numbers the legs of a run with the same loop.
-`raise` needs no more teaching than "the program stops and prints your message"; don't
-detour into `try`/`except`.
+**More support:** keep the heading animation on the projector while they write the four `if` lines.
+
+**The driver doesn't check the planner.** It trusts that every step goes to a neighbor, because
+`test_planner()` already showed that. The optional check catches a step that goes nowhere, but not
+a diagonal or a jump of two.
+
+**The challenge:** it can't be done. A path goes one way across and then one way up or down, so
+there are two headings at most.
+
+**`range(len(...))`** comes back in Module 5's project, to number the deliveries.
 
 </TeacherNote>
 
@@ -591,12 +393,36 @@ test_delivery()
 
 </TeacherNote>
 
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Ships and planes" title="Headings are numbers there too">
+    A pilot flies "heading 090" for East. Those numbers also go clockwise from North, from 0 to
+    359.
+  </InfoCard>
+  <InfoCard tag="Warehouses" title="Plan here, drive there">
+    In many warehouses, one computer plans the routes, and each robot drives the route it's given.
+  </InfoCard>
+</CardGrid>
+
 ## Wrap-up
 
-- What two steps happen at each intersection? (Turn to face the next one, then drive to it.)
-- Between adjacent intersections, what can change? (x *or* y, by one: four cases, four headings.)
-- What does `HEADING_NAMES[heading]` do? (Picks the item at that index, counting from 0: the heading's letter.)
-- Why does `drive_path()` write `current_heading = turn_to(...)`? (`turn_to()` hands back the new heading; assigning it is the only way `drive_path()` keeps it.)
+- What does the driver do at every intersection on the path?
+- How do two positions tell you which way to face?
+- `HEADING_NAMES` has four things in it. Why is `HEADING_NAMES[4]` an error?
+
+<TeacherNote title="Answers and what's next">
+
+1. Works out which way to face, turns to face it, and drives there.
+2. One number changes by 1. Which number, and up or down, gives the heading.
+3. The places start at 0, so the last one is 3.
+
+**Exit ticket:** the path is [(3, 1), (3, 2), (2, 2)], and the robot is at (3, 0). Write the
+heading for each step. N, N, W.
+
+**Next:** Lesson 4-5 works out how many times to turn.
+
+</TeacherNote>
 
 ## Resources
 
