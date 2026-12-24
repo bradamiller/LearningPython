@@ -1,22 +1,7 @@
-BFS_PENCIL = [
-    '# for each neighbor of current:',
-    '#     only if it has no number yet:',
-    '#         write current\'s number + 1',
-    '#         put it on the END of the list',
-]
-DIJKSTRA_PENCIL = [
-    '# for each neighbor of current:',
-    '#     this way costs: current\'s cost',
-    '#         + weight(current, neighbor)',
-    '#     if no cost yet, OR this is cheaper:',
-    '#         write the cost',
-    '#         put it on the list, if not on it',
-]
-# The lesson's <SideBySide>: the two pencil loops as two columns of one code block.
-PENCIL = '\n'.join(
-    (f'{l:<41}{r}').rstrip()
-    for l, r in zip(['BFS (Module 5)', ''] + BFS_PENCIL + [''] * 2,
-                    ['Dijkstra', ''] + DIJKSTRA_PENCIL))
+"""Module 6, Lesson 6-3. Stills: scripts/figures/stills/m6.js."""
+
+FIG = './decks/m6/fig/'
+FANOUT = '/img/lesson-m6-03/fanout-bfs-vs-dijkstra-3.svg'
 
 DECK = {
     'module': 6, 'lesson': 3,
@@ -25,365 +10,438 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Add the cost check to `run_all_tests()` as its seventh case',
-             'Copy `bfs_distances()` and `compute_bfs_path()` as `dijkstra_distances()` and '
-             '`compute_dijkstra_path()`, and keep the parts that don\'t change',
-             'Make change 1: take the **closest** intersection off `to_visit`, not the oldest',
-             'Make change 2: count the segment\'s **weight** instead of one step, in the wave and in '
-             'the walk, and keep the cheaper total when an intersection is reached again',
-             'Read a `print_grid()` of costs and explain each number',
-             'Run Manhattan, BFS and Dijkstra through the same harness and say where they agree and disagree',
+             'Say what the two changes are, and why it takes both',
+             'Find the smallest one in a list',
+             'Change a copy of a working program, one step at a time',
+             'Explain every number that your new planner writes',
          ],
-         'notes': '60 minutes. No robot needed. The lesson\'s shape is the point: a working thing, '
-                  'copied, changed in two marked places, tested after each. Students who try to '
-                  'write Dijkstra fresh get lost in to_visit bookkeeping; students who copy BFS and '
-                  'change two lines have it working in twenty minutes and can explain both changes.'},
+         'notes': '55 to 65 minutes, robot on the desk. BFS never looks at a weight. Students don\'t '
+                  'start again to fix that: they copy their BFS and change two things. The copy is '
+                  'Dijkstra\'s algorithm.'},
 
-        {'kind': 'bullets', 'title': 'Not a new algorithm: your BFS, upgraded',
+        # --- Find the two changes ---
+        {'kind': 'bullets', 'title': 'Two rules you can change', 'tag': 'Try it',
+         'lead': 'These are your steps from Module 5, on a grid with a slow road.',
+         'lead_h': 1.25,
          'bullets': [
-             'BFS fails the cost check because it **never looks at a weight**',
-             'The fix is your BFS, **copied**, **renamed**, and changed in **two places**',
-             'Everything else stays exactly as you wrote it in Module 5: `get_neighbors()`, '
-             'the `BLOCKED` list, the wave from the destination, the walk downhill',
-             'The result is **Dijkstra\'s algorithm**',
+             '**Take** the oldest, or the closest',
+             '**Count** steps, or costs',
+             'That makes **four** combinations. Try them all, and write down what each one gives you.',
          ],
-         'callout': 'By the end of the lesson: three planners running through one harness',
-         'tone': 'teal'},
+         'figure': FIG + 's6-3-start.svg', 'split': 0.55, 'size': 30,
+         'notes': 'On the lesson page this is an animation: choose a rule for Take and a rule for Count, '
+                  'and step through it. Use the grid called One slow road. Without the page, give each '
+                  'group one combination to do on paper.'},
 
-        {'kind': 'code', 'title': 'Skeleton, paste above `RUN` (1 of 3)',
-         'lead': 'It starts the DIJKSTRA PLANNER section: a helper, the cost wave, the planner, and '
-                 'one given printer.',
-         'lead_h': 1.0,
-         'code': '# ===== DIJKSTRA PLANNER =====\n'
-                 '# The third planner, made by copying the BFS PLANNER\'s two\n'
-                 '# functions and changing two things: take the CLOSEST waiting\n'
-                 '# intersection, not the oldest, and count the WEIGHTED GRAPH\'s\n'
-                 '# weight() instead of one step, keeping the cheaper total\n'
-                 '# when an intersection is reached twice.\n'
-                 '# Same shape, same promises; the 5-4 harness tests all three.\n'
-                 '\n'
-                 'def closest(intersections, distance):\n'
-                 '    """Return the entry of intersections with the smallest\n'
-                 '    value in distance: a plain find-the-minimum loop."""\n'
-                 '    pass',
-         'code_size': 17},
+        {'kind': 'table', 'title': 'What does each one give you?', 'tag': 'Try it',
+         'headers': ['Take', 'Count', 'What happens?'],
+         'widths': [3, 2, 6], 'row_h': 0.85, 'size': 26,
+         'rows': [
+             ['the oldest', 'steps', ''],
+             ['the closest', 'steps', ''],
+             ['the oldest', 'costs', ''],
+             ['the closest', 'costs', ''],
+         ]},
 
-        {'kind': 'code', 'title': 'Skeleton (2 of 3): the cost wave',
-         'code': 'def dijkstra_distances(start, destination):\n'
-                 '    """Cheapest cost to destination from every intersection\n'
-                 '    the wave reaches before start comes off the list."""\n'
-                 '    # As bfs_distances(), with two changes:\n'
-                 '    #    CHANGE 1: current = the closest() one; remove it\n'
-                 '    #    CHANGE 2: this way costs current\'s cost\n'
-                 '    #                  + weight(current, neighbor)\n'
-                 '    #              if neighbor has no cost yet, or this is less:\n'
-                 '    #                  record the new cost\n'
-                 '    #                  add it to to_visit if it is not already on\n'
-                 '    pass',
+        {'kind': 'table', 'title': 'Check your table',
+         'headers': ['Take', 'Count', 'What happens?'],
+         'widths': [3, 2, 6], 'row_h': 0.85, 'size': 24,
+         'rows': [
+             ['the oldest', 'steps', 'That\'s BFS: a path with a cost of 7'],
+             ['the closest', 'steps', 'The same path. Nothing looks at the slow road'],
+             ['the oldest', 'costs', 'It gets stuck'],
+             ['the closest', 'costs', 'A path with a cost of **5**'],
+         ],
+         'callout': 'You need both changes',
+         'tone': 'green'},
+
+        {'kind': 'bullets', 'title': 'Look at the third one again', 'tag': 'Think about it',
+         'lead': 'Take the oldest, and count costs.', 'lead_h': 0.7,
+         'bullets': [
+             '(0,\u00a01) gets a **6** from the slow road',
+             'Later there\'s a cheaper way, and it gets a **4**',
+             'What went wrong in between?',
+         ],
+         'figure': FIG + 's6-3-six.svg', 'split': 0.55, 'size': 30,
+         'notes': 'On the page, step through this combination slowly. The picture shows the moment when '
+                  '(0, 1) gets its 6.'},
+
+        {'kind': 'figure', 'title': 'The cheaper way came too late',
+         'figure': FIG + 's6-3-what-went-wrong.svg', 'still': True,
+         'caption': '(0, 1) was the oldest one waiting, so it got its turn while it still had a 6. It '
+                    'gave (0, 0) a 7.',
+         'notes': 'Why does it get stuck? S gets its turn with a 7, and the wave stops. Its neighbor has '
+                  'a 4 by then, so no road takes 7 down by the right amount. In a student\'s program, '
+                  'the walk would never finish.'},
+
+        {'kind': 'bullets', 'title': 'Why take the closest?',
+         'bullets': [
+             'When you always take the **closest** one, nothing that\'s still waiting can lead to a '
+             'cheaper way',
+             'So by the time an intersection gets its turn, its number is **final**',
+         ],
+         'figure': FIG + 's6-3-dijkstra.svg', 'split': 0.55, 'size': 30,
+         'notes': 'The picture is the fourth combination: closest and costs.'},
+
+        {'kind': 'check',
+         'question': 'BFS takes the oldest one, and that works. Why?',
+         'options': ['Every step costs 1, so the oldest one waiting is always one of the closest',
+                     'BFS lists are shorter',
+                     'BFS checks every number twice',
+                     'It only works on small grids'],
+         'answer': 0,
+         'explanation': 'When some roads cost more, one that went on the list later can be closer than one '
+                        'that went on earlier.'},
+
+        # --- Activity: Get ready ---
+        {'kind': 'bullets', 'title': 'Step 1 · A test that fails now', 'tag': 'Activity',
+         'bullets': [
+             'Before you change a program, have a test that **fails now** and **passes when you\'re '
+             'done**',
+             'Make four changes to your `run_all_tests()` from Lesson 5-4',
+             'The six tests stay as they are',
+         ],
+         'size': 32},
+
+        {'kind': 'code', 'title': 'Step 1 · Four changes', 'tag': 'Activity',
+         'code': '''
+    global BLOCKED
+    global SLOW_EDGES                       # 1. a second list to set
+    ...
+    BLOCKED = []
+    SLOW_EDGES = []                         # 2. open grid, no slow edges
+    ...                                     #    the six cases, as they are
+    BLOCKED = []
+    SLOW_EDGES = [((0, 1), (0, 2), 5)]      # 3. the seventh case: slow grid
+    path = planner((0, 0), (0, 3))
+    if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):
+        passed = passed + 1
+    SLOW_EDGES = []
+    print(name + ":", passed, "of 7 passed")   # 4. seven now
+''',
+         'code_size': 16,
+         'callout': 'Set the run line to `test_harness()`. **Success:** Manhattan passes 4 of 7, BFS '
+                    'passes 6 of 7, and both fail the slow grid.',
+         'tone': 'green'},
+
+        {'kind': 'code', 'title': 'Step 2 · Paste above `RUN` (1 of 3)', 'tag': 'Activity',
+         'code': '''
+# ===== DIJKSTRA PLANNER =====
+# The third planner, made by copying the BFS PLANNER's two
+# functions and changing two things: take the CLOSEST waiting
+# intersection, not the oldest, and count the WEIGHTED GRAPH's
+# weight() instead of one step, keeping the cheaper total
+# when an intersection is reached twice.
+# Same shape, same promises; the 5-4 harness tests all three.
+
+def closest(intersections, distance):
+    """Return the entry of intersections with the smallest
+    value in distance: a plain find-the-minimum loop."""
+    pass
+''',
+         'code_size': 19,
+         'notes': 'It\'s one paste from the lesson page, shown here on three slides.'},
+
+        {'kind': 'code', 'title': 'Step 2 · Paste above `RUN` (2 of 3)', 'tag': 'Activity',
+         'code': '''
+def dijkstra_distances(start, destination):
+    """Cheapest cost to destination from every intersection
+    the wave reaches before start comes off the list."""
+    # As bfs_distances(), with two changes:
+    #    CHANGE 1: current = the closest() one; remove it
+    #    CHANGE 2: this way costs current's cost
+    #                  + weight(current, neighbor)
+    #              if neighbor has no cost yet, or this is less:
+    #                  record the new cost
+    #                  add it to to_visit if it is not already on
+    pass
+''',
+         'code_size': 20},
+
+        {'kind': 'code', 'title': 'Step 2 · Paste above `RUN` (3 of 3)', 'tag': 'Activity',
+         'code': '''
+def compute_dijkstra_path(start, destination):
+    """Cheapest path from start to destination around
+    BLOCKED, by weight(), as the intersections to drive to."""
+    # As compute_bfs_path(), with dijkstra_distances(), and
+    #    CHANGE 2: step to the neighbor whose cost is
+    #              current's cost - weight(current, neighbor)
+    pass
+
+def compare(start, destination):
+    """Print BFS's and Dijkstra's answers for one trip:
+    steps, cost and path, one line each."""
+    for (name, planner) in [("BFS", compute_bfs_path),
+                            ("Dijkstra", compute_dijkstra_path)]:
+        path = planner(start, destination)
+        print(" ", "{:<9}".format(name), "steps:", len(path),
+              " cost:", path_cost(start, path), " ", path)
+''',
          'code_size': 17,
-         'notes': 'The outline is only the two changes: the BFS bodies go in first, and the comments '
-                  'are a checklist, not a second algorithm.'},
+         'notes': 'compare() is finished.'},
 
-        {'kind': 'code', 'title': 'Skeleton (3 of 3): the planner, the printer',
-         'code': 'def compute_dijkstra_path(start, destination):\n'
-                 '    """Cheapest path from start to destination around\n'
-                 '    BLOCKED, by weight(), as the intersections to drive to."""\n'
-                 '    # As compute_bfs_path(), with dijkstra_distances(), and\n'
-                 '    #    CHANGE 2: step to the neighbor whose cost is\n'
-                 '    #              current\'s cost - weight(current, neighbor)\n'
-                 '    pass\n'
-                 '\n'
-                 'def compare(start, destination):\n'
-                 '    """Print BFS\'s and Dijkstra\'s answers for one trip:\n'
-                 '    steps, cost and path, one line each."""\n'
-                 '    for (name, planner) in [("BFS", compute_bfs_path),\n'
-                 '                            ("Dijkstra", compute_dijkstra_path)]:\n'
-                 '        path = planner(start, destination)\n'
-                 '        print(" ", "{:<9}".format(name), "steps:", len(path),\n'
-                 '              " cost:", path_cost(start, path), " ", path)',
-         'code_size': 15,
-         'callout': '`compare()` is given: a print, not a planner. Its `for` line unpacks each pair as '
-                    'it loops (Lesson 6-2): a label, and the planner function to call with it.',
-         'tone': 'teal',
-         'notes': '"{:<9}".format(name) is "this name, left-aligned in nine spaces", the same trick as '
-                  'print_grid()\'s "{:>3}".'},
-
-        {'kind': 'code', 'title': 'Adding a cost test to the harness',
-         'lead': 'Four edits to `run_all_tests()` in the BFS PLANNER section. None of them touches '
-                 'the six cases it already runs.',
-         'lead_h': 1.0,
-         'code': '    global BLOCKED\n'
-                 '    global SLOW_EDGES                       # 1. a second list to set\n'
-                 '    ...\n'
-                 '    BLOCKED = []\n'
-                 '    SLOW_EDGES = []                         # 2. open grid, no slow edges\n'
-                 '    ...                                     #    the six cases, as they are\n'
-                 '    BLOCKED = []\n'
-                 '    SLOW_EDGES = [((0, 1), (0, 2), 5)]      # 3. the seventh case: slow grid\n'
-                 '    path = planner((0, 0), (0, 3))\n'
-                 '    if check_cost("slow grid: (0,0) to (0,3)", (0, 0), (0, 3), path, 5):\n'
-                 '        passed = passed + 1\n'
-                 '    SLOW_EDGES = []\n'
-                 '    print(name + ":", passed, "of 7 passed")   # 4. seven now',
-         'code_size': 15,
-         'callout': 'Run Module 5\'s `test_harness()`: Manhattan drops to **4 of 7** and BFS to **6 of '
-                    '7**, each failing the new case',
-         'tone': 'orange',
-         'notes': 'The slow list is emptied at the start as well as the end for the same reason the '
-                  'blocked list is: a harness has to set up its own grid, not trust whatever ran '
-                  'before. The harness edit comes first deliberately: a copy that fails 6 of 7 '
-                  'exactly as BFS does is the proof that the copy is faithful.'},
-
-        {'kind': 'code', 'title': 'Copying the BFS planner',
-         'lead': 'Copy the bodies of `bfs_distances()` and `compute_bfs_path()` into '
-                 '`dijkstra_distances()` and `compute_dijkstra_path()`, under the comments: they are '
-                 'your checklist. In the copied '
-                 'walk, call `dijkstra_distances(start, destination)`. Change nothing else yet. Then '
-                 '`test_three_planners()`: Lesson 5-4\'s `test_harness()` with a third line.',
-         'lead_h': 1.7,
-         'code': 'run_all_tests("Manhattan", compute_manhattan_path)\n'
-                 'run_all_tests("BFS",       compute_bfs_path)\n'
-                 'run_all_tests("Dijkstra",  compute_dijkstra_path)',
-         'code_size': 22,
-         'callout': 'The copy passes everything BFS passes and fails the same cost check. Now you have '
-                    'a **safe place** to make two changes.',
-         'tone': 'teal',
-         'notes': 'Copy the bodies in place of pass. Set the run line to test_three_planners(). '
-                  'Identical code, identical results: that is what students should expect, and see.'},
-
-        {'kind': 'bullets', 'title': 'Change 1 · Closest first, not oldest first',
-         'bullets': [
-             'BFS takes intersections off `to_visit` in the order they went on: `to_visit.pop(0)`',
-             'That works because every step costs the same: the oldest entry is always one of the '
-             'closest to D',
-             'With weights that is no longer true',
-             'An intersection reached by a **cheap detour** may be closer, in cost, than one that went '
-             'on the list earlier by a **slow road**',
-         ],
-         'callout': 'So Dijkstra takes the waiting intersection that is **cheapest so far**, whenever '
-                    'it went on the list',
-         'tone': 'orange'},
-
-        {'kind': 'bullets', 'title': 'Change 1 · `closest()`',
-         'bullets': [
-             '`distance` now holds the cheapest cost found so far **to D**, not a step count',
-             'Dijkstra takes the waiting intersection with the smallest value: '
-             '`closest(to_visit, distance)`',
-             ['Assume the first entry is best, loop over the rest, keep any entry whose `distance` is smaller',
-              'Finding the biggest number in a list (Module 1), with the comparison turned round'],
-         ],
-         'callout': '`pop(0)` did two jobs, choosing **and** removing. `closest()` only chooses, so the '
-                    'line after it has to `remove()` the chosen one from `to_visit`.',
-         'tone': 'teal',
-         'notes': 'closest() is a linear scan. Real implementations use a priority queue, and the old '
-                  'version of this material taught one; don\'t. For a 4 by 4 grid the scan is '
-                  'instant, and the queue is machinery that hides the two ideas. If a student asks: '
-                  '"a priority queue is a faster way to do what closest() does" is the whole answer.'},
-
-        {'kind': 'figure', 'title': 'The moment the two choices differ',
-         'figure': '/img/lesson-m6-03/closest-vs-oldest-2.svg',
-         'caption': 'Taking the oldest would settle (0, 1) at 6; taking the closest leaves it waiting '
-                    'long enough for a cheaper way to turn up.',
-         'notes': 'Dijkstra\'s wave from D at (0, 3), partway through on the slow grid. to_visit holds '
-                  '(0, 1) at cost 6, the oldest, then three intersections at cost 3. pop(0) would '
-                  'take (0, 1); closest() takes (3, 3). Before (0, 1) comes up, (1, 1) reaches it '
-                  'for 4.'},
-
-        {'kind': 'check',
-         'question': 'Why can BFS get away with taking the oldest intersection off `to_visit`, and '
-                     'Dijkstra cannot?',
-         'options': ['BFS lists are shorter',
-                     'Every step costing 1 keeps the oldest among the closest; with weights, a later '
-                     'entry reached cheaply can be closer than an earlier one reached by a slow road',
-                     'Dijkstra uses a dictionary and BFS uses a list',
-                     'It can; the change is only for speed'],
-         'answer': 1,
-         'explanation': 'In BFS, the wave front is the same number of steps and the same cost from D at '
-                        'once. Weights break that: cost no longer grows in step with order of '
-                        'discovery, so the planner has to look up which waiting intersection is '
-                        'cheapest.'},
-
-        {'kind': 'bullets', 'title': 'Change 2 · Count the weight, keep the cheaper way',
-         'bullets': [
-             'BFS **numbers** a neighbor the first time it sees it and never reconsiders',
-             'That is safe for BFS: the first way to reach it is always a shortest way, in steps',
-             'Dijkstra adds the edge\'s **weight** to get the cost of reaching the neighbor **this** way',
-             'If that beats what it already had, it **updates**',
-         ],
-         'callout': 'A neighbor reached again by a **cheaper** route gets a new cost',
-         'tone': 'teal',
-         'notes': 'Lesson heading: "Change 2 · Count the weight, and keep the cheaper way". The next '
-                  'slide compares the pencil versions of the two neighbor loops.'},
-
-        {'kind': 'code', 'title': 'The two neighbor loops, in pencil',
-         'code': PENCIL,
-         'code_size': 18,
-         'notes': 'On the lesson page these are two blocks side by side; the slide sets them in two '
-                  'columns of one block.'},
-
-        {'kind': 'bullets', 'title': 'Three things to notice',
-         'bullets': [
-             'The `+ 1` becomes `+ weight(current, neighbor)`',
-             'The **or** is the rest of change 2: a neighbor that already has a cost is reconsidered, '
-             'and loses its old cost if this way is cheaper',
-             '"If not on it" matters now: a neighbor can be reached a second time while still waiting '
-             'on `to_visit`, and must not be listed twice',
-         ],
-         'notes': 'The "if not on it" check is the line students skip. Without it the open-grid cases '
-                  'still pass but to_visit fills with duplicates, so ask them why BFS never needed it.'},
-
-        {'kind': 'bullets', 'title': 'The walk downhill changes the same way',
-         'bullets': [
-             'BFS stepped to a neighbor **one less**',
-             'Dijkstra steps to a neighbor whose cost is current\'s cost **minus the weight** of the '
-             'block between them',
-             'So the walk\'s `- 1` becomes `- weight(current, neighbor)`',
-         ],
-         'callout': 'The stop stays: once the start comes off the list, no cheaper way to it can turn up',
-         'tone': 'orange'},
-
-        {'kind': 'check',
-         'question': 'In Dijkstra, what happens when the wave reaches an intersection it has already '
-                     'given a cost, by a cheaper route?',
-         'options': ['Nothing: the first cost is kept, as in BFS',
-                     '`distance` for that intersection is overwritten with the cheaper total',
-                     'The planner stops and returns the path',
-                     'The intersection is added to `BLOCKED`'],
-         'answer': 1,
-         'explanation': 'That is change 2. BFS never reconsiders because its first number is already '
-                        'the fewest steps. Dijkstra may find a cheaper way later and must keep it, '
-                        'because the walk downhill trusts the numbers.'},
-
-        {'kind': 'steps', 'title': 'Activity · Make the two changes',
-         'lead': 'Work on your copy, in order. Run `test_three_planners()` after each step, and don\'t '
-                 'go on until the result matches.',
+        {'kind': 'steps', 'title': 'Step 2 · Make the copy', 'tag': 'Activity',
          'steps': [
-             'Write `closest()`. In `dijkstra_distances()`, swap `to_visit.pop(0)` for `closest()` + '
-             '`remove()`. Harness: still **6 of 7**: the cost case still fails, because nothing adds '
-             'a weight yet.',
-             'Replace the neighbor loop with the weighted version, and change the walk\'s `- 1` to '
-             '`- weight(current, neighbor)`. Change **both** now: a walk still looking for one less '
-             'can find no neighbor to step to, and never ends. Harness: **7 of 7**.',
-             'Read all three planners\' results. Manhattan fails the two blocked cases and the cost '
-             'case; BFS fails only cost on the slow grid; Dijkstra passes everything.',
+             'Copy the body of `bfs_distances()` into `dijkstra_distances()`',
+             'Copy the body of `compute_bfs_path()` into `compute_dijkstra_path()`',
+             'In the second one, call `dijkstra_distances()`',
          ],
-         'size': 20,
-         'notes': 'At step 2 the cost check passes with a five-step path where BFS printed three. On '
-                  'the open grid with no slow edges, all three agree on every path length. Watching '
-                  'the seventh case flip to PASS at step 2 is the lesson\'s payoff. Class track: if '
-                  'you built the BFS class in Lesson 5-3, the copy is of the class. Lesson 6-5 is '
-                  'this lesson\'s class-track version, with the same two changes inside its '
-                  'dijkstra_distances() and compute_path(), and can be done now in place of the '
-                  'function version.'},
+         'size': 28,
+         'callout': 'Change nothing else yet',
+         'notes': 'Copy first, and change second. Students who write Dijkstra from nothing get lost. With '
+                  'a copy, most have it working in twenty minutes and can explain both changes.'},
 
-        {'kind': 'code', 'title': 'Last test: `test_cost_grid()`',
-         'lead': 'Add the slow segment and call `compare((0, 0), (0, 3))`:',
-         'code': '  BFS       steps: 3  cost: 7   [(0, 1), (0, 2), (0, 3)]\n'
-                 '  Dijkstra  steps: 5  cost: 5   [(1, 0), (1, 1), (1, 2), (0, 2), (0, 3)]',
-         'code_size': 20,
-         'callout': 'Your Dijkstra path may go round a different way, back left at `(0, 2)` or on to '
-                    '`(1, 3)` first, and still be right. **Cost 5** is what matters.',
-         'tone': 'teal'},
+        {'kind': 'code', 'title': 'Step 2 · Test all three', 'tag': 'Activity',
+         'lead': 'Write `test_three_planners()`, and run it:',
+         'code': '''
+run_all_tests("Manhattan", compute_manhattan_path)
+run_all_tests("BFS",       compute_bfs_path)
+run_all_tests("Dijkstra",  compute_dijkstra_path)
+''',
+         'code_size': 24,
+         'callout': '**Predict:** how many will the copy pass?',
+         'tone': 'orange'},
 
-        {'kind': 'check',
-         'question': 'On a grid with no blocked intersections and no slow edges, how do the three '
-                     'planners\' paths compare?',
-         'options': ['Dijkstra\'s paths are shorter',
-                     'All three are the same length; the planners only disagree when a wall or a slow '
-                     'segment gives them a reason to',
-                     'Manhattan fails',
-                     'BFS and Dijkstra return `[]`'],
-         'answer': 1,
-         'explanation': 'Without obstacles, every planner finds a shortest Manhattan route. Walls '
-                        'separate Manhattan from the other two; weights separate BFS from Dijkstra. '
-                        'Each upgrade earns its keep on exactly the grid that needs it.'},
-
-        {'kind': 'code', 'title': 'The cost grid',
-         'lead': 'Add one line to `test_cost_grid()`:',
-         'code': 'print_grid(ROWS, COLS, BLOCKED, dijkstra_distances((0, 0), (0, 3)))',
-         'code_size': 22,
-         'callout': '`dijkstra_distances()` is the cost wave itself: the cheapest cost from each '
-                    'intersection **to D**',
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'Read down the left edge from D at (0, 3)',
+        {'kind': 'bullets', 'title': 'Step 2 · 6 of 7, the same as BFS', 'tag': 'Activity',
          'bullets': [
-             '(0, 2) costs 1, then (0, 1) costs **4**, not 2',
-             'Through the slow segment it would be 5 + 1 = 6',
-             'Right to (1, 1), up to (1, 3) and back left costs 1 + 1 + 1 + 1 = 4, so 4 is kept',
-             'That one cell is **change 2** doing its job, and (0, 0), one block below it, is one more',
-             'Everywhere else, the numbers are Module 5\'s BFS numbers',
-             '(3, 0) has none: the wave stopped when (0, 0) came off the list',
+             'It\'s the same program with another name',
+             'Now you have a safe place to make changes',
          ],
-         'size': 22,
-         'split': 0.55,
-         'code': ' 3 |   0  1  2  3\n'
-                 ' 2 |   1  2  3  4\n'
-                 ' 1 |   4  3  4  5\n'
-                 ' 0 |   5  4  5  .\n'
-                 '    -------------\n'
-                 '       0  1  2  3',
-         'code_size': 26,
-         'notes': 'The cost grid is where the understanding shows. Ask students to point at the one '
-                  'cell that differs from BFS and say why before they look at the explanation.'},
+         'size': 34},
 
-        {'kind': 'figure', 'title': 'Why (0, 1) is 4, not 2',
-         'figure': '/img/lesson-m6-03/cost-grid-3.svg',
-         'caption': 'The one cell that is not its BFS distance, and the two ways of reaching it.'},
+        # --- Activity: Make the two changes ---
+        {'kind': 'bullets', 'title': 'Step 3 · Find the biggest', 'tag': 'Predict',
+         'lead': 'First, look at how a program finds the **biggest** number in a list.',
+         'lead_h': 1.1,
+         'bullets': [
+             'How often does `best` change in the loop, for each list?',
+             ['`[4, 9, 2, 7]`', '`[9, 4, 2, 7]`', '`[2, 4, 7, 9]`'],
+         ],
+         'code': '''
+numbers = [4, 9, 2, 7]
+best = numbers[0]
+for n in numbers:
+    if n > best:
+        best = n
+print(best)
+''',
+         'split': 0.5, 'size': 28, 'code_size': 22,
+         'notes': 'Why: Change 1 needs a function that finds the waiting intersection with the '
+                  'smallest number. On the lesson page this is an animation: choose a list for line 1, and press Run or '
+                  'Step.'},
+
+        {'kind': 'table', 'title': 'Step 3 · Check your predictions', 'tag': 'Activity',
+         'headers': ['List', '`best` starts at', '`best` changes to', 'How often'],
+         'widths': [3.4, 3, 3.4, 2], 'row_h': 0.9, 'size': 26,
+         'rows': [
+             ['`[4, 9, 2, 7]`', '4', '9', '**1**'],
+             ['`[9, 4, 2, 7]`', '9', 'nothing', '**0**'],
+             ['`[2, 4, 7, 9]`', '2', '4, 7, 9', '**3**'],
+         ],
+         'callout': 'It prints 9 every time', 'tone': 'green'},
+
+        {'kind': 'bullets', 'title': 'Step 3 · Write `closest()`', 'tag': 'Activity',
+         'lead': 'It\'s the same idea, with two differences:', 'lead_h': 0.7,
+         'bullets': [
+             'You want the **smallest**',
+             'You don\'t compare the intersections. You compare **their numbers**, `distance[node]`.',
+         ],
+         'size': 32,
+         'notes': 'closest() looks at the whole list each time. Real maps use a faster way, called a '
+                  'priority queue. If a student asks, that\'s all there is to say.'},
+
+        {'kind': 'bullets', 'title': 'Step 3 · Use it', 'tag': 'Activity',
+         'bullets': [
+             'Use `closest()` in `dijkstra_distances()`, in place of `to_visit.pop(0)`',
+             '`pop(0)` did two jobs: it chose one, and it took it out of the list',
+             '`closest()` only chooses. To take it out, use `to_visit.remove(current)`',
+         ],
+         'callout': '**Success:** the copy still passes 6 of 7. This change does nothing on its own.',
+         'tone': 'green', 'size': 28,
+         'notes': 'They saw this in the animation: closest and steps gives the same path as BFS.'},
+
+        {'kind': 'steps', 'title': 'Step 4 · Count the cost', 'tag': 'Activity',
+         'lead': 'Three places change. Do all three before you run it.', 'lead_h': 0.65,
+         'steps': [
+             '**In the wave,** work out what this way costs: `distance[current] + weight(current, '
+             'neighbor)`. Write it if the neighbor has no number yet, **or** if this is less than the '
+             'number it has.',
+             '**Still in the wave,** put the neighbor on `to_visit` only if it isn\'t on it already.',
+             '**In the walk,** one step used to take 1 off the number. Now it takes off the weight of '
+             'that road.',
+         ],
+         'size': 24,
+         'notes': 'Place 2: the neighbor may have been waiting there with its old number. This is the '
+                  'part students forget. The tests still pass without it, but the list fills up with '
+                  'copies.'},
+
+        {'kind': 'bullets', 'title': 'Step 4 · Run it', 'tag': 'Activity',
+         'bullets': [
+             '**It never finishes?** Press Stop. Check that the walk uses `weight()` too.',
+             '**It still passes 6 of 7?** Look at the `or`. Is a cheaper way really replacing the old '
+             'number?',
+         ],
+         'callout': '**Success:** Dijkstra passes **7 of 7**',
+         'tone': 'green', 'size': 30},
 
         {'kind': 'check',
-         'question': 'In the cost grid, why is (0, 1) a 4 rather than a 2?',
-         'options': ['A typo in the grid',
-                     'Straight up the left edge to D costs 5 + 1 = 6 because of the slow segment; the '
-                     'detour through x = 1 costs 4, and Dijkstra keeps the cheaper total',
-                     'Because (0, 1) is blocked',
-                     'Because the grid is 4 wide'],
+         'question': 'The wave reaches an intersection that already has a number, by a cheaper way. What '
+                     'does Dijkstra do?',
+         'options': ['Nothing. The first number stays, as in BFS',
+                     'It writes the smaller number',
+                     'It stops, and returns the path',
+                     'It blocks the intersection'],
          'answer': 1,
-         'explanation': '(0, 1) is the one place the slow segment is on the direct route, and the '
-                        'printed 4 is the cheaper way round it. (0, 0) is one block further, so it is '
-                        '5; every other cell matches the BFS numbers.'},
+         'explanation': 'The walk trusts the numbers, so each one has to be the lowest cost found so far.'},
 
-        {'kind': 'frames', 'title': 'A bigger grid: how the two waves spread',
-         'figure': '/img/lesson-m6-03/fanout-bfs-vs-dijkstra-3.svg',
-         'crop': (0.0, 0.1, 0.565, 1.0),
-         'frames': [(0.415, '**BFS**, by steps: over the top, 9 steps, cost 17'),
-                    (0.975, '**Dijkstra**, by cost: round the bottom, 15 steps, cost 15')],
-         'callout': 'BFS spreads by steps, so the slow road looks like any other street. Dijkstra '
-                    'spreads by cost, so its wave slows down where the road is slow.',
-         'tone': 'teal',
-         'notes': 'On the lesson page this is an animation with two buttons, on the 8 by 6 grid from '
-                  'Lesson 5-1: a wall of four blocked intersections at x = 3, a slow road (5 per '
-                  'block) across the top gap, S at (0, 4) and D at (7, 4). Both waves start at D and '
-                  'stop when S comes off the list; then the walk downhill from S is drawn. These are '
-                  'its two end states: BFS finished and Dijkstra finished. On the 4 by 4 floor grid '
-                  'one slow segment changes one number; a bigger grid shows what change 1 does to '
-                  'the shape of the search.'},
+        {'kind': 'code', 'title': 'Step 5 · Look at the numbers', 'tag': 'Activity',
+         'lead': 'Write `test_cost_grid()`. It empties `BLOCKED`, sets `SLOW_EDGES` to the slow road at a '
+                 'weight of 5, and then:',
+         'lead_h': 1.1,
+         'code': '''
+    compare((0, 0), (0, 3))
+    print_grid(ROWS, COLS, BLOCKED, dijkstra_distances((0, 0), (0, 3)))
+''',
+         'code_size': 20,
+         'callout': '**Predict:** (0, 1) is only two steps from D. What number will it get, and why?',
+         'tone': 'orange'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
+        {'kind': 'code', 'title': 'Step 5 · Check your output', 'tag': 'Activity',
+         'code': '''
+  BFS       steps: 3  cost: 7   [(0, 1), (0, 2), (0, 3)]
+  Dijkstra  steps: 5  cost: 5   [(1, 0), (1, 1), (1, 2), (0, 2), (0, 3)]
+
+ 3 |   0  1  2  3
+ 2 |   1  2  3  4
+ 1 |   4  3  4  5
+ 0 |   5  4  5  .
+    -------------
+       0  1  2  3
+''',
+         'code_size': 19,
+         'callout': 'Your path may go around another way. The cost has to be 5.',
+         'tone': 'green'},
+
+        {'kind': 'bullets', 'title': 'Why (0, 1) gets a 4', 'tag': 'Activity',
+         'bullets': [
+             'Up the slow road: 5 + 1 = **6**',
+             'Around through x = 1: 1 + 1 + 1 + 1 = **4**',
+         ],
+         'figure': FIG + 's6-3-numbers.svg', 'split': 0.55, 'size': 32},
+
+        {'kind': 'code', 'title': 'Check your Dijkstra (1 of 3)', 'tag': 'Activity',
+         'code': '''
+def closest(intersections, distance):
+    """Return the entry of intersections with the smallest
+    value in distance: a plain find-the-minimum loop."""
+    best = intersections[0]
+    for node in intersections:
+        if distance[node] < distance[best]:
+            best = node
+    return best
+''',
+         'code_size': 21,
+         'notes': 'Show these three slides after they pass 7 of 7.'},
+
+        {'kind': 'code', 'title': 'Check your Dijkstra (2 of 3)', 'tag': 'Activity',
+         'code': '''
+def dijkstra_distances(start, destination):
+    """Cheapest cost to destination from every intersection
+    the wave reaches before start comes off the list."""
+    if destination in BLOCKED:
+        return {}
+    distance = {destination: 0}
+    to_visit = [destination]
+    while len(to_visit) > 0:
+        current = closest(to_visit, distance)  # CHANGE 1: was pop(0)
+        to_visit.remove(current)
+        if current == start:
+            break
+        for neighbor in get_neighbors(current):
+            new_distance = distance[current] + weight(current, neighbor)   # CHANGE 2
+            if neighbor not in distance or new_distance < distance[neighbor]:
+                distance[neighbor] = new_distance
+                if neighbor not in to_visit:
+                    to_visit.append(neighbor)
+    return distance
+''',
+         'code_size': 14.5,
+         'notes': 'Everything outside the lines marked CHANGE is their BFS.'},
+
+        {'kind': 'code', 'title': 'Check your Dijkstra (3 of 3)', 'tag': 'Activity',
+         'code': '''
+def compute_dijkstra_path(start, destination):
+    """Cheapest path from start to destination around
+    BLOCKED, by weight(), as the intersections to drive to."""
+    distance = dijkstra_distances(start, destination)
+    if start not in distance:
+        return []
+    path = []
+    current = start
+    while current != destination:
+        for neighbor in get_neighbors(current):
+            # CHANGE 2: was distance[current] - 1
+            if neighbor in distance and distance[neighbor] == distance[current] - weight(current, neighbor):
+                current = neighbor
+                break
+        path.append(current)
+    return path
+''',
+         'code_size': 16,
+         'notes': 'The long line with CHANGE 2 is the only one that differs from their BFS walk, apart '
+                  'from the call to dijkstra_distances(). The tests are in the solution, in the page\'s '
+                  'teacher mode.'},
+
+        # --- The same search on a bigger grid ---
+        {'kind': 'figure', 'title': 'A bigger grid', 'tag': 'Predict',
+         'figure': FANOUT, 'still': True, 'frame': 0.0, 'crop': (0.0, 0.1, 0.565, 1.0),
+         'caption': 'A wall leaves two ways to get past it. The one at the top is a slow road. Which way '
+                    'will each planner go?',
+         'notes': 'On the lesson page this is an animation with two buttons, one for each planner. Each '
+                  'of the two slow blocks costs 5.'},
+
+        {'kind': 'figure', 'title': 'BFS goes over the top',
+         'figure': FANOUT, 'still': True, 'frame': 0.415,
+         'caption': '9 steps, with a cost of **17**'},
+
+        {'kind': 'figure', 'title': 'Dijkstra goes around the bottom',
+         'figure': FANOUT, 'still': True, 'frame': 0.975,
+         'caption': '15 steps, with a cost of **15**',
+         'notes': 'On the lesson page, watch how the Dijkstra wave slows down on the slow road.'},
+
+        {'kind': 'check',
+         'question': 'Nothing is blocked, and no road is slow. How do the paths of your three planners '
+                     'compare?',
+         'options': ['Dijkstra\'s paths are shorter',
+                     'They all have the same length',
+                     'Manhattan fails',
+                     'BFS and Dijkstra return []'],
+         'answer': 1,
+         'explanation': 'Walls separate Manhattan from the other two. Slow roads separate BFS from '
+                        'Dijkstra. Without either, all three find a shortest path.'},
+
+        {'kind': 'cards',
          'cards': [
-             ('History', '1956',
-              'Edsger Dijkstra designed this in about twenty minutes, in his head, in a cafe, as a '
-              'demonstration for a new computer. It is still the standard.'),
-             ('Maps', 'Under every route',
-              'Map apps run Dijkstra\'s algorithm (and descendants of it) over road networks with '
-              'millions of weighted edges.'),
-             ('Engineering', 'Upgrade by diff',
-              'Changing two lines of tested code and re-running the tests is how most real '
-              'improvements ship. The copy you kept is the rollback.'),
+             ('History', 'Twenty minutes in a caf\u00e9',
+              'Edsger Dijkstra worked this out in 1956, without pencil or paper, while he was having '
+              'coffee. It\'s still used every day.'),
+             ('Software', 'Small changes',
+              'Most new software is old software with a few lines changed, and the same tests run '
+              'again.'),
          ]},
 
         {'kind': 'wrapup',
          'questions': [
              'What are the two changes?',
-             'What is `distance`?',
-             'Where do the three planners disagree?',
+             'Why does Dijkstra sometimes write a new number over an old one, when BFS never does?',
+             'Which tests does each of your three planners fail?',
          ],
-         'next': 'the robot drives the slow grid twice, and the class times both runs',
-         'notes': 'Answers: closest first; add the weight and keep the cheaper total. The cheapest cost '
-                  'found so far from each intersection to D. Walls split off Manhattan; weights split '
-                  'BFS from Dijkstra. Formative: point to the two changed regions in the copy; explain '
-                  'closest(); explain one cell of the cost grid. Exit ticket: "Why does Dijkstra '
-                  'sometimes overwrite distance[neighbor], when BFS never does?" Next: a BFS run and a '
-                  'Dijkstra run on the slow grid, timed.'},
+         'next': 'both planners drive the real grid, and you time them',
+         'notes': 'Answers: 1. Take the closest one, not the oldest. Count the cost of each road, and '
+                  'keep the cheaper number. 2. In BFS the first number is always the smallest. With slow '
+                  'roads, a cheaper way can turn up later. 3. Manhattan fails the two with walls and the '
+                  'slow grid. BFS fails the slow grid. Dijkstra fails none. Exit ticket: "(0, 1) got a 6 '
+                  'first and a 4 later. Where did each one come from?" Students with a BFS class make '
+                  'this copy of the class. That\'s Lesson 6-5, and they can do it now.'},
     ],
 }
