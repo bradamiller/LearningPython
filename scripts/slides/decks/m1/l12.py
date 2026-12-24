@@ -5,273 +5,181 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Design a complete program, from a problem statement to a working robot',
-             'Combine loops, functions and parameters in one purposeful program',
-             'Test and debug systematically, and document your code so others can read it',
-             'Present your work and reflect on what you learned',
+             'Plan a program before you write it',
+             'Build it from small functions, and test each one',
+             'Write notes in your code that help the next person',
+             'Show your work and say what you learned',
          ],
-         'notes': 'Multi-day capstone and the summative assessment for Module 1. Run it as an arc: '
-                  'plan, build, test, document, present.'},
+         'notes': 'Plan on several days. This is their own project: they plan, build and test a Python '
+                  'program with the loops, functions and parameters they know. Teams of two or three '
+                  'work well if they trade jobs: one types, one tests, one writes the notes.'},
 
-        {'kind': 'bullets', 'title': 'The capstone of Module 1',
-         'bullets': [
-             'Design and build your **own** complete Python program for the XRP',
-             'Pull together everything you\'ve learned: **loops, functions, parameters, motor '
-             'control** and **geometric thinking**',
-             'It\'s both a real project and your **proof of mastery**',
-         ],
-         'callout': 'Plan, build, test, document, present',
-         'tone': 'teal',
-         'notes': 'Teams of 2 to 3 with rotating roles (programmer, tester, documenter) work well. '
-                  'Have teams turn in a short written plan before they code.'},
-
-        # ---- Pick your project
-        {'kind': 'cards', 'title': 'Activity · Pick your project',
-         'height': 4.9,
+        {'kind': 'cards', 'title': 'Activity · Pick your project', 'tag': 'Activity',
+         'height': 4.6,
          'cards': [
-             ('Option A', 'Polygon artist', 'Use a polygon function to compose a geometric art '
-                                            'piece: nested shapes, a star, a repeating pattern. '
-                                            'A great fit if you liked Lesson 1-5.'),
-             ('Option B', 'Precision navigation', 'Build a delivery robot: functions for each '
-                                                  'course segment, hit waypoints accurately, and '
-                                                  'return home.'),
-             ('Option C', 'Sensor behavior', '(Stretch) Use the rangefinder or reflectance '
-                                             'sensors so the robot reacts to its world: avoid an '
-                                             'obstacle, follow a line.'),
-             ('Option D', 'Your own idea', 'Anything that shows off Module 1 skills: a race '
-                                           'timer, a robot dance, a maze runner. Clear it with '
-                                           'your teacher first.'),
+             ('Option A', 'Polygon artist', 'Draw a picture or a pattern with your shape library from '
+                                            'Lesson 1-11.'),
+             ('Option B', 'Precision navigation', 'A delivery robot that makes at least three stops on '
+                                                  'a course you lay out, and then comes home.'),
+             ('Option C', 'Sensor behavior', '(Harder) Use the rangefinder, so the robot tells you how '
+                                             'far away things are at each stop.'),
+             ('Option D', 'Your own idea', 'A robot dance, a maze run, or something nobody has thought '
+                                           'of. Check it with your teacher first.'),
          ],
-         'notes': 'Choose one path, or pitch your own to the teacher. Option C reaches ahead to '
-                  'sensors, which Module 2 covers properly, so treat it as a stretch.'},
+         'notes': 'Option C needs the rangefinder\'s setup lines, which students wrote on paper in '
+                  'Lesson 1-8. Reacting to a sensor (stopping at a wall, following a line) waits for '
+                  'Module 2.'},
 
         # ---- Plan before you code
         {'kind': 'steps', 'title': 'Activity · Plan before you code',
-         'lead': 'Professionals design before they build. On paper first:',
+         'lead': 'Do this on paper:',
+         'lead_h': 0.6,
          'steps': [
-             '**Problem statement:** one or two sentences. What will your robot do?',
-             '**Function inventory:** list the functions you\'ll need, with their parameters '
-             '(e.g. `polygon(sides, side_length)`, `navigate_segment(distance, angle)`)',
-             '**Pseudocode:** the flow in plain English, not Python',
+             '**The idea:** one or two sentences that say what your robot will do',
+             '**The functions:** a list of the ones you\'ll need, with their parameters',
+             '**The steps in English:** what the program does, in order. This is called '
+             '**pseudocode**',
          ],
-         'notes': 'Collect the written plan (problem, function list, pseudocode) before teams '
-                  'start coding.'},
+         'size': 26,
+         'notes': 'Have teams turn in the paper plan before they code.'},
 
-        {'kind': 'code', 'title': 'Pseudocode: plain English, not Python',
+        {'kind': 'code', 'title': 'Pseudocode',
+         'lead': 'The steps in English:',
          'code': 'Program:\n'
                  '    set up the robot\n'
                  '    for each shape in my design:\n'
                  '        draw the shape\n'
                  '        move to the next spot\n'
-                 '    announce "done"',
-         'code_size': 26, 'width': 8.5,
-         'callout': 'The flow in plain English first. The Python comes after the plan.',
-         'tone': 'teal',
-         'notes': 'The point is the shape of the program, not the syntax. Students who can\'t '
-                  'write the pseudocode aren\'t ready to write the Python yet.'},
+                 '    say that it\'s done',
+         'code_size': 28, 'width': 9},
 
         {'kind': 'check',
-         'question': 'You\'re about to build a 60-block-worth Python program. What\'s the smartest '
-                     'way to start?',
+         'question': 'Your plan has five functions. What\'s the best way to start?',
          'options': ['Write the whole thing, then run it once at the end',
                      'Write and test one small function at a time, then combine them',
                      'Copy a classmate\'s program',
                      'Skip planning and improvise'],
          'answer': 1,
-         'explanation': 'Build and test in small pieces (unit testing), then integrate. It\'s far '
-                        'easier to find a bug in one small function than in a giant program.'},
+         'explanation': 'When something goes wrong, you know which function to look at.'},
 
-        # ---- A clean program structure
-        {'kind': 'bullets', 'title': 'A clean program structure',
-         'lead': 'Good Python programs have a shape:',
-         'lead_h': 0.75,
-         'bullets': [
-             'A **docstring** at the top saying what this is',
-             'The **imports** and **setup**',
-             'Your **functions**',
-             'Finally, the handful of lines that actually **run** the show',
-         ],
-         'callout': 'Use the skeleton on the next two slides as your starting point',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'The skeleton, top half',
+        # ---- How to lay out your program
+        {'kind': 'code', 'title': 'Your starting file, top half',
+         'lead': 'What the project is, then the setup lines:',
+         'lead_h': 0.7,
          'code': '"""\n'
                  'Module 1 Final Project: <your project name>\n'
                  'Team: <names>\n'
-                 'Description: <two-sentence overview>\n'
+                 'What it does: <one or two sentences>\n'
                  '"""\n'
                  '\n'
                  'from XRPLib.differential_drive import DifferentialDrive\n'
                  'from XRPLib.board import Board\n'
-                 'import time\n'
                  '\n'
                  'drivetrain = DifferentialDrive.get_default_differential_drive()\n'
-                 'board = Board.get_default_board()\n'
-                 '\n'
-                 '# ===== HELPER FUNCTIONS =====\n'
-                 'def calculate_angle(sides):\n'
-                 '    """Return the exterior angle of a regular polygon."""\n'
-                 '    return 360 / sides',
-         'code_size': 17,
-         'notes': 'This is the skeleton the lesson gives, split over two slides to fit. It is a '
-                  'starting layout, not anyone\'s project: students replace the example functions '
-                  'and run lines with their own.'},
+                 'board = Board.get_default_board()',
+         'code_size': 20,
+         'notes': 'Students can copy the whole file from the lesson page. It is split over two slides '
+                  'to fit.'},
 
-        {'kind': 'code', 'title': 'The skeleton, bottom half',
-         'code': '# ===== MAIN FUNCTIONS =====\n'
+        {'kind': 'bullets', 'title': 'Your starting file, bottom half',
+         'bullets': [
+             'The functions here are empty, so put in yours',
+             'Functions go above, and the lines that run go at the bottom',
+             'Someone who opens your file can read the last few lines to see what the program does',
+         ],
+         'split': 0.42,
+         'code': '# ===== FUNCTIONS =====\n'
                  'def polygon(sides, side_length):\n'
-                 '    """Draw one regular polygon."""\n'
-                 '    angle = calculate_angle(sides)\n'
-                 '    for i in range(sides):\n'
-                 '        drivetrain.straight(side_length)\n'
-                 '        drivetrain.turn(angle)\n'
+                 '    """Draw one shape with equal sides."""\n'
+                 '    # your lines from Lesson 1-11\n'
+                 '\n'
+                 'def next_spot(distance):\n'
+                 '    """Move to where the next shape starts."""\n'
+                 '    # your lines\n'
                  '\n'
                  '# ===== RUN =====\n'
                  'board.wait_for_button()\n'
                  '\n'
                  'print("Starting...")\n'
-                 'polygon(4, 30)\n'
-                 'time.sleep(1)\n'
-                 'polygon(6, 25)\n'
+                 'polygon(4, 20)\n'
+                 'next_spot(30)\n'
                  'print("Done!")',
          'code_size': 18},
 
-        {'kind': 'bullets', 'title': 'Define above, run below',
+        # ---- Two kinds of notes
+        {'kind': 'bullets', 'title': 'Two kinds of notes',
          'bullets': [
-             'Everything above `# ===== RUN =====` **defines** things',
-             'Nothing happens until the lines beneath it',
-             'Someone opening your file can read the last few lines to find out what the program '
-             'does, then go looking for the function that does it',
-             'Order still matters, as in Lesson 1-11: a function has to be defined **above** the '
-             'line that calls it, so the running code sits at the bottom',
-         ]},
-
-        # ---- Two kinds of note
-        {'kind': 'bullets', 'title': 'Two kinds of note: comments',
-         'bullets': [
-             'The `#` lines are **comments**, the kind you met in Lesson 1-8',
-             'Python ignores everything after the `#`',
-             'Banner lines divide a long file into **labeled regions** you can find at a glance',
+             'A **comment** starts with `#`. Use it to say **why** a line is the way it is',
+             'A **docstring** goes in triple quotes, as the first thing in a function or a file. Use '
+             'it to say what the function is **for**, in one sentence',
          ],
-         'split': 0.5,
-         'code': '# ===== HELPER FUNCTIONS =====',
-         'code_size': 22},
+         'split': 0.44,
+         'code': 'def polygon(sides, side_length):\n'
+                 '    """Draw one shape with equal sides."""\n'
+                 '    # your lines from Lesson 1-11',
+         'code_size': 18,
+         'callout': 'Everyone who uses your function looks at the docstring first',
+         'tone': 'teal',
+         'notes': 'One clear sentence for each function is enough. On a computer, help(polygon) prints '
+                  'the docstring. The robot\'s version of Python leaves docstrings out to save memory, '
+                  'so it won\'t.'},
 
-        {'kind': 'code', 'title': 'Two kinds of note: docstrings',
-         'lead': 'A string in quotes, written on its own as the **first thing inside** a function, '
-                 'a class or a file, is a **docstring**, short for documentation string.',
-         'lead_h': 1.2,
-         'code': 'def calculate_angle(sides):\n'
-                 '    """Return the exterior angle of a regular polygon."""\n'
-                 '    return 360 / sides',
-         'code_size': 22,
-         'callout': 'Triple quotes are ordinary Python quotes that can run across several lines. '
-                    'That\'s why the one at the top of the file can hold a title, a team and a '
-                    'description.',
-         'callout_size': 21,
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'A docstring doesn\'t vanish',
-         'bullets': [
-             'Python **keeps** a docstring, attached to the thing it describes',
-             '`help(calculate_angle)` prints that sentence, and your editor shows it when you hover over a call',
-             'A `#` comment above the `def` looks almost the same, but is gone the moment the file is loaded',
-             'Write one sentence, present tense, saying what the caller gets: "Return the exterior '
-             'angle of a regular polygon", not "This function calculates..."',
-         ],
-         'callout': '**Docstring** for what a function is for. **Comment** for why a line is the way it is.',
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'Write for the person who opens this in six months',
-         'lead': 'That person is usually you.',
-         'lead_h': 0.7,
-         'bullets': [
-             'Worth writing: what the code **can\'t say on its own**',
-             ['Why the effort is `0.5` and not `0.8`',
-              'Which surface you measured the turn on',
-              'What you already tried that didn\'t work'],
-             'Noise: a comment that just **renames** the line beneath it',
-             ['`# turn 90 degrees` above `drivetrain.turn(90)`'],
-         ],
-         'callout': 'Change the code and that comment quietly goes stale: a lie waiting to happen',
-         'tone': 'orange',
-         'notes': 'Students arrive commenting nothing, or commenting every line. A comment is a '
-                  'message to a future reader; the test is whether it says something the code '
-                  'cannot. Two-minute demo: put "# turn 90 degrees" above drivetrain.turn(90), '
-                  'change the call to turn(120), and ask what the comment is now. Stale comments '
-                  'are worse than none, because people believe them. Don\'t grade docstrings on '
-                  'wording: one clear sentence per function is the whole ask. Show help() in the '
-                  'shell once, so they see their own docstring come back out.'},
-
-        {'kind': 'code', 'title': 'Two ways to describe a function',
-         'lead': 'Look at both notes in this snippet, then answer the question on the next slide.',
-         'code': '# Return the exterior angle\n'
-                 'def calculate_angle(sides):\n'
-                 '    """Return the exterior angle."""',
+        {'kind': 'code', 'title': 'Which comment would help you in six months?',
+         'code': 'drivetrain.turn(93)     # turn 93 degrees\n'
+                 'drivetrain.turn(93)     # 90 comes up short on this floor',
          'code_size': 26,
-         'notes': 'The knowledge check in the lesson shows this code with the question. The '
-                  'question slide can\'t hold code, so it sits here first.'},
+         'notes': 'The second one: it says why. Give students one test for a comment: does it say '
+                  'something that the code can\'t? Then write # turn 90 degrees above '
+                  'drivetrain.turn(90), and change the 90 to 120. What does the comment say now? A '
+                  'wrong comment is worse than none.'},
 
         {'kind': 'check',
-         'question': 'What is the difference between these two ways of describing a function?',
-         'options': ['Python keeps the docstring for tools like `help()`; the comment is discarded',
-                     'There is no difference: both are ignored by Python',
-                     'The comment is kept and the docstring is discarded',
-                     'Docstrings are only allowed at the top of a file'],
-         'answer': 0,
-         'explanation': 'Both are for humans, but only the docstring survives: Python attaches it '
-                        'to the function, so `help()` and your editor can show it. A comment is '
-                        'thrown away once the file is read.'},
+         'question': 'Which is the best docstring for `calculate_angle(sides)`?',
+         'options': ['`"""This is a function."""`', '`"""Divide 360 by sides."""`',
+                     '`"""Return the turn for a shape with this many equal sides."""`',
+                     '`"""Written on Tuesday."""`'],
+         'answer': 2,
+         'explanation': 'It says what you get when you call it. The code already shows the division.'},
 
-        # ---- Build, test, polish
+        # ---- Build, test, and polish
         {'kind': 'steps', 'title': 'Activity · Build, test, and polish',
-         'lead': 'Work the same loop engineers use:',
          'steps': [
-             '**Build** one function, then **test** it on its own with a few inputs',
-             '**Integrate:** call it from the run section alongside the others, and test the flow',
-             '**Instrument:** sprinkle `print()` messages so you can see what\'s happening',
-             '**Polish:** a one-line docstring on each function, comments where a line needs a '
-             '**why**, no leftover debug prints, clear names',
+             '**Build** one function. **Test** it alone, with a few different values',
+             '**Add** it to the program and run everything so far',
+             '**Print** messages so you can see where the program is',
+             '**Clean up:** a docstring for each function, clear names, and no leftover test lines',
          ],
-         'notes': 'Enforce test-in-pieces. A simple rubric weights design and planning, '
-                  'implementation, testing evidence, documentation and a short reflection roughly '
-                  'equally. Reward process and debugging, not just a flawless demo.'},
+         'size': 25,
+         'notes': 'Turn numbers like 93 are fine in a project. Robots and floors differ. Score '
+                  'planning, building, testing, notes and reflection about equally, 50 points in all. '
+                  'Reward good testing, not only a perfect run.'},
 
         {'kind': 'check',
-         'question': 'Your program runs but the robot behaves differently each time on the same '
-                     'code. Most likely cause?',
-         'options': ['A syntax error',
-                     'Physical factors: wheel slip, surface, or battery level',
-                     'The function names are wrong',
-                     'Python is broken'],
+         'question': 'You run the same program three times, and the robot stops in three different '
+                     'places. What should you look at?',
+         'options': ['The spelling of the function names', 'The floor, the wheels and the batteries',
+                     'The order of the functions in the file', 'The colons'],
          'answer': 1,
-         'explanation': 'If the code is unchanged and the result varies, it\'s usually physics '
-                        '(grippier surface, fresher battery, or wheel slip), not a code bug.'},
+         'explanation': 'The program is the same every time, so whatever changed isn\'t in the code. '
+                        'Did the wheels slip? Was the robot still when you reset it?'},
 
         # ---- Show it and reflect
-        {'kind': 'wrapup', 'title': 'Activity · Show it and reflect',
-         'questions': [
-             'What did you build, and what does it do?',
-             'Which Module 1 concepts did you use, and why?',
-             'What was the hardest bug, and how did you crack it?',
-             'If you had more time, what would you add?',
-         ],
-         'notes': 'Demo the robot, then write a short reflection on these four questions. A '
-                  'five-minute showcase at the end lets everyone see the range of solutions.'},
+        {'kind': 'bullets', 'title': 'Activity · Show it and reflect', 'tag': 'Activity',
+         'lead': 'Show your robot to the class. Then write a few sentences on each of these:',
+         'bullets': [
+             'What did you build?',
+             'Which of your functions are you happiest with, and why?',
+             'What was the hardest bug, and how did you find it?',
+             'What would you add if you had more time?',
+         ]},
 
         {'kind': 'bullets', 'title': 'Wrap-up',
          'bullets': [
-             'You started Module 1 dragging a single Drive block',
-             'You\'re finishing it designing **complete Python programs**',
-             'Loops, functions and parameters are exactly the tools real robotics engineers use '
-             'every day',
-             'They carry straight into the next module',
+             'You started this module by dragging one Straight block',
+             'Now you can plan, write and test a Python program of your own',
          ],
-         'callout': 'Next: Module 2 · Line Tracking. The robot starts reacting to the world.',
-         'tone': 'green',
-         'notes': 'The final project is the summative assessment for Module 1; a 50-point rubric '
-                  'across design, implementation, testing, documentation and reflection works '
-                  'well. Module 2 brings sensors and control loops, the first while loops, and '
-                  'students\' own sensor classes.'},
+         'callout': 'Next, in Module 2, your robot gets to see: it will read a sensor and decide what '
+                    'to do',
+         'tone': 'teal'},
     ],
 }
