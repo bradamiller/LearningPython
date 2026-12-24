@@ -9,7 +9,7 @@ import ModuleFiles from './_module-5-files.mdx';
 <LessonHeader
   eyebrow="Teacher guide · Sample programs"
   title="Module 5 · Pathfinding Around Obstacles"
-  meta={['Teacher mode', 'Function track', 'Class track', 'Lesson 5-1 demonstration']}
+  meta={['Teacher mode', 'Function track', 'Class track', 'BFS step by step']}
 />
 
 <TeacherBanner>
@@ -23,11 +23,11 @@ templates](/templates) page.
 <TeacherNote title="Checking a robot against this file">
 
 The planner work runs with the robot sitting still. These tests only print:
-`test_neighbors()`, `test_blocked_neighbors()`,
-`test_bfs_open()`, `test_bfs_walls()`, `test_distances()`, `test_swap()`,
+`test_neighbors()`, `test_blocked_neighbors()`, `test_distances()`,
+`test_bfs_open()`, `test_bfs_walls()`, `test_swap()`, `test_add_blocked()`,
 `test_capstone_paper()` and the harness, `test_harness()`, which should end with
 `Manhattan: 4 of 6 passed` and `BFS: 6 of 6 passed`. On the class track
-`test_two_planners()` is paper too.
+`test_two_planners()` only prints too.
 
 The tests that need the robot are `test_rangefinder()`, `test_detect_once()`,
 `test_navigate()` and the graded `test_capstone()`, on the grid with a box or
@@ -36,16 +36,18 @@ your rangefinder and obstacle.
 
 </TeacherNote>
 
-## Lesson 5-1 · Finding the Path by Hand
+## Breadth-first search, step by step
 
-<TeacherNote title="5-1 demonstration program (project it, don't hand it out)">
+<TeacherNote title="Breadth-first search in the shell (project it, don't hand it out)">
 
-The program the lesson promises: it runs the wave worksheet's grid (4×4, (2, 1) and
-(2, 2) blocked, S at (0, 1), D at (3, 1)), numbering from the destination. It prints each
-current intersection, each number as it is written and the to-visit list after every
-step, then each step of the walk downhill, the path, and the grid of numbers. Plain
-Python, no robot. Its steps match the worksheet's answer key row for row, it ends with the
-path `[(1, 1), (1, 0), (2, 0), (3, 0), (3, 1)]`, and the last lines it prints are:
+This program does Lesson 5-1's wave worksheet and prints every step, so you can check a
+worksheet against it or show the method on a grid of your own. The grid is 4×4 with
+(2, 1) and (2, 2) blocked, S at (0, 1) and D at (3, 1). It's plain Python and needs no
+robot.
+
+It prints each current intersection, each number as it's written, and the to-visit list
+after every step. Then it prints the walk downhill, the path and the grid of numbers. The
+path is `[(1, 1), (1, 0), (2, 0), (3, 0), (3, 1)]`, and the last lines are:
 
 ```text
  3 |   5  4  3  2
@@ -56,14 +58,13 @@ path `[(1, 1), (1, 0), (2, 0), (3, 0), (3, 1)]`, and the last lines it prints ar
        0  1  2  3
 ```
 
-The two calls at the bottom, commented out, run the 4×4 wall (the start is 7, as in
-Lesson 5-1's answers) and the blocked column (no path).
+Two more calls are commented out at the bottom: Lesson 5-1's wall between S and D, where the
+start gets a 7, and a blocked column, where there's no path.
 
-```python title="lesson_5_2_finding_the_path.py"
-# Lesson 5-1 demonstration: breadth-first search on the wave
-# worksheet's grid, from (0, 1) to (3, 1), step by step.
-# Plain Python: no robot, no XRPLib. Project it; don't hand it
-# out (students write bfs_distances() and the walk in 5-3).
+```python title="bfs_step_by_step.py"
+# Breadth-first search, one step at a time, on the grid from
+# Lesson 5-1's wave worksheet. No robot and no XRPLib needed.
+# Students write their own version in Lesson 5-3.
 
 def get_neighbors(position, rows, cols, blocked):
     """Return the intersections next to position that are on
@@ -147,7 +148,7 @@ def trace(rows, cols, blocked, start, destination):
 # The worksheet: 4x4, (2, 1) and (2, 2) blocked. Matches the key.
 trace(4, 4, [(2, 1), (2, 2)], (0, 1), (3, 1))
 
-# The wall from Lesson 5-1 and the dead end, on the 4x4 grid.
+# The wall from Lesson 5-1, and a blocked column.
 # Uncomment one at a time.
 # trace(4, 4, [(1, 0), (1, 1)], (0, 0), (3, 0))                  # the start is 7
 # trace(4, 4, [(1, 0), (1, 1), (1, 2), (1, 3)], (0, 0), (3, 0))  # no path
@@ -157,11 +158,13 @@ trace(4, 4, [(2, 1), (2, 2)], (0, 1), (3, 1))
 
 <TeacherNote title="Lessons 5-1 and 5-2">
 
-Lesson 5-1 is paper only, and its route is in the student reveal. Lesson 5-2's
-`get_neighbors()` is in its own teacher copy; later in Lesson 5-2 the blocked check goes
-to each `if`, which is what the files below hold. The 5-1 demonstration above
-numbers the whole grid, as the lesson's worksheet does; Lesson 5-3 adds the
-stop when the start comes off the list.
+Lesson 5-1 adds nothing to `robot.py`. In Lesson 5-2 students write `get_neighbors()` for
+an open grid first, then add the blocked check to each `if`. The files below have the
+finished version.
+
+The program above numbers the whole grid, as the worksheet does. At the end of Lesson
+5-3, students make the search stop when the start comes off the to-visit list, so the
+files below stop there.
 
 </TeacherNote>
 

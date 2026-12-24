@@ -18,7 +18,7 @@ board = Board.get_default_board()
 # "am I on a line? on a cross?" Nothing in here drives.
 # Everything that drives asks these functions instead of the
 # hardware.
-THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
+THRESHOLD = 0.5          # use YOUR number
 
 def get_left():
     # return the left reflectance reading
@@ -35,10 +35,8 @@ def test_sensors():
         time.sleep(0.1)
 
 def test_drive_to_line():
-    # read the left sensor into a variable
-    # while that reading says "white":
-    #     drive forward
-    #     read the sensor again
+    # start inside the circle
+    # drive forward for as long as the left sensor sees floor
     # stop the motors
     # print the reading that ended the loop
     pass

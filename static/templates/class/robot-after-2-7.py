@@ -17,7 +17,7 @@ board = Board.get_default_board()
 # threshold, and answers questions about the line: how far off
 # it we are (get_error) and whether we are on a cross or on a
 # line at all. Nothing in here drives. Everything that drives,
-# from the next lesson on, asks this object.
+# from here on, asks this object.
 
 class LineSensor:
     def __init__(self):
@@ -48,28 +48,16 @@ def test_sensors():
         time.sleep(0.1)
 
 def test_drive_to_line():
-    # read the left sensor into a variable
-    # while that reading says "white":
-    #     drive forward
-    #     read the sensor again
+    # start inside the circle
+    # drive forward for as long as the left sensor sees floor
     # stop the motors
     # print the reading that ended the loop
     pass
 
 def test_bounce():
-    # loop forever:
-    #     if the left sensor sees the line:
-    #         stop, print a message, turn around
-    #     else:
-    #         drive forward
-    pass
-
-def test_random_bounce():
-    # a copy of test_bounce(), with the if branch becoming:
-    #     stop
-    #     pick a random whole number of degrees, 90 to 270
-    #     print it, so you can see each choice
-    #     turn by that many degrees
+    # loop until someone stops the robot:
+    #     decide: is the left sensor on tape?
+    #     do one thing if it is, and another if it isn't
     pass
 
 
@@ -80,27 +68,36 @@ def test_random_bounce():
 # the module into following to a cross, parking on it, and
 # turning to the next line.
 BASE_EFFORT = 0.3        # forward speed while following
-KP = 0.5                 # proportional gain -- tune this!
+KP = 0.5                 # gain -- you will tune this
 
 def test_follow():
-    # loop forever:
-    #     error = sensor.get_error()
-    #     correction = error times KP
-    #     steer: arcade() with BASE_EFFORT and the correction
-    #     time.sleep(0.01), so the loop doesn't flood the
-    # processor
+    # loop until someone stops the robot:
+    #     find the error
+    #     work out the correction
+    #     steer
+    #     time.sleep(0.01)
     pass
 
-def test_sweep():
-    # no motors: sweep the robot across the line BY HAND while
-    # this runs, and watch error and correction change sign at
-    # the edge
-    for i in range(500):
-        error = sensor.get_error()
-        correction = error * KP
-        if i % 50 == 0:
-            print(f"i={i}  error={error:.2f}  correction={correction:.2f}")
-        time.sleep(0.02)
+def test_cross_moving():
+    # robot 20-30 cm from a straight line, facing it
+    # drive forward until the robot is on a cross
+    # stop, and print a message
+    pass
+
+# --- Follow to a cross ---
+# track_to_intersection() is the follower from test_follow()
+# with a reason to stop. It ends with the robot's center on
+# the cross, ready to turn.
+
+def track_to_intersection():
+    # follow the line until there is a cross
+    # stop
+    pass
+
+def test_track():
+    # start on the circle, facing along it
+    track_to_intersection()
+    print("Done!")
 
 # ===== RUN =====
 board.wait_for_button()

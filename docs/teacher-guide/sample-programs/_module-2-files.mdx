@@ -10,15 +10,14 @@
 | Lesson | Adds | Changes or removes | Tests it adds |
 |---|---|---|---|
 | 2-1 · The Reflectance Sensor | `get_left()`, `get_right()` |  | `test_sensors()` |
-| 2-2 · Drive to the Edge and Stop | `THRESHOLD` | `test_sensors()` changed | `test_drive_to_line()` |
+| 2-2 · Drive to the Edge and Stop | `THRESHOLD` |  | `test_drive_to_line()` |
 | 2-3 · Bounce Driving | `is_either_on_line()` |  | `test_bounce()` |
 | 2-4 · Random Turns |  |  | `test_random_bounce()` |
-| 2-5 · Proportional Control | `SETPOINT`, `get_error()`, `BASE_EFFORT`, `KP` |  | `test_follow()`, `test_sweep()` |
+| 2-5 · Proportional Control | `SETPOINT`, `get_error()`, `BASE_EFFORT`, `KP` |  | `test_follow()` |
 | 2-6 · Two-Sensor Line Following |  | `get_error()` changed, `test_follow()` changed, `SETPOINT` removed |  |
-| 2-7 · Finishing the Sensor Toolkit | `is_at_cross()`, `set_threshold()` | `test_sensors()` changed |  |
-| 2-8 · Detecting Intersections | `track_to_intersection()` |  | `test_cross_moving()`, `test_track()`, `test_reverse()`, `test_count()` |
-| 2-9 · Line-Tracking Functions | `TURN_EFFORT`, `turn_clockwise()`, `turn_counterclockwise()`, `turn_around()` | `BASE_EFFORT` changed | `test_turn()`, `test_course()`, `test_turn_around()` |
-| 2-10 · Final Project |  |  | `test_reversal()`, `test_final_project()` |
+| 2-7 · Detecting Intersections | `is_at_cross()`, `track_to_intersection()` |  | `test_cross_moving()`, `test_track()`, `test_reverse()`, `test_count()` |
+| 2-8 · Line-Tracking Functions | `TURN_EFFORT`, `turn_clockwise()`, `turn_counterclockwise()`, `turn_around()` | `BASE_EFFORT` changed | `test_turn()`, `test_course()`, `test_turn_around()` |
+| 2-9 · Final Project |  |  | `test_reversal()`, `test_final_project()` |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
 them: set the call in the `RUN` block to the test you want. A driving test that
@@ -32,7 +31,7 @@ Where the table says something was removed, that lesson replaced or renamed it, 
 
 ```python title="robot.py · function track · end of Module 2"
 # robot.py, COMPLETE, as the teacher copies leave it after
-# Lesson 2-10 (function track). Answers: not for students.
+# Lesson 2-9 (function track). Answers: not for students.
 
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
@@ -52,7 +51,7 @@ board = Board.get_default_board()
 # "am I on a line? on a cross?" Nothing in here drives.
 # Everything that drives asks these functions instead of the
 # hardware.
-THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
+THRESHOLD = 0.5          # use YOUR number
 
 def get_left():
     return reflectance.get_left()
@@ -60,31 +59,28 @@ def get_left():
 def get_right():
     return reflectance.get_right()
 
-def get_error():
-    return get_left() - get_right()
-
 def is_either_on_line():
     return get_left() > THRESHOLD or get_right() > THRESHOLD
 
 def is_at_cross():
     return get_left() > THRESHOLD and get_right() > THRESHOLD
 
-def set_threshold(new_value):
-    global THRESHOLD
-    THRESHOLD = new_value
+def get_error():
+    return get_left() - get_right()
 
 def test_sensors():
+    # prints both readings 50 times, a tenth of a second apart
     for i in range(50):
-        print("Left:", round(get_left(), 2), " Right:", round(get_right(), 2),
-              " Error:", round(get_error(), 2),
-              " On line:", is_either_on_line(), " Cross:", is_at_cross())
+        print("Left:", get_left(), "  Right:", get_right())
         time.sleep(0.1)
 
 def test_drive_to_line():
-    while get_left() < THRESHOLD and get_right() < THRESHOLD:
+    left = get_left()
+    while left < THRESHOLD:
         drivetrain.set_effort(0.3, 0.3)
+        left = get_left()
     drivetrain.stop()
-    print("Line detected!")
+    print("Line detected!", left)
 
 def test_bounce():
     bounce_count = 0
@@ -117,7 +113,7 @@ def test_random_bounce():
 # the module into following to a cross, parking on it, and
 # turning to the next line.
 BASE_EFFORT = 0.4        # forward speed while following
-KP = 0.5                 # proportional gain -- tune this!
+KP = 0.5                 # gain -- you will tune this
 
 def test_follow():
     while True:
@@ -126,32 +122,23 @@ def test_follow():
         drivetrain.arcade(BASE_EFFORT, correction)
         time.sleep(0.01)
 
-def test_sweep():
-    for i in range(500):
-        error = get_error()
-        correction = error * KP
-        if i % 50 == 0:
-            print(f"i={i}  error={error:.2f}  correction={correction:.2f}")
-        time.sleep(0.02)
+def test_cross_moving():
+    while not is_at_cross():
+        drivetrain.set_effort(0.3, 0.3)
+    drivetrain.stop()
+    print("Cross!")
 
-# --- Lesson 2-8: follow to a cross ---
+# --- Follow to a cross ---
 # track_to_intersection() is the follower from test_follow()
-# with a reason to stop: it follows until is_at_cross() says
-# the sensors are on a crossing line, then drives on until
-# the robot's center is on it. Lesson 2-9 adds the turns.
+# with a reason to stop. It ends with the robot's center on
+# the cross, ready to turn.
 
 def track_to_intersection():
     while not is_at_cross():
         correction = get_error() * KP
         drivetrain.arcade(BASE_EFFORT, correction)
     drivetrain.stop()
-    drivetrain.straight(8.75, 0.5)
-
-def test_cross_moving():
-    while not is_at_cross():
-        drivetrain.set_effort(0.3, 0.3)
-    drivetrain.stop()
-    print("Cross!")
+    drivetrain.straight(8.75)
 
 def test_track():
     track_to_intersection()
@@ -170,14 +157,12 @@ def test_count():
         drivetrain.turn(180)
     print("Done!")
 
-# --- Lesson 2-9: turn to the next line ---
-# Completes the driving toolkit begun in Lesson 2-5.
-# track_to_intersection() stops with the robot's center on
-# the cross. The two turns spin there until a LINE SENSOR
+# --- Turn to the next line ---
+# The two turns spin on the cross until a LINE SENSOR
 # function sees the next line, so no turn depends on a
-# timer. With these three, every program from here to
-# Module 5 is a list of calls to this section.
-TURN_EFFORT = 0.25       # spin speed during a turn
+# timer. With these, every program from here to Module 5 is
+# a list of calls to this section.
+TURN_EFFORT = 0.25       # how hard to spin
 
 def turn_clockwise():
     drivetrain.turn(-60, TURN_EFFORT)
@@ -194,8 +179,7 @@ def turn_counterclockwise():
     drivetrain.stop()
 
 def turn_around():
-    # on the circle the cross is too short to stop the spin,
-    # so one turn ends facing back the way it came
+    # on the circle one turn ends facing back the way it came
     turn_clockwise()
 
 def test_turn():
@@ -214,29 +198,22 @@ def test_turn_around():
     track_to_intersection()
     print("Done!")
 
-# --- Lesson 2-10: final project ---
-# The module project: lap the circle, reversing at the cross,
-# four times, then stop. Nothing new is defined for it. It is
-# a list of calls to the three driving functions above, which
-# is the point: the sections did the work, the project
-# assembles them.
+# --- Final project ---
+# Lap the circle, turning around at the cross, four times.
+# It is a list of calls to the driving functions above.
 
 def test_reversal():
     track_to_intersection()
-    turn_clockwise()      # one sensor-ended turn = 180 deg here
+    turn_clockwise()
     track_to_intersection()
     print("Done!")
 
 def test_final_project():
-    print("Module 2 Final Project -- starting!")
-    for leg in range(4):
-        # follow the line to the cross
-        print("Leg", leg + 1, "-- following to the cross...")
+    for lap in range(4):
         track_to_intersection()
-        # turn around: one sensor-ended turn finds the circle behind
-        print("Cross detected! Reversing...")
+        print("Lap", lap + 1)
         turn_clockwise()
-    print("Done! 4 reversals complete.")
+    print("Mission complete!")
 
 # ===== RUN =====
 board.wait_for_button()
@@ -252,15 +229,14 @@ board.wait_for_button()
 | Lesson | Adds | Changes or removes | Tests it adds |
 |---|---|---|---|
 | 2-1 · The Reflectance Sensor | `get_left()`, `get_right()` |  | `test_sensors()` |
-| 2-2 · Drive to the Edge and Stop | `THRESHOLD` | `test_sensors()` changed | `test_drive_to_line()` |
+| 2-2 · Drive to the Edge and Stop | `THRESHOLD` |  | `test_drive_to_line()` |
 | 2-3 · Bounce Driving | `is_either_on_line()` |  | `test_bounce()` |
 | 2-4 · Random Turns |  |  | `test_random_bounce()` |
-| 2-5 · Proportional Control | `SETPOINT`, `get_error()`, `BASE_EFFORT`, `KP` |  | `test_follow()`, `test_sweep()` |
+| 2-5 · Proportional Control | `SETPOINT`, `get_error()`, `BASE_EFFORT`, `KP` |  | `test_follow()` |
 | 2-6 · Two-Sensor Line Following |  | `get_error()` changed, `test_follow()` changed, `SETPOINT` removed |  |
-| 2-7 · Finishing the Sensor Toolkit | `LineSensor` class | `test_sensors()` changed, `test_drive_to_line()` changed, `test_bounce()` changed, `test_random_bounce()` changed, `test_follow()` changed, `test_sweep()` changed, `THRESHOLD` removed, `get_left()` removed, `get_right()` removed, `get_error()` removed, `is_either_on_line()` removed |  |
-| 2-8 · Detecting Intersections | `track_to_intersection()` |  | `test_cross_moving()`, `test_track()`, `test_reverse()`, `test_count()` |
-| 2-9 · Line-Tracking Functions | `LineTrack` class, `turn_around()` | `test_follow()` changed, `test_sweep()` changed, `test_track()` changed, `test_reverse()` changed, `test_count()` changed, `BASE_EFFORT` removed, `KP` removed, `track_to_intersection()` removed | `test_turn()`, `test_course()`, `test_turn_around()` |
-| 2-10 · Final Project |  |  | `test_reversal()`, `test_final_project()` |
+| 2-7 · Detecting Intersections | `LineSensor` class, `track_to_intersection()` | `test_sensors()` changed, `test_drive_to_line()` changed, `test_bounce()` changed, `test_random_bounce()` changed, `test_follow()` changed, `THRESHOLD` removed, `get_left()` removed, `get_right()` removed, `is_either_on_line()` removed, `get_error()` removed | `test_cross_moving()`, `test_track()`, `test_reverse()`, `test_count()` |
+| 2-8 · Line-Tracking Functions | `LineTrack` class, `turn_around()` | `test_follow()` changed, `test_track()` changed, `test_reverse()` changed, `test_count()` changed, `BASE_EFFORT` removed, `KP` removed, `track_to_intersection()` removed | `test_turn()`, `test_course()`, `test_turn_around()` |
+| 2-9 · Final Project |  |  | `test_reversal()`, `test_final_project()` |
 
 A lesson's tests stay in the file after the lesson, so this one file runs any of
 them: set the call in the `RUN` block to the test you want. A driving test that
@@ -274,7 +250,7 @@ Where the table says something was removed, that lesson replaced or renamed it, 
 
 ```python title="robot.py · class track · end of Module 2"
 # robot.py, COMPLETE, as the teacher copies leave it after
-# Lesson 2-10 (class track). Answers: not for students.
+# Lesson 2-9 (class track). Answers: not for students.
 
 from XRPLib.reflectance import Reflectance
 from XRPLib.differential_drive import DifferentialDrive
@@ -292,7 +268,7 @@ board = Board.get_default_board()
 # threshold, and answers questions about the line: how far off
 # it we are (get_error) and whether we are on a cross or on a
 # line at all. Nothing in here drives. Everything that drives,
-# from the next lesson on, asks this object.
+# from here on, asks this object.
 
 class LineSensor:
     def __init__(self):
@@ -317,17 +293,18 @@ class LineSensor:
 sensor = LineSensor()
 
 def test_sensors():
+    # prints both readings 50 times, a tenth of a second apart
     for i in range(50):
-        print("Left:", round(sensor.get_left(), 2), " Right:", round(sensor.get_right(), 2),
-              " Error:", round(sensor.get_error(), 2),
-              " On line:", sensor.is_either_on_line(), " Cross:", sensor.is_at_cross())
+        print("Left:", sensor.get_left(), "  Right:", sensor.get_right())
         time.sleep(0.1)
 
 def test_drive_to_line():
-    while sensor.get_left() < sensor.threshold and sensor.get_right() < sensor.threshold:
+    left = sensor.get_left()
+    while left < sensor.threshold:
         drivetrain.set_effort(0.3, 0.3)
+        left = sensor.get_left()
     drivetrain.stop()
-    print("Line detected!")
+    print("Line detected!", left)
 
 def test_bounce():
     bounce_count = 0
@@ -399,14 +376,6 @@ def test_follow():
         drivetrain.arcade(tracker.base_effort, correction)
         time.sleep(0.01)
 
-def test_sweep():
-    for i in range(500):
-        error = sensor.get_error()
-        correction = error * tracker.kp
-        if i % 50 == 0:
-            print(f"i={i}  error={error:.2f}  correction={correction:.2f}")
-        time.sleep(0.02)
-
 def test_cross_moving():
     while not sensor.is_at_cross():
         drivetrain.set_effort(0.3, 0.3)
@@ -431,8 +400,7 @@ def test_count():
     print("Done!")
 
 def turn_around():
-    # on the circle the cross is too short to stop the spin,
-    # so one turn ends facing back the way it came
+    # on the circle one turn ends facing back the way it came
     tracker.turn_clockwise()
 
 def test_turn():
@@ -451,29 +419,22 @@ def test_turn_around():
     tracker.track_to_intersection()
     print("Done!")
 
-# --- Lesson 2-10: final project ---
-# The module project: lap the circle, reversing at the cross,
-# four times, then stop. Nothing new is defined for it. It is
-# a list of calls to the three driving functions above, which
-# is the point: the sections did the work, the project
-# assembles them.
+# --- Final project ---
+# Lap the circle, turning around at the cross, four times.
+# It is a list of calls to the driving functions above.
 
 def test_reversal():
     tracker.track_to_intersection()
-    tracker.turn_clockwise()      # one sensor-ended turn = 180 deg here
+    tracker.turn_clockwise()
     tracker.track_to_intersection()
     print("Done!")
 
 def test_final_project():
-    print("Module 2 Final Project -- starting!")
-    for leg in range(4):
-        # follow the line to the cross
-        print("Leg", leg + 1, "-- following to the cross...")
+    for lap in range(4):
         tracker.track_to_intersection()
-        # turn around: one sensor-ended turn finds the circle behind
-        print("Cross detected! Reversing...")
+        print("Lap", lap + 1)
         tracker.turn_clockwise()
-    print("Done! 4 reversals complete.")
+    print("Mission complete!")
 
 # ===== RUN =====
 board.wait_for_button()

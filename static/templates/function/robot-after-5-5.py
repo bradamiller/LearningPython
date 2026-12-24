@@ -21,7 +21,7 @@ rangefinder = Rangefinder.get_default_rangefinder()
 # "am I on a line? on a cross?" Nothing in here drives.
 # Everything that drives asks these functions instead of the
 # hardware.
-THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
+THRESHOLD = 0.5          # use YOUR number
 
 def get_left():
     # return the left reflectance reading
@@ -31,21 +31,17 @@ def get_right():
     # return the right reflectance reading
     pass  # placeholder: delete when you write the body
 
-def get_error():
-    # return the left reading minus the right reading
-    pass
-
 def is_either_on_line():
-    # return True when AT LEAST ONE reading is above THRESHOLD
+    # return True when AT LEAST ONE sensor is on tape
     pass
 
 def is_at_cross():
-    # return True when BOTH readings are above THRESHOLD
+    # return True only when the robot is on a cross
     pass
 
-def set_threshold(new_value):
-    global THRESHOLD
-    THRESHOLD = new_value
+def get_error():
+    # return how far off the line the robot is (both sensors)
+    pass
 
 def test_sensors():
     # prints both readings 50 times, a tenth of a second apart
@@ -54,28 +50,16 @@ def test_sensors():
         time.sleep(0.1)
 
 def test_drive_to_line():
-    # read the left sensor into a variable
-    # while that reading says "white":
-    #     drive forward
-    #     read the sensor again
+    # start inside the circle
+    # drive forward for as long as the left sensor sees floor
     # stop the motors
     # print the reading that ended the loop
     pass
 
 def test_bounce():
-    # loop forever:
-    #     if the left sensor sees the line:
-    #         stop, print a message, turn around
-    #     else:
-    #         drive forward
-    pass
-
-def test_random_bounce():
-    # a copy of test_bounce(), with the if branch becoming:
-    #     stop
-    #     pick a random whole number of degrees, 90 to 270
-    #     print it, so you can see each choice
-    #     turn by that many degrees
+    # loop until someone stops the robot:
+    #     decide: is the left sensor on tape?
+    #     do one thing if it is, and another if it isn't
     pass
 
 
@@ -86,183 +70,132 @@ def test_random_bounce():
 # the module into following to a cross, parking on it, and
 # turning to the next line.
 BASE_EFFORT = 0.4        # forward speed while following
-KP = 0.5                 # proportional gain -- tune this!
+KP = 0.5                 # gain -- you will tune this
 
 def test_follow():
-    # loop forever:
-    #     error = get_error()
-    #     correction = error times KP
-    #     steer: arcade() with BASE_EFFORT and the correction
-    #     time.sleep(0.01), so the loop doesn't flood the
-    # processor
-    pass
-
-def test_sweep():
-    # no motors: sweep the robot across the line BY HAND while
-    # this runs, and watch error and correction change sign at
-    # the edge
-    for i in range(500):
-        error = get_error()
-        correction = error * KP
-        if i % 50 == 0:
-            print(f"i={i}  error={error:.2f}  correction={correction:.2f}")
-        time.sleep(0.02)
-
-# --- Lesson 2-8: follow to a cross ---
-# track_to_intersection() is the follower from test_follow()
-# with a reason to stop: it follows until is_at_cross() says
-# the sensors are on a crossing line, then drives on until
-# the robot's center is on it. Lesson 2-9 adds the turns.
-
-def track_to_intersection():
-    # until is_at_cross():
-    #     correction = get_error() * KP
-    #     steer with arcade(BASE_EFFORT, correction)
-    # then stop the motors
-    # then drive straight 8.75 cm: the robot's center onto
-    # the cross
+    # loop until someone stops the robot:
+    #     find the error
+    #     work out the correction
+    #     steer
+    #     time.sleep(0.01)
     pass
 
 def test_cross_moving():
-    # robot 20-30 cm from a straight line, square on: drive
-    # until the cross check fires
-    while not is_at_cross():
-        drivetrain.set_effort(0.3, 0.3)
-    drivetrain.stop()
-    print("Cross!")
+    # robot 20-30 cm from a straight line, facing it
+    # drive forward until the robot is on a cross
+    # stop, and print a message
+    pass
+
+# --- Follow to a cross ---
+# track_to_intersection() is the follower from test_follow()
+# with a reason to stop. It ends with the robot's center on
+# the cross, ready to turn.
+
+def track_to_intersection():
+    # follow the line until there is a cross
+    # stop
+    pass
 
 def test_track():
-    # robot on the circle, pointed along it: follow to the
-    # cross and stop
+    # start on the circle, facing along it
     track_to_intersection()
     print("Done!")
 
-def test_reverse():
-    # follow to the cross, turn around on it, follow back
-    track_to_intersection()
-    drivetrain.turn(180)
-    track_to_intersection()
-    print("Done!")
-
-# --- Lesson 2-9: turn to the next line ---
-# Completes the driving toolkit begun in Lesson 2-5.
-# track_to_intersection() stops with the robot's center on
-# the cross. The two turns spin there until a LINE SENSOR
+# --- Turn to the next line ---
+# The two turns spin on the cross until a LINE SENSOR
 # function sees the next line, so no turn depends on a
-# timer. With these three, every program from here to
-# Module 5 is a list of calls to this section.
-TURN_EFFORT = 0.25       # spin speed during a turn
+# timer. With these, every program from here to Module 5 is
+# a list of calls to this section.
+TURN_EFFORT = 0.25       # how hard to spin
 
 def turn_clockwise():
-    # 1. blind turn, about 60 deg: get BOTH sensors off this line
-    # 2. keep spinning in place (no forward speed, only turn)
+    # 1. turn right without looking, to get off this line
+    # 2. start spinning right, and leave the motors on
     # 3. wait until a sensor sees a line
     # 4. stop
     pass
 
 def turn_counterclockwise():
-    # the mirror image: same four moves, opposite direction
+    # the mirror image
     pass
 
 def test_turn():
-    # follow to the cross, then turn until a sensor finds a
-    # line: on the circle, that is all the way around
+    # follow to the cross, then turn
     track_to_intersection()
     turn_clockwise()
 
 def test_course():
-    # follow, turn around, follow the circle back to the
-    # cross: the whole lesson in three calls
+    # follow, turn around, and follow back to the cross
     track_to_intersection()
     turn_clockwise()
     track_to_intersection()
     print("Done!")
 
-# --- Lesson 2-10: final project ---
-# The module project: lap the circle, reversing at the cross,
-# four times, then stop. Nothing new is defined for it. It is
-# a list of calls to the three driving functions above, which
-# is the point: the sections did the work, the project
-# assembles them.
+# --- Final project ---
+# Lap the circle, turning around at the cross, four times.
+# It is a list of calls to the driving functions above.
 
 def test_reversal():
-    # follow to the cross, turn around (one clockwise turn
-    # does it here), then follow back to the cross
+    # one lap and one turn: the part that repeats
     pass
 
 def test_final_project():
-    # the mission: follow to the cross, reverse,
-    # four times in all; then stop and print "Done!"
-    # write your plan here as comments first, then the code
+    # your plan goes here
     pass
 
 
 # ===== GRID DRIVING =====
-# Drives the taped grid one intersection at a time, using only
-# the LINE TRACKING functions: a grid intersection is the
-# cross from Module 2. To ARRIVE at an intersection is
-# track_to_intersection(), which stops with the robot's
-# center on it; a turn happens parked there. Nothing here
-# touches a sensor.
+# Drives the taped grid one intersection at a time. It uses
+# only the LINE TRACKING functions, so nothing here reads a
+# sensor. Every drive ends with the robot's center on an
+# intersection, ready to turn or to go on.
 
 def test_first_intersection():
-    # from a line, arrive at the next intersection and say so
+    # say what it's about to do, drive to the next
+    # intersection, and say that it's there
     pass
 
 def test_arrive_and_turn():
-    # arrive at the intersection, then turn right onto the
-    # crossing line
+    # drive to the next intersection, then turn right
     pass
 
-# --- Lesson 3-2: a run of intersections ---
+# --- A run of intersections ---
 # drive_intersections(count) is track_to_intersection() in a
-# loop.
-# It ends parked on the count-th intersection, so Lessons 3-3
-# and 3-4 build every path out of it and the two turns.
+# loop. With the two turns, it makes every route on the grid.
 
 def drive_intersections(count):
-    """Arrive at count intersections in a row, printing
-    which one it is each time. Ends parked on the last one
-    with the sensors past it, ready to turn or to go on."""
-    pass
-
-def test_two_by_hand():
-    # track_to_intersection() written out twice, no loop: the
-    # robot should end parked on the SECOND intersection
+    """Drive count intersections in a row, and print which
+    one is next each time. Ends on the last one."""
     pass
 
 def test_drive_run():
-    # drive_intersections(3), then print that it is done
+    # drive three intersections, then say so
     pass
 
-# --- Lesson 3-3: turning on the grid ---
-# No new function: a path is drive_intersections(), a turn,
-# drive_intersections() again. The turn works because the
-# helper leaves the wheels parked on the intersection.
+# --- Routes ---
+# A route is drives and turns, one line for each. Each one
+# ends on an intersection, where the next one can start.
 
 def test_l_shape():
-    # drive 2 intersections, turn right, drive 2 more, then
-    # print that the L is complete
+    # drive 2 intersections, turn right, drive 2 more, and
+    # say that it's done
     pass
 
 def test_my_path():
-    # the path you planned on paper, one leg per line
+    # the route you planned on paper, one line for each part
     pass
 
-# --- Lesson 3-4: final project, the square ---
-# The module project: four sides of SIDE intersections with a
-# right turn at every corner, back to the start. Built from
-# drive_intersections() and one turn; nothing new is defined.
-SIDE = 2                 # intersections per side
+# --- Final project ---
+# A square: four sides of SIDE intersections, with a right
+# turn at every corner, back to the start.
+SIDE = 2                 # intersections on each side
 
 def test_one_side():
-    # one side of the square: drive SIDE intersections, then
-    # turn right
+    # one side of the square and its corner
     pass
 
 def test_square():
-    # the project. A for loop that runs one side per pass,
-    # printing which side it is on; then the finish message
+    # the project
     pass
 
 
@@ -404,7 +337,7 @@ def get_neighbors(position):
 # BLOCKED. Pure dictionary work: every test here runs with
 # the robot still.
 
-def bfs_distances(destination):
+def bfs_distances(start, destination):
     """Steps from every reachable intersection to
     destination, as a dictionary: the wave of numbers."""
     # Program only, not a step of the algorithm: return {}
@@ -418,6 +351,7 @@ def bfs_distances(destination):
     # (the to-visit list is empty):
     #   1. Cross out the first box: take it off the
     #      front. It is the current intersection.
+    #      If it is start, stop the loop.
     #   2. For each neighbor of current, skipping
     #      blocked or numbered ones:
     #      a. Number it: one more than current's.
@@ -429,7 +363,7 @@ def compute_bfs_path(start, destination):
     """Shortest path from start to destination around
     BLOCKED, as the list of intersections to drive to."""
     # Walk downhill from the start (worksheet 2, Part A):
-    #  1. Number the grid: call bfs_distances(destination).
+    #  1. Number the grid: bfs_distances(start, destination).
     #  2. If the start has no number, there is no path.
     #  3. Start with an empty path, standing on the start.
     #  4. Until you are standing on the destination:
