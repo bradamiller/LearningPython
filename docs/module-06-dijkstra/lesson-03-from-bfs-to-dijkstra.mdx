@@ -146,11 +146,13 @@ detour may be closer, in cost, than one that went on the list earlier by a slow 
 
 So Dijkstra takes the waiting intersection with the smallest value in `distance`, which
 now holds the cheapest cost found so far to D instead of a step count. That lookup is
-`closest(to_visit, distance)`: start by assuming the first entry is best, loop over the
-rest, and keep any entry whose `distance` is smaller — the same pattern as finding the
-biggest number in a list in Module 1, with the comparison turned round. `pop(0)` did two
-jobs, choosing *and* removing; `closest()` only chooses, so the line after it has to
-`remove()` the chosen one from `to_visit`.
+`closest(to_visit, distance)`. It works the way you'd search a list with your finger:
+remember the first entry as the best so far, then look at the rest one at a time. Whenever
+an entry's `distance` is smaller than the best one's, remember that entry instead. The one
+you're left with is the closest.
+
+`pop(0)` did two jobs, choosing *and* removing. `closest()` only chooses, so the line after
+it has to `remove()` the chosen one from `to_visit`.
 
 <Figure src="/img/lesson-m6-03/closest-vs-oldest-2.svg"
   alt="Dijkstra's wave from D at (0, 3), partway through on the slow grid. to_visit holds (0, 1) at cost 6, the oldest, then three intersections at cost 3. pop(0) would take (0, 1); closest() takes (3, 3). Before (0, 1) comes up, (1, 1) reaches it for 4."

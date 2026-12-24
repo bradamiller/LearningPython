@@ -214,6 +214,10 @@ def print_grid(rows, cols, blocked, numbers):
 unchanged. It prints the far row first, so the picture lies the way the grid does in
 front of you. `"{:>3}".format(cell)` is "this value, right-aligned in three spaces."
 
+One word in `print_grid()` is new: `elif`, short for "else if." Python checks the `if`,
+then the `elif`, and runs only the first one that's true. If neither is, it runs the
+`else`. So each intersection gets exactly one thing: an `X`, its number, or a dot.
+
 ## Matching each line of code to a pencil step
 
 Under each comment you write the Python that does what the step says, usually one line.
