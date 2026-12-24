@@ -33,4 +33,8 @@ out=out.replace('robot starts and finishes.</desc>','robot starts and finishes. 
 out=out.replace('    .part { font-size: 12px;','    .seg { font-size: 13px; font-weight: 800; fill: #142D50; }\n    .segs { font-size: 11.5px; fill: #495057; }\n    .part { font-size: 12px;')
 out=out.replace('  </defs>','    '+g+'\n  </defs>',1)
 out=out.replace('</svg>','  '+''.join(labels)+'\n  '+robot+'\n</svg>')
-open(OUTDIR+'earth-moon-mission.svg','w').write(out); print(round(T,1))
+# the arc labels would answer the lesson's Step 2 question
+import re
+out,n=re.subn(r'  <text class="part"[^>]*>¾ turn[^<]*</text>\n','',out); assert n==2
+out=out.replace('<text class="tag" x="354" y="178">','<text class="tag" x="366" y="155">')
+open(OUTDIR+'earth-moon-mission-2.svg','w').write(out); print(round(T,1))

@@ -20,7 +20,7 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Keep the numbers in a dictionary, and look one up',
+             'Keep a number for every intersection, and look one up by intersection',
              'Check whether an intersection has a number yet',
              'Write a function that finds the neighbors of any intersection',
              'Leave out the blocked ones by changing one line',
@@ -331,8 +331,8 @@ def get_neighbors(position):
 [(2, 3), (3, 2)]
 ''',
          'code_size': 28,
-         'callout': '**Success:** 2, 3, 4 and 2 neighbors', 'tone': 'green',
-         'notes': 'A -1 or a 4 in the list: one of the checks is missing, or uses <= and not <. A corner '
+         'callout': '**Success:** every list has the number of neighbors you predicted', 'tone': 'green',
+         'notes': 'That\'s 2, 3, 4 and 2 neighbors. A -1 or a 4 in the list: one of the checks is missing, or uses <= and not <. A corner '
                   'has only one neighbor: a check is too strict. Look at COLS - 1.'},
 
         {'kind': 'code', 'title': 'Step 2 · Check your code', 'tag': 'Activity',

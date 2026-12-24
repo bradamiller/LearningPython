@@ -275,9 +275,9 @@ def run_no_path_test(test_name, planner, start, destination):
         {'kind': 'code', 'title': 'Step 3 · What PASS and FAIL look like', 'tag': 'Activity',
          'code': '''
   PASS  open (0, 0) to (0, 3)  [(0, 1), (0, 2), (0, 3)]
-  FAIL  wall at (1,0),(1,1): (0,0) to (3,0)  [(1, 0), (2, 0), (3, 0)]
-          - drives through blocked intersection (1, 0)
-          - expected 7 steps, got 3
+  FAIL  wall at (1,0),(1,1): (0,0) to (3,0)  [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0)]
+          - drives through blocked intersection (1, 1)
+          - expected 7 steps, got 5
 ''',
          'code_size': 20,
          'callout': 'Every problem gets its own line',

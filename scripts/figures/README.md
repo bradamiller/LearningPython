@@ -63,11 +63,11 @@ they match the generator byte for byte. **Known stale:** the deployed
 | g5a00.py | m5a-*.svg (5a-0 discussion grids: one box, two boxes, wall, no way) | /img/lesson-m5a-00/ |
 | dictpic.py | word-dictionary.svg | /img/lesson-m5-02/word-dictionary.svg |
 | edge.py | drive-to-line.svg | /img/lesson-m2-02/drive-to-line.svg |
-| em.py | earth-moon-mission.svg | /img/lesson-06/earth-moon-mission.svg |
+| em.py | earth-moon-mission-2.svg | /img/lesson-06/earth-moon-mission-2.svg |
 | f41.py | coordinates.svg | — (replaced in 4-1 by coordinate-axes.svg, 2026-11-08) |
 | f41axes.py | coordinate-axes.svg | /img/lesson-m4-01/coordinate-axes.svg |
 | f43.py | path-list.svg | — |
-| f43alias.py | number-vs-list.svg | /img/lesson-m4-02/number-vs-list.svg (right panel lifted from the hand-made two-names-one-list.svg, no longer used, 2026-11-08) |
+| f43alias.py | number-vs-list-2.svg | /img/lesson-m4-02/number-vs-list-2.svg (right panel lifted from the hand-made two-names-one-list.svg, no longer used, 2026-11-08) |
 | f44.py, m44.py | four-loops.svg | /img/lesson-m4-03/four-loops-xy.svg |
 | f44step.py | one-step.svg | /img/lesson-m4-03/one-step.svg |
 | f44loops.py | appends-to-loops.svg | /img/lesson-m4-03/appends-to-loops.svg |

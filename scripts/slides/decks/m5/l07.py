@@ -127,7 +127,7 @@ def test_capstone():
              'Write `test_capstone_paper()`',
              ['It plans each leg, and prints the path and its length',
               'Then it pretends that the robot is there'],
-             'With nothing blocked, the legs are **4, 2, 3 and 3** steps',
+             'Before you run it, work out how many steps each leg should take with nothing blocked',
              'Then type an intersection into `BLOCKED`, and run it again',
          ],
          'callout': '**Predict:** which legs will change?',
@@ -143,7 +143,7 @@ def test_capstone_paper():
         position = dest
 ''',
          'code_size': 24,
-         'notes': 'Show this after they have run their own.'},
+         'notes': 'Show this after they have run their own. With nothing blocked, the legs are 4, 2, 3 and 3 steps.'},
 
         {'kind': 'code', 'title': 'Level 2 · Write test_capstone()', 'tag': 'Activity',
          'lead': 'The new part is a loop that calls your function from Lesson 5-6 once for each stop, and '

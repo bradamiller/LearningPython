@@ -56,7 +56,7 @@ steps. `print_grid()` is finished. You only have to use it.
 # ===== BFS PLANNER =====
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
-# keeps the same two promises (told the position; the path
+# keeps the same three promises (told the start; the path
 # leaves the start out), but it numbers the grid as a wave
 # from the destination, so it routes AROUND whatever is in
 # BLOCKED. Pure dictionary work: every test here runs with
@@ -404,8 +404,8 @@ nothing after it matters.
 2. Right after `current` comes off the list, add:
 
 ```python
-           if current == start:
-               break
+        if current == start:
+            break
 ```
 
 3. In `test_distances()`, change the call to `bfs_distances((0, 0), (3, 0))`. Then add a second
@@ -455,7 +455,7 @@ Lesson 5-2 left it, with `BLOCKED = []` at the top.
 # ===== BFS PLANNER =====
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
-# keeps the same two promises (told the position; the path
+# keeps the same three promises (told the start; the path
 # leaves the start out). bfs_distances() numbers the GRID GRAPH
 # as a wave from the destination, until the start comes off
 # the list; the path walks downhill from the start, so it

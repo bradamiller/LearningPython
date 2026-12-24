@@ -38,10 +38,10 @@ DECK = {
 
         {'kind': 'bullets', 'title': 'The question to ask', 'tag': 'Think about it', 'size': 32,
          'bullets': [
-             '`is_either_on_line()` can\'t tell the cross from the line',
+             'Look at your **Says** column. Can `is_either_on_line()` tell the cross from the line?',
              'What question **would** be `True` on the cross and nowhere else?',
          ],
-         'notes': 'Let them say it in English. They write it in Python next.'},
+         'notes': 'No: it says True for both. Let them say the new question in English. They write it in Python next.'},
 
         {'kind': 'code', 'title': 'Step 1 · Write the question', 'tag': 'Activity',
          'lead': 'Paste this into the LINE SENSOR section, under `is_either_on_line()`, and write '
@@ -112,8 +112,14 @@ DECK = {
          'callout': 'Which line has to change? Which lines can stay the same?',
          'notes': 'Only the while line has to change.'},
 
-        {'kind': 'code', 'title': '`not` turns True into False',
-         'lead': '`not` turns `True` into `False`, and `False` into `True`:',
+        {'kind': 'bullets', 'title': '`not` turns True into False', 'tag': 'Try it', 'size': 32,
+         'bullets': [
+             '`not` turns `True` into `False`, and `False` into `True`',
+             'Write the new `while` line on paper',
+         ],
+         'notes': 'Give them a minute before the next slide.'},
+
+        {'kind': 'code', 'title': 'Check your while line',
          'code': 'while not is_at_cross():',
          'code_size': 32,
          'callout': 'Read that line out loud. When does the loop stop?',
@@ -148,22 +154,6 @@ DECK = {
          'tone': 'green',
          'notes': 'It weaves: use the same KP they tuned in Lesson 2-6. More support: give them the '
                   'while line. Leave the robot where it stops; Step 2 needs it there.'},
-
-        {'kind': 'code', 'title': 'Who looks, and who steers?', 'tag': 'After you\'ve run yours',
-         'code': 'while not is_at_cross():\n'
-                 '    correction = get_error() * KP\n'
-                 '    drivetrain.arcade(BASE_EFFORT, correction)\n'
-                 'drivetrain.stop()',
-         'code_size': 26,
-         'callout': 'Which line looks for the cross? Which lines steer?',
-         'notes': 'On the lesson page this is an animation: open "Watch it one line at a time", pick '
-                  'which side of the line the robot starts on, and step through. Its last line is '
-                  'the answer to Step 3, so stop before it.'},
-
-        {'kind': 'figure', 'title': 'The `while` line looks for the cross',
-         'figure': './decks/m2/fig/s2-7-follow-then-stop.svg', 'still': True,
-         'caption': 'The `while` line looks. The lines inside the loop only steer.',
-         'notes': 'Two moments of the animation on the lesson page.'},
 
         {'kind': 'bullets', 'title': 'Step 2 · Is that the right place to turn?', 'tag': 'Predict',
          'bullets': [
@@ -207,6 +197,22 @@ DECK = {
          'code_size': 24,
          'notes': 'From here to Module 6, "track to the intersection" means the robot is there, '
                   'center on the cross, ready to turn.'},
+
+        {'kind': 'code', 'title': 'Who looks, and who steers?', 'tag': 'After Step 3',
+         'code': 'while not is_at_cross():\n'
+                 '    correction = get_error() * KP\n'
+                 '    drivetrain.arcade(BASE_EFFORT, correction)\n'
+                 'drivetrain.stop()\n'
+                 'drivetrain.straight(8.75)',
+         'code_size': 26,
+         'callout': 'Which line looks for the cross? Which lines steer?',
+         'notes': 'On the lesson page this is an animation: open "Watch it one line at a time", pick '
+                  'which side of the line the robot starts on, and step through.'},
+
+        {'kind': 'figure', 'title': 'The `while` line looks for the cross',
+         'figure': './decks/m2/fig/s2-7-follow-then-stop.svg', 'still': True,
+         'caption': 'The `while` line looks. The lines inside the loop only steer.',
+         'notes': 'Two moments of the animation on the lesson page.'},
 
         {'kind': 'check',
          'question': 'Why drive 8.75 cm here instead of driving for half a second?',

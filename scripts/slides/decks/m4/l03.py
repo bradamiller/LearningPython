@@ -184,13 +184,20 @@ Same spot - PASS
                   'if and else, ask what a while loop does when its condition is False at the '
                   'start.'},
 
+        {'kind': 'bullets', 'title': 'Step 3 · With only west done', 'tag': 'Activity', 'size': 30,
+         'bullets': [
+             'Leg 2 still says FAIL, with `Actual: [(1, 3)]`',
+             'The path goes west one block and stops, because nothing goes south yet',
+         ],
+         'notes': 'Show this after they\'ve run it with only west. Then they add south.'},
+
         {'kind': 'table', 'title': 'Step 3 · If Leg 2 still says FAIL', 'tag': 'Activity',
          'lead': 'You\'ve succeeded when you see **five PASS lines**. If not, compare `Actual:` with '
                  '`Expected:`',
          'headers': ['Actual', 'What to check'],
          'widths': [3.6, 6.4], 'row_h': 0.75, 'size': 23,
-         'rows': [['It starts with (2, 3)', 'The west loop appends before it changes x'],
-                  ['It stops at (1, 3)', 'The south loop never ran. Check its `>`'],
+         'rows': [['It starts with (2, 3)', 'The start is in the path. Look at the order of the lines in your west loop'],
+                  ['It stays on the start\'s row', 'The south loop never ran. Check its `>`'],
                   ['It never finishes', 'Press Stop. A loop is stepping the wrong way']],
          'notes': 'A student who is stuck can print (x, y) right after each append(), watch which '
                   'loop ran, and take the prints out again.'},

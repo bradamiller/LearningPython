@@ -288,9 +288,9 @@ def navigate_with_detection(current_position, current_heading,
                   'it\'s easy to see that nothing else changed.'},
 
         {'kind': 'code', 'title': 'Type the list into the BLOCKED line', 'tag': 'Activity',
-         'lead': 'Run 1 printed `All known obstacles: [(1, 2), (2, 2), (3, 0)]`. So at the top of the program:',
+         'lead': 'Run 1 printed `All known obstacles: [(2, 0), (3, 1), (2, 2)]`. So at the top of the program:',
          'code': '''
-BLOCKED = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered
+BLOCKED = [(2, 0), (3, 1), (2, 2)]      # what Run 1 discovered
 ''',
          'code_size': 24,
          'callout': 'Leave the boxes where they are, and run it again',

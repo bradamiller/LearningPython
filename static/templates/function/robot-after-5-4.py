@@ -329,7 +329,7 @@ def get_neighbors(position):
 # ===== BFS PLANNER =====
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
-# keeps the same two promises (told the position; the path
+# keeps the same three promises (told the start; the path
 # leaves the start out), but it numbers the grid as a wave
 # from the destination, so it routes AROUND whatever is in
 # BLOCKED. Pure dictionary work: every test here runs with

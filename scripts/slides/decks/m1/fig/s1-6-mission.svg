@@ -125,6 +125,7 @@
     <line x1="504" y1="143" x2="504" y2="157" stroke="#5B6166" stroke-width="2"/>
     <text class="name" x="504" y="136" text-anchor="middle" fill="#495057">MOON</text>
   </g>
+
   <text class="part" x="340" y="280" text-anchor="middle">solid = straight, driven a measured distance · dashed = curved, driven for a time</text>
   <text class="tag" x="340" y="214" text-anchor="middle">start / finish</text>
   <g transform="translate(340 150) rotate(-45)"><g transform="rotate(90) scale(0.36)"><use href="#pcXRP"/></g></g>

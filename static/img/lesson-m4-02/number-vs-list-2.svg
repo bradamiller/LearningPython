@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 310" role="img"
      aria-labelledby="nvl-title nvl-desc" font-family="Montserrat, Helvetica, Arial, sans-serif">
   <title id="nvl-title">A number is copied; a list is shared</title>
-  <desc id="nvl-desc">Left: after a = 5 and b = a, the locations named a and b each hold their own 5.
-  Right: the locations named path and same_path each hold the number 5120, the address of one list,
+  <desc id="nvl-desc">Left: after first = 5 and second = first, the locations named first and second each hold their own 5.
+  Right: the locations named first and second each hold the number 5120, the address of one list,
   and arrows run from both to that list.</desc>
   <style>
     .addr  { font-size: 11px; fill: #868E96; letter-spacing: .5px; }
@@ -31,7 +31,7 @@
     <text class="addr" x="75" y="17" text-anchor="middle">2108</text>
     <text class="value" x="75" y="61" text-anchor="middle">5</text>
     <rect x="13" y="66" width="124" height="19" rx="4" fill="#fff" stroke="#D1182C" stroke-width="1.5"/>
-    <text class="name" x="75" y="80" text-anchor="middle">a</text>
+    <text class="name" x="75" y="80" text-anchor="middle">first</text>
   </g>
   <g transform="translate(24,168)">
     <rect width="150" height="88" rx="7" fill="#F8F9FA" stroke="#22527B" stroke-width="2"/>
@@ -41,7 +41,7 @@
     <text class="addr" x="75" y="17" text-anchor="middle">2112</text>
     <text class="value" x="75" y="61" text-anchor="middle">5</text>
     <rect x="13" y="66" width="124" height="19" rx="4" fill="#fff" stroke="#D1182C" stroke-width="1.5"/>
-    <text class="name" x="75" y="80" text-anchor="middle">b</text>
+    <text class="name" x="75" y="80" text-anchor="middle">second</text>
   </g>
 
   <line x1="236" y1="14" x2="236" y2="262" stroke="#CED4DA" stroke-width="1.5" stroke-dasharray="5 5"/>
@@ -57,10 +57,10 @@
     <text class="addr" x="75" y="17" text-anchor="middle">2100</text>
     <text class="value" x="75" y="61" text-anchor="middle">5120</text>
     <rect x="13" y="66" width="124" height="19" rx="4" fill="#fff" stroke="#D1182C" stroke-width="1.5"/>
-    <text class="name" x="75" y="80" text-anchor="middle">path</text>
+    <text class="name" x="75" y="80" text-anchor="middle">first</text>
   </g>
 
-  <!-- same_path -->
+  <!-- second -->
   <g transform="translate(24,168)">
     <rect width="150" height="88" rx="7" fill="#F8F9FA" stroke="#22527B" stroke-width="2"/>
     <rect width="150" height="24" rx="7" fill="#E9ECEF"/>
@@ -69,7 +69,7 @@
     <text class="addr" x="75" y="17" text-anchor="middle">2104</text>
     <text class="value" x="75" y="61" text-anchor="middle">5120</text>
     <rect x="13" y="66" width="124" height="19" rx="4" fill="#fff" stroke="#D1182C" stroke-width="1.5"/>
-    <text class="name" x="75" y="80" text-anchor="middle">same_path</text>
+    <text class="name" x="75" y="80" text-anchor="middle">second</text>
   </g>
 
   <!-- arrows -->
@@ -96,7 +96,7 @@
   </g>
 
   </g>
-  <text class="cap" x="24" y="290"><tspan class="capb">b = a</tspan> puts a second 5 in b.</text>
-  <text class="cap" x="274" y="290"><tspan class="capb">same_path = path</tspan> copies the address, so appending through</text>
+  <text class="cap" x="24" y="290"><tspan class="capb">second = first</tspan> copies the 5.</text>
+  <text class="cap" x="274" y="290"><tspan class="capb">second = first</tspan> copies the address, so appending through</text>
   <text class="cap" x="274" y="306">either variable changes the one list both lead to.</text>
 </svg>

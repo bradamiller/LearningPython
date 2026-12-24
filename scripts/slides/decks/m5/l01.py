@@ -20,7 +20,7 @@ DECK = {
         {'kind': 'title',
          'objectives': [
              'Say what a planner has to know about every intersection to find the shortest path',
-             'Number a grid with the steps to the destination, around blocked intersections',
+             'Number a grid around blocked intersections, so that a robot can find a shortest path',
              'Follow the numbers from the start to the destination, and write down the path',
              'Number a grid one intersection at a time, the way a computer does',
          ],

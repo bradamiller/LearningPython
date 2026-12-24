@@ -294,12 +294,11 @@ print(second)             print(second)
          'notes': 'Ask why before the next slide.'},
 
         {'kind': 'figure', 'title': 'Step 4 · What happened?', 'tag': 'Activity',
-         'figure': '/img/lesson-m4-02/number-vs-list.svg', 'crop': (0, 0, 1, 0.84),
+         'figure': '/img/lesson-m4-02/number-vs-list-2.svg', 'crop': (0, 0, 1, 0.84),
          'caption': 'A list can grow, so it\'s kept somewhere else, and the variable holds its '
                     '**address**. Copying the address gives you a second way to get to the '
                     '**same list**.',
-         'notes': 'The picture uses other names: a and b for the number, path and same_path for the '
-                  'list. This adds to Lesson 1-9 and doesn\'t replace it: a variable is still a memory '
+         'notes': 'This adds to Lesson 1-9 and doesn\'t replace it: a variable is still a memory '
                   'location that holds one value. To act it out, give two students slips with the '
                   'same post office box number. One puts something in the box, and the other finds '
                   'it. Nothing in this course needs a copy of a list, so leave copy() out.'},

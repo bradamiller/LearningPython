@@ -351,7 +351,7 @@ class LineTrack:
             correction = error * self.kp
             self.drivetrain.arcade(self.base_effort, correction)
         self.drivetrain.stop()
-        self.drivetrain.straight(8.75, 0.5)
+        self.drivetrain.straight(8.75)
 
     def turn_clockwise(self):
         self.drivetrain.turn(-60, self.turn_effort)

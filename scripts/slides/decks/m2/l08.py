@@ -5,7 +5,7 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Explain why a turn can start without looking, but has to end on a sensor',
+             'Explain how a turn can stop exactly on the next line',
              'Write two turning functions, and test each one',
              'Drive a course with a short list of your own functions',
          ],
@@ -32,7 +32,7 @@ DECK = {
                   'sensor sees tape before the turn even starts. Don\'t settle it yet.'},
 
         {'kind': 'code', 'title': 'A plan with four steps', 'tag': 'Predict',
-         'lead': 'Here\'s one plan. You can change the number in Step 1.',
+         'lead': 'Compare your idea with this plan. You can change the number in Step 1.',
          'code': '1. Turn 60 degrees without looking\n'
                  '2. Start spinning\n'
                  '3. Does a sensor see tape?\n'

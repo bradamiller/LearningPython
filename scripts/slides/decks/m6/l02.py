@@ -141,12 +141,12 @@ def check_cost(test_name, start, destination, path, expected_cost):
              'It prints PASS or FAIL, as your tests in Lesson 5-4 did, and returns `True` or `False`',
              'Write `test_cost_check()`. It plans (0,\u00a00) to (0,\u00a03) with `compute_bfs_path()`, '
              'twice:',
-             ['`BLOCKED` and `SLOW_EDGES` both empty. The cheapest route costs 3.',
-              'With the slow road, at a weight of 5. The cheapest route costs 5.'],
+             ['`BLOCKED` and `SLOW_EDGES` both empty. ',
+              'With the slow road, at a weight of 5. '],
          ],
-         'callout': '**Predict** PASS or FAIL for each',
+         'callout': 'Work out each cheapest cost by hand. **Predict** PASS or FAIL for each',
          'tone': 'orange', 'size': 27,
-         'notes': 'Class versions: the plan comes from planner.compute_path(), and planner.blocked = [] '
+         'notes': 'The cheapest costs are 3 and 5. Class versions: the plan comes from planner.compute_path(), and planner.blocked = [] '
                   'empties the blocked list.'},
 
         {'kind': 'code', 'title': 'Step 3 · Check your output', 'tag': 'Activity',

@@ -441,7 +441,7 @@ def test_blocked_neighbors():
 # ===== BFS PLANNER =====
 # The second planner. compute_bfs_path(start, destination)
 # has the same shape as the MANHATTAN PLANNER's function and
-# keeps the same two promises (told the position; the path
+# keeps the same three promises (told the start; the path
 # leaves the start out), but it numbers the grid as a wave
 # from the destination, so it routes AROUND whatever is in
 # BLOCKED. Pure dictionary work: every test here runs with
@@ -944,7 +944,7 @@ class LineTrack:
             correction = error * self.kp
             self.drivetrain.arcade(self.base_effort, correction)
         self.drivetrain.stop()
-        self.drivetrain.straight(8.75, 0.5)
+        self.drivetrain.straight(8.75)
 
     def turn_clockwise(self):
         self.drivetrain.turn(-60, self.turn_effort)

@@ -1874,6 +1874,28 @@ Then check for 4xx responses and images with `naturalWidth === 0`.
   so figures with handwriting fonts stay as they were). Keep `Activity · ` / `Challenge · `
   prefixes on student-work h2s: the DO THIS badge keys on the heading id.
 
+- **2026-12-24: SUPPORTING MATERIALS MATCH THE NANO-STYLE LESSONS (Brad: "make sure everything has
+  been updated to reflect the new style. Then push everything to the main site").** All the reworked
+  lessons' slides, the templates, the sample programs and the teacher guide were redone from the
+  pages. 1-0 and its slides stay as they were (Brad: "Leave 1-0 alone"). What later edits need to know:
+  - **Slides follow the page, question then answer.** Each leading question or prediction is a slide,
+    and the next slide has the answer. What the page keeps in teacher mode is never on a slide. A page
+    edit that moves an answer has to be made in the deck too.
+  - **Stills of the animations come from `scripts/figures/stills/`.** `lib.js` draws the site's own
+    components with a chosen state (`coderun`, `grid`, `drive`, `plain`, `order`), and one spec file per
+    group of lessons (`m1a.js` ... `m6.js`) lists the pictures. Output goes to
+    `scripts/figures/out/stills/`; the ones a deck uses are copied to `scripts/slides/decks/m<N>/fig/`
+    as `s<lesson>-...`. If an animation changes, run its spec file and rebuild the deck.
+  - `sketchdeck.py`: `check` slides ignore `code`, and `cards` slides ignore `lead` and `callout`, with
+    no warning. SVGs that use `animateMotion` come out with the moving part in the corner: use a still.
+  - `build_templates.py` has the new lesson numbers and deletes template files that no lesson makes any
+    more. Changing a skeleton, a Reveal or a teacher copy still means running it again (section 15c).
+  - A full deck build takes about 40 seconds. cairosvg and the three handwriting fonts have to be
+    installed first.
+  - Small page fixes made on the way: 1-3's copy-paste figure moved below the prediction it answered,
+    `earth-moon-mission-2.svg` (no turn labels), `number-vs-list-2.svg` (the animation's names), 5-3's
+    early stop code has the right indent, and 5-6's example list is one that Run 1 really prints.
+
 ## 9b. Module 5a, a draft (docs/module-05a-bfs, 2026-12-12)
 
 Brad wants to try a new way of presenting BFS, starting from scratch: "empty extra
