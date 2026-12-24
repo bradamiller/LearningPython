@@ -1,3 +1,7 @@
+"""Module 5 overview · Planning Around Obstacles."""
+
+BOX = '/img/lesson-m5-00/obstacle-two-planners-v2.svg'   # 18.08 s: Manhattan to 6.34, BFS from 6.94
+
 DECK = {
     'module': 5, 'lesson': 0,
     'doc': 'module-05-pathfinding/lesson-00-overview',
@@ -5,132 +9,104 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Describe what the robot will do by the end of Module 5',
+             'Say what the robot will do by the end of Module 5',
              'Explain why the Module 4 planner can\'t get around a blocked intersection',
-             'Name the module\'s three new pieces (a map of the grid, a planner that searches '
-             'it, obstacle detection) and what each does',
-             'Explain what it means to swap one planner for another without changing the rest '
-             'of the program',
+             'Say which part of your program changes, and which part stays the same',
          ],
-         'notes': '15 to 20 minutes, no coding yet. Keep it to the destination and the three '
-                  'pieces. Do not say how the planner searches: students work it out in Lesson '
-                  '5-1. The figure uses a different grid from Lesson 5-1\'s detour '
-                  'activity, so it does not give that answer away. If students ask how the robot '
-                  'finds the way around: "Lesson 5-1, with a pencil, before any code."'},
+         'notes': '10 to 15 minutes, no coding. Keep it short. Don\'t explain how BFS finds its way. '
+                  'Students work that out in Lesson 5-1, with a pencil, before any code.'},
 
-        {'kind': 'bullets', 'title': 'Module 4\'s one blind spot',
+        {'kind': 'bullets', 'title': 'When something is in the way',
          'bullets': [
-             'Module 4\'s robot plans its own routes',
-             'Always the same way: **across, then up**',
-             'It assumes **nothing is ever in the way**',
+             'Module 4\'s robot plans **one route**: across, and then up or down',
+             'That works until something is in the way',
+             'In this module, some intersections are **blocked**, with a box sitting on them',
          ],
-         'callout': 'This module teaches it to go around',
-         'tone': 'orange'},
+         'size': 32},
 
-        {'kind': 'figure', 'title': 'One box, two planners',
-         'figure': '/img/lesson-m5-00/blocked-route-xy.svg',
-         'caption': 'Module 4\'s planner has one route and it\'s blocked; this module\'s planner '
-                    'finds a way around.',
-         'notes': 'The box is at (2, 0). Manhattan goes across first and runs into it. The way '
-                  'around is still 5 steps, the same as if the box were not there.'},
+        {'kind': 'figure', 'title': 'What will each planner do about the box?',
+         'figure': BOX, 'still': True, 'frame': 0.01, 'crop': (0.02, 0.15, 0.54, 0.98),
+         'caption': 'The robot has to get from (0, 0) to D. First Module 4\'s Manhattan planner, then '
+                    'the new one, called BFS.',
+         'notes': 'Take predictions for both before you go on. On the lesson page this is an '
+                  'animation: press Manhattan, then BFS.'},
 
-        {'kind': 'bullets', 'title': 'Where this module ends up',
+        {'kind': 'figure', 'title': 'The Manhattan planner',
+         'figure': BOX, 'still': True, 'frame': 0.166, 'crop': (0.02, 0.15, 1, 0.98),
+         'notes': 'It has one route, across and then up, and it never checks whether anything is in '
+                  'the way.'},
+
+        {'kind': 'figure', 'title': 'The BFS planner',
+         'figure': BOX, 'still': True, 'frame': 0.9735, 'crop': (0.02, 0.15, 1, 0.98),
+         'notes': 'If students ask how it finds the way: "Lesson 5-1, with a pencil." Come back to '
+                  'this animation in Lesson 5-4, when students swap the planners themselves.'},
+
+        {'kind': 'bullets', 'title': 'By the end of the module',
          'bullets': [
-             'Visit **several destinations** on a grid with obstacles',
-             'Plan around the obstacles it knows about',
-             'Spot new ones with the **rangefinder**, and re-plan',
-             'Do better on its **second run**',
+             'Your robot visits **four places** on a grid with boxes on it',
+             'It plans around the boxes it knows about',
+             'It finds the others with its **rangefinder**',
+             'It does better on its **second run**',
          ],
-         'callout': 'The last required module: everything you\'ve built works together',
-         'tone': 'teal',
-         'notes': 'The rangefinder spots new boxes while the robot drives, and it re-plans on the '
-                  'spot. The second run does better because it remembers what the first run '
-                  'found.'},
+         'size': 32},
 
-        {'kind': 'cards', 'title': 'The map, the planner and the rangefinder',
-         'height': 3.6,
-         'cards': [
-             ('Map', 'The grid as a graph',
-              'Every intersection, what it connects to, and what\'s blocked.'),
-             ('Planner', 'Breadth-first search',
-              'A shortest route around every blocked intersection.'),
-             ('Senses', 'Obstacle detection',
-              'The rangefinder checks ahead; anything there goes on the map, and the robot '
-              'plans again.'),
-         ],
-         'notes': 'Each piece gets its own section of robot.py: GRID GRAPH, BFS PLANNER and '
-                  'OBSTACLES. The driving does not change: the NAVIGATOR section from Module 4 '
-                  'comes across untouched. Like Manhattan, the new planner is tested on screen '
-                  'before it drives anything.'},
-
-        {'kind': 'bullets', 'title': 'Replacing the planner',
+        {'kind': 'bullets', 'title': 'Only the planner changes',
          'bullets': [
-             'Both planners answer **the same request**',
-             'Start and destination in; a list of intersections out',
-             'The navigator doesn\'t care which planner made the list',
-             'Swap it in by **changing one name**',
+             'Your driver from Module 4 drives **any** list of intersections you give it',
+             'It doesn\'t care who made the list',
+             'So you can take the Manhattan planner out, put a new one in, and leave the rest of the '
+             'program alone',
          ],
-         'callout': 'The blocked route now goes around the box',
-         'tone': 'teal',
-         'notes': 'Once the new planner passes its tests, it replaces Manhattan by changing one '
-                  'name, and the route that ran into the box goes around it. This is the payoff of four modules of reusable code, and of the decomposition '
-                  'in Lesson 4-0: what passes between planner and driver was decided before '
-                  'either was written, so either side can be replaced without touching the '
-                  'other. Come back to the figure '
-                  'in Lesson 5-4, when the swap happens on screen; from Lesson 5-5 the robot '
-                  'drives it.'},
+         'size': 32},
 
         {'kind': 'figure', 'title': 'One driver, any planner',
          'figure': '/img/lesson-m5-00/planner-and-driver-v2.svg',
-         'notes': 'Point to the arrow: the list of intersections is the only thing the driver '
-                  'sees. Manhattan already fills the slot. BFS is the planner this module builds. '
-                  'Dijkstra is the optional Module 6, which fills the same slot a third time.'},
+         'caption': 'The new planner uses **breadth-first search**, or **BFS**. It finds a shortest '
+                    'route around every blocked intersection it knows about.',
+         'notes': 'Point to the arrow between the planner and the driver. The list of intersections is '
+                  'all the driver ever sees.'},
 
         {'kind': 'check',
-         'question': 'Both planners take a position and a destination and return a list of '
-                     'intersections. Why does that matter?',
+         'question': 'The Manhattan planner and the new planner both take a start and a destination, '
+                     'and both return a list of intersections. Why does that matter?',
          'options': ['It means they always return the same route',
-                     'The code that drives the route works with either one, so swapping planners '
-                     'changes one name, not the whole program',
+                     'The driver works with either one, so you can swap planners by changing one name',
                      'It means the new planner is just as fast as Manhattan',
                      'It means you can delete the Manhattan planner'],
          'answer': 1,
-         'explanation': 'Everything that uses the list, the navigator, the tests and the main '
-                        'program, works with either planner. Only the name changes.'},
+         'explanation': 'Everything that uses the list works with either planner, because the list has '
+                        'the same form. Only the name of the planner changes.'},
 
-        {'kind': 'table',
-         'title': 'Lessons in this module',
-         'headers': ['Lesson', 'What happens'],
-         'widths': [3.6, 7.8],
-         'size': 18,
-         'rows': [['**5-1** Finding the Path by Hand',
-                   'Find a way around by eye; how a computer numbers the grid; a worksheet. No code.'],
-                  ['**5-2** Numbers and Neighbors',
-                   'A dictionary, get_neighbors() and the blocked list. GRID GRAPH opens.'],
-                  ['**5-3** compute_bfs_path()',
-                   'The pencil method, line for line, in Python. BFS PLANNER opens.'],
-                  ['**5-4** Testing and Swapping',
-                   'Test any planner on screen; swap by changing one name'],
-                  ['**5-5** Obstacle Detection',
-                   'Look before each block, and plan again. OBSTACLES opens.'],
-                  ['**5-6** Remembering Obstacles Between Runs',
-                   'Re-plan until arrival; start Run 2 knowing what Run 1 found'],
-                  ['**5-7** Capstone Project',
-                   'Several destinations, obstacles avoided, a better second run']],
-         'notes': 'Materials: the 4 x 4 grid, and from Lesson 5-5 a few flat, firm boxes the '
-                  'rangefinder can see. Lessons 5-1 to 5-4 never put a robot on the floor. Pacing: '
-                  'about four weeks; the course is complete at the end of this module.'},
+        {'kind': 'table', 'title': 'Lessons in this module',
+         'headers': ['Lesson', 'What you do'],
+         'widths': [4.6, 7.2], 'size': 18, 'row_h': 0.53,
+         'rows': [
+             ['**5-1** Finding the Path by Hand',
+              'Work out how to find the shortest way around, the way a computer does. No code'],
+             ['**5-2** Numbers and Neighbors in Python',
+              'Give the program what it has to know about the grid'],
+             ['**5-3** `compute_bfs_path()`', 'Write the new planner'],
+             ['**5-4** Testing and Swapping', 'Test any planner, and swap Manhattan for BFS'],
+             ['**5-5** Obstacle Detection', 'Find a box with the rangefinder, and plan again'],
+             ['**5-6** Remembering Obstacles Between Runs',
+              'Keep going until the robot arrives, and use what it found on the next run'],
+             ['**5-7** Capstone Project', 'Four stops, hidden boxes, two runs'],
+         ],
+         'callout': 'The robot stays on the desk until Lesson 5-5',
+         'tone': 'teal',
+         'notes': 'About four weeks. The course is complete at the end of this module, and Module 6 is '
+                  'optional. Materials: the 4 x 4 grid, and from Lesson 5-5 a few flat, firm boxes '
+                  'that the rangefinder can see and that fit on an intersection. Lessons 5-1 to 5-4 '
+                  'are a good time for charging and repairs.'},
 
         {'kind': 'wrapup',
          'questions': [
-             'What will the robot do by the end of the module?',
-             'Why can\'t the Module 4 planner handle a box on its route?',
-             'What are the three new pieces?',
+             'Why can\'t the Module 4 planner get around a box?',
+             'What stays the same when you change the planner?',
          ],
-         'next': 'see the grid as a graph, and find a way around by hand',
-         'notes': 'Answers: visit several destinations, plan around known obstacles, find new '
-                  'ones while driving, and improve on its second run. It always plans across then '
-                  'up, and has no idea anything is blocked. A map of the grid, a planner that '
-                  'searches it, and detection with the rangefinder.'},
+         'next': 'find the shortest way around, by hand',
+         'notes': 'Answers: 1. It has one route, across and then up or down, and it never checks '
+                  'whether anything is in the way. 2. The driver, and everything else that uses the '
+                  'list of intersections.'},
     ],
 }
