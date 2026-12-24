@@ -2299,9 +2299,8 @@ names, the order stays top-down, and every function name and printed line is unc
 - The five deliveries take 26 quarter turns always clockwise, 10 the shorter way, and 10 always
   clockwise in the best order: (1, 0), (2, 2), (2, 3), (3, 1), (0, 0).
 
-**Nano-style rework of Modules 5 and 6 (2026-12-24; goes live with the supporting materials, on Brad's
-"When you're finished with the rework, make sure everything has been updated to reflect the new style. Then
-push everything to the main site").** Lesson numbers, file names and function names are unchanged. Students
+**Nano-style rework of Modules 5 and 6 (2026-12-24, live the same day on Brad's "Let's push all of it").**
+Lesson pages only: the slides, teacher guide, templates and sample programs follow separately. Lesson numbers, file names and function names are unchanged. Students
 read about 40% less. Older entries in this file that quote 5-x or 6-x page text describe the old pages.
 - **New animations.** `WaveSims.js` (arithmetic in `waveCore.js`): `<WalkSim />`, `<NumberSim />`, `<WaveSim />`,
   `<StepSim />` (5-1), `<StepSim choose="end" />` (5-3), `<StepSim choose="cost" />` (6-3), `<NeighborsSim [blocks] />`
