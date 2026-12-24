@@ -109,10 +109,15 @@ first.
     print(path_cost((0, 0), [(1, 0), (1, 1), (1, 2), (0, 2), (0, 3)]))
 ```
 
-**You've succeeded when** they print what you worked out. With a weight of 5, that's 7 and 5.
+**You've succeeded when** they print what you worked out.
 
-- **Both are 1 too small.** The path doesn't have the start in it. The first road goes from `position` to
-  `path[0]`, and it counts too.
+<Reveal title="Check your numbers" hint="work them out first">
+
+With a weight of 5, Route A costs 7 and Route B costs 5.
+
+</Reveal>
+
+- **Both are 1 too small.** One road isn't being counted. Which one does every path leave out?
 
 <KnowledgeCheck
   question="Why does path_cost() need the position? The path is right there."
@@ -132,10 +137,11 @@ Lesson 5-4 did, and returns `True` or `False`.
 
 Write `test_cost_check()`. It plans (0, 0) to (0, 3) with `compute_bfs_path()`, twice:
 
-1. With `BLOCKED` and `SLOW_EDGES` both empty. The cheapest route costs 3.
-2. With the slow road, at a weight of 5. The cheapest route costs 5.
+1. With `BLOCKED` and `SLOW_EDGES` both empty.
+2. With the slow road, at a weight of 5.
 
-Predict PASS or FAIL for each.
+For each one, work out the cost of the cheapest route by hand. That's the number you hand to `check_cost()`.
+Then predict PASS or FAIL for each.
 
 <Reveal title="Check your output" hint="predict first">
 

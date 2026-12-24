@@ -21,7 +21,7 @@ at all the time: the **number** on an intersection, and its **neighbors**.
 
 By the end of this lesson you will be able to:
 
-- Keep the numbers in a dictionary, and look one up
+- Keep a number for every intersection, and look one up by intersection
 - Check whether an intersection has a number yet
 - Write a function that finds the neighbors of any intersection
 - Leave out the blocked ones by changing one line
@@ -265,9 +265,9 @@ Put an `if` in front of each `append()`. Your four checks from Part B tell you w
 `COLS - 1` and `ROWS - 1` where you wrote 3.
 
 Then write `test_neighbors()`, which prints the neighbors of (0, 0), (0, 1), (1, 1) and (3, 3). How
-many should each one have?
+many should each one have? Write it down before you run it.
 
-**You've succeeded when** you get 2, 3, 4 and 2 neighbors.
+**You've succeeded when** every list has the number of neighbors you predicted.
 
 <Reveal title="Check your output" hint="run test_neighbors() first">
 
@@ -337,13 +337,17 @@ it not in `BLOCKED`?
 3. Change the list to `[(1, 1)]`. Write `test_blocked_neighbors()`, which prints `BLOCKED` and the
    neighbors of (0, 1) and (1, 0). Predict what it prints.
 
-**You've succeeded when** it prints this:
+**You've succeeded when** (1, 1) is in neither list, and the output matches what you predicted.
+
+<Reveal title="Check your output" hint="predict first">
 
 ```text
 Blocked: [(1, 1)]
 Neighbors of (0,1): [(0, 0), (0, 2)]
 Neighbors of (1,0): [(0, 0), (2, 0)]
 ```
+
+</Reveal>
 
 If (1, 1) is still in one of them, look at that direction's `if`.
 

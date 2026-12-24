@@ -144,7 +144,17 @@ side. Which numbers are different?
 
 Now try a function that draws all of them. Its call has two slots.
 
-<ShapeSim variant="polygon" hideProgram sidesMax={20} />
+<ShapeSim
+  variant="polygon"
+  hideProgram
+  sidesMax={20}
+  presets={[
+    {label: 'polygon (4, 30)', sides: 4, side: 30},
+    {label: 'polygon (5, 25)', sides: 5, side: 25},
+    {label: 'polygon (10, 12)', sides: 10, side: 12},
+    {label: 'polygon (12, 10)', sides: 12, side: 10},
+  ]}
+/>
 
 **Think about it:** nobody tells this function how far to turn. How could it know?
 

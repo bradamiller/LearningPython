@@ -16,7 +16,7 @@ longer than one period. A good place to stop is after the first activity.
 </TeacherBanner>
 
 Your robot follows the line forever. Today it learns to notice a second line crossing the first
-one, and to stop with its center right on the crossing.
+one, and to stop there, ready to turn.
 
 <Objectives>
 
@@ -45,8 +45,8 @@ Put a short, straight strip of tape **across** your circle's line at one spot, a
 | off the line | ____ | ____ | ____ |
 | on the cross | ____ | ____ | ____ |
 
-`is_either_on_line()` can't tell the cross from the line. What question **would** be `True` on
-the cross and nowhere else?
+Look at your **Says** column. Can `is_either_on_line()` tell the cross from the line? What
+question **would** be `True` on the cross and nowhere else?
 
 ## Activity · Notice the cross
 
@@ -133,13 +133,18 @@ rather read next week.
 
 **Think about it:** which line of `test_follow()` has to change? Which lines can stay the same?
 
-`not` is useful here. It turns `True` into `False`, and `False` into `True`:
+`not` is useful here. It turns `True` into `False`, and `False` into `True`. Write the new
+`while` line on paper before you open the box.
+
+<Reveal title="Check your while line" hint="write yours first">
 
 ```python
 while not is_at_cross():
 ```
 
 Read that line out loud. When does the loop stop?
+
+</Reveal>
 
 ## Activity · Stop on the cross
 
@@ -167,18 +172,6 @@ def test_track():
 Write `track_to_intersection()`. Start with the loop from `test_follow()`. Run `test_track()`.
 
 **You've succeeded when** the robot follows the circle and stops with its sensors on the cross.
-
-<Reveal title="Watch it one line at a time" hint="run yours on the robot first">
-
-Start the robot on each side of the line. Which line of the program looks for the cross? Which
-lines steer?
-
-<CodeRunSim program="track" />
-
-The last line of this program is the answer to Step 3, so stop before it if you haven't done
-that yet.
-
-</Reveal>
 
 ### Step 2 · Is that the right place to turn?
 
@@ -222,6 +215,15 @@ def track_to_intersection():
     drivetrain.stop()
     drivetrain.straight(8.75)
 ```
+
+</Reveal>
+
+<Reveal title="Watch it one line at a time" hint="finish Step 3 first">
+
+Start the robot on each side of the line. Which line of the program looks for the cross? Which
+lines steer?
+
+<CodeRunSim program="track" />
 
 </Reveal>
 

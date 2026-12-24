@@ -156,12 +156,20 @@ goes between east and north, so the path still goes across first.
 goes after north, before `return path`. Run the test after **each** loop. What will Leg 2 say
 when only west is done?
 
+<Reveal title="Check your prediction" hint="predict, then run with only west">
+
+Still FAIL, with `Actual:   [(1, 3)]`. The path goes west one block and stops, because nothing
+goes south yet.
+
+</Reveal>
+
 **You've succeeded when** you see five PASS lines.
 
 If Leg 2 still says FAIL, compare `Actual:` with `Expected:`
 
-- **It starts with (2, 3).** The west loop appends before it changes x.
-- **It stops at (1, 3).** The south loop never ran. Check its `>`.
+- **It starts with (2, 3).** The start is in the path. Look at the order of the lines in your
+  west loop.
+- **It stays on the start's row.** The south loop never ran. Check its `>`.
 - **It never finishes.** Press Stop. A loop is stepping the wrong way.
 
 <Reveal title="Check your west and south loops" hint="pass all five tests first">
