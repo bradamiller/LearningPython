@@ -16,8 +16,6 @@
  *   A grid drawing. `state` is merged into the component's own first state.
  *   shell: true adds the printed lines (DeliverySim).
  * drive(file, {arcade, a, b, seconds})   <DriveSim>, after driving that long
- * circles(file, {tries})                 <CircleSim>, one drawing per try
- * wheel(file, {turns})                   <WheelRollSim>
  * plain(file, component, props, {state, ref})   any other component's drawing
  */
 const fs = require('fs');
