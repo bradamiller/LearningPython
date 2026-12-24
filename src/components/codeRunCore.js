@@ -795,6 +795,171 @@ export const PROGRAMS = {
       });
     },
   },
+
+  /* ---------- Tuples and lists (Module 4) ---------- */
+
+  // The robot's position comes back from the function. Keep it, or lose it.
+  keep: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      keep: {label: 'Lines 7 and 8', choices: ['robot_position = drive_to(', 'drive_to('], names: ['keep what comes back', 'just call it'], start: 'robot_position = drive_to('},
+    },
+    lines: (o) => [
+      'def drive_to(destination, position):',
+      '    print("moving: from", position, "to:", destination)',
+      '    position = destination',
+      '    return position',
+      '',
+      'robot_position = (0, 0)',
+      `${o.keep}(2, 3), robot_position)`,
+      `${o.keep}(1, 0), robot_position)`,
+    ],
+    *run(o) {
+      const kept = o.keep.startsWith('robot');
+      let at = '(0, 0)';
+      yield {line: 0, note: 'Python learns the name drive_to'};
+      yield {line: 5, vars: {robot_position: at}, note: 'the robot starts at (0, 0)'};
+      for (const [line, to] of [[6, '(2, 3)'], [7, '(1, 0)']]) {
+        yield {line, enter: {name: 'drive_to', vars: {destination: to, position: at}}, note: `calls drive_to with ${at}`};
+        yield {line: 1, waiting: [line], print: `moving: from ${at} to: ${to}`, note: 'prints the move'};
+        yield {line: 2, waiting: [line], local: {position: to}, note: `the function's own position is ${to}`};
+        yield {line: 3, waiting: [line], note: `hands back ${to}`};
+        if (kept) at = to;
+        yield {line, leave: true, vars: {robot_position: at}, note: kept ? `robot_position is now ${to}` : `nobody kept ${to}, so robot_position is still (0, 0)`};
+      }
+    },
+  },
+
+  // A list, and the for loop that takes each thing in it.
+  stops: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      stops: {label: 'Line 1', choices: ['[(2, 3), (1, 0)]', '[(2, 3), (1, 0), (3, 2)]', '[]'], names: ['two stops', 'three stops', 'no stops'], start: '[(2, 3), (1, 0)]'},
+    },
+    lines: (o) => [`stops = ${o.stops}`, 'for stop in stops:', '    print("deliver to", stop)', 'print("done")'],
+    *run(o) {
+      yield {line: 0, vars: {stops: o.stops}, note: 'stores the list in stops'};
+      for (const stop of o.stops.match(/\(\d, \d\)/g) || []) {
+        yield {line: 1, vars: {stop}, note: `stop is ${stop}`};
+        yield say(2, `deliver to ${stop}`);
+      }
+      yield {line: 1, note: 'nothing left in the list, so the loop is over'};
+      yield say(3, 'done');
+    },
+  },
+
+  // The east loop with its numbers filled in: is append() in the loop or after it?
+  append: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      where: {label: 'Line 5 is', choices: ['in', 'after'], names: ['inside the loop', 'after the loop'], start: 'in'},
+      to: {label: 'Line 3: while x <', choices: [0, 2, 3], start: 2},
+    },
+    lines: (o) => ['x = 0', 'path = []', `while x < ${o.to}:`, '    x = x + 1', `${o.where === 'in' ? '    ' : ''}path.append((x, 0))`, 'print(path)'],
+    *run(o) {
+      let x = 0;
+      const path = [];
+      const show = () => `[${path.join(', ')}]`;
+      const add = () => { path.push(`(${x}, 0)`); return {line: 4, vars: {path: show()}, note: `adds (${x}, 0) to the end of the list`}; };
+      yield {line: 0, vars: {x}, note: 'x is 0'};
+      yield {line: 1, vars: {path: '[]'}, note: 'path is an empty list'};
+      while (x < o.to) {
+        yield {line: 2, note: `${x} < ${o.to} is True, so the loop runs`};
+        x += 1;
+        yield {line: 3, vars: {x}, note: `x is ${x}`};
+        if (o.where === 'in') yield add();
+      }
+      yield {line: 2, note: `${x} < ${o.to} is False, so the loop is over`};
+      if (o.where !== 'in') yield add();
+      yield say(5, show());
+    },
+  },
+
+  // Two names: two numbers, but one list.
+  samelist: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      kind: {label: 'Try it with', choices: ['number', 'list'], names: ['a number', 'a list'], start: 'number'},
+    },
+    lines: (o) => (o.kind === 'number'
+      ? ['first = 5', 'second = first', 'second = second + 1', 'print(first)', 'print(second)']
+      : ['first = [(1, 0)]', 'second = first', 'second.append((2, 0))', 'print(first)', 'print(second)']),
+    *run(o) {
+      const num = o.kind === 'number';
+      const [a, b] = num ? ['5', '6'] : ['[(1, 0)]', '[(1, 0), (2, 0)]'];
+      yield {line: 0, vars: {first: a}, note: num ? 'first is 5' : 'makes a list, and first is its name'};
+      yield {line: 1, vars: {second: a}, note: num ? 'second is 5 too' : 'second is another name for that same list'};
+      yield {line: 2, vars: num ? {second: b} : {second: b, first: b}, note: num ? 'stores 6 in second; first is not touched' : 'changes the one list that both names lead to'};
+      yield say(3, num ? a : b);
+      yield say(4, b);
+    },
+  },
+
+  // A test that marks itself.
+  check: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      path: {label: 'Line 2', choices: ['[(1, 0), (2, 0)]', '[(2, 0), (1, 0)]', '[(1, 0)]', '[]'], names: ['the same list', 'another order', 'one missing', 'empty'], start: '[(1, 0), (2, 0)]'},
+    },
+    lines: (o) => ['expected = [(1, 0), (2, 0)]', `path = ${o.path}`, 'if path == expected:', '    print("PASS")', 'else:', '    print("FAIL")'],
+    *run(o) {
+      const ok = o.path === '[(1, 0), (2, 0)]';
+      yield {line: 0, vars: {expected: '[(1, 0), (2, 0)]'}, note: 'the answer worked out by hand'};
+      yield {line: 1, vars: {path: o.path}, note: 'the answer from the program'};
+      yield {line: 2, note: `path == expected is ${ok ? 'True' : 'False'}`};
+      yield ok ? say(3, 'PASS') : say(5, 'FAIL');
+    },
+  },
+
+  // Picking one thing out of a list by its place.
+  pick: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      heading: {label: 'heading =', choices: [0, 1, 2, 3, 4], start: 1},
+    },
+    lines: (o) => ['HEADING_NAMES = ["N", "E", "S", "W"]', `heading = ${o.heading}`, 'print(HEADING_NAMES[heading])'],
+    *run(o) {
+      yield {line: 0, vars: {HEADING_NAMES: '["N", "E", "S", "W"]'}, note: 'stores four names in a list'};
+      yield {line: 1, vars: {heading: o.heading}, note: `heading is ${o.heading}`};
+      if (o.heading > 3) yield {line: 2, error: 'IndexError: list index out of range', note: 'the places are 0, 1, 2 and 3: there is no place 4'};
+      else yield {line: 2, print: 'NESW'[o.heading], note: `place ${o.heading} holds "${'NESW'[o.heading]}"`};
+    },
+  },
+
+  // Quarter turns, with and without % 4.
+  wrap: {
+    view: 'shell',
+    showVars: true,
+    keepNote: true,
+    options: {
+      math: {label: 'Line 3', choices: ['heading + 1', '(heading + 1) % 4'], start: 'heading + 1'},
+      from: {label: 'Line 1: heading =', choices: [0, 2, 3], start: 2},
+    },
+    lines: (o) => [`heading = ${o.from}`, 'for quarter_turn in range(3):', `    heading = ${o.math}`, '    print(heading)'],
+    *run(o) {
+      let heading = o.from;
+      yield {line: 0, vars: {heading}, note: `heading is ${heading}`};
+      yield* forRange(1, 'quarter_turn', 3, function* () {
+        const next = o.math === 'heading + 1' ? heading + 1 : (heading + 1) % 4;
+        const math = o.math.replace('heading', heading);
+        heading = next;
+        yield {line: 2, vars: {heading}, note: `${math} is ${next}`};
+        yield say(3, `${next}`);
+      });
+    },
+  },
 };
 
 export const startOptions = (name) => Object.fromEntries(Object.entries(PROGRAMS[name].options).map(([k, v]) => [k, v.start]));
