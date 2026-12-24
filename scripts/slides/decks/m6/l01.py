@@ -1,3 +1,7 @@
+"""Module 6, Lesson 6-1. Stills: scripts/figures/stills/m6.js."""
+
+FIG = './decks/m6/fig/'
+
 DECK = {
     'module': 6, 'lesson': 1,
     'doc': 'module-06-dijkstra/lesson-01-fewest-steps-isnt-fastest',
@@ -5,181 +9,149 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Explain why the shortest path in steps is not always the fastest in time',
-             'Time a normal block and the slow segment, and turn the ratio into a **weight**',
-             'Add up the cost of a route by hand, with and without the slow segment',
-             'Predict which of two routes BFS will choose, and whether it is the faster one',
-             'Say why a slow segment that costs exactly three blocks is not slow enough to matter',
+             'Measure how slow a segment is, and write it as one number',
+             'Add up what a route costs',
+             'Say how slow a segment must be before it\'s worth going around',
          ],
-         'notes': '45 minutes. Stopwatch and paper. Set the grid up before class: re-tape one '
-                  'segment between two adjacent intersections as a winding detour that takes at '
-                  'least four normal blocks\' time to drive (five is better). Same tape width, '
-                  'gentle curves, and test it with track_to_intersection() before students arrive. '
-                  'Both intersections must still read as crosses. Between (0, 1) and (0, 2) on a '
-                  '4 by 4 grid, with trips up the left edge (x = 0), works well.'},
+         'notes': '40 to 45 minutes, with a stopwatch, paper and the robot. Set the grid up before '
+                  'class: take up the tape between (0, 1) and (0, 2), and lay tape that winds back and '
+                  'forth between them. It has to take at least four normal blocks\' time. Five is '
+                  'better. Keep the curves gentle, use the same width of tape, and check that the '
+                  'robot can follow it. Both intersections still have to look like crosses to the '
+                  'sensors. This setup hasn\'t been tried in a class yet, so test it first.'},
 
-        {'kind': 'bullets', 'title': 'Today one block is different',
+        {'kind': 'bullets', 'title': 'A planner needs a number',
          'bullets': [
-             'Module 5\'s planner finds the path with the **fewest steps**',
-             'So far that has always been the fastest path too: every block took the same time',
-             'Your teacher has changed one segment so the tape takes a **long detour** between two '
-             'neighboring intersections',
-             'The map still says one step. The robot will take a lot longer than one step to drive it.',
+             'One segment of your grid now winds back and forth',
+             'The robot can still follow it, but it takes longer',
+             'A planner can\'t use "it\'s slow." It needs a **number**.',
          ],
-         'callout': 'Today: measure that, and turn it into a **number the planner can use**',
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'A slow segment on the grid',
-         'bullets': [
-             'One segment winds back and forth before it arrives',
-             'Line following still works on it: the sensors don\'t care that the tape wiggles',
-             'But the robot has to drive the **whole length** of the wiggle',
-             'To the Module 5 graph it is still one edge: `(0, 1)` is a neighbor of `(0, 2)`, full stop',
-             '`get_neighbors()` has no way to say "this neighbor is far"',
-         ],
-         'callout': '`compute_bfs_path()` counts edges, so from (0, 0) to (0, 3) it picks the straight '
-                    'run up the left edge, three steps, along the slow road, every time',
-         'tone': 'orange'},
-
-        {'kind': 'figure', 'title': 'The floor and the graph disagree',
-         'figure': '/img/lesson-m6-01/floor-vs-graph-xy.svg',
-         'caption': 'The graph needs a number on each edge that says how long it takes, and the '
-                    'stopwatch is where that number comes from.',
-         'notes': 'Left: the left edge of the floor, x = 0, with two straight blocks of about 4 '
-                  'seconds and the winding one of about 20. Middle: the Module 5 graph calls every '
-                  'edge 1 step. Right: with weights, the edges are 1, 5 and 1.'},
-
-        {'kind': 'check',
-         'question': 'Why does `compute_bfs_path()` choose the slow road without hesitation?',
-         'options': ['It has a bug',
-                     'It counts steps, and the slow road is one step like any other: the graph has '
-                     'no way to say an edge is long',
-                     'It prefers rows to columns',
-                     'It always chooses the first neighbor in the list'],
-         'answer': 1,
-         'explanation': 'BFS finds the path with the fewest edges. Nothing in the graph or the planner '
-                        'knows one edge takes longer to drive than another. That information does '
-                        'not exist yet: this module adds it.'},
-
-        {'kind': 'steps', 'title': 'Activity · Measure it',
-         'lead': 'A planner needs a number, not "it\'s slow." Get one with a stopwatch:',
-         'steps': [
-             'Time the robot driving one **normal** block, intersection to intersection, with '
-             '`track_to_intersection()`. Do it three times and average.',
-             'Time the robot driving the **slow** segment the same way, three times, and average.',
-             'Divide: slow time ÷ normal time. That ratio is the segment\'s **weight**: how many '
-             'normal blocks\' worth of time it costs.',
-         ],
-         'notes': 'The stopwatch activity is the heart of the lesson. The weight has to come from a '
-                  'measurement students made, or the module is just arithmetic. Three timings each '
-                  'and an average also quietly revisits why we measure more than once.'},
-
-        {'kind': 'code', 'title': 'From two averages to a weight',
-         'code': 'Normal block:   4.1 s   4.0 s   4.2 s    average 4.1 s\n'
-                 'Slow segment:  19.8 s  20.5 s  20.1 s    average 20.1 s\n'
-                 '\n'
-                 'weight = 20.1 / 4.1 = 4.9  -> call it 5',
-         'code_size': 24,
-         'callout': 'Round to a whole number: the planner needs to know this edge is about five '
-                    'times worse. **Write your weight down.** Lesson 6-2 types it into the program.',
+         'callout': 'Today you measure it',
          'tone': 'teal',
-         'notes': 'The planner does not need two decimal places. Make sure every group leaves with '
-                  'its own weight written down.'},
+         'figure': FIG + 's6-0-road.svg', 'split': 0.55, 'size': 30},
 
-        {'kind': 'check',
-         'question': 'A normal block takes 4 seconds and the slow segment takes 16. What is its weight?',
-         'options': ['16',
-                     '4: it costs four normal blocks\' worth of time',
-                     '12',
-                     '0.25'],
-         'answer': 1,
-         'explanation': 'weight = slow time / normal time = 16 / 4 = 4. A weight is measured in '
-                        'blocks, not seconds, so the same number works whatever speed the robot '
-                        'drives at.'},
+        {'kind': 'steps', 'title': 'Measure the slow segment',
+         'steps': [
+             'Time your robot on one **normal** block, from intersection to intersection, with '
+             '`track_to_intersection()`. Do it three times.',
+             'Time it on the **slow** segment, three times.',
+             'Work out the average of each. Then divide: slow time ÷ normal time. Round to a whole '
+             'number.',
+         ],
+         'size': 26,
+         'notes': 'The number has to come from the students\' own timing. Without that, the rest is only '
+                  'arithmetic. More support: let one group time the normal block and another the slow '
+                  'one, and share the numbers.'},
 
-        {'kind': 'code', 'title': 'Adding up a route\'s cost',
-         'lead': 'From (0, 0) to (0, 3) on a 4×4 grid, slow segment between (0, 1) and (0, 2) at '
-                 'weight 5. A route\'s **cost** is the sum of its edge weights.',
-         'lead_h': 1.0,
-         'code': 'Route A, straight up the left edge (x = 0):\n'
-                 '  (0,0) -> (0,1) -> (0,2) -> (0,3)\n'
-                 '  cost =    1   +    5   +    1    = 7       (3 steps)\n'
-                 '\n'
-                 'Route B, right, up through x = 1, and back:\n'
-                 '  (0,0) -> (1,0) -> (1,1) -> (1,2) -> (1,3) -> (0,3)\n'
-                 '  cost =    1   +    1   +    1   +    1   +    1    = 5       (5 steps)',
-         'code_size': 18,
-         'callout': 'Route A has fewer steps. Route B is faster. **BFS picks A.**',
-         'tone': 'orange'},
+        {'kind': 'table', 'title': 'Write down your times', 'tag': 'Activity',
+         'headers': ['', '1st', '2nd', '3rd', 'Average'],
+         'widths': [3, 2, 2, 2, 2], 'row_h': 1.0, 'size': 26,
+         'rows': [
+             ['Normal block', '', '', '', ''],
+             ['Slow segment', '', '', '', ''],
+         ],
+         'callout': 'slow average ÷ normal average = your number'},
 
-        {'kind': 'check',
-         'question': 'With the slow segment at weight 5, which route does BFS choose from (0,0) to '
-                     '(0,3), and what does it cost?',
-         'options': ['Route B, cost 5: BFS finds the cheapest path',
-                     'Route A, cost 7: BFS finds the fewest steps, and A has 3 steps to B\'s 5',
-                     'Route A, cost 3',
-                     'Neither; it reports no path'],
-         'answer': 1,
-         'explanation': 'BFS compares 3 steps against 5 steps and takes 3. It never sees the 7, '
-                        'because cost is not something it computes. The robot pays the extra time '
-                        'on the floor.'},
-
-        {'kind': 'bullets', 'title': 'How slow the segment has to be',
+        {'kind': 'bullets', 'title': 'The weight of a segment',
          'bullets': [
-             'Try the same comparison with the slow segment at weight **3**',
-             'Route A costs 1 + 3 + 1 = 5. Route B still costs 5. **They tie.**',
-             'Going round one segment on an open grid always takes exactly **three** normal blocks',
-             'So weight 3 is the break-even point',
+             'Your number is the segment\'s **weight**',
+             'It says how many normal blocks the segment is worth',
+             'An example: a normal block takes 4.1 seconds, and the slow segment takes 20.1',
+             ['20.1 ÷ 4.1 = 4.9, so call it **5**'],
          ],
-         'callout': 'For the two planners to **disagree**, the slow segment needs a weight of **4 or '
-                    'more**. If your stopwatch gave you 3, ask your teacher to make the detour longer.',
-         'tone': 'orange',
-         'notes': 'If your detour comes out at exactly weight 3, the module falls flat. Lengthen it.'},
-
-        {'kind': 'figure', 'title': 'The slow edge, or the three blocks around it',
-         'figure': '/img/lesson-m6-01/break-even-xy.svg',
-         'caption': 'Going around one segment always costs 3. The slow segment has to cost more than '
-                    'that before going around wins.'},
+         'callout': 'Write your weight down. You\'ll need it in the next lesson.',
+         'tone': 'orange', 'size': 30,
+         'notes': 'Show this after they have measured. If a weight is 3 or less, the tape has to be '
+                  'longer.'},
 
         {'kind': 'check',
-         'question': 'The slow segment measures weight 3. From (0,0) to (0,3), what happens?',
-         'options': ['The detour is faster by 2',
-                     'Straight costs 1+3+1 = 5 and the detour costs 5: a tie, so the slow road is '
-                     'not slow enough to change the answer',
-                     'The straight route is faster by 2',
-                     'BFS reports no path'],
+         'question': 'A normal block takes 4 seconds, and the slow segment takes 16. What is its weight?',
+         'options': ['16', '4', '12', '20'],
          'answer': 1,
-         'explanation': 'Going round one segment costs three normal blocks on an open grid, so weight '
-                        '3 exactly breaks even. The module needs the slow segment to be worse than that.'},
+         'explanation': 'It takes as long as four normal blocks. A weight is counted in blocks and not in '
+                        'seconds, so it still works if the robot drives faster.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
-         'cards': [
-             ('Maps', 'Fastest, not shortest',
-              'A map app\'s route is rarely the fewest turns or the fewest miles; it is the least '
-              'time, with each road weighted by its speed.'),
-             ('Networks', 'Link costs',
-              'Internet routers weight links by bandwidth and delay; more hops over fast links beat '
-              'a short path over a slow one.'),
-             ('Logistics', 'Toll roads and traffic',
-              'Delivery routing adds tolls, traffic and loading time to distance. The cheapest '
-              'route has the smallest total.'),
+        {'kind': 'bullets', 'title': 'What a route costs', 'tag': 'Work it out',
+         'bullets': [
+             'A normal block has a weight of 1. Add up the weights along a route, and you get its '
+             '**cost**.',
+             'Say the winding road has a weight of 5. What does each route cost?',
+             '**Route A**, straight up: (0,\u00a01), (0,\u00a02), (0,\u00a03)',
+             '**Route B**, around: (1,\u00a00), (1,\u00a01), (1,\u00a02), (0,\u00a02), (0,\u00a03)',
+             'Which one would BFS choose?',
          ],
-         'notes': 'Every real router works in time or cost, not hops.'},
+         'figure': FIG + 's6-1-routes.svg', 'split': 0.56, 'size': 25,
+         'notes': 'Both routes start at (0, 0). Red is Route A and blue is Route B. Have them add up both '
+                  'before the next slide.'},
+
+        {'kind': 'table', 'title': 'Check your costs',
+         'headers': ['Route', 'Weights', 'Cost', 'Steps'],
+         'widths': [2, 5, 2, 2], 'row_h': 0.9, 'size': 28,
+         'rows': [
+             ['A', '1 + 5 + 1', '**7**', '3'],
+             ['B', '1 + 1 + 1 + 1 + 1', '**5**', '5'],
+         ],
+         'callout': 'BFS chooses Route A, because 3 steps is less than 5. It never works out the 7.',
+         'tone': 'green'},
+
+        {'kind': 'bullets', 'title': 'How slow is slow enough?', 'tag': 'Try it',
+         'bullets': [
+             'Robot A takes Route A, and Robot B takes Route B',
+             'Try weights from 1 to 8. Before each race, work out both costs.',
+             'At which weight do the robots **tie**?',
+         ],
+         'figure': FIG + 's6-0-race-start.svg', 'split': 0.55, 'size': 30,
+         'notes': 'On the lesson page this is an animation: move the slider to change the weight, then '
+                  'press Go. Without the page, have them make a table of the two costs for each weight.'},
+
+        {'kind': 'bullets', 'title': 'They tie at 3', 'tag': 'Think about it',
+         'bullets': [
+             'Route A costs 1 + 3 + 1 = 5',
+             'Route B costs 5',
+             '**Why 3?**',
+         ],
+         'figure': FIG + 's6-1-tie.svg', 'split': 0.55, 'size': 32,
+         'notes': 'The picture shows both robots at (0, 2) at the same moment. Let them look at the '
+                  'blocks that Robot B drives in place of the slow segment.'},
+
+        {'kind': 'bullets', 'title': 'Why 3',
+         'bullets': [
+             'To go around one segment, you always drive **three** normal blocks: over, along and back',
+             'So a segment with a weight of 3 costs the same either way',
+             'Is your own weight 3 or less? Tell your teacher. The tape has to be longer.',
+         ],
+         'callout': 'It\'s only worth going around when the weight is **4 or more**',
+         'tone': 'green', 'size': 32,
+         'notes': 'Ask each group for its own weight.'},
+
+        {'kind': 'check',
+         'question': 'The slow segment has a weight of 4. What do the two routes cost from (0,\u00a00) to '
+                     '(0,\u00a03)?',
+         'options': ['Straight up costs 6, and going around costs 5',
+                     'Straight up costs 4, and going around costs 5',
+                     'Both cost 5',
+                     'Straight up costs 3, and going around costs 5'],
+         'answer': 0,
+         'explanation': '1 + 4 + 1 is 6. Going around never uses the slow segment, so it\'s five blocks '
+                        'of 1.'},
+
+        {'kind': 'cards',
+         'cards': [
+             ('Maps', 'The highway',
+              'A maps app often sends you a longer way, because every road has a weight: the time it '
+              'takes right now.'),
+             ('Internet', 'Fast cables',
+              'A message takes many short, fast links before it takes one slow one.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What does a weight mean?',
-             'How do you get one?',
-             'What is a route\'s cost?',
-             'Why isn\'t weight 3 enough?',
+             'What does a weight of 5 mean?',
+             'How do you find what a route costs?',
+             'Why isn\'t it worth going around a segment with a weight of 3?',
          ],
          'next': 'the weight goes into the program, and BFS fails a new test',
-         'notes': 'Answers: how many normal blocks\' worth of time a segment costs. Time the slow '
-                  'segment, divide by a normal block, round. The sum of its edge weights. The '
-                  'detour around one segment is 3 blocks, so it ties. Formative: compute a weight '
-                  'from two timings; add up two routes by hand; say which BFS picks. Exit ticket: '
-                  '"Weight 4, from (0,0) to (0,3): cost of each route, and which is faster?" '
-                  '(A: 6, B: 5; B.) Next lesson the weight goes into the program, the harness '
-                  'learns to add up cost, and BFS fails the new test on screen.'},
+         'notes': 'Answers: 1. The segment takes as long as five normal blocks. 2. Add up the weights of '
+                  'its segments. 3. Going around costs 3 too. Exit ticket: the weight of 4 question.'},
     ],
 }

@@ -1,115 +1,106 @@
+"""Module 6 overview. Stills: scripts/figures/stills/m6.js."""
+
+FIG = './decks/m6/fig/'
+
 DECK = {
     'module': 6, 'lesson': 0,
     'doc': 'module-06-dijkstra/lesson-00-overview',
-    'title': 'The Same Algorithm, One Upgrade',
+    # The page's title is too long for one line at the title slide's size.
+    'title': "The Shortest Isn't Always the Fastest",
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Measure a slow segment and turn it into a number: its **weight**',
-             'Add a cost check to the Module 5 test harness, and show BFS failing it',
-             'Turn your `compute_bfs_path()` into `compute_dijkstra_path()` by making two changes to a copy',
-             'Read a cost grid and explain every number on it',
-             'Run three planners through one harness and say exactly where they agree and disagree',
+             'Say why the path with the fewest steps can be the slower one',
+             'Say what stays the same from Module 5',
          ],
-         'notes': '15 to 20 minutes. Optional module, 1 to 2 weeks, after Module 5. The course is '
-                  'complete at the end of Module 5 and nothing later depends on this, so it can be '
-                  'dropped cleanly. It needs a physical change to the grid: one segment has to be '
-                  'genuinely slow, something students can time. The leading candidate is a winding '
-                  'tape detour between two adjacent intersections; try it on your grid before '
-                  'scheduling the module. Pacing: weeks 19 to 20 of an 18-week course, or a second '
-                  'semester.'},
+         'notes': '10 to 15 minutes. This module is optional and takes one to two weeks. The course is '
+                  'complete at the end of Module 5, and nothing later needs this. The grid has to '
+                  'change: one segment must really be slow, so that students can time it. The best '
+                  'idea so far is tape that winds back and forth between two neighboring '
+                  'intersections. Try it on your own grid before you put the module on the '
+                  'calendar. Lesson 6-1 says how long it has to be.'},
 
-        {'kind': 'bullets', 'title': 'Fewest steps, or least time?',
+        {'kind': 'bullets', 'title': 'Fewest steps, or fastest?',
          'bullets': [
-             'Module 5 ended with a robot that finds its own way around blocked intersections',
-             'It uses **breadth-first search**, which finds the path with the **fewest steps**',
-             'On a grid where every block takes the same time, that is also the **fastest** path',
-             'But suppose one segment takes a long, winding detour, so that driving it takes as long '
-             'as **five** ordinary blocks',
-             'The map still says it is one step. BFS will happily send the robot down it, because BFS '
-             'only counts steps.',
+             'BFS finds the path with the **fewest steps**',
+             'When every block takes the same time, that\'s also the **fastest** path',
+             'Look at the tape between (0,\u00a01) and (0,\u00a02). It winds back and forth, so the '
+             'robot takes much longer there.',
          ],
-         'callout': '**Dijkstra\'s algorithm** is your BFS with two changes. It finds the path that '
-                    'takes the least **time**, not the fewest steps.',
-         'tone': 'orange'},
+         'figure': FIG + 's6-0-road.svg', 'split': 0.55, 'size': 28},
 
-        {'kind': 'figure', 'title': 'The same trip, two planners',
-         'figure': '/img/lesson-m6-00/slow-road-xy.svg',
-         'caption': 'BFS counts steps and takes the slow road; Dijkstra adds up time and goes around it.',
-         'notes': 'BFS goes straight up the left edge, x = 0, through the slow segment between '
-                  '(0, 1) and (0, 2): 3 steps, cost 7. Dijkstra goes right, up through x = 1 and '
-                  'back left: 5 steps, cost 5. Cost here means blocks\' worth of time.'},
-
-        {'kind': 'bullets', 'title': 'What stays the same from Module 5',
+        {'kind': 'bullets', 'title': 'Which robot wins?', 'tag': 'Predict',
          'bullets': [
-             'It is not a new kind of programming: there is **no new Python syntax** in it',
-             '`get_neighbors()`, the `BLOCKED` list, the wave from the destination, the walk downhill '
-             'and the harness are all the ones you built in Module 5, in the same `robot.py`',
-             'The harness gains **one case**',
-             'The file gains two sections above `RUN`: **WEIGHTED GRAPH** and **DIJKSTRA PLANNER**',
+             'Two robots go from S to D',
+             '**Robot A** takes the route with the fewest steps',
+             '**Robot B** goes around',
+             'Which one wins?',
          ],
-         'callout': 'The two changes are made to **a copy of your BFS**',
-         'tone': 'teal'},
+         'figure': FIG + 's6-0-race-start.svg', 'split': 0.55, 'size': 30,
+         'notes': 'Take a vote before you go on. On the lesson page this is an animation: press Go.'},
 
-        {'kind': 'cards', 'title': 'The two changes',
-         'height': 3.4,
-         'cards': [
-             ('Change 1', 'Closest, not oldest',
-              'Take the **closest** intersection off the to-visit list instead of the oldest one.'),
-             ('Change 2', 'Add the weight',
-              'Count the segment\'s **weight** instead of one step, in the wave and in the walk, '
-              'and keep the cheaper total if the wave reaches the same place a second time.'),
+        {'kind': 'bullets', 'title': 'Robot B wins',
+         'bullets': [
+             'Robot B drives **5 steps**. It takes as long as 5 blocks.',
+             'Robot A drives **3 steps**. It takes as long as 7 blocks.',
          ],
-         'notes': 'That\'s it. The rest of the module is about seeing why those two changes matter.'},
+         'figure': FIG + 's6-0-race-end.svg', 'split': 0.55, 'size': 30,
+         'notes': 'The picture shows the moment when Robot B arrives. Here the winding road takes as '
+                  'long as 5 ordinary blocks.'},
+
+        {'kind': 'bullets', 'title': 'What this module builds',
+         'bullets': [
+             'Your BFS planner would choose Robot A\'s route. It counts the winding road as one step, '
+             'like any other.',
+             'You\'ll build a planner that chooses the **fastest** route',
+             'It uses **Dijkstra\'s algorithm** (say "DIKE-struh")',
+         ],
+         'callout': 'You make it from a copy of your BFS, with two changes',
+         'tone': 'teal', 'size': 30,
+         'notes': 'Don\'t say what the two changes are. Students find them in Lesson 6-3.'},
+
+        {'kind': 'bullets', 'title': 'What stays the same',
+         'bullets': [
+             'Almost everything',
+             'The new planner takes a **start** and a **destination**, and returns a **list of '
+             'intersections**',
+             'So your driver and your tests work with it',
+             'The wave still starts at the destination',
+         ],
+         'callout': 'There\'s no new Python in the planner',
+         'tone': 'teal', 'size': 30},
 
         {'kind': 'table', 'title': 'The lessons',
-         'headers': ['Lesson', 'What happens'],
-         'widths': [3.4, 8],
-         'size': 17,
+         'headers': ['Lesson', 'What you do'],
+         'widths': [5, 7], 'row_h': 0.8, 'size': 22,
          'rows': [
-             ['**6-1 · Segments That Cost More**',
-              'Time a normal block and the slow segment with a stopwatch. Work out, on paper, which '
-              'of two routes is really faster.'],
+             ['**6-1 · Segments That Cost More**', 'Time the slow road, and turn it into a number'],
              ['**6-2 · Weights in the Graph**',
-              'Start the WEIGHTED GRAPH section: the slow list, `weight()`, `path_cost()` and a cost check. Run '
-              'the check on BFS, and watch it fail.'],
-             ['**6-3 · From BFS to Dijkstra**',
-              'Start the DIJKSTRA PLANNER section: copy your BFS, rename it, make the two changes. Print the cost '
-              'grid. Run Manhattan, BFS and Dijkstra through the same harness.'],
-             ['**6-4 · Driving the Dijkstra Path**',
-              'The robot on the slow-segment grid: a BFS run, then a Dijkstra run, one test and one '
-              'changed name.'],
-             ['**6-5 · Three Planners, One Harness** (optional extension)',
-              'The `Dijkstra` class, and all three planners as objects through the Module 5 class '
-              'harness.'],
-         ],
-         'notes': 'Lesson 6-5 is for students on the class track (the Manhattan and BFS classes '
-                  'from Lessons 4-3 and 5-3).'},
+              'Put that number in the program, and show that BFS misses it'],
+             ['**6-3 · From BFS to Dijkstra**', 'Copy your BFS, and make the two changes'],
+             ['**6-4 · Driving the Dijkstra Path**', 'Race the two planners on the real grid'],
+             ['**6-5 · Three Planners, One Harness**', 'Optional: the `Dijkstra` class'],
+         ]},
 
         {'kind': 'check',
-         'question': 'On a grid where every segment takes the same time, how do BFS and Dijkstra\'s '
-                     'algorithm compare?',
+         'question': 'Every block on a grid takes the same time. How do BFS and Dijkstra\'s algorithm '
+                     'compare?',
          'options': ['Dijkstra finds a shorter path',
-                     'They find paths of the same length: Dijkstra only differs when segments have '
-                     'different costs',
+                     'Their paths are the same length. They only differ when some roads are slower',
                      'BFS finds a shorter path',
-                     'Dijkstra cannot run on a grid'],
+                     'Dijkstra can\'t work on a grid'],
          'answer': 1,
-         'explanation': 'With every segment costing 1, fewest steps and least cost are the same thing, '
-                        'so the two agree on every test. The slow segment is what separates them.'},
+         'explanation': 'When every block costs the same, the fewest steps and the least time are the '
+                        'same thing.'},
 
         {'kind': 'wrapup',
          'questions': [
-             'What does BFS find, and when is that also the fastest path?',
-             'What are the two changes that turn BFS into Dijkstra?',
-             'What stays the same from Module 5?',
+             'Why would BFS choose the slower route?',
+             'What can you use again from Module 5?',
          ],
-         'next': 'time the slow segment, and turn it into a weight',
-         'notes': 'Answers: the fewest steps, which is the fastest path only when every block takes '
-                  'the same time. Closest first instead of oldest first; count the weight instead of '
-                  'one step, in the wave and in the walk, and keep the cheaper total. '
-                  'get_neighbors(), the BLOCKED list, the wave from the destination, the walk downhill, '
-                  'the harness and robot.py itself. Before Lesson 6-1, re-tape the '
-                  'slow segment on the grid.'},
+         'next': 'time the slow road, and turn it into a number',
+         'notes': 'Answers: 1. It counts steps, and the slow road is one step. 2. get_neighbors(), the '
+                  'blocked list, the wave from the destination, the walk downhill, the tests and the '
+                  'driver. Before Lesson 6-1, change the tape on the grid.'},
     ],
 }
