@@ -156,11 +156,12 @@ def calculate_angle(sides):
     return 360 / sides
 ```
 
-The practical difference is that a docstring doesn't vanish the way a comment does.
-Python keeps it, attached to the thing it describes, so tools can read it back —
-`help(calculate_angle)` prints that sentence, and your editor shows it when you
-hover over a call. A `#` comment above the `def` would look almost identical on
-screen and be gone the moment the file is loaded.
+The practical difference shows up in Python on a computer: there a docstring
+doesn't vanish the way a comment does. Python keeps it, attached to the thing it
+describes, so `help(calculate_angle)` prints that sentence. The robot's MicroPython
+leaves docstrings out to save memory, so `help()` on the robot won't show it. The
+habit still pays off: anyone reading your file sees it, and every other Python you
+use will keep it.
 
 So: **docstring for what a function is for, comment for why a line is the way it
 is.** One sentence, present tense, saying what the caller gets — "Return the
@@ -181,12 +182,12 @@ the code and the comment quietly goes stale.
   question="What is the difference between these two ways of describing a function?"
   code={'# Return the exterior angle\ndef calculate_angle(sides):\n    """Return the exterior angle."""'}
   options={[
-    {text: 'The docstring is kept by Python and can be read back by tools like help(); the comment is discarded', correct: true},
+    {text: 'The docstring is the standard place to say what a function does, and Python on a computer keeps it for help(); a comment is always discarded', correct: true},
     {text: 'There is no difference — both are ignored by Python'},
     {text: 'The comment is kept and the docstring is discarded'},
     {text: 'Docstrings are only allowed at the top of a file'},
   ]}
-  explanation="Both are for humans, but only the docstring survives: Python attaches it to the function, so help() and your editor can show it. A comment is thrown away once the file is read."
+  explanation="Both are for humans. On a computer, Python attaches the docstring to the function, so help() can show it; a comment is thrown away once the file is read. The robot's MicroPython drops docstrings too, to save memory, but they still tell the reader what the function is for."
 />
 
 <TeacherNote title="The comment conversation worth having">
@@ -201,8 +202,9 @@ A demonstration that takes two minutes: put `# turn 90 degrees` above a
 comment is now. Stale comments are worse than none, because people believe them.
 
 Don't grade docstrings on wording. One clear sentence per function is the whole
-ask at this stage; `help()` in the shell is a nice payoff to demonstrate once, so
-they see the docstring come back out of a function they wrote themselves.
+ask at this stage. `help()` won't show a docstring on the robot, because
+MicroPython leaves docstrings out to save memory. If you want the payoff, show
+`help()` once in Python on a computer, on a function a student wrote.
 
 </TeacherNote>
 
