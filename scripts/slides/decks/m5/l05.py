@@ -1,3 +1,24 @@
+"""Module 5, Lesson 5-5 · Obstacle Detection with the Rangefinder.
+
+One slide per discussion question, then one with the answer.
+Grids: scripts/figures/stills/m5c.js.
+"""
+
+FIG = './decks/m5/fig/'
+SENSOR = '/img/lesson-m5-07/rangefinder-sim-still.svg'
+
+
+def qa(title, points, figure=None, notes=None, tag='Discuss', rule=None, crop=None, split=0.5):
+    s = {'kind': 'bullets', 'title': title, 'tag': tag, 'bullets': points, 'size': 30, 'notes': notes}
+    if figure:
+        s.update(figure=figure, split=split)
+    if crop:
+        s['crop'] = crop
+    if rule:
+        s.update(callout=rule, tone='green')
+    return s
+
+
 DECK = {
     'module': 5, 'lesson': 5,
     'doc': 'module-05-pathfinding/lesson-05-obstacle-detection',
@@ -5,399 +26,366 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Add the **rangefinder** to the start of `robot.py` and read a distance',
-             'Explain how an ultrasonic rangefinder measures distance',
-             'Use a **threshold** to decide whether the intersection ahead is blocked',
-             'Say which intersection a reading refers to, and why the path already tells you',
-             'Write `add_blocked()`, and explain why it needs **no `global`** when your tests did',
-             'Write a driving test: Module 4\'s `drive_path()` loop plus **one rangefinder check** that re-plans',
+             'Measure a distance with the rangefinder',
+             'Decide from one reading whether the next intersection is blocked',
+             'Add to a list at the top of the file from inside a function',
+             'Plan again from where the robot is',
          ],
-         'notes': '65 to 75 minutes, robot required. The planner was tested on screen in Lesson '
-                  '5-4 and nothing about it changes today. Two new things: add_blocked(), which '
-                  'adds one intersection to BLOCKED, and detection: look before you drive, and '
-                  'if something is there, add it and ask for a new path. The last objective on '
-                  'the page adds: first with a simulated sensor, then the real one.'},
+         'notes': '60 to 70 minutes, with robots. Before class, measure a box on the next '
+                  'intersection of your own grid and have a threshold ready. Soft boxes and boxes '
+                  'at an angle don\'t send the echo back well.'},
 
-        {'kind': 'bullets', 'title': 'The robot fills in the blocked list',
+        {'kind': 'bullets', 'title': 'Today the robot finds the boxes',
          'bullets': [
-             'Since Lesson 5-1 the planner knew every blocked intersection up front',
-             'You typed `BLOCKED` in **yourself**, at the top or in a test',
-             'Today the robot finds them, with the **ultrasonic rangefinder**',
-             'Something there? Add it to `BLOCKED` and re-plan: work out the numbers again',
-             'The planner doesn\'t change',
+             'Until now **you** typed the blocked intersections into the program',
+             'Today the robot **looks before it drives**',
+             'If there\'s a box in the way, it adds that intersection to `BLOCKED` and plans again',
          ],
-         'callout': 'New, last section of `robot.py`: **OBSTACLES**',
-         'tone': 'teal',
-         'notes': 'Until now every blocked intersection was typed in before the robot moved. '
-                  'Today the robot adds them one at a time, with add_blocked().'},
+         'size': 30},
 
+        # --- The rangefinder ---
         {'kind': 'bullets', 'title': 'The rangefinder',
          'bullets': [
-             'Sends a **sound pulse**, too high for us to hear',
-             'Times the **echo**',
-             'Round-trip time gives the distance, in **centimeters**',
+             'It sends out a **sound** that\'s too high to hear',
+             'It times the **echo**',
+             'A longer wait means that the box is further away',
          ],
-         'callout': 'The sensor does the physics. You just read a number.',
+         'figure': SENSOR, 'crop': (0, 0.335, 0.625, 0.655), 'split': 0.45, 'size': 30,
+         'notes': 'On the lesson page this is an animation: drag the box, or press Take the box '
+                  'away. Let students try it before the next two questions.'},
+
+        qa('Question 1 of 2', ['Leave the box still, and watch the last digit', '12.3, 11.8, 12.1, ...',
+                               'Why would `== 12` be a bad test?'],
+           SENSOR, 'Let the animation run without touching the box.', tag='Try it',
+           crop=(0, 0, 0.625, 0.33), split=0.48),
+        {'kind': 'figure', 'title': 'Answer 1 of 2', 'tag': 'Try it',
+         'figure': SENSOR, 'crop': (0, 0, 1, 0.655),
+         'caption': 'The reading changes a little, so it may never be exactly 12. Use a **threshold**: '
+                    'closer than `OBSTACLE_CM` means that something is there.'},
+
+        qa('Question 2 of 2', ['Take the box away', 'What does it read with **no box at all**?', 'Is that a problem?'],
+           SENSOR, 'In the animation, press Take the box away.', tag='Try it',
+           crop=(0, 0.335, 0.625, 0.655), split=0.48),
+        {'kind': 'figure', 'title': 'Answer 2 of 2', 'tag': 'Try it',
+         'figure': SENSOR, 'crop': (0, 0.665, 1, 1),
+         'caption': 'It reads 65535. That\'s **not less** than the threshold, so it counts as clear. '
+                    'That\'s what you want.'},
+
+        {'kind': 'code', 'title': 'In Python it takes three lines',
+         'code': '''
+from XRPLib.rangefinder import Rangefinder
+
+rangefinder = Rangefinder.get_default_rangefinder()
+ahead_cm = rangefinder.distance()      # float, in cm
+''',
+         'code_size': 24,
+         'callout': 'Put the first two in the **start block** at the top of `robot.py`, with the other '
+                    'imports and objects',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Reading it takes three lines',
-         'code': 'from XRPLib.rangefinder import Rangefinder\n'
-                 '\n'
-                 'rangefinder = Rangefinder.get_default_rangefinder()\n'
-                 'ahead_cm = rangefinder.distance()      # float, in cm',
-         'code_size': 24,
-         'callout': 'The first two lines go in the **start block**: the import under the other '
-                    '`XRPLib` imports, the object under `board = ...`',
-         'tone': 'teal',
-         'notes': 'Putting rangefinder in the start block means every function can use it the way '
-                  'it uses drivetrain. It is the first new object in the start block since Lesson '
-                  '2-1 (the only other change was import random in 2-4).'},
-
         {'kind': 'check',
-         'question': 'How does an ultrasonic rangefinder measure distance?',
-         'options': ['It uses a camera to estimate size',
-                     'It sends a sound pulse and times how long the echo takes to return',
-                     'It counts wheel rotations',
-                     'It reads a GPS signal'],
+         'question': 'How does the rangefinder measure distance?',
+         'options': ['It takes a picture and looks at the size of things',
+                     'It sends out a sound and times the echo',
+                     'It counts how far the wheels turn',
+                     'It uses GPS'],
          'answer': 1,
-         'explanation': 'Sound pulse out, echo back, time it: that round-trip time converts to a '
-                        'distance. The XRP returns it in centimeters.'},
+         'explanation': 'Sound out, echo back. The time tells it how far away the thing is, and the '
+                        'XRP gives you the answer in centimeters.'},
 
-        {'kind': 'figure', 'title': 'What the rangefinder reads',
-         'figure': '/img/lesson-m5-07/rangefinder-sim-still.svg',
-         'caption': 'A box at 12 cm reads about 12, at 50 cm about 50. With **nothing** to '
-                    'bounce off, no echo comes back and `distance()` returns **65535**.',
-         'notes': 'Three moments from the rangefinder animation on the lesson page. If you can, '
-                  'show the live version: drag the box and let the class watch the reading '
-                  'wobble by a few tenths, then take the box away. 65535 is not less than '
-                  'OBSTACLE_CM, so an empty hallway reads as clear, which is what we want.'},
-
-        {'kind': 'bullets', 'title': 'Choosing a threshold',
+        # --- Look before you drive ---
+        {'kind': 'bullets', 'title': 'Look before you drive', 'tag': 'Try it',
          'bullets': [
-             'The reading **wobbles**, so use a **threshold**, not an exact distance',
-             'Measure **blocked** (~12 cm) and **clear** (~50 cm)',
-             'Pick a cutoff **between** them',
+             'There\'s a box on (2,\u00a00)',
+             'The robot **doesn\'t know** about it',
+             'It wants to get to D',
+             'Before each step, say what it will do **next**',
          ],
-         'split': 0.52,
-         'code': 'if ahead_cm < OBSTACLE_CM:\n'
-                 '    print("OBSTACLE DETECTED")\n'
-                 'else:\n'
-                 '    print("Path is clear")',
-         'code_size': 20,
-         'callout': 'Not `THRESHOLD`: the file already has the reflectance one (Lesson 2-2)',
-         'notes': 'Two settings with one name is a bug waiting to happen. Calibrate the threshold ahead of class and have a value ready: it depends on grid '
-                  'spacing, obstacle material and the sensor. Soft or angled surfaces read '
-                  'inconsistently, which is a good real-world-sensor talking point.'},
+         'figure': FIG + 's5-5-start.svg', 'split': 0.5, 'size': 30,
+         'notes': 'On the lesson page this is an animation: put down some boxes, then press One step '
+                  'and predict before each press. Do it with two different boxes. The first path is '
+                  '(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3).'},
+
+        {'kind': 'bullets', 'title': 'It reads 8 cm. What does it do next?', 'tag': 'Try it',
+         'bullets': [
+             'The robot has driven to (1,\u00a00)',
+             'It faces the next intersection on its path, and looks',
+             'It reads **8.0 cm**, and `OBSTACLE_CM` is 15',
+         ],
+         'figure': FIG + 's5-5-look.svg', 'split': 0.5, 'size': 30,
+         'notes': 'The green dashes are the path. Take a prediction from the class before the next '
+                  'slide.'},
+
+        {'kind': 'figure', 'title': 'It adds the box to the list, and plans again', 'tag': 'Try it',
+         'figure': FIG + 's5-5-new-path.svg',
+         'caption': '(2, 0) is in `BLOCKED` now. The new path goes around it.'},
+
+        qa('Question 1 of 2', ['A reading only says that something is **close**',
+                               'How does the robot know **which** intersection is blocked?'],
+           FIG + 's5-5-look.svg',
+           'Act it out. Stand on an intersection, turn to face the next one on the path, and point.'),
+        qa('Answer 1 of 2', ['It turned to **face** the next intersection on its path, and then it looked',
+                             'So whatever it sees is on that one'],
+           FIG + 's5-5-look.svg'),
+        qa('Question 2 of 2', ['Which intersection does it plan **from** the second time?'],
+           FIG + 's5-5-look.svg'),
+        qa('Answer 2 of 2', ['The one it\'s **standing on**: (1,\u00a00)', 'It hasn\'t driven to the blocked one'],
+           FIG + 's5-5-new-path-board.svg'),
 
         {'kind': 'check',
-         'question': 'Why use a threshold instead of checking for an exact distance?',
-         'options': ['Exact distances are illegal',
-                     'Sensor readings vary slightly (noise), so a cutoff is more reliable than an exact match',
-                     'To make the robot slower',
-                     'Thresholds use less memory'],
+         'question': 'The robot is at (2, 1). It turned to face the next step, (1, 1), and reads 8 cm. '
+                     'Which intersection is blocked?',
+         'options': ['(2, 1), where the robot is', '(1, 1), the one it is facing', '(3, 1)',
+                     'You need the heading to know'],
          'answer': 1,
-         'explanation': 'Readings vary with angle, surface and noise. A threshold ("closer than '
-                        '15 cm = blocked") absorbs that; an exact match would fail constantly.'},
+         'explanation': 'The robot always turns to face the next step before it looks. So the reading '
+                        'is about that step.'},
 
-        {'kind': 'code', 'title': 'Add to robot.py: the OBSTACLES section',
-         'lead': 'Above `RUN`, after the BFS PLANNER section. It drives, so its tests wait for '
-                 'the button **twice**.',
-         'lead_h': 0.95,
-         'code': '# ===== OBSTACLES =====\n'
-                 '# The robot adds to BLOCKED itself. Before each step of a path\n'
-                 '# the rangefinder looks at the intersection ahead; if there is\n'
-                 '# something, add_blocked() puts it in BLOCKED, which the BFS\n'
-                 '# PLANNER reads, and a new path is planned from where the\n'
-                 '# robot stands. Facing and driving are the NAVIGATOR\'s job.\n'
-                 'OBSTACLE_CM = 15                         # closer than this = blocked\n'
-                 'SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run\n'
-                 '\n'
-                 'def add_blocked(intersection):\n'
-                 '    """Add intersection to BLOCKED, once, even if seen twice."""\n'
-                 '    pass\n'
-                 '\n'
-                 'def simulate_rangefinder(next_pos):\n'
-                 '    """Stand-in for rangefinder.distance(): 8.0 if next_pos is\n'
-                 '    in SIMULATED_OBSTACLES, otherwise 50.0."""\n'
-                 '    pass',
-         'code_size': 15,
-         'notes': 'It is the file\'s last section. Like the NAVIGATOR, it drives. Three tests go '
-                  'under it, all the students\' to write: test_rangefinder() in Step 1, '
-                  'test_add_blocked() in Step 2, and test_detect_once(), whose outline comes '
-                  'after the add_blocked() slides.'},
+        # --- Activity ---
+        {'kind': 'code', 'title': 'Paste this above RUN', 'tag': 'Activity',
+         'code': '''
+# ===== OBSTACLES =====
+# The robot adds to BLOCKED itself. Before each step of a path
+# the rangefinder looks at the intersection ahead; if there is
+# something, add_blocked() puts it in BLOCKED, which the BFS
+# PLANNER reads, and a new path is planned from where the
+# robot stands. Facing and driving are the NAVIGATOR's job.
+OBSTACLE_CM = 15                         # closer than this = blocked
+SIMULATED_OBSTACLES = [(2, 0), (2, 2)]   # pretend obstacles, for a dry run
 
-        {'kind': 'code', 'title': 'Which intersection is blocked?',
-         'lead': 'The one **directly in front** of the robot, and the loop already knows it:',
-         'lead_h': 0.95,
-         'code': 'for next_pos in path:\n'
-                 '    desired_heading = get_desired_heading(current_position, next_pos)\n'
-                 '    current_heading = turn_to(current_heading, desired_heading)\n'
-                 '    track_to_intersection()\n'
-                 '    current_position = next_pos',
-         'code_size': 22,
-         'callout': 'After `turn_to()`, the robot **faces** `next_pos`. A short reading then means '
-                    '`next_pos` is blocked.',
-         'tone': 'teal',
-         'notes': 'This is Module 4\'s drive_path() loop. The path already told you which '
-                  'intersection is blocked. Facing next_pos is what turning to the desired heading '
-                  'means, so no new code is needed to know which intersection is blocked. "Which intersection is blocked" '
-                  'used to confuse students when it was computed from the heading. Demonstrate the '
-                  'new reasoning physically: stand on an intersection, turn to face the next one on '
-                  'the path, point at it.'},
+def add_blocked(intersection):
+    """Add intersection to BLOCKED, once, even if seen twice."""
+    pass
 
-        {'kind': 'figure', 'title': 'Parked, and facing next_pos',
-         'figure': '/img/lesson-m5-07/rangefinder-ahead-xy-v2.svg',
-         'caption': 'The robot is parked and facing `next_pos`, so a short reading can only mean '
-                    '`next_pos`.',
-         'notes': 'Left: the robot on (1, 0), turned east toward next_pos (2, 0), where an obstacle sits. '
-                  'Right: the reading scale with the cutoff at OBSTACLE_CM = 15. An obstacle on the next '
-                  'intersection reads about 12 cm, nothing there about 50 cm.'},
-
-        {'kind': 'check',
-         'question': 'The robot is at (2,1), has just turned to face the next step on its path, '
-                     '(1,1), and the rangefinder reads 8 cm. Which intersection is blocked?',
-         'options': ['(2,1): where the robot is',
-                     '(1,1): the next step on the path, which the robot is now facing',
-                     '(3,1)',
-                     'It depends on the heading number'],
-         'answer': 1,
-         'explanation': '`turn_to(current_heading, desired_heading)` pointed the robot at `next_pos`. Whatever the '
-                        'sensor sees now is at `next_pos`. The robot sits on a clear intersection; '
-                        'the obstacle is the one it faces.'},
-
-        {'kind': 'code', 'title': 'Adding to the blocked list while driving',
-         'lead': 'Your tests set the whole list at once, which **reassigns** the name, so they '
-                 'needed `global BLOCKED`. The robot finds obstacles one at a time, so it **adds** one:',
-         'lead_h': 1.2,
-         'code': '    BLOCKED = [(1, 0), (1, 1)]         # REASSIGNS the name -- needs global\n'
-                 '\n'
-                 '    BLOCKED.append(intersection)       # CHANGES the list -- no global needed',
-         'code_size': 20,
-         'callout': '`global` is only for reassigning a module-level name',
-         'tone': 'teal',
-         'notes': 'Lesson 2-7\'s set_threshold() needed global for the same reason the tests '
-                  'did. append changes the list BLOCKED already names; the name itself is '
-                  'untouched. add_blocked() is that append inside an if: add the intersection '
-                  'only if it is not already there, because the robot may see the same wall twice.'},
-
-        {'kind': 'figure', 'title': 'append changes the list; = points the name elsewhere',
-         'figure': '/img/lesson-m5-04/append-vs-assign.svg',
-         'caption': 'append changes the list the name points at. = points a name at something '
-                    'else, and inside a function that name is a new local.',
-         'notes': 'Left: BLOCKED.append((1, 1)), the same list with one more item, no global. '
-                  'Right: BLOCKED = [] inside a function makes a new local name, gone when the '
-                  'function returns, while the real BLOCKED is untouched. That is the case that '
-                  'needs global.'},
-
-        {'kind': 'check',
-         'question': 'Why does `add_blocked()` not need `global BLOCKED`, when your tests that '
-                     'set `BLOCKED` did?',
-         'options': ['append changes the list in place; the tests reassign the name',
-                     'Lists are always global',
-                     'BLOCKED is in capital letters',
-                     'It does need it: the code above is wrong'],
-         'answer': 0,
-         'explanation': '`global` is needed only to reassign a module-level name. Appending to a '
-                        'list changes the list that `BLOCKED` already names; the name itself is '
-                        'untouched.'},
-
-        {'kind': 'code', 'title': 'The driving loop with a look-ahead check',
-         'code': 'def test_detect_once():\n'
-                 '    # robot at (0, 0) facing North; destination (3, 3)\n'
-                 '    # plan the path, print it, wait for the button\n'
-                 '    # for each next_pos in path:\n'
-                 '    #     face it: get_desired_heading(), then turn_to()\n'
-                 '    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(\n'
-                 '    #          next_pos) for now; rangefinder.distance() later\n'
-                 '    #     print current_position, HEADING_NAMES[current_heading], the distance\n'
-                 '    #     if ahead_cm < OBSTACLE_CM:\n'
-                 '    #         add_blocked(next_pos); say so\n'
-                 '    #         new path from HERE: compute_bfs_path(current_position,\n'
-                 '    #             destination); print it; then break\n'
-                 '    #     else:\n'
-                 '    #         arrive: track_to_intersection();\n'
-                 '    #         current_position = next_pos\n'
-                 '    # print the blocked list\n'
-                 '    pass',
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    pass
+''',
          'code_size': 16,
-         'notes': 'Students write it as test_detect_once() under the skeleton. Today\'s driving test is drive_path()\'s loop with exactly one step added, '
-                  'between turning and driving: look ahead. Everything else is Module 4\'s drive_path().'},
-
-        {'kind': 'code', 'title': 'The new branch',
-         'lead': 'The one piece that isn\'t Module 4\'s `drive_path()`:',
-         'lead_h': 0.65,
-         'code': '        if ahead_cm < OBSTACLE_CM:\n'
-                 '            add_blocked(next_pos)\n'
-                 '            print("Obstacle at", next_pos, "! Rerouting...")\n'
-                 '            path = compute_bfs_path(current_position, destination)\n'
-                 '            print("New path:", path)\n'
-                 '            break      # Lesson 5-6 keeps going instead',
-         'code_size': 20,
-         'callout': 'The `break` ends the loop: today the robot re-plans **once** and stops',
-         'tone': 'teal',
-         'notes': 'Lesson 5-6 replaces that break with "follow the new path, and keep going until '
-                  'you arrive."'},
-
-        {'kind': 'bullets', 'title': 'Three things to notice',
-         'bullets': [
-             '`add_blocked(next_pos)` changes **the same `BLOCKED`** your Lesson 5-4 tests set',
-             ['The planner reads nothing else, so pass those tests and it re-plans correctly'],
-             'Re-planning is **one line**, from where the robot is',
-             ['`get_neighbors()` reads `BLOCKED` every call'],
-             'The robot is **parked** when it re-plans',
-         ],
-         'size': 24,
-         'notes': 'The planner reads BLOCKED and nothing else, so it can\'t tell a test script from a sensor. The re-plan is '
-                  'compute_bfs_path(current_position, destination), Rule 1 from Lesson 5-3. get_neighbors() reads '
-                  'BLOCKED every time it is called, so there is no "update the planner" step to forget. Every track ends with the robot\'s center on '
-                  'the cross, so the robot is still on the intersection it re-planned from. '
-                  'Nothing moves the robot during a re-plan. Class track: if students built the '
-                  'LineTrack or Navigator class, the driving calls are tracker. or '
-                  'navigator.line_track. calls, as in Lesson 4-6, and the planner calls are '
-                  'planner.add_blocked() and planner.compute_path(). Give the BFS class an '
-                  'add_blocked(self, intersection) method: the function, with self.blocked for '
-                  'BLOCKED.'},
-
-        {'kind': 'check',
-         'question': 'When the robot detects a new obstacle, what does it do to reroute?',
-         'options': ['Stops permanently',
-                     'Calls `add_blocked(next_pos)`, then `compute_bfs_path(current_position, destination)` from where it is',
-                     'Reverses back to the start',
-                     'Ignores it and drives through'],
-         'answer': 1,
-         'explanation': 'Detecting an obstacle means reroute, not stop. `add_blocked` puts it in '
-                        '`BLOCKED`; `compute_bfs_path` from the current position returns a path around '
-                        'it, because `get_neighbors()` reads `BLOCKED` on every call.'},
-
-        {'kind': 'check',
-         'question': 'Why does the robot not need a separate "update the planner" step after '
-                     '`add_blocked()`?',
-         'options': ['Because `get_neighbors()` reads `BLOCKED` every time it is called',
-                     'Because obstacles are checked while driving, not while planning',
-                     'Because `add_blocked()` re-plans the path itself',
-                     'It does need one: the code above is missing it'],
-         'answer': 0,
-         'explanation': 'Lesson 5-2 had `get_neighbors()` read `BLOCKED` on every call, so a wall '
-                        'found on the third move is already nobody\'s neighbor when the robot '
-                        'plans for the fourth.'},
-
-        {'kind': 'code', 'title': 'Print the planned path before driving',
-         'lead': 'A new habit: plan and **print** the path, then wait for the button before the '
-                 'robot moves.',
-         'lead_h': 0.95,
-         'code': '    path = compute_bfs_path(current_position, destination)\n'
-                 '    print("Planned path:", path)\n'
-                 '\n'
-                 '    board.wait_for_button()',
-         'code_size': 22,
-         'callout': 'Path right, robot wrong? The bug is in the **driving**.',
-         'tone': 'teal',
-         'notes': 'Read it before pressing the button: is it what you expected? Printing the plan '
-                  'before you drive is a paper test built into every run, and the first diagnostic. '
-                  'That makes two presses per driving test: the one in RUN starts the test and '
-                  'prints the plan; the one in the test is go.'},
+         'notes': 'It goes after the BFS PLANNER section. Students copy it from the lesson page.'},
 
         {'kind': 'steps', 'title': 'Step 1 · The sensor',
          'steps': [
-             'Add the import and the object to the **start block**',
-             'Write `test_rangefinder()`: print `rangefinder.distance()` 50 times, 0.1 s apart',
-             'Run it. Hold an obstacle at the next intersection\'s distance, then remove it',
-             'Check `OBSTACLE_CM` sits **between** the readings',
+             'Write `test_rangefinder()`: print `rangefinder.distance()` fifty times, a tenth of a '
+             'second apart, as `test_sensors()` did in Lesson 2-1',
+             'Hold a box where the next intersection would be, and then take it away',
+             'Write down both readings',
+             '`OBSTACLE_CM` should be **between** them. Change it if it isn\'t',
          ],
-         'size': 20,
-         'notes': 'test_rangefinder() works the way test_sensors() did in Lesson 2-1. Students '
-                  'write both readings down and change OBSTACLE_CM if it is not between them. Have '
-                  'your own calibrated value ready to compare against.'},
+         'size': 23,
+         'notes': 'Compare with the threshold you measured before class.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · `add_blocked()`',
+        {'kind': 'code', 'title': 'Step 2 · Which line adds to the list?', 'tag': 'Activity',
+         'lead': 'The robot adds one intersection to the list that\'s already there. Which version does that?',
+         'code': '''
+# 1: with =                   # 2: with append()
+BLOCKED = [(1, 0)]            BLOCKED = [(1, 0)]
+
+def found_one():              def found_one():
+    BLOCKED = [(2, 0)]            BLOCKED.append((2, 0))
+
+found_one()                   found_one()
+print(BLOCKED)                print(BLOCKED)
+''',
+         'code_size': 22,
+         'callout': '**Predict** what each version prints',
+         'tone': 'orange',
+         'notes': 'On the lesson page this is an animation: choose = or append() for line 4, then '
+                  'press Run and watch where the new list goes.'},
+
+        {'kind': 'table', 'title': 'Step 2 · Check your prediction', 'tag': 'Activity',
+         'headers': ['Version', 'It prints'],
+         'widths': [5, 5], 'row_h': 0.8, 'size': 26,
+         'rows': [
+             ['`BLOCKED = [(2, 0)]`', '`[(1, 0)]`'],
+             ['`BLOCKED.append((2, 0))`', '`[(1, 0), (2, 0)]`'],
+         ],
+         'callout': 'Why does `append()` work without `global`?',
+         'tone': 'orange'},
+
+        {'kind': 'bullets', 'title': 'Step 2 · Why append() needs no global', 'tag': 'Activity',
+         'bullets': [
+             '`append()` changes the list that `BLOCKED` **already names**',
+             '`=` would make a **new name** inside the function',
+             'So `=` needs `global`, as your tests do',
+         ],
+         'size': 32},
+
+        {'kind': 'steps', 'title': 'Step 2 · Write add_blocked()',
          'steps': [
-             'Write the body of `add_blocked()`',
-             'Write `test_add_blocked()`: `global BLOCKED`, then `BLOCKED = []`',
-             'Call `add_blocked((2, 0))` **twice**, then print `BLOCKED`',
-             'Set the run line to it',
+             'Write `add_blocked()`. The robot might see the same box twice, so add an intersection '
+             '**only if it\'s not on the list yet**',
+             'Write `test_add_blocked()`: empty `BLOCKED`, add `(2, 0)` **twice**, print `BLOCKED`',
+             'Run the test',
          ],
-         'size': 20,
-         'notes': 'Starting from an empty list is why the test needs global: it reassigns the '
-                  'name. add_blocked() itself does not.'},
+         'size': 24,
+         'callout': '**Success:** it prints `Blocked: [(2, 0)]`',
+         'tone': 'green'},
 
-        {'kind': 'code', 'title': 'Step 2 · Check your output',
-         'lead': 'It should print:',
-         'lead_h': 0.6,
-         'code': 'Blocked: [(2, 0)]',
-         'code_size': 26,
-         'callout': 'One entry, not two. `[]`? The `append` is missing. Two? The `if` is.',
-         'tone': 'teal'},
+        {'kind': 'bullets', 'title': 'Step 3 · A pretend sensor', 'tag': 'Activity',
+         'bullets': [
+             'First, test the program **without any boxes**',
+             'Write `simulate_rangefinder()`',
+             ['It returns `8.0` if `next_pos` is in `SIMULATED_OBSTACLES`',
+              'It returns `50.0` if it isn\'t'],
+         ],
+         'size': 30,
+         'notes': 'Everyone does Step 3 before Step 4. With a pretend sensor, a wrong path can only be '
+                  'a mistake in the program. With a real box, it could be the sensor too.'},
 
-        {'kind': 'steps', 'title': 'Step 3 · Simulate the sensor',
+        {'kind': 'code', 'title': 'Step 3 · Write test_detect_once()', 'tag': 'Activity',
+         'code': '''
+def test_detect_once():
+    # robot at (0, 0) facing North; destination (3, 3)
+    # plan the path, print it, wait for the button
+    # for each next_pos in path:
+    #     face it: get_desired_heading(), then turn_to()
+    #     NEW: look ahead -- ahead_cm = simulate_rangefinder(
+    #          next_pos) for now; rangefinder.distance() later
+    #     print current_position, HEADING_NAMES[current_heading], the distance
+    #     if ahead_cm < OBSTACLE_CM:
+    #         add_blocked(next_pos); say so
+    #         new path from HERE: compute_bfs_path(current_position,
+    #             destination); print it; then break
+    #     else:
+    #         arrive: track_to_intersection();
+    #         current_position = next_pos
+    # print the blocked list
+    pass
+''',
+         'code_size': 16,
+         'notes': 'It\'s the loop from drive_path(), with a look before the drive. break ends the loop, '
+                  'so today the robot plans again once and then stops. If a turn goes wrong here, fix '
+                  'it in the Module 4 functions. Class versions: the driving calls are tracker. or '
+                  'navigator.line_track. calls, as in Lesson 4-6. BFS gets a method add_blocked(self, '
+                  'intersection), with self.blocked for BLOCKED.'},
+
+        {'kind': 'steps', 'title': 'Step 3 · Run it on an empty grid',
          'steps': [
-             'Write `simulate_rangefinder()`: `8.0` if `next_pos` is in `SIMULATED_OBSTACLES`, else `50.0`',
-             'Write `test_detect_once()`, with the **simulated** sensor',
-             'Check the top line is `BLOCKED = []`; robot at `(0, 0)` facing North, **empty** grid',
-             'It should drive to `(1, 0)`, "see" `(2, 0)`, re-plan, and stop',
+             'Put the robot at (0, 0) on an **empty** grid, facing North',
+             'First press: it prints the path. Read it, and check that (2, 0) is on it',
+             'Second press: the robot starts',
          ],
-         'size': 20,
-         'callout': 'Check: the blocked list **grew**; the new path goes **around**',
-         'tone': 'teal',
-         'notes': 'Before the second press, check that (2, 0) is on the planned path. The robot '
-                  'faces East, drives to (1, 0), faces (2, 0), sees the pretend obstacle, prints the new '
-                  'path, and stops. Only the sensor is simulated. The planner needs no simulation: it was tested in '
-                  'Lesson 5-4. Have everyone run this before touching an obstacle: the robot still '
-                  'drives, but the obstacle is pretend, so a wrong reroute is a logic bug and '
-                  'nothing else. Separating software bugs from hardware bugs saves enormous '
-                  'frustration.'},
+         'size': 24,
+         'callout': '**Success:** it drives to (1, 0), faces (2, 0), prints a new path that goes '
+                    'around it, and stops',
+         'tone': 'green'},
 
-        {'kind': 'steps', 'title': 'Step 4 · The real sensor',
+        {'kind': 'bullets', 'title': 'Step 3 · If it goes wrong', 'tag': 'Activity',
+         'bullets': [
+             '**It drives through (2, 0)**',
+             ['Print `ahead_cm` and `OBSTACLE_CM`'],
+             '**The new path still goes through (2, 0)**',
+             ['Plan **after** `add_blocked()`, not before'],
+             '**The new path starts from (0, 0)**',
+             ['Plan from `current_position`'],
+         ],
+         'size': 28},
+
+        {'kind': 'steps', 'title': 'Step 4 · A real box',
          'steps': [
              'Change the look-ahead line to `rangefinder.distance()`',
-             'Put an obstacle on the printed path: `(2, 0)` again works',
-             'Press the button. It should stop, print "Rerouting..." and the new path',
+             'Put a box on (2, 0)',
+             'Run it again',
          ],
-         'callout': 'Taking the new path is next lesson',
-         'tone': 'teal',
-         'notes': 'Place real obstacles on the printed path so the reroute is visible and dramatic. '
-                  'Hardware note: the driving functions are Module 4\'s, unchanged: turns end on a sensor, '
-                  'and track_to_intersection() parks the robot\'s center on each intersection. If the robot '
-                  'overshoots or misses a turn here, it did in Module 4 too; tune there. The lesson '
-                  'page has a closed reveal with a finished test_detect_once() for students to '
-                  'check against after they run it; it is not on the slides.'},
+         'size': 26,
+         'callout': '**Success:** the robot stops in front of the box, and prints a path around it',
+         'tone': 'green'},
+
+        {'kind': 'code', 'title': 'Check your short functions', 'tag': 'Activity',
+         'code': '''
+def add_blocked(intersection):
+    """Add intersection to BLOCKED, once, even if seen twice."""
+    if intersection not in BLOCKED:
+        BLOCKED.append(intersection)
+
+def test_add_blocked():
+    global BLOCKED
+    BLOCKED = []
+    add_blocked((2, 0))
+    add_blocked((2, 0))
+    print("Blocked:", BLOCKED)
+
+def simulate_rangefinder(next_pos):
+    """Stand-in for rangefinder.distance(): 8.0 if next_pos is
+    in SIMULATED_OBSTACLES, otherwise 50.0."""
+    return 8.0 if next_pos in SIMULATED_OBSTACLES else 50.0
+''',
+         'code_size': 18,
+         'notes': 'Show this after they have run their own. 8.0 if ... else 50.0 is a one-line if that '
+                  'picks one of two values. A four-line if/else with two returns works the same.'},
+
+        {'kind': 'code', 'title': 'Check your test: plan, face and look', 'tag': 'Activity',
+         'code': '''
+def test_detect_once():
+    current_position = (0, 0)
+    current_heading = 0
+    destination = (3, 3)
+
+    path = compute_bfs_path(current_position, destination)
+    print("Planned path:", path)
+    board.wait_for_button()
+
+    for next_pos in path:
+        desired_heading = get_desired_heading(current_position, next_pos)
+        current_heading = turn_to(current_heading, desired_heading)
+
+        ahead_cm = simulate_rangefinder(next_pos)     # rangefinder.distance() on the robot
+        print("At", current_position, "facing", HEADING_NAMES[current_heading],
+              "- ahead:", ahead_cm, "cm")
+''',
+         'code_size': 18,
+         'notes': 'The last print() is one line on the lesson page. It\'s split here to fit.'},
+
+        {'kind': 'code', 'title': 'Check your test: blocked or clear', 'tag': 'Activity',
+         'code': '''
+        if ahead_cm < OBSTACLE_CM:
+            add_blocked(next_pos)
+            print("Obstacle at", next_pos, "! Rerouting...")
+            path = compute_bfs_path(current_position, destination)
+            print("New path:", path)
+            break      # Lesson 5-6 keeps going instead
+        else:
+            track_to_intersection()
+            current_position = next_pos
+            print("Drove to", current_position)
+    print("All known obstacles:", BLOCKED)
+''',
+         'code_size': 21},
 
         {'kind': 'check',
-         'question': 'Why test with a simulated rangefinder before using the real one?',
-         'options': ['The real sensor never works',
-                     'To verify the reroute logic in software first, separating code bugs from hardware bugs',
-                     'Simulation is required by Python',
-                     'To avoid writing the loop'],
-         'answer': 1,
-         'explanation': 'A simulated sensor proves the detection logic on screen. After that, '
-                        'real-sensor problems are hardware, not logic. The planner was already '
-                        'proven in Lesson 5-4.'},
+         'question': 'Nobody tells the planner that there\'s a new box. Why does its next path go around it?',
+         'options': ['`get_neighbors()` reads `BLOCKED` every time it is called, and `add_blocked()` changed that list',
+                     'The planner looks at the rangefinder',
+                     '`add_blocked()` also plans a path',
+                     'It was lucky'],
+         'answer': 0,
+         'explanation': 'The planner only reads the list. It can\'t tell whether you typed an '
+                        'intersection in or the robot found it.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
+        {'kind': 'cards',
          'cards': [
-             ('Cars', 'Self-driving', 'Radar and LIDAR detect obstacles; the planner reroutes in '
-                                      'real time.'),
-             ('Warehouses', 'Fulfillment robots', 'Robots sense blocked aisles and replan on the fly.'),
-             ('Space', 'Mars rovers', 'Rovers scan the terrain ahead and reroute around rocks.'),
-         ],
-         'notes': 'Sense, decide, act is the loop behind every autonomous machine.'},
+             ('Cars', 'Parking sensors',
+              'The beeping in a car\'s bumper is this sensor. It beeps faster as the echo comes back '
+              'sooner.'),
+             ('Space', 'Mars rovers',
+              'A rover looks at the ground ahead, and plans a new way around rocks that it can\'t '
+              'cross.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What three lines read the rangefinder?',
-             'Which intersection does an obstacle reading refer to?',
-             'What is the one line that tells the planner?',
-             'Why does `add_blocked()` need no `global`?',
-             'Why is there no "update the planner" step?',
+             'Why does the robot turn before it looks?',
+             'Which two lines let the robot get around a box?',
+             'Why doesn\'t `add_blocked()` need `global`?',
          ],
-         'next': 'keep going until you arrive, and remember what you found',
-         'notes': 'Answers: the import, get_default_rangefinder(), .distance(). next_pos: the robot '
-                  'just turned to face it. add_blocked(next_pos), which adds to the BLOCKED the '
-                  'tests set. append changes the list; it does not reassign the name. '
-                  'get_neighbors() reads BLOCKED on every call. Exit ticket: "Why can the '
-                  'planner not tell a sensor from a test script?" (Both only change BLOCKED, and '
-                  'the planner reads nothing else.) A second one, if time: "Why does '
-                  'add_blocked() need no global?" '
-                  'Preview: the break becomes a while loop that keeps re-planning until the robot '
-                  'arrives, and the robot prints what it found so the next run starts out knowing it.'},
+         'next': 'the robot doesn\'t stop after one box. It goes on until it arrives.',
+         'notes': 'Answers: 1. So that the reading is about the next step on its path. 2. '
+                  'add_blocked(next_pos), and then compute_bfs_path(current_position, destination). 3. '
+                  'It changes the list. It doesn\'t store a new one under the name. Exit ticket: "The '
+                  'robot is at (1, 2), and the next step is (1, 3). It reads 9 cm. What goes on the '
+                  'list, and where does the new path start?" (1, 3), and (1, 2). The finished section '
+                  'of robot.py is in the page\'s teacher mode.'},
     ],
 }
