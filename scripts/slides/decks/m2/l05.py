@@ -5,253 +5,306 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Explain a **setpoint**, and why the edge of the line (about 0.5) is ours',
-             'Compute **error** as setpoint − reading, and read its sign',
-             'Turn error into a steering **correction** with a gain, Kp',
-             'Write `get_error()` and the control loop in `robot.py`',
-             'Tune Kp by watching the robot',
+             'Work out how far the robot is from where it should be, and on which side',
+             'Turn that into steering',
+             'Write the loop that follows the line',
+             'Tune one number until the robot drives smoothly',
          ],
-         'notes': '60+ minutes. This is the first control loop, and the hardest shift in the '
-                  'module: from "do this, then that" to "constantly read and adjust". Lean on '
-                  'the car-steering analogy.'},
+         'notes': '75 to 90 minutes, longer than one period. A good place to stop is after Step 2 '
+                  'of the activity, when the robot first follows the line. The big step: students '
+                  'go from "do this, then that" to "look, adjust, look, adjust".'},
 
-        {'kind': 'bullets', 'title': 'Bouncing is not following',
+        {'kind': 'bullets', 'title': 'Small turns and big turns', 'size': 32, 'tag': 'Talk about it',
+         'lead': 'Think about riding a bike along a painted line.',
          'bullets': [
-             'Bounce driving kept the robot inside the circle, but it **reacted after** hitting the line',
-             'Following means **constantly adjusting** so you never leave it',
-             'Like nudging the steering wheel around a gentle curve, instead of stopping to turn',
+             'If you drift a little, what do your hands do?',
+             'If you drift a lot?',
+             'What would happen if you always turned the handlebars all the way?',
          ],
-         'callout': 'Today: your first **control loop**, one of the most important ideas in the course',
+         'notes': 'Stay with the bike for as long as they need it. Listen for: a small drift gets '
+                  'a small turn, a big drift gets a big one, and always turning all the way makes '
+                  'you swerve.'},
+
+        {'kind': 'bullets', 'title': 'What the robot has to answer', 'size': 32,
+         'lead': 'A small mistake gets a small turn. A big mistake gets a big one.\n'
+                 'Many times every second, the robot needs to know:',
+         'lead_h': 1.6,
+         'bullets': [
+             'How far off am I, and on which side?',
+             'How hard should I steer, and which way?',
+         ],
+         'notes': 'These two questions are the two halves of the lesson.'},
+
+        {'kind': 'figure', 'title': 'How far off am I?', 'tag': 'Decide first',
+         'figure': './decks/m2/fig/s2-5-three-places.svg', 'still': True,
+         'caption': 'The left sensor (purple) rides the **edge** of the tape. In each place: what '
+                    'does it read, and which way should the robot steer?',
+         'notes': 'On the lesson page this is an animation: drag the robot across the tape and '
+                  'watch the reading. Have them decide on the steering before anyone presses Show '
+                  'the steering. The robot rides the edge, not the middle of the tape: a sensor in '
+                  'the middle can\'t tell left from right.'},
+
+        {'kind': 'figure', 'title': 'What it reads, and which way to steer',
+         'figure': './decks/m2/fig/s2-5-three-places-steer.svg', 'still': True,
+         'caption': 'Small on the white side, about 0.5 on the edge, big on the tape',
+         'notes': 'On the lesson page, press Show the steering and drag the robot from side to '
+                  'side. The arrow bends more when the sensor is farther from the edge.'},
+
+        {'kind': 'bullets', 'title': 'Setpoint and error', 'size': 32,
+         'bullets': [
+             'The reading we **want** is the **setpoint**. At the edge it\'s about 0.5',
+             'How far the robot is from it is the **error**',
+         ],
+         'callout': 'error = setpoint - reading',
+         'tone': 'teal',
+         'notes': 'Students use their own reading at the edge of the tape, not 0.5 exactly.'},
+
+        {'kind': 'table', 'title': 'What does the error tell you?', 'tag': 'Try it',
+         'lead': 'The setpoint is 0.5. Work out the three errors.',
+         'headers': ['The robot is', 'Reading', 'Error', 'Steer'],
+         'widths': [3, 2, 2, 2], 'row_h': 0.8, 'size': 24,
+         'rows': [
+             ['on the white side', '0.2', '____', 'right'],
+             ['on the edge', '0.5', '____', 'straight'],
+             ['on the tape', '0.8', '____', 'left'],
+         ],
+         'callout': 'What does the sign of the error say? What does its size say?',
+         'notes': 'Give them a minute with a partner before the next slide.'},
+
+        {'kind': 'figure', 'title': 'The sign and the size of the error',
+         'figure': '/img/lesson-m2-05/line-error-sim-still.svg', 'still': True,
+         'caption': 'The **sign** says which side. The **size** says how far.',
+         'notes': 'More than 0: on the white side, steer right. 0: on the edge, drive straight. '
+                  'Less than 0: on the tape, steer left.'},
+
+        {'kind': 'check',
+         'question': 'The setpoint is 0.5 and the left sensor reads 0.65. What is the error, and '
+                     'where is the sensor?',
+         'options': ['0.15, on the white side', '-0.15, over the tape',
+                     '-0.15, on the white side', '1.15, over the tape'],
+         'answer': 1,
+         'explanation': '0.5 - 0.65 = -0.15. The reading is bigger than the setpoint, so the sensor '
+                        'is too far onto the tape.'},
+
+        {'kind': 'code', 'title': 'How hard should I steer?',
+         'lead': 'In Lesson 1-6 the Arcade block took two numbers: Straight and Turn. It\'s the '
+                 'same in Python:',
+         'code': 'drivetrain.arcade(0.3, 0.15)     # straight, turn',
+         'code_size': 26,
+         'callout': 'A plus turn bends **left**. A minus turn bends **right**.',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'Steer while you drive: `arcade()`',
-         'lead': '`arcade(speed, turn)` sets a forward speed and a steering amount in one call, '
-                 'and it does not stop the program.',
-         'lead_h': 1.25,
+        {'kind': 'bullets', 'title': 'The gain: `KP`', 'size': 32,
          'bullets': [
-             'A **positive** turn steers **left** (counterclockwise)',
-             'A **negative** turn steers **right**',
-             'Zero drives straight',
-             'Same rule as Lesson 1-6\'s Arcade block',
+             'The error is a good start for the turn, but it might be too strong or too weak',
+             'So the program multiplies it by a number that **you** choose: the **gain**',
          ],
-         'split': 0.48,
-         'code': 'drivetrain.arcade(speed, turn)\n'
-                 '# works like:\n'
-                 'drivetrain.set_effort(speed - turn,\n'
-                 '                      speed + turn)\n'
-                 '# then XRPLib scales both so the\n'
-                 '# faster wheel gets the larger of\n'
-                 '# speed and turn',
-         'code_size': 17,
-         'callout': '`arcade(0.3, 0.15)` slows the left wheel, speeds up the right: it curves **left**'},
+         'callout': 'correction = error x KP',
+         'tone': 'teal',
+         'notes': 'Why KP? Engineers write it K with a small p, for proportional. It\'s a setting, '
+                  'so it\'s in capitals like THRESHOLD.'},
+
+        {'kind': 'bullets', 'title': 'Which way will it turn?', 'size': 32, 'tag': 'Think about it',
+         'bullets': [
+             'The robot is on the white side, so the error is more than 0',
+             'It has to steer **right**',
+             'What happens if you give `correction` straight to `arcade()`?',
+             'How could you fix that?',
+         ],
+         'notes': 'If they\'re stuck, go back to the rule: a plus turn bends left. Decide before '
+                  'the next slide.'},
+
+        {'kind': 'bullets', 'title': 'Put a minus sign in front', 'size': 32,
+         'bullets': [
+             'A plus number bends the robot **left**, which is the wrong way here',
+             'With a minus sign in front of the correction, every turn goes the other way',
+         ],
+         'callout': 'There is no `if`: the sign of the error does the deciding',
+         'tone': 'teal'},
 
         {'kind': 'check',
-         'question': 'What does `arcade(0.3, -0.15)` do?',
-         'options': ['Drives forward, curving right', 'Drives forward, curving left',
-                     'Drives backward', 'Spins in place'],
+         'question': 'The error is 0.2 and KP is 0.5. Then you change KP to 1.0. What happens to '
+                     'the steering?',
+         'options': ['It turns twice as hard', 'It turns half as hard', 'It turns the other way',
+                     'Nothing, because the error is the same'],
          'answer': 0,
-         'explanation': 'The speed is positive, so it drives forward. The turn is negative, so the '
-                        'left wheel speeds up, the right slows down, and the robot curves right.'},
+         'explanation': 'The correction goes from 0.1 to 0.2. The same mistake gets a stronger '
+                        'turn.'},
 
-        {'kind': 'bullets', 'title': 'Setpoint and error',
-         'bullets': [
-             'The **setpoint** is the reading we want the sensor to hold',
-             'Following the **edge** of the line, that is about `0.5`: halfway between white and black',
-             '**Error** is how far off we are',
-         ],
-         'callout': 'error = setpoint − sensor_reading',
-         'tone': 'teal',
-         'notes': 'Hammer this: the setpoint is the edge (about 0.5), not white (0.0). The robot '
-                  'rides the boundary. Encourage students to use their own edge value from '
-                  'Lesson 2-1 rather than assuming exactly 0.5.'},
-
-        {'kind': 'figure', 'title': 'The sign says which way, the size says how far',
-         'figure': '/img/lesson-m2-05/line-error-sim-still.svg',
-         'caption': 'Positive error steers toward the line, negative steers back off it. '
-                    'The sign picks the direction, so the loop needs no if/else.',
-         'notes': 'The lesson page has this as an animation: students drag the robot across the '
-                  'tape and watch the reading, the error and the steering arrow change. If you '
-                  'can, show it live from the page. These are its three buttons: on white, on '
-                  'the edge, on the line. Ask what happens farther onto white (reading 0.1, '
-                  'error +0.4, a harder turn toward the line).'},
-
-        {'kind': 'check',
-         'question': 'The setpoint is 0.5 and the sensor reads 0.2. What is the error?',
-         'options': ['−0.3', '+0.3', '0.7', '0.2'],
-         'answer': 1,
-         'explanation': 'error = 0.5 − 0.2 = +0.3. The positive sign says the robot drifted onto '
-                        'white and should steer toward the line.'},
-
-        {'kind': 'bullets', 'title': 'From error to steering: the gain Kp',
-         'bullets': [
-             'We scale the error by a **proportional gain**, Kp, to set how strongly the robot reacts',
-             'With Kp = 0.5, an error of +0.3 gives a correction of +0.15',
-             'Bigger error → bigger correction → sharper steer',
-             'Error 0 → correction 0 → drive straight',
-         ],
-         'callout': 'correction = error × Kp',
-         'tone': 'teal',
-         'notes': 'Kp breaks the lowercase naming rule on purpose: every control-systems text '
-                  'writes the proportional gain as Kp. In robot.py it is a file-level setting, '
-                  'so it is written in capitals, KP, like THRESHOLD.'},
-
-        {'kind': 'code', 'title': 'Why the minus sign?',
-         'lead': 'We steer with the correction, with a **minus sign** in front of it:',
-         'code': 'drivetrain.arcade(BASE_EFFORT, -correction)',
-         'code_size': 26, 'width': 9.5,
-         'callout': 'Positive error = drifted onto white, so steer **right**. In `arcade()` a '
-                    'positive turn steers **left**. The minus lines the math up with the robot.',
-         'callout_size': 22,
-         'notes': 'No if/else anywhere: the sign of the error does the deciding. Next lesson the '
-                  'error is measured differently, and the minus sign comes out again.'},
-
-        {'kind': 'check',
-         'question': 'If Kp = 0.6 and the error is 0.3, what is the correction?',
-         'options': ['0.9', '0.18', '0.3', '0.5'],
-         'answer': 1,
-         'explanation': 'correction = error × Kp = 0.3 × 0.6 = 0.18.'},
-
-        {'kind': 'code', 'title': 'Add to robot.py: the LINE SENSOR section',
-         'lead': '`SETPOINT` goes under `THRESHOLD`. `get_error()` goes under `get_right()`.',
-         'code': 'SETPOINT = 0.5           # the reading at the edge of the line\n'
+        {'kind': 'code', 'title': 'Add to the LINE SENSOR section', 'tag': 'Activity',
+         'lead': 'The setting goes under `THRESHOLD`. The function goes under '
+                 '`is_either_on_line()`.',
+         'code': 'SETPOINT = 0.5           # YOUR reading at the edge of the tape\n'
                  '\n'
                  'def get_error():\n'
-                 '    # return SETPOINT minus the left reading\n'
+                 '    # return how far the left sensor is from SETPOINT\n'
                  '    pass',
-         'code_size': 22,
-         'callout': 'The error is a sensor question: how far off the edge am I?',
-         'tone': 'teal'},
+         'code_size': 22},
 
-        {'kind': 'code', 'title': 'Add to robot.py: a new LINE TRACKING section',
-         'lead': 'Paste it above `RUN`. The loop\'s outline is inside the test.',
+        {'kind': 'code', 'title': 'Start a new section above `RUN`', 'tag': 'Activity',
          'code': '# ===== LINE TRACKING =====\n'
+                 '# Drives the robot along the line using the LINE SENSOR\n'
+                 '# functions above. Starts with the proportional follower: read\n'
+                 '# the error, scale it by KP, steer with arcade(). Grows over\n'
+                 '# the module into following to a cross, parking on it, and\n'
+                 '# turning to the next line.\n'
                  'BASE_EFFORT = 0.3        # forward speed while following\n'
-                 'KP = 0.5                 # proportional gain -- tune this!\n'
+                 'KP = 0.5                 # gain -- you will tune this\n'
                  '\n'
                  'def test_follow():\n'
-                 '    # loop forever:\n'
-                 '    #     error = get_error()\n'
-                 '    #     correction = error times KP\n'
-                 '    #     steer: arcade() with BASE_EFFORT and minus the correction\n'
-                 '    #     time.sleep(0.01), so the loop doesn\'t flood the processor\n'
+                 '    # loop until someone stops the robot:\n'
+                 '    #     find the error\n'
+                 '    #     work out the correction\n'
+                 '    #     steer\n'
+                 '    #     time.sleep(0.01)\n'
                  '    pass',
-         'code_size': 18,
-         'notes': 'The section comment in the lesson is longer (it says the section grows over '
-                  'the module); the slide shortens it. The time.sleep(0.01) only keeps the loop '
-                  'from flooding the processor.'},
+         'code_size': 17,
+         'notes': 'Students copy this from the lesson page. The sleep keeps the loop from running '
+                  'faster than it needs to.'},
 
-        {'kind': 'steps', 'title': 'Step 1 · Write the loop and run it',
+        {'kind': 'steps', 'title': 'Step 1 · Test the error by hand',
          'steps': [
-             'Write `get_error()`, and turn the comments in `test_follow()` into code',
-             'Set the run line to `test_follow()`. Put the left sensor on the edge of the line, press the button',
-             'It should hold the edge, nudging left and right as the line curves',
+             'Write `get_error()`',
+             'Add it to the print line in `test_sensors()`',
+             'Slide the robot across the edge of the tape',
          ],
-         'callout': 'Drives straight off? Check the sign of your error and the minus in front of the '
-                    'correction. Spins in place? Check the order of the two arguments to `arcade()`.',
-         'tone': 'orange'},
+         'callout': 'More than 0 on the white side, close to 0 on the edge, less than 0 on the '
+                    'tape. If it isn\'t, fix it now.',
+         'notes': 'The robot can\'t steer with a wrong error, so don\'t let anyone skip this.'},
 
-        {'kind': 'steps', 'title': 'Step 2 · Tune Kp',
+        {'kind': 'steps', 'title': 'Step 2 · Write the loop',
          'steps': [
-             'Run the test with `KP = 0.2` and write down what the robot does on a curve',
-             'Run it again with `KP = 0.5`, then with `KP = 1.0`',
-             'Decide: which is too high, which too low, and what does each one **look** like?',
+             'Turn the comments in `test_follow()` into Python',
+             'Put the left sensor on the **left** edge of the tape, with the tape to its right',
+             'Run it. **You\'ve succeeded when** the robot follows the edge for a whole lap',
          ],
-         'notes': 'There is no single right Kp: it depends on the surface, the tape and the base '
-                  'speed. The goal is the relationship, not a magic number. Start everyone at '
-                  'BASE_EFFORT = 0.3 or lower so the robot is observable.'},
+         'callout': 'Drives off right away? Look at the minus sign. Spins? Look at the order of the '
+                    'two values in `arcade()`.',
+         'notes': 'The side matters: the robot follows the edge that has white on its left and '
+                  'tape on its right. On the other edge every turn goes the wrong way.'},
 
-        {'kind': 'figure', 'title': 'What too low, about right and too high look like',
-         'figure': '/img/lesson-m2-05/kp-sim-still.svg',
-         'caption': 'No single correct number: it depends on your surface, tape and speed.',
-         'notes': 'Show this after the class has tried all three values. The lesson page has an '
-                  'animation of the program on a taped circle with a KP slider, so you can run '
-                  'each value live; these are where the three runs end up at BASE_EFFORT 0.3. '
-                  'Too low: the robot cannot steer hard enough for the curve. Too high: every '
-                  'small error turns into a big swerve.'},
-
-        {'kind': 'check',
-         'question': 'Your robot follows the line but weaves back and forth rapidly, never '
-                     'settling. What should you do to Kp?',
-         'options': ['Increase it: it needs to react harder', 'Decrease it: it is over-correcting',
-                     'Set it to 0', 'Leave KP and increase BASE_EFFORT instead'],
-         'answer': 1,
-         'explanation': 'Rapid weaving is over-correction: Kp is too high. Lower it for gentler, '
-                        'smoother steering.'},
-
-        {'kind': 'code', 'title': 'Print every 50th pass: `%`',
-         'lead': 'The loop runs hundreds of times a second. `a % b` is the **remainder** after '
-                 'dividing a by b (nothing to do with percent).',
-         'lead_h': 1.2,
-         'code': '7 % 3        # 1   (3 goes into 7 twice, remainder 1)\n'
-                 '10 % 5       # 0   (5 goes into 10 exactly)\n'
-                 '50 % 50      # 0\n'
-                 '51 % 50      # 1\n'
-                 '100 % 50     # 0\n'
-                 '149 % 50     # 49\n'
-                 '150 % 50     # 0',
-         'code_size': 20, 'width': 9,
-         'callout': '`i % 50 == 0` is true on pass 0, 50, 100 ... and false in between',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'What is `120 % 50`, and would a print inside `if i % 50 == 0:` happen on pass 120?',
-         'options': ['2.4, and yes', '20, and no: 120 is not a multiple of 50', '0, and yes',
-                     '70, and no'],
-         'answer': 1,
-         'explanation': '50 goes into 120 twice (100) with 20 left over, so 120 % 50 is 20. Only '
-                        'passes whose remainder is 0 (multiples of 50) print.'},
-
-        {'kind': 'code', 'title': 'Watch the sign flip: `test_sweep()`',
-         'lead': 'No motors. Slide the robot **by hand** so the left sensor goes from white, '
-                 'across the edge, onto black.',
-         'lead_h': 1.2,
-         'code': 'def test_sweep():\n'
-                 '    # no motors: sweep the robot across the line BY HAND\n'
-                 '    for i in range(500):\n'
+        {'kind': 'code', 'title': 'Check your function and loop', 'tag': 'After you\'ve run yours',
+         'code': 'def get_error():\n'
+                 '    return SETPOINT - get_left()\n'
+                 '\n'
+                 'def test_follow():\n'
+                 '    while True:\n'
                  '        error = get_error()\n'
                  '        correction = error * KP\n'
-                 '        if i % 50 == 0:\n'
-                 '            print(f"i={i}  error={error:.2f}  correction={correction:.2f}")\n'
-                 '        time.sleep(0.02)',
-         'code_size': 18,
-         'callout': 'At the edge the error falls to zero and goes **negative**: the steering '
-                    'changes direction with no if/else',
-         'tone': 'green',
-         'notes': 'This is the moment to make the sign flip physical: motors off, robot in hand, '
-                  'the printed error crossing zero as the sensor crosses the edge. If the error '
-                  'never changes sign, the sensor did not cross the edge, or SETPOINT is not '
-                  'their edge value from Lesson 2-1.'},
+                 '        drivetrain.arcade(BASE_EFFORT, -correction)\n'
+                 '        time.sleep(0.01)',
+         'code_size': 24,
+         'notes': 'Show this only once their own robots follow the line. A good place to stop for '
+                  'the day.'},
 
-        {'kind': 'steps', 'title': 'Step 3 · Put it in your own loop',
-         'lead': 'Your loop is a `while True:`, so there is no `i`. Make your own counter:',
-         'steps': [
-             'Set a counter to zero **before** the loop',
-             'At the end of the loop body, add one to it (`count = count + 1`, from Lesson 1-9)',
-             'Print the error and correction only when the counter is a multiple of 50',
+        {'kind': 'table', 'title': 'Step 3 · Tune KP', 'tag': 'Activity',
+         'lead': 'Run your robot with each value. **Predict** before you press the button.',
+         'headers': ['KP', 'What does it do on the curve?'],
+         'widths': [1.5, 7], 'row_h': 0.8, 'size': 24,
+         'rows': [['0.2', '____'], ['0.5', '____'], ['1.0', '____']],
+         'callout': 'Then find the best value for your robot. My KP: ______',
+         'tone': 'teal',
+         'notes': 'There\'s no single right KP. Collect the class\'s values on the board: they\'ll '
+                  'differ, and that\'s the point. Keep BASE_EFFORT at 0.3 or lower until tracking '
+                  'is steady.'},
+
+        {'kind': 'figure', 'title': 'Too low, about right, too high',
+         'figure': '/img/lesson-m2-05/kp-sim-still.svg', 'still': True,
+         'caption': '**Too low:** the curve gets away from it. **Too high:** it steers too hard, '
+                    'goes too far, and weaves.',
+         'notes': 'Show it after their own tables are filled in. On the lesson page this is an '
+                  'animation: open "Compare with the animation", pick a KP and press Run, then '
+                  'change the speed. The best value depends on your floor, your tape and your '
+                  'speed.'},
+
+        {'kind': 'check',
+         'question': 'Your robot follows well at BASE_EFFORT 0.3. At 0.5 it drifts off on the '
+                     'curve. What would you try first?',
+         'options': ['Raise KP a little', 'Lower KP a little', 'Set KP to 0', 'Change THRESHOLD'],
+         'answer': 0,
+         'explanation': 'It isn\'t steering hard enough for the speed. More gain gives a stronger '
+                        'turn for the same error.'},
+
+        {'kind': 'code', 'title': 'Print only some of the passes', 'tag': 'Predict',
+         'lead': 'The loop runs about a hundred times a second. Nobody can read that. `%` gives the '
+                 '**remainder**: what\'s left over after dividing.',
+         'lead_h': 1.1,
+         'code': 'for count in range(11):\n'
+                 '    if count % 3 == 0:\n'
+                 '        print(count)',
+         'code_size': 28,
+         'callout': 'Which numbers will this print?',
+         'notes': 'On the lesson page this is an animation: run it with % 3, then with % 2 and '
+                  '% 5.'},
+
+        {'kind': 'bullets', 'title': 'How `%` works',
+         'bullets': [
+             '`7 % 3` is 1: 3 goes into 7 twice, with 1 left over',
+             'When nothing is left over, the remainder is 0',
+             'That happens on every third number',
          ],
-         'callout': 'Tune KP again, reading the numbers: too high shows up as a correction that '
-                    'flips sign on nearly every printed line',
+         'split': 0.68,
+         'code': '0\n3\n6\n9',
+         'code_size': 32,
+         'notes': 'The box shows what the program prints. Ask what % 5 would print: 0, 5, 10.'},
+
+        {'kind': 'steps', 'title': 'Step 4 · Watch your robot\'s numbers',
+         'steps': [
+             'A `while True` loop doesn\'t count for you, so make your own counter',
+             'Print the error and the correction on every 50th pass',
+             'What do the numbers do when the robot weaves?',
+         ],
+         'notes': 'The counter is a line they know from Lesson 1-9: loop_count = loop_count + 1. '
+                  'It needs to start at 0 before the loop.'},
+
+        {'kind': 'code', 'title': 'Check your loop', 'tag': 'After you\'ve run yours',
+         'code': 'def test_follow():\n'
+                 '    loop_count = 0\n'
+                 '    while True:\n'
+                 '        error = get_error()\n'
+                 '        correction = error * KP\n'
+                 '        drivetrain.arcade(BASE_EFFORT, -correction)\n'
+                 '\n'
+                 '        loop_count = loop_count + 1\n'
+                 '        if loop_count % 50 == 0:\n'
+                 '            print(f"error={error:.2f} correction={correction:.2f}")\n'
+                 '\n'
+                 '        time.sleep(0.01)',
+         'code_size': 17,
+         'callout': '`:.2f` rounds to two decimal places. When the robot weaves, the sign keeps '
+                    'changing.',
          'tone': 'teal'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
+        {'kind': 'check',
+         # the spaces make the question long enough for the smaller text the code needs
+         'question': ('What does this print?\n`for i in range(12):`\n`    if i % 5 == 0:`\n'
+                      '`        print(i)`').ljust(215),
+         'options': ['5, 10', '0, 5, 10', '1, 2, 3, 4', '0, 5, 10, 15'],
+         'answer': 1,
+         'explanation': '0 % 5 is 0, so 0 is in the list. range(12) stops before 12, so 15 is never '
+                        'reached.'},
+
+        {'kind': 'cards',
          'cards': [
-             ('Cars', 'Cruise control', 'The further you are below the set speed, the harder it '
-                                        'presses the throttle: error × gain.'),
-             ('Flight', 'Drone stabilization', 'Drones hold level by constantly correcting in '
-                                               'proportion to how far they have tilted.'),
-             ('Driving', 'Lane-keeping', 'Lane assist steers in proportion to how far the car has '
-                                         'drifted from center.'),
+             ('Cars', 'Cruise control', 'The farther the car is below its set speed, the harder it '
+                                        'presses the gas.'),
+             ('Flying', 'Drones', 'A drone tilts back in proportion to how far the wind has pushed '
+                                  'it.'),
+             ('Cars', 'Lane keeping', 'The car steers gently when it drifts a little, and harder '
+                                      'when it drifts a lot.'),
          ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What is the setpoint for edge-following, and why?',
-             'What do the sign and the size of the error each tell you?',
-             'The robot oscillates. Is Kp too high or too low?',
+             'What does the sign of the error tell the robot? What does its size tell it?',
+             'Your robot weaves from side to side. Is `KP` too high or too low?',
+             'Why does this program need no `if`?',
          ],
-         'next': 'two sensors, a simpler error, smoother tracking',
-         'notes': 'Answers: about 0.5, the boundary between white and black. Sign = which way to '
-                  'steer, size = how hard. Too high: decrease it. Exit ticket: "setpoint 0.5, '
-                  'sensor 0.2: error and steer direction?" (+0.3, toward the line).'},
+         'next': 'Lesson 2-6 uses both sensors',
+         'notes': '1. The sign says which side it\'s on. The size says how far off it is. 2. Too '
+                  'high. 3. The sign of the error turns the robot the right way by itself.\n'
+                  'Exit ticket: the setpoint is 0.5, the reading is 0.2, and KP is 0.5. What are '
+                  'the error and the correction, and which way does the robot steer? (0.3, 0.15, '
+                  'right.)'},
     ],
 }

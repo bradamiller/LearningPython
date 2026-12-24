@@ -5,207 +5,180 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Explain why two sensors track better than one',
-             'Compute error with two sensors: `error = left − right`',
-             'Predict the sign of the error from the robot\'s position',
-             'Rewrite `get_error()` for two sensors and see that the loop barely changes',
-             'Explain why this follower needs no minus sign in `arcade(BASE_EFFORT, correction)`',
+             'Work out the error from two sensors',
+             'Predict which way the robot has drifted from the sign of the error',
+             'Change what a function does without changing the program that calls it',
+             'Compare two versions of a program on the robot',
          ],
-         'notes': '50 to 60 minutes. The code gets simpler this lesson, but the idea is subtle: '
-                  'the meaning of a positive error changes, so the minus sign from Lesson 2-5 '
-                  'comes out. Budget real time for that.'},
+         'notes': '50 to 60 minutes. The robot followed the edge with one sensor. Today it uses '
+                  'both and follows the middle.'},
 
-        {'kind': 'bullets', 'title': 'From one edge to the center',
+        {'kind': 'bullets', 'title': 'Two readings, one error', 'size': 32, 'tag': 'Talk about it',
          'bullets': [
-             'Last lesson the robot followed one **edge** of the line with a single sensor',
-             'Now you use **both** sensors together, and the code actually gets simpler',
-             'The robot **straddles** the line and follows its **center**',
+             'Now the tape runs **between** the sensors',
+             'When the robot is centered, each sensor sits on one edge of the tape',
+             'The robot has two readings, left and right',
          ],
-         'callout': 'Two sensors give smoother, more reliable tracking',
+         'callout': 'How could it turn them into **one** number: 0 in the middle, and more than 0 on '
+                    'one side?',
+         'notes': 'Let pairs find a way of their own before the next slide.'},
+
+        {'kind': 'bullets', 'title': 'One way to do it: subtract them', 'size': 32,
+         'bullets': [
+             'When both sensors see the same, it\'s 0',
+             'There\'s no setpoint to choose',
+         ],
+         'callout': 'error = left - right',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'The difference is the error',
-         'bullets': [
-             'With two sensors straddling the line, you **don\'t need a setpoint** anymore',
-             'Just subtract one reading from the other',
-             'Both read the same: the difference is zero, and the robot drives straight',
-             'One drifts onto the line: the difference says **how much** and **which way**',
-         ],
-         'callout': 'error = left − right',
-         'tone': 'teal',
-         'notes': 'Contrast with Lesson 2-5: there the error was SETPOINT minus one reading. '
-                  'Here equal readings already mean zero, so there is nothing to aim for but '
-                  'balance.'},
+        {'kind': 'figure', 'title': 'Which way should it steer?', 'tag': 'Decide first',
+         'figure': './decks/m2/fig/s2-6-three-places.svg', 'still': True,
+         'caption': 'Watch the error on each side. Which way should the robot steer?',
+         'notes': 'On the lesson page this is an animation: drag the robot and watch the error. '
+                  'Have them decide for each side before anyone presses Show the steering. Don\'t '
+                  'mention the minus sign from Lesson 2-5: working out that the error now means '
+                  'something different is the lesson.'},
 
-        {'kind': 'figure', 'title': 'Reading the two-sensor error',
-         'figure': '/img/lesson-m2-06/line-error-sim-two-still.svg',
-         'caption': 'The sensor that finds the tape is on the side the line is on, so the robot '
-                    'has drifted the other way, and steers back toward the high reading.',
-         'notes': 'The lesson page has this as an animation: students drag the robot across the '
-                  'tape and watch left minus right change. If you can, show it live from the '
-                  'page. These are its three buttons. Then reason out the direction on the '
-                  'next slide.'},
+        {'kind': 'figure', 'title': 'Steer toward the tape',
+         'figure': '/img/lesson-m2-06/line-error-sim-two-still.svg', 'still': True,
+         'caption': 'The sensor that sees tape is on the side the line is on',
+         'notes': 'On the lesson page, press Show the steering. If the line is on the robot\'s '
+                  'left, the robot itself has drifted right.'},
 
-        {'kind': 'bullets', 'title': 'Work out the direction, don\'t memorize it',
+        {'kind': 'bullets', 'title': 'Two more places where the error is 0', 'size': 32, 'tag': 'Think about it',
          'bullets': [
-             'A **high** reading means **that sensor** is over the line',
-             'If the **left** sensor is on the line, the line is off to the robot\'s left',
-             'So the **robot** has wandered to the **right** of it',
+             'In the middle of the line, the error is 0',
+             'There are two more places where it\'s 0. Where are they?',
          ],
-         'callout': 'The sensor that finds the line points back toward where the robot should be',
-         'tone': 'orange',
-         'notes': 'Have students reason it out rather than learn the table by heart. Stand at the '
-                  'front and act it out: "the line is on my left, so I must be to its right."'},
+         'notes': 'If they\'re stuck, have them drag the robot in the animation far to one side.'},
 
-        {'kind': 'bullets', 'title': 'Zero error doesn\'t always mean centered',
+        {'kind': 'bullets', 'title': 'When 0 is not the middle', 'size': 32,
          'bullets': [
-             '**Centered:** both sensors on an edge read about 0.5, so the error is 0',
-             '**Lost:** both sensors on white read about 0.2, so the error is 0',
-             '**At a crossing line:** both sensors on black read about 0.8, so the error is 0',
+             '**Both sensors on the floor:** the robot has lost the line',
+             '**Both sensors on tape:** a second line crosses this one',
          ],
-         'callout': 'Zero error can mean centered, lost, or at a crossing line',
-         'tone': 'teal',
-         'notes': 'All three give zero error for very different reasons. Point at the last one: '
-                  'both sensors on black is a crossing line, and next lesson gets a function '
-                  'that detects it.'},
+         'callout': 'You\'ll use the second one in Lesson 2-7',
+         'tone': 'teal'},
 
         {'kind': 'check',
-         'question': 'The left sensor reads 0.8 and the right reads 0.2. What is the error, and '
-                     'which way has the robot drifted?',
-         'options': ['error +0.6, drifted right', 'error +0.6, drifted left',
-                     'error 0.0, centered', 'error 1.0, at an intersection'],
-         'answer': 0,
-         'explanation': 'error = 0.8 − 0.2 = +0.6. The high reading is on the LEFT, so the line is '
-                        'off to the robot\'s left: the robot has drifted right of the line and '
-                        'needs to steer left to get back.'},
+         'question': 'The left sensor reads 0.2 and the right reads 0.7. Where is the robot?',
+         'options': ['It has drifted right of the line', 'It has drifted left of the line',
+                     'It is centered', 'It is on a crossing line'],
+         'answer': 1,
+         'explanation': 'The right sensor sees tape, so the line is to the right of the robot. That '
+                        'means the robot itself is too far left.'},
 
-        {'kind': 'bullets', 'title': 'The payoff for a one-line function',
-         'bullets': [
-             '`test_follow()` reads `get_error()`, scales it, steers',
-             'Switching to two sensors means **rewriting** `get_error()`',
-             'The loop that calls it barely notices',
-             'Two changes to `robot.py`, both **in place**',
+        {'kind': 'steps', 'title': 'Step 1 · Rewrite `get_error()`',
+         'steps': [
+             'Change the body of `get_error()` so that it uses both sensors',
+             'Delete `SETPOINT`, because nothing needs it now',
+             'Test it by hand with `test_sensors()`',
          ],
-         'callout': 'This is why the error went behind a function last lesson',
-         'tone': 'teal',
-         'notes': 'Say this out loud now and again after step 2: the loop did not change, only '
-                  'the function did. It is the first time the course shows why a one-line '
-                  'function is worth having.'},
+         'notes': 'get_error() is in the LINE SENSOR section.'},
 
-        {'kind': 'code', 'title': 'Change 1 · The LINE SENSOR section',
-         'lead': 'Replace the body of `get_error()` so it returns `get_left() - get_right()`, '
-                 'and **delete** `SETPOINT`: two sensors don\'t need one.',
+        {'kind': 'table', 'title': 'Step 1 · What does your error say?', 'tag': 'Activity',
+         'lead': 'Slide the robot across the tape and fill this in:',
+         'headers': ['The tape is under', 'The error is', 'The robot should steer'],
+         'row_h': 0.9, 'size': 24,
+         'rows': [['the left sensor', '____', '____'], ['the right sensor', '____', '____']],
+         'notes': 'Left sensor: more than 0, steer left. Right sensor: less than 0, steer right. '
+                  'They need this table for Step 2.'},
+
+        {'kind': 'code', 'title': 'Step 2 · Does the loop still work?', 'tag': 'Predict',
+         'lead': 'You put this minus sign there for the **old** error. Look at your table, and '
+                 'remember that a plus turn bends **left**.',
          'lead_h': 1.2,
-         'code': 'def get_error():\n'
-                 '    # return the left reading minus the right reading\n'
-                 '    pass',
-         'code_size': 24,
-         'callout': 'Same name, new body: everything that calls `get_error()` keeps working',
-         'tone': 'teal'},
+         'code': 'drivetrain.arcade(BASE_EFFORT, -correction)',
+         'code_size': 28,
+         'callout': 'Should the minus sign stay or go? Decide with your partner.',
+         'notes': 'Don\'t tell them. Half the class will leave it in, and their robots will steer '
+                  'away from the line. Send them back to the table in Step 1.'},
 
-        {'kind': 'code', 'title': 'Change 2 · The minus sign comes out',
-         'lead': 'In `test_follow()`, the **minus sign** in front of the correction comes out.',
-         'code': '# Lesson 2-5, one sensor:\n'
-                 'drivetrain.arcade(BASE_EFFORT, -correction)\n'
-                 '\n'
-                 '# Lesson 2-6, two sensors:\n'
-                 'drivetrain.arcade(BASE_EFFORT, correction)',
-         'code_size': 24, 'width': 10,
-         'callout': 'That\'s the only change to the loop. Why? A positive error now means something different.',
-         'tone': 'orange',
-         'notes': 'Do not let this slide pass as a typo fix. The next slide is the reason, and '
-                  'it is the subtle point of the lesson.'},
+        {'kind': 'steps', 'title': 'Step 2 · Test it on the robot',
+         'steps': [
+             'Put the robot down with the tape **between** the sensors, and run it',
+             'Turn it around and run it in the other direction',
+         ],
+         'callout': '**You\'ve succeeded when** the robot follows the middle of the tape for a whole '
+                    'lap, in both directions',
+         'tone': 'green',
+         'notes': 'One direction works and the other doesn\'t: the two sensors read differently on '
+                  'the same tape. Check that the front of the robot sits level.'},
 
-        {'kind': 'bullets', 'title': 'Why no minus now?',
+        {'kind': 'bullets', 'title': 'The minus sign goes', 'size': 32, 'tag': 'After you\'ve tested',
          'bullets': [
-             'A **positive** error now means the robot drifted **right** of the line',
-             'So it must steer **left** to get back',
-             'In `arcade()`, a **positive** turn steers **left**',
-             'The math already lines up with the robot, so there\'s nothing to flip',
-         ],
-         'callout': 'In Lesson 2-5 a positive error meant "drifted onto white, steer **right**". '
-                    'The meaning of a positive error changed, so the sign changed.',
-         'tone': 'orange',
-         'notes': 'Spend real time here. Walk both cases: one sensor, positive error, needs a '
-                  'right steer, which is a negative turn, hence the minus. Two sensors, positive '
-                  'error, needs a left steer, which is already a positive turn.'},
-
-        {'kind': 'check',
-         'question': 'Why does the minus sign from Lesson 2-5 come out of `arcade()` here?',
-         'options': ['The meaning of a positive error flipped, so the steer direction has to flip too',
-                     'Two sensors never need a sign change', 'It makes the robot go faster',
-                     'It fixes a bug in `arcade()`'],
-         'answer': 0,
-         'explanation': 'In Lesson 2-5 a positive error meant "drifted onto white, steer right", a '
-                        'negative turn, so the correction was negated. Now a positive error means '
-                        '"drifted right, steer left", already a positive turn in `arcade()`.'},
-
-        {'kind': 'steps', 'title': 'Step 1 · Explore the error by hand',
-         'steps': [
-             'Rewrite `get_error()` first, and test it before anything drives',
-             'Add `" Error:", round(get_error(), 2)` to the print in `test_sensors()`, and set the '
-             'run line to `test_sensors()`',
-             'Slide the robot across the line by hand. Watch the error go positive, then zero, then '
-             'negative',
-             'Say out loud which way the robot has drifted each time, and check against the table',
-         ],
-         'notes': 'Do not skip this step. Sliding the robot by hand while the error goes positive, '
-                  'zero and negative is the physical intuition that makes the sign change click.'},
-
-        {'kind': 'steps', 'title': 'Step 2 · Run the follower',
-         'steps': [
-             'Take the minus sign out of `test_follow()` and set the run line back to it',
-             'Put the robot with the line running **between** the sensors, press the button, '
-             'and watch it track the circle',
-             'Steers **away** from the line as soon as it drifts? The sign is backwards: go back to '
-             'step 1 and work out which way a positive error should steer',
-         ],
-         'callout': 'The loop is the same three lines it was with one sensor. The function '
-                    'changed; its caller didn\'t.',
-         'tone': 'teal',
-         'notes': 'Expect to re-tune KP: the two-sensor error has a different range from the '
-                  'one-sensor version.'},
-
-        {'kind': 'steps', 'title': 'Step 3 · Compare with one sensor',
-         'steps': [
-             'Temporarily put the one-sensor `get_error()` back (and `SETPOINT`), with its minus sign',
-             'Run `test_follow()` again right after. Which is smoother? Which handles the curves '
-             'and higher speeds better?',
-             'Restore the two-sensor version: that\'s the one the rest of the course uses',
+             'When the tape is under the left sensor, the error is more than 0',
+             'The robot has to steer **left**',
+             'A plus turn already bends left, so there\'s nothing to flip',
          ]},
 
-        {'kind': 'steps', 'title': 'Step 4 · Challenge: push the speed',
-         'tag': 'Challenge',
-         'steps': [
-             'Turn `BASE_EFFORT` up to 0.4 to 0.5 for both versions and watch what happens to each',
-             'Which one degrades first?',
-             'What does that tell you about how much information one sensor gives the robot?',
-         ],
-         'notes': 'One sensor only knows "more white" or "more black"; it cannot tell which side '
-                  'of the line it lost. Two sensors always know which way back is.'},
+        {'kind': 'code', 'title': 'Check your function and loop', 'tag': 'After you\'ve tested',
+         'code': 'def get_error():\n'
+                 '    return get_left() - get_right()\n'
+                 '\n'
+                 'def test_follow():\n'
+                 '    while True:\n'
+                 '        error = get_error()\n'
+                 '        correction = error * KP\n'
+                 '        drivetrain.arcade(BASE_EFFORT, correction)\n'
+                 '        time.sleep(0.01)',
+         'code_size': 24,
+         'notes': 'Students who added the loop counter in Lesson 2-5 can keep it.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
+        {'kind': 'bullets', 'title': 'Step 3 · Tune it again', 'size': 32, 'tag': 'Activity',
+         'bullets': [
+             'The new error can be about **twice as big** as the old one',
+             'What does that do to the steering?',
+             'Find the best `KP` for two sensors',
+         ],
+         'callout': 'My KP for two sensors: ______',
+         'tone': 'teal',
+         'notes': 'A bigger error gives a bigger correction with the same KP, so most robots steer '
+                  'harder and need a smaller KP.'},
+
+        {'kind': 'table', 'title': 'Step 4 · Race the two versions', 'tag': 'Activity',
+         'lead': 'For the one-sensor version, put back `SETPOINT`, the old `get_error()`, the minus '
+                 'sign and your old `KP`.',
+         'headers': ['BASE_EFFORT', 'One sensor', 'Two sensors'],
+         'row_h': 0.75, 'size': 24,
+         'rows': [['0.3', '____', '____'], ['0.4', '____', '____'], ['0.5', '____', '____']],
+         'callout': 'Then put the two-sensor version back. The rest of the course uses it.',
+         'tone': 'teal',
+         'notes': 'What usually happens: one sensor gets lost first as the speed goes up. If it '
+                  'drifts to the wrong side of the tape, it can\'t tell. With two sensors, the '
+                  'readings always say which side the line is on, until both are off it.'},
+
+        {'kind': 'check',
+         'question': 'You rewrote `get_error()`. Why didn\'t the line `error = get_error()` in the '
+                     'loop have to change?',
+         'options': ['Python updates it for you',
+                     'The loop only needs the answer, not how the function found it',
+                     'The loop makes its own error', 'It did have to change'],
+         'answer': 1,
+         'explanation': 'The loop asks how far off the robot is. How that gets worked out is the '
+                        'function\'s job, so you can change it in one place.'},
+
+        {'kind': 'cards',
          'cards': [
-             ('Audio', 'Stereo & hearing', 'You locate a sound from the tiny difference between '
-                                           'your two ears: the same differential idea.'),
-             ('Navigation', 'Differential GPS', 'Comparing two receivers cancels error and pins '
-                                                'a position down to centimeters.'),
-             ('Robotics', 'Sensor arrays', 'Advanced line followers use 5 to 8 sensors, but the '
-                                           'principle is the one you just learned.'),
+             ('You', 'Two ears', 'You know where a sound comes from because it\'s a little louder '
+                                 'in one ear.'),
+             ('Solar', 'Following the sun', 'Two light sensors side by side tell a solar panel '
+                                            'which way to turn.'),
+             ('Robots', 'Bigger line followers', 'Racing robots use eight sensors or more, and the '
+                                                 'same idea.'),
          ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What\'s the two-sensor error formula, and why no setpoint?',
-             'Positive error means the robot drifted which way?',
-             'Why did the minus sign come out?',
+             'What\'s the error when the robot is centered? Why?',
+             'The error is more than 0. Which way has the robot drifted?',
+             'What did you change to go from one sensor to two, and what stayed the same?',
          ],
-         'next': 'finish the sensor toolkit with `is_at_cross()`',
-         'notes': 'Answers: left − right, since equal readings already mean zero. Right: the left '
-                  'sensor found the line, so the line is left of the robot. A positive error now '
-                  'needs a left steer, already a positive turn in arcade(). Exit ticket: "Both '
-                  'sensors read 0.9: what is the error, and what might it physically mean?" '
-                  '(about 0; an intersection). Next lesson adds is_at_cross(), which detects '
-                  'that intersection.'},
+         'next': 'Lesson 2-7 teaches the robot to notice a crossing line',
+         'notes': '1. 0, because both sensors see the same. 2. To the right. The left sensor found '
+                  'the tape, so the line is on the left. 3. The body of get_error() and the minus '
+                  'sign changed, and KP was tuned again. The rest of the loop stayed.\n'
+                  'Exit ticket: both sensors read 0.8. What\'s the error, and what might be under '
+                  'the robot? (0, and a crossing line.)'},
     ],
 }
