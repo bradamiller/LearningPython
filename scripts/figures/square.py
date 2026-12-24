@@ -97,5 +97,5 @@ def path_only(s):
     s = re.sub(r'<rect x="420".*?</text><text.*?</text>', '', s)
     s = re.sub(r'<title id="fT">.*?</title>', '<title id="fT">The square, from above, path only</title>', s)
     s = re.sub(r' A panel beside it names each stage:.*?(?=</desc>)', '', s)
-    return s.replace('viewBox="0 0 680 440" width="680" height="440"', 'viewBox="16 20 392 400" width="392" height="400"', 1)
+    return s.replace('viewBox="0 0 680 440" width="680" height="440"', 'viewBox="16 0 392 420" width="392" height="420"', 1)
 open(OUTDIR+'square-path.svg','w').write(path_only(out))

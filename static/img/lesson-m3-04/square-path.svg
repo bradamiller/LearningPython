@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 20 392 400" width="392" height="400" role="img" aria-labelledby="fT fD" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 0 392 420" width="392" height="420" role="img" aria-labelledby="fT fD" xmlns:c2pa="http://c2pa.org/manifest">
   <title id="fT">The square, from above, path only</title>
   <desc id="fD">An animation, seen from above, of the Module 3 final project on a 3 by 3 taped grid. The robot starts parked on the bottom-left intersection, the corner nearest you, facing away from you. It drives up the left side: its sensors reach the first intersection, it drives on to park its wheels there, then does the same at the second, the top-left corner. It turns right and drives along the top two intersections, turns right and drives down the right side, turns right and drives along the bottom back to the start, and turns right once more, ending facing the way it began.</desc>
   <style>
