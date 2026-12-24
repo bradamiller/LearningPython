@@ -5,355 +5,219 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Identify the key hardware parts of the XRP robot and say what each one does',
-             'Find your way around the XRP Code (Blockly) programming environment',
-             'Write, upload, and run a block program that drives the robot forward and backward',
-             'Debug the most common first-day problems',
+             'Name the main parts of the XRP and say what each one does',
+             'Connect the robot to XRP Code',
+             'Write and run a block program that drives the robot',
+             'Start the robot so that its turns come out right',
          ],
-         'notes': '50 to 60 minutes, Blockly, no experience needed. Students meet the robot, '
-                  'learn what each part does, and get their first program running on real '
-                  'hardware.'},
+         'notes': '50 to 60 minutes, Blockly, no experience needed. Students meet the robot and '
+                  'run their first program on it.'},
 
-        {'kind': 'bullets', 'title': 'Today: your first program on a real robot',
+        {'kind': 'bullets', 'title': 'Watch the robot',
          'bullets': [
-             'Meet your robot and learn what each part does',
-             'Write your very first program to make it drive',
-             'By the end, you\'ll have code running on real hardware',
-             'No experience required',
+             'What makes it move?',
+             'How does it know what to do?',
          ],
-         'callout': 'What makes a robot move? How does it know what to do?',
+         'callout': 'Today you\'ll meet your robot and write your first program to make it drive',
          'tone': 'teal',
-         'notes': 'Opening hook, 5 to 10 minutes. The lesson\'s hook clip of an XRP driving '
-                  'around is still to come, so demo a live robot instead. Ask the two questions '
-                  'in the callout and let students guess before you explain: it surfaces their '
-                  'mental models. Then set the goal: learn the hardware and write a first '
-                  'program to make it move.'},
+         'notes': 'Opening hook, 5 minutes. Drive a live robot while you ask. (The lesson page has '
+                  'a place for a clip, which isn\'t made yet.) Let students guess before you '
+                  'explain anything.'},
 
         {'kind': 'figure', 'title': 'The parts of the robot',
          'figure': '/img/lesson-01/xrp-parts.png',
-         'caption': 'Everything in the XRP kit. Find each labeled part in front of you as it '
-                    'comes up.',
-         'notes': 'Hardware tour, 15 to 20 minutes. Hold up a real robot and point to each part '
-                  'as you go. Every part has one job, and knowing them makes debugging much '
-                  'easier later.'},
+         'caption': 'Find each labeled part on your own robot. What do you think each one does?',
+         'notes': 'Hardware tour, 10 to 15 minutes with the next slide. Hold up a robot and ask '
+                  'what each part is for before you say it.'},
 
-        {'kind': 'bullets', 'title': 'Every part has one job',
+        {'kind': 'bullets', 'title': 'What each part does',
          'bullets': [
-             '**Wheels & motors:** two motors, one per side, each spinning one wheel. The sides '
-             'move independently, so the robot can steer',
-             '**Controller board:** the robot\'s "brain." It receives your program over USB and '
-             'tells the motors what to do',
-             '**Battery:** powers everything. A low battery makes the robot sluggish',
-             '**Sensors:** the **Reflectance** sensor sees light vs. dark; the **Rangefinder** '
-             'measures distance. You\'ll use these in later modules',
-             '**Caster wheel:** the little rear wheel that keeps the robot balanced',
+             '**Drive motors and wheels:** one motor for each wheel',
+             '**Controller:** the robot\'s brain. It holds your program and runs it',
+             '**Batteries:** they power everything. When they run low, the robot gets sluggish',
+             '**Reflectance sensor:** tells light from dark, like a white floor from black tape',
+             '**Rangefinder:** measures the distance to whatever is in front',
+             '**Caster:** holds up the back of the robot and rolls any way',
          ],
-         'size': 24,
-         'notes': 'Quick checks while you tour: point out the left and right motors and ask which '
-                  'one spins to turn the robot left. Show where the USB plugs in: that is how '
-                  'programs get onto the robot. Only name the sensors for now; they come into '
-                  'play in Modules 2 to 5.'},
+         'size': 25,
+         'notes': 'Only name the sensors for now. They come into play in Module 2.'},
 
         {'kind': 'check',
-         'question': 'Why does the XRP have two motors instead of just one?',
-         'options': ['So it can carry heavier loads',
-                     'So each side can move at a different speed, which lets the robot steer',
-                     'So there is a spare motor in case one fails',
-                     'One motor drives, the other only brakes'],
+         'question': 'Each wheel has its own motor. What can the robot do because of that?',
+         'options': ['Carry heavier loads',
+                     'Turn, by driving the two wheels differently',
+                     'Keep going if one motor breaks',
+                     'Drive without batteries'],
          'answer': 1,
-         'explanation': 'Two independently driven wheels are what let a differential-drive robot '
-                        'turn: speed up one side to curve toward the other.'},
+         'explanation': 'If one wheel turns faster than the other, the robot curves. Lesson 1-5 is '
+                        'all about this.'},
+
+        {'kind': 'bullets', 'title': 'Three blocks for your first program',
+         'bullets': [
+             '**Wait for button press** waits until you press the button on the robot',
+             '**Straight** drives in a straight line',
+             ['**cm** is how far', '**Effort** is how hard the motors push, from `0` to `1`'],
+             '**Turn** turns on the spot',
+             ['**Deg** is how far around: `90` is a quarter turn'],
+         ],
+         'split': 0.52,
+         'figure': [{'name': 'wait_for_button_press'}, {'name': 'straight'}, {'name': 'turn'}],
+         'callout': 'The robot runs the blocks from top to bottom, one at a time',
+         'tone': 'teal',
+         'notes': 'These three blocks are all students need today.'},
+
+        {'kind': 'figure', 'title': 'Predict: where will the robot stop?',
+         'figure': './decks/m1/fig/s1-1-two-programs.png',
+         'caption': 'Only one number is different. Where does the robot stop after each program?',
+         'notes': 'Take a few predictions, and have students show them with a hand or a marker on '
+                  'the floor, before the next slide.'},
+
+        {'kind': 'figure', 'title': 'Where the robot stops',
+         'figure': './decks/m1/fig/s1-1-first-program.svg', 'still': True,
+         'caption': '**A:** 40 cm from the start. **B:** back at the start. A negative number drives '
+                    'backward.',
+         'notes': 'On the lesson page this is an animation: choose 20 or -20 for the second '
+                  'Straight, then press Run. The green dot is where the robot started. In B the '
+                  'robot is back on top of it.'},
 
         {'kind': 'check',
-         'question': 'Which part is the "brain" that runs your program and tells the motors what '
-                     'to do?',
-         'options': ['The battery', 'The reflectance sensor', 'The controller board',
-                     'The caster wheel'],
-         'answer': 2,
-         'explanation': 'The controller board receives your uploaded program and drives '
-                        'everything else.'},
+         'question': 'The program is Straight 30, then Straight -10. Where does the robot stop?',
+         'options': ['40 cm in front of where it started',
+                     '20 cm in front of where it started',
+                     '10 cm behind where it started',
+                     'Back where it started'],
+         'answer': 1,
+         'explanation': 'It drives 30 cm forward, then 10 cm back. 30 - 10 = 20.'},
 
-        {'kind': 'steps', 'title': 'How the robot gets instructions',
-         'tag': 'Always the same',
-         'lead': 'A robot only does what you tell it. The workflow is always the same:',
-         'steps': [
-             '**Write** a program (we\'ll use Blockly)',
-             '**Connect** your computer to the robot, by USB cable or over Bluetooth',
-             '**Upload** the program to the robot',
-             'The robot **runs** the program, each command in order',
+        {'kind': 'bullets', 'title': 'Open XRP Code',
+         'bullets': [
+             'XRP Code runs in your web browser. There\'s nothing to install',
+             'Go to [xrpcode.wpi.edu](https://xrpcode.wpi.edu)',
+             'Use **Google Chrome or Microsoft Edge**. Other browsers can\'t connect to the robot',
+             'The green **RUN** button sends your program to the robot and starts it',
          ],
-         'callout': 'Writing isn\'t enough: it has to be uploaded. In XRP Code, the green **RUN** '
-                    'button uploads the program **and** starts it.',
-         'tone': 'teal'},
+         'notes': 'Give a short live tour on the projector: the block palette, the work area and '
+                  'the RUN button. (The screen recording on the lesson page isn\'t made yet.)'},
 
         {'kind': 'bullets', 'title': 'Two ways to connect',
          'bullets': [
-             '**USB cable:** how you connect today',
-             ['Every robot needs it the **first** time: XRP Code uses it to install and update '
-              'the software that lives on the robot'],
-             '**Bluetooth:** once a robot has been set up over USB',
-             ['Unplug, turn the robot on, click **CONNECT**, choose **Bluetooth**, pick your '
-              'robot from the list',
-              'Works exactly like USB, but you\'re not tethered to the table'],
+             '**USB cable:** use this today',
+             ['A new robot needs it the first time, so that XRP Code can set up the software on it'],
+             '**Bluetooth:** after that, the robot can connect without a cable',
+             ['Every XRP has its own **ID**, shown under the RUN button'],
          ],
-         'callout': 'Every XRP has its own **ID**, shown under the RUN button. Write yours on the '
-                    'robot, and don\'t pair with somebody else\'s.',
+         'callout': 'Write the ID on your robot so you can find it in the list',
          'tone': 'orange',
-         'notes': 'Bluetooth in a classroom: do the USB pass first, let XRP Code finish its '
-                  'update, and label every robot with its ID, or the pairing list is chaos. Low '
-                  'batteries kill Bluetooth before anything else. A running program can block '
-                  'the connection: press reset so it restarts without running. Chrome or Edge '
-                  'only. On Windows, give it up to about 20 seconds after a dropped connection. '
-                  'Keep known-good USB cables at the demo station as the fallback.'},
+         'notes': 'Do the USB pass first. Connect every robot by cable once, let XRP Code finish '
+                  'its update, and label each robot with its ID.\n'
+                  'If a robot connects over USB but not wirelessly, charge it first. A running '
+                  'program can block the connection: press reset, then connect. On Windows, wait '
+                  'about 20 seconds after a dropped connection. Keep a few cables handy that you '
+                  'know carry data.'},
 
         {'kind': 'check',
-         'question': 'Your robot is brand new. Why can\'t you just connect to it over Bluetooth '
-                     'right away?',
-         'options': ['Bluetooth only works with Python, not Blockly',
-                     'It needs one USB connection first, so XRP Code can set up the software on '
-                     'the robot',
-                     'Bluetooth is slower, so uploads would fail',
-                     'You can: Bluetooth always works out of the box'],
+         'question': 'A classmate built a program in Safari. When they click CONNECT, their robot '
+                     'never shows up in the list. What should they do first?',
+         'options': ['Replace the robot',
+                     'Open XRP Code in Chrome or Edge',
+                     'Take some blocks out of the program',
+                     'Make an account'],
          'answer': 1,
-         'explanation': 'The first USB connection is what lets XRP Code install and update the '
-                        'robot\'s MicroPython software. After that, the same robot can connect '
-                        'wirelessly.'},
+         'explanation': 'You can build a program in any browser, but only Chrome and Edge can '
+                        'connect to the robot.'},
 
-        {'kind': 'bullets', 'title': 'Your first program in XRP Code',
-         'bullets': [
-             'XRP Code runs in a web browser: nothing to install, nothing to log into',
-             'Open `xrpcode.wpi.edu` and build programs by dragging blocks',
-             '**Use Google Chrome or Microsoft Edge.** Talking to the robot needs serial and '
-             'Bluetooth features only those browsers have',
-             'Safari and Firefox let you build a program, then your robot never appears in the '
-             'CONNECT list',
-         ],
-         'size': 24,
-         'callout': 'Robot not in the list? Switch browsers before you troubleshoot anything else',
-         'tone': 'orange',
-         'notes': 'The XRP User Guide has a whole chapter on XRP Code: a tour of the three '
-                  'panels, connecting over USB step by step, and troubleshooting for a robot '
-                  'that won\'t show up. Have students keep it open in a tab. The lesson\'s '
-                  'screen recording of creating a project and the three key blocks is still to '
-                  'come; do a live tour on the projector instead.'},
+        {'kind': 'figure', 'title': 'How the robot knows which way it faces',
+         'figure': './decks/m1/fig/s1-1-heading.svg', 'still': True,
+         'caption': 'A sensor called an **IMU** measures how fast the robot is turning. The robot '
+                    'adds that up. Right: the robot is sitting still, but the total is drifting.',
+         'notes': 'On the lesson page this is an animation: hold Left or Right to turn the robot, '
+                  'then switch on Show drift and leave it alone. Ask what would happen to a 90 '
+                  'degree turn if the robot thought it was already turning.'},
 
-        {'kind': 'check',
-         'question': 'A classmate built a program in XRP Code on Safari, but when they click '
-                     'CONNECT their robot never appears in the list. What is the most likely '
-                     'reason?',
-         'options': ['The robot is broken',
-                     'Safari cannot connect to the robot: XRP Code needs Chrome or Edge for that',
-                     'The program has too many blocks',
-                     'They need to create an account first'],
-         'answer': 1,
-         'explanation': 'Building a program works in any browser; connecting to the robot does '
-                        'not. The serial and Bluetooth features XRP Code uses exist only in '
-                        'Chrome and Edge.'},
-
-        {'kind': 'bullets', 'title': 'Block 1: Wait for button press',
-         'bullets': [
-             'Goes at the **very top** of the program',
-             'A program starts running the moment you click **RUN**',
-             'This block makes the robot sit still until you press **its** button',
-             'So it doesn\'t drive off the table while you\'re still holding it',
-         ],
-         'split': 0.52,
-         'figure': [{'name': 'wait_for_button_press'}],
-         'notes': 'A few blocks do everything students need today. Have them drag each one out '
-                  'of the block palette as you introduce it.'},
-
-        {'kind': 'bullets', 'title': 'Block 2: Straight',
-         'bullets': [
-             'Drives in a straight line',
-             '**cm** is how far to go',
-             ['A **negative** number drives **backward**'],
-             '**Effort** is how hard the motors push, from `0` to `1`',
-             ['`0.5` is a good starting speed'],
-         ],
-         'split': 0.45,
-         'figure': [{'name': 'straight'}]},
-
-        {'kind': 'bullets', 'title': 'Block 3: Turn',
-         'bullets': [
-             'Turns the robot in place',
-             '**Deg** is the angle: `90` is a quarter turn',
-             '**Effort** works the same way as in Straight',
-         ],
-         'split': 0.45,
-         'figure': [{'name': 'turn'}],
-         'callout': 'No block needed to stop at the end: when the program finishes, the robot '
-                    'stops the motors for you',
-         'tone': 'teal'},
-
-        {'kind': 'figure', 'title': 'The program we\'ll build together',
-         'caption': 'Wait for the button, drive out 20 cm, then back 20 cm (a **negative** cm '
-                    'reverses). **Predict:** what will the robot do? Will it end up where it '
-                    'started?',
-         'figure': [
-             {'name': 'wait_for_button_press'},
-             {'name': 'straight', 'note': 'forward — cm: 20, Effort: 0.5'},
-             {'name': 'straight', 'note': 'back — change cm to -20'},
-         ],
-         'notes': 'This is the worked example on the lesson page. Take a few predictions before '
-                  'anyone runs it.'},
-
-        {'kind': 'check',
-         'question': 'You place two Straight blocks one above the other. When you run the '
-                     'program, what happens?',
-         'options': ['Both blocks run at the same time',
-                     'The blocks run in order: the first finishes, then the second starts',
-                     'Only the top block runs',
-                     'The robot picks one block at random'],
-         'answer': 1,
-         'explanation': 'Blocks execute in sequence, top to bottom: one command finishes before '
-                        'the next begins.'},
-
-        {'kind': 'figure', 'title': 'How the IMU knows which way it points',
-         'figure': '/img/lesson-01/gyro-heading-sim-still.svg',
-         'caption': 'It measures how fast the robot turns and adds that up. Calibrated while '
-                    'moving, it adds up a little turning that isn\'t there: drift.',
-         'notes': 'The lesson page has this as an animation: students turn the robot and watch '
-                  'the heading add up, then switch on Show drift and watch the heading creep '
-                  'while the robot sits still. Show it live from the page if you can. Drift is '
-                  'what a robot held in the hand during start-up gets: every turn is off by a '
-                  'different amount each run, and nothing reports an error.'},
-
-        {'kind': 'steps', 'title': 'Every run, in this order',
-         'tag': 'The habit',
+        {'kind': 'steps', 'title': 'Put the robot down before you switch it on', 'tag': 'Every time',
+         'lead': 'For the first few seconds, the robot measures what "not turning" feels like. If '
+                 'you\'re holding it then, it learns that wrong, and its turns come out wrong.',
+         'lead_h': 0.95,
          'steps': [
-             '**Put the robot down** on the floor or table, where it will actually drive',
-             '**Power it on**, or press **reset** if it\'s already on',
-             '**Wait a few seconds**, hands off, while it calibrates',
-             '**Then press the User button** to release your **Wait for button press** block',
+             '**Put the robot down** where it will drive',
+             '**Switch it on**, or press **reset** if it\'s already on',
+             '**Wait a few seconds**, hands off',
+             '**Press the button** on the robot to start your program',
          ],
-         'callout': 'That gap between "calibrated" and "driving" is why the Wait for button press '
-                    'block is so useful',
-         'tone': 'teal',
-         'notes': 'Establish this habit now, before turns matter. A robot held in the air '
-                  'calibrates wrong, which shows up later as turns that are off by a different '
-                  'amount each run: a bug students will blame on their code. When a turn '
-                  'misbehaves in any lesson, "put it down and press reset" is the first thing to '
-                  'try.'},
+         'notes': 'Start the habit now. When a turn misbehaves in any later lesson, "put it down '
+                  'and press reset" is the first thing to try.'},
 
         {'kind': 'check',
-         'question': 'Your program tells the robot to turn 90°, but every run it turns a '
-                     'different, unpredictable amount. What is the most likely cause?',
-         'options': ['The robot was moving or held when it powered on, so its IMU calibration '
-                     'is bad',
-                     'The Turn block only works in Python programs',
-                     'The battery is fully charged',
-                     'A program can only contain one Turn block'],
-         'answer': 0,
-         'explanation': 'The IMU calibrates in the first seconds after power-on or reset, and '
-                        'assumes the robot is still. Put the robot down, power on or reset, wait '
-                        'a few seconds, then press the button.'},
+         'question': 'Your program turns 90 degrees. Yesterday it worked. Today every turn is off by '
+                     'a different amount. What should you try first?',
+         'options': ['Change 90 to a bigger number',
+                     'Set the robot down, press reset, and wait a few seconds',
+                     'Rebuild the program',
+                     'Use two Turn blocks'],
+         'answer': 1,
+         'explanation': 'The robot was probably moving when it was switched on, so it measured the '
+                        'wrong idea of standing still. The program is fine.'},
 
-        {'kind': 'steps', 'title': 'Activity · Upload and run it',
-         'size': 20,
+        {'kind': 'steps', 'title': 'Upload and run it',
          'steps': [
-             'Create a new project called **Lesson_1_First_Drive**',
-             'Build the forward/backward program from before',
-             'Plug in the USB cable: your robot needs one USB connection before it can go '
-             'wireless',
-             'Click **CONNECT**, choose **USB**, and pick your robot from the list',
-             'Set the robot down where it will drive (held it while it started? press **reset** '
-             'and wait)',
-             'Click the green **RUN** button: it uploads and starts. **Wait for button press** '
-             'holds the robot still',
-             'Press the User button on the robot: the program is released and it drives',
+             'Make a new project called **Lesson_1_First_Drive**',
+             'Build a program that drives 20 cm forward and comes back',
+             'Plug in the USB cable, click **CONNECT**, choose **USB**, and pick your robot',
+             'Put the robot on the floor, press **reset**, and wait a few seconds',
+             'Click **RUN**. The robot waits',
+             'Press the button on the robot',
          ],
-         'notes': 'Guided practice, 10 to 15 minutes. Expect it to drive about 20 cm out and back '
-                  'to roughly where it started. Keep everyone on the cable for this first '
-                  'upload: it is also the USB pass that makes Bluetooth possible later.'},
-
-        {'kind': 'bullets', 'title': 'You\'ve succeeded when',
-         'bullets': [
-             'The program runs without errors',
-             'The robot drives forward about 20 cm',
-             'The robot drives back about 20 cm',
-             'It stops near where it started',
-         ],
-         'callout': 'Not exactly 20 cm? Floor friction and battery level affect distance. Close is '
-                    'fine for now.',
-         'tone': 'green'},
+         'callout': '**You\'ve succeeded when** the robot drives forward about 20 cm and stops '
+                    'close to where it started',
+         'tone': 'green',
+         'notes': '10 to 15 minutes. Keep everyone on the cable today: it\'s also the USB pass that '
+                  'makes Bluetooth possible later. If the robot isn\'t found, the cable is almost '
+                  'always one that only charges.'},
 
         {'kind': 'bullets', 'title': 'If something goes wrong',
          'bullets': [
-             '**Robot won\'t move:** check the battery is charged and the USB is seated, then '
-             'click **RUN** again',
-             '**Turns wildly off, or different every run:** it was moving while it powered on. '
-             'Set it down, press reset, wait a few seconds hands off, try again',
-             '**Drives the wrong way:** motor directions can be reversed; that\'s normal and '
-             'fixable later',
-             '**Not in the CONNECT list:** try another USB port or cable (some cables are '
-             'charge-only), then reload the page',
-             '**Not there over Bluetooth:** charge the battery, press reset, use Chrome or Edge. '
-             'Still stuck? Plug in the cable and keep going',
+             '**It isn\'t in the list:** try another cable or USB port, then reload the page',
+             '**It doesn\'t move:** charge the batteries, then click **RUN** again',
+             '**It isn\'t quite 20 cm:** that\'s fine. The floor and the batteries change it a little',
+             '**Bluetooth can\'t find it:** charge it, press **reset**, and check that you\'re in '
+             'Chrome or Edge',
          ],
-         'size': 25,
-         'notes': 'USB not detected is almost always a charge-only cable or a flaky port: keep a '
-                  'couple of known-good data cables at the demo station. If RUN fails, have '
-                  'students wait ten seconds and try once more before troubleshooting further.'},
+         'notes': 'Leave this up while students work.'},
 
-        {'kind': 'steps', 'title': 'Activity · Make it your own',
-         'lead': 'Now experiment. Try these in order:',
+        {'kind': 'steps', 'title': 'Make it your own',
          'steps': [
-             '**Go farther:** change the cm on both **Straight** blocks to `30` and re-run',
-             '**Change the effort:** try `0.3`, then `0.8`. What changes: how **far** it goes, how '
-             '**fast** it gets there, or both? Measure before you decide',
-             '**Add a turn:** drop a **Turn** block between the two Straight blocks. What shape '
-             'does the path make now?',
-             '**Challenge:** make the robot drive a square and end up back where it started. No '
-             'hints: try, run, watch, adjust',
+             '**Go farther:** drive 30 cm out and back',
+             '**Change the effort:** try `0.3`, then `0.8`. Does it change how **far** the robot '
+             'goes, how **fast**, or both? Measure before you decide',
+             '**Add a turn:** put a **Turn** between the two Straight blocks. What path does the '
+             'robot make now?',
+             '**Challenge:** drive a square and end where you started. Try something, watch, and '
+             'adjust',
          ],
-         'notes': 'Lesson 1-2 picks up right where the challenge leaves off, so whatever they '
-                  'figure out now is a head start. More challenge: measure the distance at Effort '
-                  '0.3, 0.5, 0.7 and 1.0 and report what changes. More support: a starter '
-                  'project with the blocks already placed, changing only the cm number, and '
-                  'pair programming with Driver and Navigator roles.'},
+         'notes': 'Lesson 1-2 picks up at the challenge, so don\'t give the square away.\n'
+                  'More challenge: measure the distance at Effort 0.3, 0.5, 0.7 and 1.0, and report '
+                  'what changes. More support: give them a project with the blocks in place and '
+                  'have them change only the cm number.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
              ('Warehouses', 'Delivery robots',
-              'Differential-drive robots shuttle shelves around fulfillment centers: the same '
-              'two-motor steering as your XRP.'),
-             ('Homes', 'Robot vacuums',
-              'They drive, turn, and sense obstacles using exactly the sequence-of-commands idea '
-              'from this lesson.'),
-             ('Space', 'Planetary rovers',
-              'Rovers upload a program, then run it on their own, because they\'re too far away '
-              'to control live.'),
-         ],
-         'notes': 'The same ideas students just used run much bigger machines.'},
-
-        {'kind': 'check',
-         'question': 'True or false: you can run a program on the robot without uploading it.',
-         'options': ['True',
-                     'False: it has to be sent to the robot first (clicking RUN does that, over '
-                     'USB or Bluetooth)'],
-         'answer': 1,
-         'explanation': 'Blockly is just the editor. Clicking RUN is what uploads the program to '
-                        'the robot and starts it.'},
-
-        {'kind': 'check',
-         'question': 'True or false: the reflectance sensors detect color.',
-         'options': ['True',
-                     'False: they detect light vs. dark (white floor vs. black line), not color'],
-         'answer': 1,
-         'explanation': 'Reflectance sensors measure how much light bounces back, so they read '
-                        'light and dark, not specific colors.'},
+              'They carry shelves around on two driven wheels, just like your XRP.'),
+             ('Homes', 'Robot vacuums', 'They drive, turn and sense what\'s in the way.'),
+             ('Space', 'Mars rovers',
+              'They\'re too far away to steer live, so they\'re sent a program and run it on their '
+              'own.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What are the main parts of the robot, and what does each do?',
-             'What does a block program actually do?',
-             'How does a program get from your screen onto the robot?',
+             'Which part of the robot runs your program?',
+             'In what order do blocks run?',
+             'What do you do before you press the button on the robot, and why?',
          ],
-         'next': 'the Turn block and some geometry to draw shapes',
-         'notes': 'Answer in your head or with a partner. The two true-or-false checks before '
-                  'this slide are the lesson\'s wrap-up checks. Formative: can students navigate '
-                  'XRP Code, drag blocks, and explain what each block does? Summative: a '
-                  'successful first upload plus a plain-language explanation of the hardware and '
-                  'of command sequencing. Next lesson: squares and triangles.'},
+         'next': 'the same three blocks, used to draw shapes',
+         'notes': 'Answers:\n1. The controller.\n2. Top to bottom. Each one finishes before the '
+                  'next starts.\n3. Put it down, switch it on or press reset, and wait a few '
+                  'seconds. It\'s measuring what standing still feels like.'},
     ],
 }

@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1308 462" role="img" aria-label="The three test calls: a triangle, a hexagon and an octagon, all closed."><desc>The three test calls: a triangle, a hexagon and an octagon, all closed.</desc><style>.sim { margin: 1.4rem 0;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ifm-background-surface-color); }
+.sim__stage { background: #f4f6f8; }
+.sim__svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; }
+.sim__panel { display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200); }
+.sim__dash { flex: 0 0 190px;
+  background: #1d2630;
+  color: #e8edf2;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem 0.7rem; }
+.sim__dashTitle { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #9fb0c2; }
+.sim__dashValue { display: flex; align-items: baseline; gap: 0.4rem; margin: 0.1rem 0 0.35rem; }
+.sim__dashNum { font: 700 1.6rem/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.sim__dashNum.is-hot { color: #fbbf24; }
+.sim__dashUnit { font-size: 0.9rem; color: #9fb0c2; }
+.sim__controls { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.sim__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sim__btn { border: 0;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: var(--xrp-blue);
+  cursor: pointer; }
+.sim__btn--quiet { background: transparent; color: var(--ifm-font-color-base); border: 1px solid var(--ifm-color-emphasis-400); }
+.sim__controls { display: none; }
+.sim__bg { fill: #f4f6f8; }
+.sim__small { font-weight: 600; font-size: 13px; font-family: Montserrat, sans-serif; fill: #3c4247; }
+.sim__label { font-weight: 700; font-size: 16px; font-family: Montserrat, sans-serif; fill: #142d50; }
+.sim__dashKey { font-size: 0.85rem; color: #9fb0c2; font-weight: 600; }
+.sim__spark { display: block; width: 100%; height: auto; margin-top: 0.3rem; }
+.sim__sparkBg { fill: #111820; }
+.sim__sparkThreshold { stroke: #fbbf24; stroke-width: 1; stroke-dasharray: 4 3; }
+.sim__stat { margin-top: 0.45rem; font-size: 0.85rem; color: #c8d3de; }
+.sim__slider { display: flex; flex-direction: column; font-weight: 600; font-size: 0.95rem; gap: 0.2rem; }
+.sim__slider input { width: 100%; accent-color: var(--xrp-red, #d1182c); }
+.shapeSim__verdict { margin-top: 0.55rem; padding: 0.4rem 0.5rem; border-radius: 6px; background: #4a2b14; color: #fde2c4; font-size: 0.88rem; font-weight: 600; }
+.shapeSim__verdict.is-ok { background: #14432a; color: #c7f5d9; }
+.lfSim__rows { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.25rem 0.5rem; margin: 0.35rem 0 0.45rem; }
+.lfSim__bar { display: block; width: 100%; height: 14px; }
+.lfSim__num { font: 700 1.05rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; }
+.lfSim__eq { font-weight: 600; font-size: 14.4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #c8d3de; }
+.lfSim__error { font: 700 2rem/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.lfSim__word { font-weight: 800; font-size: 1.1rem; }
+.lfSim__key { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-weight: 700; font-size: 0.9rem; }
+.lfSim__tag text { font-weight: 700; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fff; }
+.lfSim__code { margin: 0; padding: 0.5rem 0.7rem; font-size: 0.85rem; line-height: 1.45; }
+.sim__floor { fill: #e4ddd0; }
+.sim__tick { stroke: #6b6258; stroke-width: 1.5; }
+.sim__dim { stroke: var(--xrp-navy, #142d50); stroke-width: 1.5; }
+.sim__ping { fill: none; stroke: #10b981; stroke-width: 3; stroke-linecap: round; }
+.sim__echo { fill: none; stroke: #f59e0b; stroke-width: 3; stroke-linecap: round; }
+.sim__trail { fill: none; stroke: rgba(209, 24, 44, 0.35); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sim__note { margin: 0; font-size: 0.95rem; }
+.sim__steps { margin: 0; padding: 0.5rem 0.6rem; background: var(--ifm-color-emphasis-100); border-radius: 8px; font-weight: 600; list-style: none; font-size: 0.95rem; }
+.sim__steps li { padding: 0.1rem 0.3rem; border-radius: 4px; }
+.sim__btn--quiet.is-active { background: #d1182c; color: #fff; border-color: transparent; }
+.sensorSim__threshold { stroke: #b5172a; stroke-width: 2; stroke-dasharray: 6 4; }
+.sensorSim__shell { margin-top: 0.45rem; background: #111820; color: #c7f5d9; min-height: 1.6rem; white-space: pre; }
+.sensorSim__true { color: #fbbf24; }
+.turnSim__bg { fill: #ffffff; }
+.turnSim__board { fill: #f3f4f6; stroke: #dee2e6; }
+.turnSim__tape { fill: #2b2b2b; }
+.turnSim__ax { font-weight: 700; font-size: 12px; font-family: Montserrat, sans-serif; fill: #6c757d; }
+.turnSim__axName { fill: var(--xrp-blue); }
+.turnSim__trail { fill: none; stroke: #4c8bf5; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; opacity: 0.5; }
+.turnSim__aim { stroke: #2e7d32; stroke-width: 3; stroke-dasharray: 6 4; }
+.turnSim__target { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 3; }
+.turnSim__tag { font-weight: 600; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #142d50; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+.turnSim__pick { cursor: pointer; outline: none; }
+.turnSim__hit { fill: transparent; }
+.turnSim__ring { fill: #ffffff; stroke: #22527b; stroke-width: 2.5; stroke-dasharray: 4 3; animation: turnSimPulse 1.6s ease-in-out infinite; }
+.turnSim__ring { animation: none; }
+.turnSim__dial { fill: #ffffff; stroke: #adb5bd; stroke-width: 2; }
+.turnSim__dir { font-weight: 700; font-size: 15px; font-family: Montserrat, sans-serif; fill: #6c757d; }
+.turnSim__dir.is-now { fill: #d1182c; }
+.turnSim__dir.is-want { fill: #2e7d32; }
+.turnSim__now { stroke: #d1182c; stroke-width: 5; stroke-linecap: round; }
+.turnSim__want { stroke: #2e7d32; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 5; }
+.turnSim__hub { fill: #343a40; }
+.turnSim__msg { font-weight: 700; font-size: 17px; font-family: Montserrat, sans-serif; fill: #142d50; }
+.turnSim__msg2 { font-weight: 600; font-size: 15px; font-family: Montserrat, sans-serif; fill: #343a40; }
+.turnSim__key text { font-weight: 600; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #343a40; }
+.turnSim__green { color: #81c784; }
+.turnSim__code { margin: 0;
+  padding: 0.5rem 0.6rem;
+  list-style: none;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 8px;
+  font: 600 0.74rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.turnSim__code li { padding: 0.05rem 0.35rem; border-radius: 4px; }
+.turnSim__in1, .turnSim__in2 { border-left: 2px solid var(--ifm-color-emphasis-300); border-radius: 0 4px 4px 0; }
+.turnSim__in1 { margin-left: 1.3em; }
+.turnSim__in2 { margin-left: 1.3em; padding-left: 1.65em !important; }
+.sim__tiny { font-weight: 600; font-size: 10px; font-family: Montserrat, sans-serif; fill: #5b6168; }
+.sim__dashValue--two { display: grid; grid-template-columns: auto 1fr; gap: 0 0.5rem; }
+.sim__steps--loop { list-style: none; padding-left: 0.6rem; }
+.shapeSim__floor { fill: #fbfbf8; }
+.shapeSim__grid { stroke: #d9dde1; stroke-width: 1; }
+.shapeSim__path { fill: none; stroke: #2563eb; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.shapeSim__path--old { stroke: #94a3b8; stroke-width: 2.5; }
+.shapeSim__tape { fill: #e9d8a6; stroke: #c9b37a; stroke-width: 1; }
+.shapeSim__scale { stroke: #3c4247; stroke-width: 2; }
+.shapeSim__dialRow { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.3rem; }
+.shapeSim__dial { width: 84px; height: 84px; flex: 0 0 84px; }
+.shapeSim__dialText { font-weight: 700; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e8edf2; }
+.shapeSim__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+.shapeSim__def { margin-top: 0.35rem; color: #7a4984; }
+.shapeSim__in, .shapeSim__in1 { margin-left: 1.1rem !important; }
+.shapeSim__in2 { margin-left: 2.2rem !important; }
+.gyroSim__ring { fill: none; stroke: #d9dde1; stroke-width: 2; }
+.gyroSim__tick { stroke: #9aa3ab; stroke-width: 2; }
+.gyroSim__zeroLine { stroke: #3c4247; stroke-width: 2.5; stroke-dasharray: 8 6; }
+.gyroSim__zeroText { font-weight: 700; font-size: 16px; font-family: Montserrat, sans-serif; fill: #3c4247; }
+.gyroSim__arc { fill: none; stroke: #2563eb; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.gyroSim__arc--right { stroke: #f59e0b; }
+.gyroSim__lap { fill: none; stroke: #10b981; stroke-width: 5; opacity: 0.7; }
+.gyroSim__headLine { stroke: #d1182c; stroke-width: 3.5; stroke-linecap: round; }
+.gyroSim__tag { fill: #142d50; }
+.gyroSim__tagText { font-weight: 700; font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fff; }
+.gyroSim__compass circle { fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.5; }
+.gyroSim__compassN { fill: #3c4247; }
+.gyroSim__zero { stroke: #4b5a68; stroke-width: 1; }
+.gyroSim__barL { fill: #60a5fa; }
+.gyroSim__barR { fill: #fbbf24; }
+.gyroSim__line { fill: none; stroke: #e8edf2; stroke-width: 2; stroke-linejoin: round; }
+.gyroSim__second { margin-top: 0.6rem; }
+.gyroSim__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; min-height: 1.6rem; margin-top: 0.45rem; }
+.gyroSim__chip { font-weight: 700; font-size: 12.48px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #1e3a5f; color: #bfdbfe; border-radius: 999px; padding: 0.05rem 0.4rem; }
+.gyroSim__chip.is-right { background: #4a3510; color: #fde68a; }
+.gyroSim__chipNone { font-size: 0.8rem; color: #9fb0c2; }
+.gyroSim__check { font-size: 0.9rem; }
+.shapeSim__stat { margin-top: 0; line-height: 1.5; }
+.driveSim__ends { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--ifm-color-emphasis-700); }
+.driveSim__eq { line-height: 1.5; }
+.driveSim__small { font-size: 0.8rem; color: #fbbf24; margin-top: 0.2rem; }
+.driveSim__key { margin-top: 0.4rem; }
+.driveSim__goals { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; font-size: 0.92rem; }
+.driveSim__goal { padding: 0.15rem 0.7rem; border-radius: 999px; border: 1px solid var(--ifm-color-emphasis-300); color: var(--ifm-color-emphasis-800); }
+.driveSim__goal.is-found { background: #10b981; border-color: #10b981; color: #06281d; font-weight: 700; }
+.circleSim__target circle { fill: none; stroke: #7a8591; stroke-width: 2.5; stroke-dasharray: 7 6; }
+.circleSim__target text { font-weight: 700; font-size: 13px; font-family: Montserrat, sans-serif; fill: #4b5560; paint-order: stroke; stroke: #fbfbf8; stroke-width: 4px; }
+.circleSim__target.is-matched circle { stroke: #0b8f63; stroke-width: 3.5; stroke-dasharray: none; }
+.circleSim__target.is-matched text { fill: #08704d; }
+.circleSim__trail { fill: none; stroke: #d1182c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.75; }
+.circleSim__trail.is-match { stroke: #0b8f63; opacity: 1; }
+.circleSim__across line { stroke: #1f5f99; stroke-width: 2.5; }
+.circleSim__across circle { fill: #1f5f99; }
+.circleSim__tries { display: table; width: 100%; margin: 0.35rem 0 0; border-collapse: collapse; font: 600 0.95rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.circleSim__tries tr, .circleSim__tries th, .circleSim__tries td { background: transparent; border: 0; padding: 0.05rem 0.4rem; color: inherit; text-align: right; }
+.circleSim__tries th { font-weight: 600; font-size: 13.6px; font-family: Montserrat, sans-serif; color: #9fb0c2; }
+.driveSim__say { margin: 0; padding: 0.45rem 1rem 0.55rem; font-weight: 700; color: var(--xrp-navy, #142d50); min-height: 2.6rem; }
+.circleSim__big { font-size: 1.35rem; color: #1f5f99; }
+.circleSim__hit { color: #08704d; }
+.codeSim__top { display: flex; flex-wrap: wrap; background: #111820; }
+.codeSim__left { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; color: #e8edf2; padding: 0.6rem 0.6rem 0.7rem; }
+.codeSim__stage { flex: 1 1 300px; min-width: 0; display: flex; align-items: center; background: #fbfbf8; }
+.codeSim__code { margin: 0; padding: 0; background: transparent; color: #e8edf2; font-size: 0.84rem; line-height: 1.6; overflow-x: auto; }
+.codeSim__line { display: block; width: max-content; min-width: 100%; white-space: pre; padding: 0 0.35rem; border-radius: 4px; }
+.codeSim__code { counter-reset: line; }
+.codeSim__line.is-on { background: #fde68a; color: #3b2a00; }
+.codeSim__state { margin-top: 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; min-height: 2rem; font-size: 0.88rem; }
+.codeSim__vars { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.codeSim__var { display: inline-flex; border: 1px solid #93b4ff; border-radius: 6px; overflow: hidden; font: 600 0.84rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.codeSim__var span { padding: 0 0.45rem; background: #1e3a5f; color: #bfdbfe; }
+.codeSim__var strong { padding: 0 0.5rem; color: #ffffff; min-width: 1.6rem; text-align: center; }
+.codeSim__none, .codeSim__note { color: #9fb0c2; }
+.codeSim__note { flex: 1 1 9rem; }
+.codeSim__shell { margin: 0.5rem 0 0; padding: 0.35rem 0.6rem; min-height: 6.4rem; background: #05080b; color: #c7f5d9; border: 1px solid #2b3745; border-radius: 6px; font-size: 0.8rem; line-height: 1.5; }
+.codeSim__error { color: #fca5a5; }
+.codeSim__line.is-waiting { background: #3a3320; color: #fde68a; }
+.codeSim__left.is-wide { flex-basis: 400px; }
+.codeSim__right { flex: 1 1 300px; min-width: 0; padding: 0.6rem 0.6rem 0.7rem; color: #e8edf2; }
+.codeSim__head { font-size: 0.78rem; font-weight: 700; color: #9fb0c2; }
+.codeSim__frame { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.25rem 0.45rem; border: 1px dashed #c39bd0; border-radius: 8px; }
+.codeSim__frame em { font-style: normal; font-weight: 600; font-size: 0.82rem; color: #dcc2e4; }
+.codeSim__blocks { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.codeSim__blocks.is-pairs { display: grid; grid-template-columns: minmax(6.5rem, 10.5rem) 1fr; align-items: center; gap: 0.3rem 0.6rem; }
+.codeSim__blk { padding: 0.28rem 0.6rem; border-radius: 6px; color: #fff; font-weight: 600; font-size: 0.86rem; line-height: 1.35; }
+.codeSim__blk.is-start { background: #3f7556; }
+.codeSim__blk.is-drive { background: #864f42; }
+.codeSim__blk.is-loop { background: #3f7a37; }
+.codeSim__blk.is-func { background: #7a4590; }
+.codeSim__blk.is-plain { background: #2b3745; }
+.codeSim__sense { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.codeSim__var.is-sensor { border-color: #fbbf24; }
+.codeSim__var.is-sensor span { background: #4a3510; color: #fde68a; }
+.codeSim__blk.is-on { box-shadow: 0 0 0 3px #fbbf24; }
+.codeSim__blk.is-waiting { box-shadow: 0 0 0 2px #a8842c; }
+.memSim__cpu { min-height: 4rem; }
+.memSim__calc { display: flex; flex-wrap: wrap; font: 600 0.92rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fde68a; }
+.memSim__calc i { font-style: normal; color: #9fb0c2; padding: 0 0.45rem; }
+.memSim__boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.memSim__box { display: flex; flex-direction: column; align-items: center; background: #d9c39a; color: #2b2110; border: 2px solid #b59a68; border-radius: 8px; overflow: hidden; }
+.memSim__plate { margin-top: 0.4rem; padding: 0 0.5rem; border-radius: 4px; background: #f4ead4; font: 600 0.75rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.memSim__value { min-height: 2.5rem; font: 700 1.35rem/2.5rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.memSim__name { align-self: stretch; text-align: center; padding: 0.1rem 0.3rem; background: #a01424; color: #fff; font: 600 0.82rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.memSim__box.is-empty { opacity: 0.55; }
+.memSim__box.is-read { border-color: #93b4ff; box-shadow: 0 0 0 2px #93b4ff; }
+.memSim__box.is-stored { border-color: #fbbf24; box-shadow: 0 0 0 3px #fbbf24; }
+.codeSim__panel { flex-direction: column; gap: 0.8rem; }
+.codeSim__choices { display: flex; flex-direction: column; gap: 0.7rem; }
+.codeSim__choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; }
+.codeSim__choiceLabel { font-weight: 600; font-size: 0.95rem; }
+.codeSim__pick { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+.codeSim__caption { padding: 0 1rem 0.9rem; font-size: 0.95rem; }
+.codeSim__code { font-size: 0.78rem; }
+.codeSim__left { padding-left: 0.4rem; padding-right: 0.4rem; }
+.gridSim__stage { flex: 1 1 300px; min-width: 0; background: #ffffff; display: flex; align-items: center; justify-content: center; }
+.gridSim__svg { max-width: 400px; }
+.gridSim__side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; color: #e8edf2; }
+.gridSim__side p { margin: 0; }
+.gridSim__say { font-size: 0.95rem; line-height: 1.45; min-height: 2.9em; }
+.gridSim__panel { flex-direction: column; gap: 0.7rem; }
+.gridSim__ax { font-weight: 700; font-size: 14px; font-family: Montserrat, sans-serif; fill: #5c656d; }
+.gridSim__plan { fill: none; stroke: #2e7d32; stroke-width: 5; stroke-dasharray: 8 6; stroke-linejoin: round; }
+.gridSim__next { fill: none; stroke: #2e7d32; stroke-width: 4; }
+.gridSim__mark { fill: #ffffff; stroke: #22527b; stroke-width: 3; }
+.gridSim__mark.is-start { fill: #22527b; }
+.gridSim__mark.is-dest { fill: #d1182c; stroke: #d1182c; }
+.gridSim__markText { font-weight: 800; font-size: 15px; font-family: Montserrat, sans-serif; fill: #22527b; }
+.gridSim__markText.is-start, .gridSim__markText.is-dest { fill: #ffffff; }
+.gridSim__plan-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; min-height: 2rem; list-style: none; counter-reset: step; font: 600 0.95rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gridSim__plan-list li { counter-increment: step; margin: 0; padding: 0 0.5rem; border-radius: 6px; background: #1e3a5f; color: #ffffff; }
+.gridSim__rules { margin: 0; padding: 0; list-style: none; font-weight: 600; font-size: 0.95rem; }
+.gridSim__rules li { display: flex; justify-content: space-between; gap: 0.6rem; margin: 0; padding: 0.2rem 0.45rem; border-radius: 5px; }
+.gridSim__path { min-height: 4.1rem; margin: 0; white-space: pre-wrap; }
+.gridSim__from { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+.gridSim__from strong { font: 700 1.5rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gridSim__log { height: 15.5rem; margin: 0; overflow: auto; font-size: 0.78rem; }
+.gridSim__log span { display: block; width: max-content; min-width: 100%; padding: 0 0.25rem; border-radius: 3px; }
+.gridSim__log { font-size: 0.66rem; padding-left: 0.4rem; padding-right: 0.4rem; }</style><rect width="1308" height="462" fill="#ffffff"/><text x="210" y="26" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="24" fill="#142D50" xml:space="preserve">polygon (3, 30)</text><svg x="0" y="42" width="420" height="420" viewBox="140 0 400 400"><rect x="0" y="0" width="680" height="400" class="shapeSim__floor"></rect><line x1="49.517202356950435" x2="49.517202356950435" y1="0" y2="400" class="shapeSim__grid"></line><line x1="114.06893516651701" x2="114.06893516651701" y1="0" y2="400" class="shapeSim__grid"></line><line x1="178.62066797608358" x2="178.62066797608358" y1="0" y2="400" class="shapeSim__grid"></line><line x1="243.17240078565015" x2="243.17240078565015" y1="0" y2="400" class="shapeSim__grid"></line><line x1="307.7241335952167" x2="307.7241335952167" y1="0" y2="400" class="shapeSim__grid"></line><line x1="372.2758664047833" x2="372.2758664047833" y1="0" y2="400" class="shapeSim__grid"></line><line x1="436.8275992143499" x2="436.8275992143499" y1="0" y2="400" class="shapeSim__grid"></line><line x1="501.3793320239165" x2="501.3793320239165" y1="0" y2="400" class="shapeSim__grid"></line><line x1="565.9310648334831" x2="565.9310648334831" y1="0" y2="400" class="shapeSim__grid"></line><line x1="630.4827976430497" x2="630.4827976430497" y1="0" y2="400" class="shapeSim__grid"></line><line y1="20.64822946881884" y2="20.64822946881884" x1="0" x2="680" class="shapeSim__grid"></line><line y1="85.19996227838541" y2="85.19996227838541" x1="0" x2="680" class="shapeSim__grid"></line><line y1="149.751695087952" y2="149.751695087952" x1="0" x2="680" class="shapeSim__grid"></line><line y1="214.30342789751856" y2="214.30342789751856" x1="0" x2="680" class="shapeSim__grid"></line><line y1="278.85516070708513" y2="278.85516070708513" x1="0" x2="680" class="shapeSim__grid"></line><line y1="343.40689351665173" y2="343.40689351665173" x1="0" x2="680" class="shapeSim__grid"></line><g transform="translate(243.17240078565015 278.85516070708513)"><rect x="-50.046178149345124" y="-59.51449021622725" width="6" height="119.0289804324545" class="shapeSim__tape"></rect><rect x="-47.046178149345124" y="-2.5" width="99.92608238920906" height="5" class="shapeSim__tape"></rect></g><polyline points="243.17240078565015,278.85516070708513 436.8275992143499,278.85516070708513 340.00000000000006,111.14483929291487 243.1724007856501,278.8551607070851" class="shapeSim__path"></polyline><g transform="translate(243.1724007856501 278.8551607070851) rotate(-360)"><g transform="scale(0.9409235629869026) rotate(90)"><g stroke-linejoin="round"><rect x="-59" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></rect><rect x="51" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></rect><rect x="-59" y="-46" width="118" height="75" rx="8" fill="#D3D7DB" fill-opacity="0.92" stroke="#5F666D" stroke-width="1.5"></rect><rect x="-50" y="-38" width="100" height="58" rx="4" fill="#E9ECEF" fill-opacity="0.85" stroke="#9AA1A8" stroke-width="0.8"></rect><circle cx="-49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></circle><circle cx="49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></circle><circle cx="-49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"></circle><circle cx="49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"></circle><rect x="-56" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"></rect><rect x="45" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"></rect><line x1="-50.5" y1="-17" x2="-50.5" y2="17" stroke="#6C757D" stroke-width="1"></line><line x1="50.5" y1="-17" x2="50.5" y2="17" stroke="#6C757D" stroke-width="1"></line><rect x="-40" y="-30" width="6" height="12" rx="2" fill="#F05A28"></rect><rect x="34" y="-30" width="6" height="12" rx="2" fill="#F05A28"></rect><rect x="-24" y="-42" width="48" height="37" rx="2" fill="#D1182C"></rect><rect x="-6" y="-41" width="12" height="35" rx="1" fill="#2B2B2B"></rect><rect x="-26" y="22" width="15" height="13" rx="1.5" fill="#2B2B2B"></rect><rect x="-34" y="24" width="8" height="26" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"></rect><rect x="-16" y="-58" width="32" height="13" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"></rect><rect x="-18" y="-65" width="36" height="8" rx="1.5" fill="#B5172A"></rect><circle cx="-8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"></circle><circle cx="8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"></circle><circle cx="0" cy="0" r="5" fill="#FFFFFF" stroke="#142D50" stroke-width="1.8"></circle><circle cx="0" cy="0" r="1.8" fill="#142D50"></circle></g></g></g><g transform="translate(24 386)"><line x1="0" x2="64.55173280956657" y1="0" y2="0" class="shapeSim__scale"></line><line x1="0" x2="0" y1="-5" y2="5" class="shapeSim__scale"></line><line x1="64.55173280956657" x2="64.55173280956657" y1="-5" y2="5" class="shapeSim__scale"></line><text x="72.55173280956657" y="4" class="sim__small">10 cm</text></g></svg><text x="654" y="26" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="24" fill="#142D50" xml:space="preserve">polygon (6, 20)</text><svg x="444" y="42" width="420" height="420" viewBox="140 0 400 400"><rect x="0" y="0" width="680" height="400" class="shapeSim__floor"></rect><line x1="7.104774041895453" x2="7.104774041895453" y1="0" y2="400" class="shapeSim__grid"></line><line x1="62.58731170157955" x2="62.58731170157955" y1="0" y2="400" class="shapeSim__grid"></line><line x1="118.06984936126365" x2="118.06984936126365" y1="0" y2="400" class="shapeSim__grid"></line><line x1="173.55238702094775" x2="173.55238702094775" y1="0" y2="400" class="shapeSim__grid"></line><line x1="229.03492468063183" x2="229.03492468063183" y1="0" y2="400" class="shapeSim__grid"></line><line x1="284.51746234031594" x2="284.51746234031594" y1="0" y2="400" class="shapeSim__grid"></line><line x1="340.00000000000006" x2="340.00000000000006" y1="0" y2="400" class="shapeSim__grid"></line><line x1="395.48253765968417" x2="395.48253765968417" y1="0" y2="400" class="shapeSim__grid"></line><line x1="450.9650753193683" x2="450.9650753193683" y1="0" y2="400" class="shapeSim__grid"></line><line x1="506.4476129790524" x2="506.4476129790524" y1="0" y2="400" class="shapeSim__grid"></line><line x1="561.9301506387364" x2="561.9301506387364" y1="0" y2="400" class="shapeSim__grid"></line><line x1="617.4126882984206" x2="617.4126882984206" y1="0" y2="400" class="shapeSim__grid"></line><line x1="672.8952259581047" x2="672.8952259581047" y1="0" y2="400" class="shapeSim__grid"></line><line y1="13.685885861005957" y2="13.685885861005957" x1="0" x2="680" class="shapeSim__grid"></line><line y1="69.16842352069006" y2="69.16842352069006" x1="0" x2="680" class="shapeSim__grid"></line><line y1="124.65096118037415" y2="124.65096118037415" x1="0" x2="680" class="shapeSim__grid"></line><line y1="180.13349884005825" y2="180.13349884005825" x1="0" x2="680" class="shapeSim__grid"></line><line y1="235.61603649974234" y2="235.61603649974234" x1="0" x2="680" class="shapeSim__grid"></line><line y1="291.09857415942645" y2="291.09857415942645" x1="0" x2="680" class="shapeSim__grid"></line><line y1="346.58111181911056" y2="346.58111181911056" x1="0" x2="680" class="shapeSim__grid"></line><g transform="translate(284.51746234031594 291.09857415942645)"><rect x="-43.436425751973154" y="-51.71498238732832" width="6" height="103.42996477465664" class="shapeSim__tape"></rect><rect x="-40.436425751973154" y="-2.5" width="85.88696829719098" height="5" class="shapeSim__tape"></rect></g><polyline points="284.51746234031594,291.09857415942645 395.4825376596841,291.09857415942645 450.9650753193682,194.99999999999997 395.48253765968417,98.9014258405735 284.51746234031594,98.9014258405735 229.03492468063183,194.99999999999997 284.51746234031594,291.09857415942645" class="shapeSim__path"></polyline><g transform="translate(284.51746234031594 291.09857415942645) rotate(-360)"><g transform="scale(0.8087285150394631) rotate(90)"><g stroke-linejoin="round"><rect x="-59" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></rect><rect x="51" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></rect><rect x="-59" y="-46" width="118" height="75" rx="8" fill="#D3D7DB" fill-opacity="0.92" stroke="#5F666D" stroke-width="1.5"></rect><rect x="-50" y="-38" width="100" height="58" rx="4" fill="#E9ECEF" fill-opacity="0.85" stroke="#9AA1A8" stroke-width="0.8"></rect><circle cx="-49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></circle><circle cx="49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></circle><circle cx="-49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"></circle><circle cx="49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"></circle><rect x="-56" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"></rect><rect x="45" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"></rect><line x1="-50.5" y1="-17" x2="-50.5" y2="17" stroke="#6C757D" stroke-width="1"></line><line x1="50.5" y1="-17" x2="50.5" y2="17" stroke="#6C757D" stroke-width="1"></line><rect x="-40" y="-30" width="6" height="12" rx="2" fill="#F05A28"></rect><rect x="34" y="-30" width="6" height="12" rx="2" fill="#F05A28"></rect><rect x="-24" y="-42" width="48" height="37" rx="2" fill="#D1182C"></rect><rect x="-6" y="-41" width="12" height="35" rx="1" fill="#2B2B2B"></rect><rect x="-26" y="22" width="15" height="13" rx="1.5" fill="#2B2B2B"></rect><rect x="-34" y="24" width="8" height="26" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"></rect><rect x="-16" y="-58" width="32" height="13" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"></rect><rect x="-18" y="-65" width="36" height="8" rx="1.5" fill="#B5172A"></rect><circle cx="-8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"></circle><circle cx="8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"></circle><circle cx="0" cy="0" r="5" fill="#FFFFFF" stroke="#142D50" stroke-width="1.8"></circle><circle cx="0" cy="0" r="1.8" fill="#142D50"></circle></g></g></g><g transform="translate(24 386)"><line x1="0" x2="55.4825376596841" y1="0" y2="0" class="shapeSim__scale"></line><line x1="0" x2="0" y1="-5" y2="5" class="shapeSim__scale"></line><line x1="55.4825376596841" x2="55.4825376596841" y1="-5" y2="5" class="shapeSim__scale"></line><text x="63.4825376596841" y="4" class="sim__small">10 cm</text></g></svg><text x="1098" y="26" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="24" fill="#142D50" xml:space="preserve">polygon (8, 15)</text><svg x="888" y="42" width="420" height="420" viewBox="140 0 400 400"><rect x="0" y="0" width="680" height="400" class="shapeSim__floor"></rect><line x1="28.9099281286178" x2="28.9099281286178" y1="0" y2="400" class="shapeSim__grid"></line><line x1="83.0125493236408" x2="83.0125493236408" y1="0" y2="400" class="shapeSim__grid"></line><line x1="137.1151705186638" x2="137.1151705186638" y1="0" y2="400" class="shapeSim__grid"></line><line x1="191.2177917136868" x2="191.2177917136868" y1="0" y2="400" class="shapeSim__grid"></line><line x1="245.3204129087098" x2="245.3204129087098" y1="0" y2="400" class="shapeSim__grid"></line><line x1="299.4230341037328" x2="299.4230341037328" y1="0" y2="400" class="shapeSim__grid"></line><line x1="353.5256552987558" x2="353.5256552987558" y1="0" y2="400" class="shapeSim__grid"></line><line x1="407.6282764937788" x2="407.6282764937788" y1="0" y2="400" class="shapeSim__grid"></line><line x1="461.7308976888018" x2="461.7308976888018" y1="0" y2="400" class="shapeSim__grid"></line><line x1="515.8335188838248" x2="515.8335188838248" y1="0" y2="400" class="shapeSim__grid"></line><line x1="569.9361400788478" x2="569.9361400788478" y1="0" y2="400" class="shapeSim__grid"></line><line x1="624.0387612738707" x2="624.0387612738707" y1="0" y2="400" class="shapeSim__grid"></line><line x1="678.1413824688937" x2="678.1413824688937" y1="0" y2="400" class="shapeSim__grid"></line><line y1="22.448355411603963" y2="22.448355411603963" x1="0" x2="680" class="shapeSim__grid"></line><line y1="76.55097660662696" y2="76.55097660662696" x1="0" x2="680" class="shapeSim__grid"></line><line y1="130.65359780164997" y2="130.65359780164997" x1="0" x2="680" class="shapeSim__grid"></line><line y1="184.75621899667297" y2="184.75621899667297" x1="0" x2="680" class="shapeSim__grid"></line><line y1="238.85884019169598" y2="238.85884019169598" x1="0" x2="680" class="shapeSim__grid"></line><line y1="292.96146138671895" y2="292.96146138671895" x1="0" x2="680" class="shapeSim__grid"></line><line y1="347.06408258174196" y2="347.06408258174196" x1="0" x2="680" class="shapeSim__grid"></line><g transform="translate(299.4230341037328 292.96146138671895)"><rect x="-42.43072392179642" y="-50.52825422771978" width="6" height="101.05650845543956" class="shapeSim__tape"></rect><rect x="-39.43072392179642" y="-2.5" width="83.7508576098956" height="5" class="shapeSim__tape"></rect></g><polyline points="299.4230341037328,292.96146138671895 380.57696589626727,292.96146138671895 437.96146138671895,235.57696589626727 437.96146138671895,154.42303410373276 380.5769658962673,97.03853861328105 299.4230341037328,97.03853861328105 242.0385386132811,154.42303410373276 242.03853861328108,235.57696589626727 299.42303410373273,292.96146138671895" class="shapeSim__path"></polyline><g transform="translate(299.42303410373273 292.96146138671895) rotate(-360)"><g transform="scale(0.7886144784359285) rotate(90)"><g stroke-linejoin="round"><rect x="-59" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></rect><rect x="51" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></rect><rect x="-59" y="-46" width="118" height="75" rx="8" fill="#D3D7DB" fill-opacity="0.92" stroke="#5F666D" stroke-width="1.5"></rect><rect x="-50" y="-38" width="100" height="58" rx="4" fill="#E9ECEF" fill-opacity="0.85" stroke="#9AA1A8" stroke-width="0.8"></rect><circle cx="-49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></circle><circle cx="49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"></circle><circle cx="-49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"></circle><circle cx="49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"></circle><rect x="-56" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"></rect><rect x="45" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"></rect><line x1="-50.5" y1="-17" x2="-50.5" y2="17" stroke="#6C757D" stroke-width="1"></line><line x1="50.5" y1="-17" x2="50.5" y2="17" stroke="#6C757D" stroke-width="1"></line><rect x="-40" y="-30" width="6" height="12" rx="2" fill="#F05A28"></rect><rect x="34" y="-30" width="6" height="12" rx="2" fill="#F05A28"></rect><rect x="-24" y="-42" width="48" height="37" rx="2" fill="#D1182C"></rect><rect x="-6" y="-41" width="12" height="35" rx="1" fill="#2B2B2B"></rect><rect x="-26" y="22" width="15" height="13" rx="1.5" fill="#2B2B2B"></rect><rect x="-34" y="24" width="8" height="26" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"></rect><rect x="-16" y="-58" width="32" height="13" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"></rect><rect x="-18" y="-65" width="36" height="8" rx="1.5" fill="#B5172A"></rect><circle cx="-8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"></circle><circle cx="8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"></circle><circle cx="0" cy="0" r="5" fill="#FFFFFF" stroke="#142D50" stroke-width="1.8"></circle><circle cx="0" cy="0" r="1.8" fill="#142D50"></circle></g></g></g><g transform="translate(24 386)"><line x1="0" x2="54.102621195023" y1="0" y2="0" class="shapeSim__scale"></line><line x1="0" x2="0" y1="-5" y2="5" class="shapeSim__scale"></line><line x1="54.102621195023" x2="54.102621195023" y1="-5" y2="5" class="shapeSim__scale"></line><text x="62.102621195023" y="4" class="sim__small">10 cm</text></g></svg></svg>
