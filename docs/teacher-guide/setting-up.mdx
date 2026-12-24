@@ -70,8 +70,8 @@ it; it is also the first thing to check whenever turns misbehave, in any module.
 **Every program starts by waiting for the button.** That is why the routine above
 works, and it also keeps a robot from driving off a table the moment a program
 uploads. From Module 2 on, the run block at the bottom of `robot.py` waits for the
-button and then calls one test; driving tests from Module 5 on print their plan
-first and wait for a second press before they drive.
+button and then calls one test. From Lesson 5-5 on, driving tests
+print their plan first and wait for a second press before they drive.
 
 ## Batteries
 
@@ -84,10 +84,10 @@ fresh batteries before any other troubleshooting.
 ## The line course (Module 2)
 
 Module 2 runs on a **taped circle**: the robot learns to stop at it (2-2), bounce
-around inside it (2-3, 2-4), and follow it (2-5 on). From Lesson 2-8 the circle has
-a **cross**: one short strip of tape laid across the line, about half as long as
-the robot is wide, so the sensors see it as an intersection but a turn sweeps past
-it.
+around inside it (2-3, 2-4), and follow it (2-5 on). From Lesson 2-7 the circle has
+a **cross**: one short, straight strip of tape laid across the line, about 10 cm
+(4 inches) long. That's long enough for both sensors to see it, and short enough that a
+turn on the cross sweeps past it to the circle on the other side.
 
 - **Matte black tape on a light surface.** Electrical or gaffer tape. Glossy tape
   reflects light and reads as white.
@@ -99,10 +99,11 @@ it.
   readings. Calibration handles it, but a course half in sun and half in shade will
   confuse everyone.
 
-Students calibrate their own sensors in Lesson 2-1: the readings run from about
-`0.2` on white to about `0.8` on black tape, and the threshold is halfway between.
-Have them keep their numbers; they reuse them all module, and they recalibrate when
-they move to the grid.
+Students measure with their own sensors in Lesson 2-1. A higher number means a darker
+surface: about `0.2` on a light floor and about `0.8` on black tape. The threshold is
+halfway between the highest floor reading and the lowest tape reading. Have them keep
+their numbers, because the rest of the course uses them. If the grid is on a different
+surface or uses different tape, measure again before Module 3.
 
 ## The grid (Modules 3 to 6)
 
@@ -110,7 +111,8 @@ From Module 3 on, the robot drives a **4 × 4 grid of taped lines**, sixteen
 intersections, made from the same tape on the same kind of surface as the circle.
 Lay it once and leave it: three modules use it, and Module 6 changes one segment.
 
-- **Coordinates are (x, y), with (0, 0) at the corner nearest the students.** x
+- **Coordinates are (x, y), with (0, 0) at the near left corner.** They start in
+  Module 4. x
   counts across to the right (East); y counts away from the students (North). The
   usual start is (0, 0) facing North, into the grid. Label 0 to 3 along the near
   edge and up the left edge with tape or a marker; it saves a lot of pointing.
@@ -140,11 +142,11 @@ inconsistently.
 **The slow segment (Module 6, optional).** Lesson 6-1 needs one segment of the grid
 re-taped as a winding detour between two neighboring intersections, long enough
 that driving it takes at least four normal blocks' time (five is better). Between
-(0, 1) and (0, 2), up the left edge, works well. Keep the detour's tape the same
-width and its curves gentle enough to line-follow, and test it with a robot before
-students arrive. Lesson 6-1's teacher notes have the details. This physical setup
-is still being tried on real grids; if you find a better one, tell the course
-author.
+(0, 1) and (0, 2), up the left edge, is where the lessons expect it. Keep the detour's
+tape the same width and its curves gentle, and make sure that both intersections still
+look like crosses to the robot. Lesson 6-1's teacher notes have the details. **This setup
+hasn't been tried in a class yet**, so time it with a robot before students arrive. At
+three blocks' time the two routes tie and the lesson falls flat.
 
 ## Checklists
 
@@ -154,7 +156,7 @@ author.
 - The courses clean, flat and well lit
 - Computers on Chrome or Edge, with XRP Code loading
 - A couple of known-good data cables at the demo station
-- For Module 5: obstacles ready and your rangefinder threshold measured
+- From Lesson 5-5: obstacles ready and your rangefinder threshold measured
 - The lesson's slides open, and the lesson page open in teacher mode
 
 **Each week:**
@@ -172,10 +174,13 @@ author.
 | USB works, Bluetooth doesn't | Low batteries; or a program already running on the robot | Fresh batteries first; then press the robot's reset button and connect again |
 | RUN fails once, for no clear reason | A flaky connection | Wait ten seconds and try once more before digging deeper |
 | Turns are off by a different amount each run | The robot moved while it calibrated at power-on | Put it down, reset, hands off for a few seconds, then press the button |
-| The same program gives different results on different days | Battery level, surface, wheel slip | Expected with timed or effort-based driving; it is the lesson in 1-6, and why later modules stop on sensors |
-| The line follower can't see the line, or sees it everywhere | Threshold from another surface; dirty sensors; glossy tape | Recalibrate on this surface (2-1); clean the sensors; re-tape with matte tape |
-| The robot stops the instant it starts on the grid | It started on an intersection | Start on a segment, facing the next intersection |
-| It misses or overshoots turns on the grid | Turning before the wheels reach the cross; turn settings | Check that `track_to_intersection()` ends with the 8.75 cm drive onto the cross; then tune the turn settings |
+| The same program gives different results on different days | Battery level, surface, wheel slip | Expected with timed or effort-based driving; it is the lesson in 1-5, and why later modules stop on sensors |
+| The line follower can't see the line, or sees it everywhere | Threshold from another surface; dirty sensors; glossy tape | Measure again on this surface (2-1); clean the sensors; re-tape with matte tape |
+| The robot stops one intersection early on the grid | It started with its *sensors* on an intersection, so that one counted | Start with the robot's center on the intersection, or on a segment (3-1) |
+| The robot stops the instant it starts, away from any intersection | Threshold too low for this floor | Measure again on this surface (2-1) |
+| A turn stops as soon as it starts | The 60 degrees at the start of the turn didn't clear the old line | Turn a little more before looking for the line (2-8) |
+| A turn goes past the line | The first part of the turn is too long, or `TURN_EFFORT` is too high | Turn a little less, or slow the turn down (2-8) |
+| A turn ends beside the intersection, not on it | The wheels weren't on the cross | Check that `track_to_intersection()` ends with the 8.75 cm drive (2-7) |
 | The rangefinder gives odd distances | Soft or angled obstacle; threshold not measured for your grid | Use flat, firm boxes; re-measure the threshold |
 
 Module 5's driving is Module 4's, unchanged. If a robot misbehaves on the grid in

@@ -21,11 +21,11 @@ secret, and the course works better when everyone knows the plan.
 The single biggest idea here isn't a Python feature. It's that **the code you
 write in one module becomes a part you build with in the next.**
 
-The driving functions from Module 1 are what Module 2's line tracking steers.
-The line tracking is how Module 3 drives from one intersection to the next. That
-intersection-to-intersection driving is what Module 4's navigator uses to follow
-a route. And Module 5 swaps in a smarter way of choosing the route, driving it
-with the same navigator that already worked.
+Module 1 gives you the tools: loops, functions and variables, in blocks and then in
+Python. In Module 2 you use them to write line tracking. The line tracking is how
+Module 3 drives from one intersection to the next. That intersection-to-intersection
+driving is what Module 4 uses to follow a route. And Module 5 swaps in a smarter way of
+choosing the route, and drives it with the same functions that already worked.
 
 By the last module you're running a genuinely complicated program — a robot that
 plans a route around obstacles it discovers and drives it autonomously. Nobody
@@ -44,26 +44,25 @@ skeleton to paste into it, and the file grows a section at a time. The
 [robot.py templates](/templates) page has that file as it stands after every
 lesson, so a student can pick up at any point with the right file in hand.
 
-## The parts are objects
+## A program is a set of parts
 
-Each of those reusable pieces is an **object** — a bundle of the data it keeps
-track of and the things it knows how to do. The drivetrain is an object. The
-reflectance sensor is an object. The navigator is an object. Later on, so is the
-thing that plans routes.
+Each of those reusable pieces is a **function**, or a small group of them, with one
+clear job. One follows the line to the next intersection. One plans a route. One drives
+it. Some parts come ready-made: the drivetrain and the sensors are **objects** from the
+robot's library, and you tell them what to do from the first Python lesson on. If you
+like, you can turn your own functions into objects too, in the optional extensions.
 
-This is not a course about object-oriented programming, and we don't go far past
-that idea. The point is to leave you with a feel for how a program can be
-*structured*: not one long list of instructions, but a set of parts with clear
-jobs that you hand work to. That instinct is what you'll carry into whatever you
-write next.
+The point is to leave you with a feel for how a program can be *structured*: not one
+long list of instructions, but a set of parts with clear jobs that you hand work to.
+You'll carry that into whatever you write next.
 
-Two things make the payoff concrete, and both happen in the last two modules.
+Two things make the payoff concrete, and both happen in Modules 4 and 5.
 
 **You can swap one part for another.** Module 4's Manhattan planner and Module
-5's breadth-first-search planner are asked for a route the same way. The navigator
-that drives the route doesn't care which one it's holding. So you get Manhattan
-working first — simpler, no obstacles — and then hand the navigator the BFS planner
-instead, with almost nothing else changing. (Module 6 does it a third time, with
+5's breadth-first-search planner are asked for a route the same way. The code that
+drives the route doesn't care which one made it. So you get Manhattan
+working first — simpler, no obstacles — and then use the BFS planner
+instead, by changing one name. (Module 6 does it a third time, with
 Dijkstra.) Feeling that swap work is worth more than any explanation of why
 interfaces matter.
 
@@ -71,8 +70,8 @@ interfaces matter.
 start and a destination and it hands back a list of intersections. You can build
 it, run it, and print what it produces with the robot sitting on the desk and no
 floor space — which means you debug the thinking on its own, and only then put it on a
-robot where a mistake looks like a robot driving into a chair. Module 4 spends a
-whole lesson on exactly this.
+robot where a mistake looks like a robot driving into a chair. In Module 4 the robot stays
+on the desk until the last lesson.
 
 ## You'll try things before they're explained
 
@@ -84,7 +83,13 @@ from.
 That order is deliberate. A loop means something different once you've felt the
 tedium it removes, and the explanation lands in a gap you already noticed. If a
 lesson seems to be making you do something the long way round — it is, and the
-short way is on the next page.
+short way is coming.
+
+Most lessons ask you to **predict** first. Then you **try** it in an animation that you
+control: drag the robot, change a number, or run a program one line at a time. Then you
+**check** your answer, and write the code for your own robot. A wrong prediction is
+useful. It shows you exactly what you didn't know yet, so make a real guess before you
+press the button.
 
 ## The arc
 
@@ -102,7 +107,7 @@ control, which is a real control-systems idea in disguise.
 intersection to the next," the unit of movement everything after it uses.
 
 **Module 4 · Manhattan Navigation** introduces coordinates, lists and an
-algorithm: work out a route, then drive it.
+algorithm: work out a route on screen, then drive it.
 
 **Module 5 · Pathfinding Around Obstacles** replaces that route planner with one
 that handles obstacles (breadth-first search), and — if you go the whole way — one
@@ -119,6 +124,8 @@ algorithms and data structures.
 ## What a lesson is made of
 
 Every lesson opens with its **objectives** and an estimate of how long it takes.
+**Animations** are yours to run, as often as you like. Closed boxes with titles like
+"Check your output" hold answers to compare with after you've tried.
 **Activities** are the parts you actually do and hand in — they're labeled, so
 there's no guessing about what gets submitted. **Knowledge checks** are scattered
 through to catch misunderstandings early; each lesson also links to a
@@ -142,7 +149,7 @@ plain fonts and some text may not fit.
 
 ## The course can be made shorter
 
-The full run is 42 lessons, plus an optional Module 6. It's designed so you can
+The full run is 42 lesson pages, plus six more in the optional Module 6. It's designed so you can
 stop at several sensible places without the ending feeling arbitrary.
 
 **Classes are an extension, not a requirement.** Every reusable part in the course
@@ -156,12 +163,12 @@ packaging bought you. A student who skips every extension loses nothing the
 course depends on.
 
 **Stop after Manhattan.** Module 4 ends with a robot that plans a route and drives
-it autonomously — a satisfying finish on its own. Module 5 is the same story told
+it by itself, which is a satisfying finish on its own. Module 5 is the same story told
 with a better algorithm.
 
 **Do the pathfinding, but not the discovery part.** Module 5's algorithm can be
-taught with a map of obstacles known up front. Adding the code that finds blocked
-intersections *while driving* and re-plans around them is the most demanding work
+taught with a map of obstacles known up front, which takes you through Lesson 5-4. Adding
+the code that finds blocked intersections *while driving* and re-plans around them is the most demanding work
 in the course, and it's the natural thing to drop if you're short on time.
 
 **Leave out Module 6.** Dijkstra's algorithm is its own optional module precisely

@@ -28,8 +28,9 @@ skills from Module 1. From Module 2 on, students keep **one growing file**,
 the grid, grid driving drives the navigator, and the navigator drives whichever
 route planner it is handed. Some lessons end with an **optional extension** that
 repackages the student's working functions as a class. Route planners are
-**tested on screen before they drive**. And students meet each new idea as a
-problem first, with the construct that solves it named afterward.
+**tested on screen before they drive**. Students meet each new idea as a problem
+first, with the construct that solves it named afterward. And most ideas are shown by an
+**animation that students control**, with only a few lines of text around it.
 
 ## D1. Functions are the spine; classes are a per-student extension
 
@@ -39,8 +40,8 @@ functions as a class.
 
 **The extension is per student, per lesson, and the gate is working code, not
 ability.** Finish the functions version, test it on the robot, and if there is time
-left, do the extension. A student might reach it in 2-7, miss it in 2-9 because
-line following fought them all period, and reach it again in 4-6. Nobody is "the
+left, do the extension. A student might reach it in 2-7, miss it in 2-8 because
+the turns fought them all period, and reach it again in 4-6. Nobody is "the
 functions kid."
 
 **Why a mixed room works:** every class method has the same name and, apart from
@@ -78,23 +79,27 @@ plain words, at the first place the payoff is visible.
 class once, even without writing it, turns those from magic into "that's just
 `def`s inside a `class`." That is the right amount of object-oriented programming
 for this course. Inheritance, polymorphism as a principle, and encapsulation as
-theory belong to a later course and are **not taught here**, even in extensions.
+theory belong to a later course and are **not taught here**. The extensions name two
+words in passing, composition (2-8) and polymorphism (6-5), and don't build on them.
 
 ## D2. Which class extensions exist
 
 | Lesson | Extension | Why it earns its place |
 |---|---|---|
 | 2-7 | `LineSensor` | The simplest possible first class: a couple of settings and a handful of one-line methods. Introduces `class`, `__init__` and `self`. |
-| 2-9 | `LineTrack` | One object holding another (`self.sensor = LineSensor()`), shown by example. "Composition" is not taught as a vocabulary word. From here on, class-track students use their objects. |
+| 2-8 | `LineTrack` | One object holding another (`self.sensor = LineSensor()`), shown by example and named once: composition. From here on, class-track students use their objects. |
 | 4-3 | `Manhattan` | A class only so it has the same shape as the planners after it; the lesson says so plainly. |
 | 4-6 | `Navigator` | The one class with a *felt* reason: it owns `position` and `heading`, so the functions version's passing of both in and out of `drive_path()` disappears. The first constructor with parameters, taught with the picture of a house's address as `self`. |
 | 5-3 | `BFS` | Has setup to hold (its blocked list). |
 | 5-4 | The class harness | The planner swap with objects: the same tests run against `Manhattan()` and `BFS()` by changing one name. |
-| 6-5 | `Dijkstra` | Three planners through one harness (optional module). |
+| 6-5 | `Dijkstra` | Three planners through one harness (optional module). The whole lesson is for class-track students. |
 
-Module 3 has no extension: it only *uses* the Module 2 toolkit. Projects (2-10,
-4-6, 5-7) add no new class; class-track students build them on their objects and
-are graded the same way.
+Module 3 has no extension: it only *uses* the Module 2 toolkit. Projects add no points
+for a class: class-track students build them on their objects and are graded the same way.
+
+Three short boxes use the same component but aren't about classes: unit testing (4-3),
+raising an error on bad input (4-4), and why a dictionary is fast (5-2). Nothing later
+depends on them.
 
 ## D3. The planner interface
 
@@ -156,25 +161,24 @@ planner is tested in 4-3, and the whole run is checked on screen before the robo
 in 4-6. Lesson 5-4 tests on screen again, and the rest of the course is built so that the
 habit sticks:
 
-- **Module 4 prints every leg's path as it plans it, and from Module 5 on every driving
-  test prints its plan and waits for the button before it drives.** The student reads
-  the path before the robot moves, every run, so a paper test is built into every
-  program.
+- **Module 4 prints every leg's path as it plans it, and from Lesson 5-5 on every driving
+  test prints its plan and waits for the button before it drives.** The student can check
+  the plan on every run, so a paper test is built into every program.
 - **The diagnosis students learn:** if the printed path is right and the robot still
   goes wrong, the bug is in the driving, not the planner. That inference only holds
   because the planner has no hidden state (D3.1).
 - **The paper test and the rangefinder change the same blocked list.** In a test
   the obstacles are written into `BLOCKED`; on the robot `add_blocked()` adds what
   the rangefinder finds. The planner only reads the list, so the test exercises
-  exactly the planning code the robot will run. Rerouting is debugged on screen in
-  5-4, and 5-5 is only about detection: two hard things, one at a time.
+  exactly the planning code the robot will run. Paths around obstacles are debugged on
+  screen in 5-3 and 5-4, and 5-5 tries detection with a pretend sensor before a real box:
+  hard things, one at a time.
 - **Check what must be true, once there's more than one right answer.** Manhattan's
   answer is unique, so Lesson 4-3 compares against an exact expected list. BFS and
   Dijkstra have many equally short paths on an open grid, so an exact match would
   fail correct answers. The Module 5 harness checks properties instead: the path
   starts next to the position, ends at the destination, every step is a neighbor of
-  the one before, no step is blocked, and with nothing blocked its length is the
-  Manhattan distance. Module 6 adds a cost check. The shift is taught as a lesson in
+  the one before, no step is blocked, and it has the right number of steps. Module 6 adds a cost check. The shift is taught as a lesson in
   its own right: when more than one answer is right, test what must be true.
 
 ## D6. BFS is required; Dijkstra is its own optional module
@@ -201,24 +205,26 @@ nothing visible. BFS has no such lines, and a weighted grid gives Dijkstra's a
 reason.
 
 **Still open: the physical slow segment.** Module 6 is only honest if the slow
-segment is physically real, something students can time. The leading option is
-one segment re-taped as a winding detour between two neighboring intersections, so
-the map says one block but the drive takes four or five. It needs nothing under
-the tape and doesn't disturb line following. Alternatives considered: a rough
+segment is physically real, something students can time. Lesson 6-1 re-tapes one segment
+so that it winds back and forth between two neighboring intersections: the map says one
+block, but the drive takes four or five. It needs nothing under the tape. Alternatives considered: a rough
 surface under the tape (may upset the sensors), and "turns cost time" (true, but it
-makes cost depend on heading, which is out of scope). It is still being tried on
-real grids; see [Setting up](/teacher-guide/setting-up#the-grid-modules-3-to-6).
+makes cost depend on heading, which is out of scope). It hasn't been tried in a class
+yet; see [Setting up](/teacher-guide/setting-up#the-grid-modules-3-to-6).
 
-## D7. `global` is taught once, in 2-7
+## D7. `global` is taught once, in 5-3
 
-The function track's `set_threshold(new_value)` reassigns a module-level setting,
-so Lesson 2-7 teaches `global`: it is needed only when a function *reassigns* a
-module-level name, never when it only reads one or changes a list in place. Its
-awkwardness is the honest reason for `self.threshold` in the `LineSensor`
-extension, where no keyword is needed. The function track's Module 5 and 6 tests
-use it again, to set `BLOCKED` and `SLOW_EDGES` to a test's layout, and
-`add_blocked()` (Lesson 5-5) is the counter-example: it only appends, so it needs no
-`global`, and 5-5 asks why with a knowledge check.
+Lesson 5-3 is the first place that needs it: each test sets the module-level `BLOCKED`
+list to its own layout. The rule it teaches is that `global` is needed only when a
+function *reassigns* a module-level name, never when it only reads one or changes a list
+in place. Students run the test with the line and without it, and see which boxes the
+planner knows about. Module 6's tests use it again for `SLOW_EDGES`. `add_blocked()`
+(Lesson 5-5) is the counter-example: it only appends, so it needs no `global`, and 5-5
+has students run both versions to see why. In a class, `self.blocked` needs no keyword.
+
+Until December 2026 this was taught in 2-7, for a `set_threshold()` function that nothing
+later used. Both are gone. Before 5-3, settings are changed by editing the line at the
+top of the section.
 
 ## D8. Names match across the two tracks, and the build checks it
 
@@ -291,10 +297,27 @@ before working out 120°. Objectives and headings don't give the construct away,
 paper reasoning comes after the attempt that motivates it. A lesson taught
 explanation-first loses the point; when you add to a lesson, keep the order.
 
+### Show it, don't explain it
+
+In December 2026 the lessons were rewritten to be short. Where a page used to explain an
+idea in paragraphs, students now control an **animation**: they drag the robot, change a
+number, step through a program one line at a time, or run a wrong version beside a right
+one. The pattern is **predict, try, check, then the robot**:
+
+1. Ask a question that the student can answer before running anything.
+2. Let them try it in the animation, as often as they like.
+3. Put the answer in a closed box, or in a teacher note if it's handed in.
+4. Have them write the code and run it, on screen or on the robot.
+
+The text says only what the animation can't show. Students remember what they predicted and
+got wrong better than what they read, and a pair without a robot still has something to do.
+When you add to a lesson, look for something to try before you write a paragraph. An
+animation is a model, so the page says so wherever a real robot will differ.
+
 ### Stop on a sensor, not a clock
 
 Some blocks and functions *finish* (`Straight`, `Turn`); others only *start* the
-motors (`Set effort`, `Arcade`). Lesson 1-6 measures the same timed program on two
+motors (`Set effort`, `Arcade`). Lesson 1-5 runs the same timed program on two
 surfaces to show why timed driving is unreliable, and from Module 2 on the robot
 stops on something it senses. The course doesn't teach `sleep` as a way to drive.
 
@@ -313,13 +336,11 @@ after every lesson, with outlines and no answers, on both tracks.
 ### Help fades as the course goes on
 
 Function signatures are always given; they are the shared vocabulary of D8. How
-much else is given fades: in Module 2 every step is a numbered comment and the
-tests are written out; by late Module 2 and Module 3 a function gets a docstring
-saying what it does, and tests become outlines for students to finish; in Modules 4
-and 5 a function gets a signature and one line, because the algorithm was done on
-paper first, and students name and write their own tests. That is a default, not a
-rule: the hardest functions (turning toward and driving to an intersection, BFS's
-queue loop) keep a fuller outline even late in the course.
+much else is given fades: early in Module 2 the steps are numbered comments and the
+tests are written out; from Module 3 a function gets a docstring saying what it does, and
+students write tests from a sentence of description. That is a default, not a rule: the
+hardest functions (the planner, the driver, BFS's queue loop) keep numbered comments
+even late in the course.
 
 ### Where answers go
 
@@ -327,14 +348,14 @@ Answers are placed by one rule: **does the student hand it in?**
 
 | What | Where | Can a student open it? |
 |---|---|---|
-| A worked result to compare against after trying | A closed **Check your work** box | Yes, by choosing to |
+| A worked result to compare against after trying | A closed answer box, with a hint that says what to try first | Yes, by choosing to |
 | Anything they hand in: filled-in tables, challenge solutions, project code, expected test values | A teacher note | No |
 
 Along with it: the paragraph after a "predict" question never gives the answer;
 tables with a worked example fill in one row and leave the rest blank; a video that
-shows the outcome of a prediction says to commit to a prediction first; and every
-lesson's complete code is a teacher note titled **Solution (teacher copy)**, with
-the student page keeping an outline. Teaching code (settings, the shape of the
+shows the outcome of a prediction says to commit to a prediction first; an animation that
+would give away the code hides it; and from Module 2 on, a lesson's complete code is in a
+teacher note titled **Solution (teacher copy)**, with the student page keeping an outline. Teaching code (settings, the shape of the
 file, a short demonstration) is not an answer and stays on the page.
 
 ### Grid coordinates
@@ -345,9 +366,9 @@ are 0 North, 1 East, 2 South, 3 West.
 
 ### Obstacles are carried by hand between runs
 
-Module 5's "experience" lesson doesn't save obstacles to a file. Run 1 prints what
+Lesson 5-6 doesn't save obstacles to a file. Run 1 prints what
 it discovered, and the student types that list into the top of the program for Run
-2. The lesson's claim is "same algorithm, better data," and copying the list makes
-the student the one supplying the better data. It also keeps file handling, which
+2. The lesson's claim is that the program didn't change; it only knew more. Copying the
+list makes the student the one who tells it. It also keeps file handling, which
 appears nowhere else, out of a module about graph search. The lesson says plainly
 that a real system would do this for itself.

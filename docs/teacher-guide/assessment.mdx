@@ -31,6 +31,10 @@ there's no guessing what gets submitted. Grade them for completion, or with a
 three-level mark: done, in progress, not started. The point is to see who is stuck
 before the module project, not to rank.
 
+**Predictions.** Most lessons ask for one before students run an animation or the robot.
+Have them write it down. What a wrong prediction shows you is worth more than a right
+answer copied from the box afterward, so never mark predictions down.
+
 **Knowledge checks.** The interactive checks give students instant feedback while
 they read. For evidence you can collect, print the lesson's sheet from
 [Printable Checks](/checks): students circle an answer and write a line on why,
@@ -61,14 +65,14 @@ the third failed run. Persistence is most of programming a robot.
 
 Each module ends with a project that pulls the module together. The rubrics below
 are starting points; adjust the weights to your class. Where a lesson page already
-shows students a rubric (Modules 4 and 5), the table here matches it.
+shows students a rubric (Modules 4 and 5), the table here is the same one.
 
 ### Module 1 · Final project (Lesson 1-12)
 
-Students choose a project: a polygon art piece, a precision delivery route, a
-sensor behavior as a stretch, or their own idea cleared with you. It runs as a
-multi-day arc: plan, build, test, document, present. Have teams turn in a short
-written plan before they code. 50 points, weighted about equally:
+Students choose a project: a polygon artist, a precise delivery run with at least three
+stops, a sensor behavior (the hardest), or their own idea cleared with you. It runs over
+several days: plan, build, test, clean up, present. Teams turn in a paper plan before
+they code. 50 points, weighted about equally:
 
 | Category | Points | What it takes |
 |---|---|---|
@@ -79,26 +83,30 @@ written plan before they code. 50 points, weighted about equally:
 | Reflection and presentation | 10 | A short demo, and answers to: what did you build, what concepts did you use and why, what was the hardest bug, what would you add |
 
 Reward process and debugging, not just a flawless demo. Lesson 1-7's Blockly
-challenges make a good earlier checkpoint: a precision course finished within
-±30 cm, and a creative challenge with a short written reflection.
+challenges make a good earlier checkpoint: a precision course that ends within 30 cm of
+the mark three times in a row, and a creative challenge with a few sentences of reflection.
 
-### Module 2 · Final project (Lesson 2-10)
+### Module 2 · Final project (Lesson 2-9)
 
-The robot follows the taped circle, detects the cross, reverses, repeats for four
-reversals, then stops and prints a message, using the LINE SENSOR and LINE TRACKING
-sections of `robot.py`. 50 points:
+The robot follows the taped circle to the cross, turns around, and does it again until it
+has turned around four times. Then it stops and prints a message. Students use the LINE
+SENSOR and LINE TRACKING sections of `robot.py` as they are. 50 points, in about equal
+parts:
 
 | Category | Points | What it takes |
 |---|---|---|
-| Code organization | 15 | A short project function made mostly of calls to their own functions; earlier sections reused, not rewritten |
-| Functionality | 15 | Tracks the circle smoothly, detects the cross, and completes four reversals |
-| Testing and debugging | 10 | Each function's test kept and passing; tuning recorded |
-| Presentation | 10 | Demonstrates the run and explains the design |
+| Planning | 13 | The plan written as comments before the code, and a short project function made mostly of calls to earlier functions |
+| Testing | 13 | One lap and one turn tested first; a list of what they changed and why |
+| How it runs | 12 | Follows the circle, stops at the cross, and turns around four times with no help |
+| Explanation | 12 | Shows the run and explains how the code does it |
+
+Reward a good list of changes as much as a perfect run. A robot that turns around twice
+with no help already shows that the student has it; four is the goal.
 
 Students who built the `LineSensor` and `LineTrack` classes should build this
 project on them. That earns no extra points: see the note on extensions below.
 
-### Module 3 · Final project (Lesson 3-4)
+### Module 3 · Final project (Lesson 3-3)
 
 The robot drives a square on the grid, `SIDE` intersections per side, turning at
 each corner, and ends where it started. 50 points:
@@ -111,8 +119,8 @@ each corner, and ends where it started. 50 points:
 | Back to the start | 10 | The square closes: the robot ends on the intersection it started from |
 | Progress prints | 10 | Prints that show where the robot thinks it is at each corner |
 
-Reward the tuning process; a square that closes on the third try, with the reason
-written down, is a good result.
+Reward the tuning. A square that closes on the third try, with the reason written down,
+is a good result. So is a robot that ends on the right intersection a little crooked.
 
 ### Module 4 · Final project (Lesson 4-6)
 
@@ -139,30 +147,34 @@ points, as shown to students on the lesson page:
 | Category | Points | What it takes |
 |---|---|---|
 | BFS pathfinding | 10 | Correct shortest paths; the Lesson 5-4 tests pass |
-| Driving integration | 10 | Drives the computed paths, leg after leg |
-| Obstacle detection | 10 | The rangefinder detects a blocked intersection and `add_blocked()` records it |
-| Re-planning | 10 | Reroutes correctly around what it discovered |
+| Driving integration | 10 | Robot physically drives the computed paths, leg after leg |
+| Obstacle detection | 10 | Rangefinder detects and `add_blocked()` adds to `BLOCKED` |
+| Re-planning | 10 | Reroutes correctly around discovered obstacles |
 | Experience | 10 | Run 1 prints what it found; Run 2 starts from that list |
-| Demonstration | 5 | Run 1 discovers and reroutes; Run 2 avoids the known obstacles |
-| Code quality | 5 | Readable, built from functions, meaningful comments |
+| Demonstration | 5 | Run 1 discovers & reroutes; Run 2 avoids known obstacles |
+| Code quality | 5 | Readable, uses functions, meaningful comments |
 
-Insist on the dry-run version, with the rangefinder simulated, before an obstacle touches
-the grid. A wrong reroute in simulation is a logic bug and nothing else.
+Students work through three levels: the planner on screen, a dry run with a pretend
+sensor, then real boxes. Nobody goes to the third until the printout is right. A wrong
+reroute in the dry run is a bug in the program and nothing else.
 
 ### Module 6 (optional)
 
 Module 6 has no graded project. Assess it formatively: the two-run table from 6-4,
 with costs and times that agree, and an explanation of why the route with more
-steps won.
+steps won. The class lesson, 6-5, is an extension like the others and earns no points.
 
 ## The capstone demo
 
 Run the Module 5 demo live, one team at a time. You place the obstacles; the team
 runs twice and reports its numbers: "Run 1 took X steps with Y reroutes; Run 2
-took A steps with B reroutes." Then ask *why* Run 2 was better, and listen for
-"better data," not "the robot got smarter."
+took A steps with B reroutes." Then ask *why* Run 2 was better, and listen for "it knew
+where the boxes were," not "it's smarter."
 
-- **Excellent:** both runs work; the second is measurably better; the student
+Better means **fewer reroutes**. Run 2 saves steps in only about half of all box
+placements, because the way around is often just as short, so don't grade the step count.
+
+- **Excellent:** both runs work; the second has fewer reroutes; the student
   explains the planner, the detection and the reason for the improvement clearly
 - **Good:** both runs work with minor hiccups; solid explanation
 - **Satisfactory:** most of it works with some live debugging; a basic explanation
@@ -171,7 +183,7 @@ took A steps with B reroutes." Then ask *why* Run 2 was better, and listen for
 
 Follow it with a short written reflection: what went well, what was hard, what
 they learned. For 50-minute periods the capstone usually spans two or three days:
-assembly and simulation, robot testing, then demos.
+the planner and the dry run, real boxes, then demos.
 
 ## Optional extensions earn no points
 
