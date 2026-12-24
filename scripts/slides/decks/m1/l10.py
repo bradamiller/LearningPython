@@ -1,6 +1,19 @@
+def code_check(question, code, options, answer, explanation, split=0.5, code_size=22, lead_h=0.9):
+    """A knowledge check whose question has a program in it: the options on the
+    left, the program on the right, then the same slide with the answer."""
+    marked = [f'{"ABCDEF"[i]}.  {o}' for i, o in enumerate(options)]
+    slide = {'kind': 'bullets', 'title': 'Check your understanding', 'lead': question,
+             'lead_h': lead_h, 'size': 26, 'code': code, 'code_size': code_size, 'split': split}
+    shown = [f'**{o}   ✓**' if i == answer else o for i, o in enumerate(marked)]
+    return [
+        {**slide, 'bullets': marked, 'notes': f'Answer: {"ABCDEF"[answer]}. {explanation}'},
+        {**slide, 'title': 'Answer', 'bullets': shown, 'callout': explanation, 'tone': 'green'},
+    ]
+
+
 SQUARE_BLOCKS = [
     {'name': 'repeat_4', 'alt': 'repeat 4 times', 'children': [
-        {'name': 'straight_cm30', 'alt': 'Straight cm 30'},
+        {'name': 'straight', 'alt': 'Straight cm 20'},
         {'name': 'turn', 'alt': 'Turn Deg 90'},
     ]},
 ]
@@ -12,341 +25,318 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Write a Python `for` loop and use it to repeat robot commands',
-             'Explain what `range(n)` produces and why counting starts at `0`',
-             'Apply the last two of Python\'s five syntax rules, **colons** and **indentation**, '
-             'to say exactly what\'s inside the loop',
-             'Nest one loop inside another, using the outer counter to change what the inner '
-             'loop draws',
+             'Write a `for` loop that repeats robot commands',
+             'Predict what `range()` counts and how many times a loop runs',
+             'Use indentation to choose which lines repeat',
+             'Use the loop\'s counter in a message and in a move',
+             'Put one loop inside another',
          ],
-         'notes': '50 to 60 minutes. The logic is identical to the Repeat block; only the syntax '
-                  'changed. This lesson also delivers the two syntax rules Lesson 1-8 promised, '
-                  'because a loop is the first thing students have written that has an inside.'},
+         'notes': '50 to 60 minutes. The Repeat block drew a square with two blocks instead of eight. '
+                  'Python does the same job with a for loop, and its counter lets the program change '
+                  'what it does on each pass.'},
 
-        {'kind': 'bullets', 'title': 'The Repeat block as a `for` loop',
-         'lead': 'Here\'s the square you drew in Lesson 1-2 as a Blockly Repeat.',
+        # ---- From Repeat to for
+        {'kind': 'bullets', 'title': 'From Repeat to `for`',
          'bullets': [
-             'Remember how much shorter the Repeat block made shapes?',
-             'Python has the same tool: the `for` loop',
-             'Same logic, only the syntax changed',
-             'Later today: put a loop **inside** another loop, something Blockly made awkward',
+             'The **Repeat** block drew a square with two blocks instead of eight',
+             'Python does the same job with a `for` **loop**',
          ],
-         'split': 0.5,
+         'split': 0.46, 'size': 28,
          'figure': SQUARE_BLOCKS,
-         'notes': 'Put the blocks next to the Python on the projector and let students match each '
-                  'block to its line before showing the next slide.'},
+         'notes': 'This is the square from Lesson 1-2. Ask what the robot does before you show the '
+                  'Python.'},
 
-        {'kind': 'bullets', 'title': 'The same square in Python',
-         'lead': 'Breaking down that first line:',
+        {'kind': 'code', 'title': 'The same square in Python',
+         'lead': 'Which line is each block? Which lines will run more than once?',
+         'code': 'for side in range(4):\n'
+                 '    drivetrain.straight(20)\n'
+                 '    drivetrain.turn(90)',
+         'code_size': 32,
+         'notes': 'On the lesson page this is an animation: press One line a few times and watch '
+                  'which line runs. Then press Run.'},
+
+        {'kind': 'bullets', 'title': 'The loop keeps count',
+         'bullets': [
+             '`range(4)` counts four times',
+             '`side` is a variable that holds the count',
+             'Here the robot has finished two sides, and is about to do the next one',
+         ],
+         'split': 0.42,
+         'figure': './decks/m1/fig/s1-10-loop-mid.svg',
+         'notes': 'A moment from the animation. Let students say the count along with it. Don\'t say '
+                  'what numbers range(4) gives yet: the check after the next activity asks.'},
+
+        {'kind': 'steps', 'title': 'Try it: other shapes', 'tag': 'Try it',
+         'steps': [
+             'Change `range` and `turn` to draw a **triangle**',
+             'Change them to draw a **hexagon**',
+             'What does the robot draw if you only change `range`?',
+         ],
+         'size': 28,
+         'notes': 'Students do this on the lesson page, with the choices under the program.'},
+
+        {'kind': 'figure', 'title': 'Check your shapes',
+         'figure': './decks/m1/fig/s1-10-shapes.svg',
+         'caption': 'If you only change `range`, the robot stops early or drives over its own path '
+                    'again. The turn has to be 360 divided by the number of sides.'},
+
+        {'kind': 'check',
+         'question': 'Watch `side` while the square runs. What values does `range(4)` give it?',
+         'options': ['1, 2, 3, 4', '0, 1, 2, 3, 4', '0, 1, 2, 3', '4, 3, 2, 1'],
+         'answer': 2,
+         'explanation': '`range(4)` starts at 0 and stops before 4. That is still four numbers, so '
+                        'the loop runs four times.'},
+
+        # ---- Which lines repeat?
+        {'kind': 'bullets', 'title': 'Two more syntax rules',
+         'lead': 'Lesson 1-8 promised two more. A loop needs both.',
+         'bullets': [
+             '**Rule 4, colons:** a line that starts a block of code ends with a `:`',
+             '**Rule 5, indentation:** the lines that belong to the block start with four spaces',
+         ],
+         'split': 0.48,
+         'code': 'for side in range(4):\n'
+                 '    drivetrain.straight(20)\n'
+                 '    drivetrain.turn(90)',
+         'code_size': 22,
+         'notes': 'Python stops with an IndentationError if the first line after the colon isn\'t '
+                  'indented. Break it on purpose in XRP Code, so they see the message once before '
+                  'they meet it alone.'},
+
+        {'kind': 'code', 'title': 'Predict: which lines repeat?',
+         'lead': 'All three lines are indented now. What will change if only the first two are? If '
+                 'only the first one is? Say what the robot will do.',
+         'lead_h': 1.15,
+         'code': 'for side in range(4):\n'
+                 '    drivetrain.straight(20)\n'
+                 '    drivetrain.turn(90)\n'
+                 '    print("beep")',
+         'code_size': 30,
+         'notes': 'On the lesson page this is an animation: choose 3, 2 or 1 line under Indent, and '
+                  'press Run. Get a prediction for each one first.'},
+
+        {'kind': 'figure', 'title': 'What happened?',
+         'figure': './decks/m1/fig/s1-10-indent.svg',
+         'caption': 'Lines that aren\'t indented wait until the loop is over',
+         'notes': 'Three lines indented: drive, turn and beep, four times. Two lines: the robot still '
+                  'draws the square, but prints one beep at the end. One line: it drives 20 cm four '
+                  'times in a straight line, then turns once and prints once.'},
+
+        {'kind': 'check',
+         'question': 'Which part of this line is missing?   `for side in range(4)`',
+         'options': ['Quotes around the 4', 'A capital F', 'A semicolon', 'A colon at the end'],
+         'answer': 3,
+         'explanation': 'A line that starts a block ends with a colon. Without it, Python stops with '
+                        'a syntax error.'},
+
+        # ---- Printing the counter
+        {'kind': 'code', 'title': 'Predict: what does the counter print?',
+         'lead': 'The variable after `for` can have any name. When it only counts, many programs call '
+                 'it `i`. What are the first and last numbers this prints?',
+         'lead_h': 1.15,
+         'code': 'for i in range(4):\n'
+                 '    print(i)\n'
+                 '    drivetrain.straight(20)\n'
+                 '    drivetrain.turn(90)',
+         'code_size': 30,
+         'notes': 'The counter is an ordinary variable, so you can print it. On the lesson page this '
+                  'is an animation: press Run and watch the shell.'},
+
+        {'kind': 'bullets', 'title': 'It prints 0 to 3',
+         'lead': 'Two other print lines:',
          'lead_h': 0.7,
          'bullets': [
-             '`for`: the keyword that starts a loop',
-             '`i`: a counter variable (you can use it or ignore it)',
-             '`range(4)`: produces the numbers `0, 1, 2, 3`, four of them',
-             '`:` the colon, required. More on that in a moment.',
+             '`print("Side", i + 1, "of 4")`',
+             '`print(f"Side {i + 1} of 4")`',
+             'What does each one print?',
+             'Which of the three would you want to read while the robot drives?',
          ],
-         'split': 0.5,
-         'code': 'for i in range(4):\n'
-                 '    drivetrain.straight(30)\n'
-                 '    drivetrain.turn(90)',
-         'code_size': 24,
-         'notes': 'The same square as the Lesson 1-2 Repeat block: Repeat N times becomes '
-                  'for i in range(N):, and the blocks inside become the indented lines.'},
+         'split': 0.7,
+         'code': '0\n1\n2\n3',
+         'code_size': 30,
+         'notes': 'On the lesson page, the choices under the program switch the print line. Have '
+                  'students try all three before the next slide.'},
 
-        {'kind': 'bullets', 'title': 'Two more syntax rules: colons and indentation',
+        {'kind': 'bullets', 'title': 'An f-string',
+         'lead': 'The comma and the f-string print the same thing here.',
          'bullets': [
-             'Lesson 1-8 said there were **five** syntax rules, then showed three',
-             'The other two answer a question a flat list of one-line instructions never raised: '
-             '**which lines belong to which?**',
-             'The `for` loop is the first thing in this course that has an **inside**',
+             '`f"Side {i + 1} of 4"` is called an **f-string**',
+             'Put an `f` before the quote',
+             'Python replaces anything in `{ }` with its value',
+             'The rest prints exactly as you typed it',
          ],
-         'callout': 'Rule 4 is the **colon**. Rule 5 is **indentation**.',
-         'tone': 'teal'},
-
-        {'kind': 'bullets', 'title': 'Rules 4 and 5: colons and indentation',
-         'bullets': [
-             '**4. Colons:** a `:` ends any line that opens a block',
-             ['`for i in range(4):` promises that lines belonging to the loop follow',
-              '`if` and `def` do the same, as you\'ll see soon enough'],
-             '**5. Indentation:** the spaces at the start of a line say what\'s **inside**',
-             ['Indented means in; back at the margin means out'],
-         ],
-         'split': 0.56,
-         'code': 'for i in range(4):\n'
-                 '    drivetrain.straight(30)\n'
-                 '    drivetrain.turn(90)',
-         'code_size': 22,
-         'callout': 'Python took away the braces `{ }` and made indentation the rule, so a stray '
-                    'space is a genuine error, not a style nitpick',
-         'tone': 'orange',
-         'notes': 'Most languages use curly braces for this and treat indentation as a courtesy. '
-                  'In Python the shape of the code on the page and what the code does can never '
-                  'disagree. Demonstrate the broken (un-indented) version and the correct one so '
-                  'students see the error message.'},
-
-        {'kind': 'check',
-         'question': 'What\'s wrong with this line?  `for i in range(4)`',
-         'options': ['`range` should be capitalized',
-                     'It is missing the colon at the end: `for i in range(4):`',
-                     'It needs quotes around the 4', 'Nothing is wrong'],
-         'answer': 1,
-         'explanation': 'Rule 4: a line that opens a block must end with a colon. for, if and def '
-                        'all follow it.'},
-
-        {'kind': 'check',
-         'question': 'What numbers does `range(4)` produce?',
-         'options': ['1, 2, 3, 4', '0, 1, 2, 3', '0, 1, 2, 3, 4', '4, 3, 2, 1'],
-         'answer': 1,
-         'explanation': 'range(n) counts from 0 and stops BEFORE n, so range(4) is 0, 1, 2, 3: four '
-                        'numbers, which is why the loop runs 4 times.',
-         'notes': 'Answer: B. Two things trip nearly everyone: counting from 0 (range(4) is '
-                  '0, 1, 2, 3, not 1, 2, 3, 4), and indentation as syntax.'},
-
-        {'kind': 'code', 'title': 'Indentation decides what repeats',
-         'lead': 'Rule 5 in action. The only difference is where one line starts:',
-         'code': 'for i in range(4):\n'
-                 '    drivetrain.straight(30)\n'
-                 '    drivetrain.turn(90)\n'
-                 'print("Square complete!")     # NOT indented -> runs once, after the loop',
-         'code_size': 22,
-         'callout': 'The two indented lines repeat four times. The `print` runs once at the end, '
-                    'because it\'s not indented.',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'In the code above, how many times does `print("Square complete!")` run?',
-         'options': ['Four times: once per loop', 'Once, after the loop finishes', 'Never',
-                     'It causes an error'],
-         'answer': 1,
-         'explanation': 'Because it isn\'t indented, print is outside the loop body: it runs a '
-                        'single time once the loop is done.'},
-
-        {'kind': 'code', 'title': 'Using the loop counter',
-         'lead': 'The loop variable isn\'t just for counting: you can **use** it. `print()` takes '
-                 'several things at once, separated by commas:',
-         'lead_h': 1.2,
-         'code': 'for i in range(5):\n'
-                 '    print("Drawing side", i + 1, "of 5")\n'
-                 '    drivetrain.straight(20)\n'
-                 '    drivetrain.turn(72)',
-         'code_size': 24,
-         'callout': 'Prints `Drawing side 1 of 5`, `Drawing side 2 of 5` ... with a space between '
-                    'items. `i + 1` because `range(5)` counts from 0, but people count from 1.',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'The same message, as an f-string',
-         'code': 'for i in range(5):\n'
-                 '    print(f"Drawing side {i + 1} of 5")\n'
-                 '    drivetrain.straight(20)\n'
-                 '    drivetrain.turn(72)',
+         'split': 0.62,
+         'code': 'Side 1 of 4\n'
+                 'Side 2 of 4\n'
+                 'Side 3 of 4\n'
+                 'Side 4 of 4',
          'code_size': 26,
-         'callout': 'The output is identical. An **f-string** (f for **formatted**) is one piece of '
-                    'text with a slot in it, where Python drops in the value of `i + 1`.',
+         'callout': 'Why `i + 1`? `range(4)` counts 0, 1, 2, 3, but people count sides 1, 2, 3, 4.',
          'tone': 'teal'},
 
-        {'kind': 'bullets', 'title': 'The rules for f-strings',
+        {'kind': 'code', 'title': 'Why use an f-string?',
+         'lead': 'It looks like the message it prints, and it never adds a space that you didn\'t type:',
+         'code': 'print(i + 1, "/", 4)     # 1 / 4\n'
+                 'print(f"{i + 1}/4")      # 1/4',
+         'code_size': 30,
+         'callout': 'With commas, you can\'t print `1/4`',
+         'tone': 'teal'},
+
+        {'kind': 'check',
+         'question': '`i` is 2. What does this print?   `print("Side {i + 1}")`',
+         'options': ['Side 2', 'Side 3', 'Side {i + 1}', 'An error message'],
+         'answer': 2,
+         'explanation': 'There is no f before the quote, so the braces are ordinary characters. With '
+                        '`f"Side {i + 1}"` it prints Side 3.'},
+
+        # ---- Using the counter to change the move
+        {'kind': 'code', 'title': 'Predict: use the counter in the move',
+         'lead': 'This loop drives the same 20 cm every time, so the robot goes around one square '
+                 'twice. What will the path look like with `i * 10`? With `10 + i * 5`?',
+         'lead_h': 1.15,
+         'code': 'for i in range(8):\n'
+                 '    drivetrain.straight(20)\n'
+                 '    drivetrain.turn(90)',
+         'code_size': 32,
+         'notes': 'Have students sketch both paths. On the lesson page this is an animation: choose '
+                  'what goes in straight, and press Run.'},
+
+        {'kind': 'figure', 'title': 'What did the counter do?',
+         'figure': './decks/m1/fig/s1-10-grow.svg',
+         'caption': '`i` is one bigger on every pass, so each side is longer than the last, and the '
+                    'square opens into a spiral',
+         'notes': 'With i * 10 the first side is 0 cm, because i starts at 0. The robot just turns. '
+                  '10 + i * 5 starts at 10 cm and grows by 5 each time.'},
+
+        *code_check(
+            'How far does the robot drive on the last pass?',
+            'for i in range(3):\n'
+            '    drivetrain.straight(15 + i * 10)',
+            ['15 cm', '25 cm', '35 cm', '45 cm'], 2,
+            '`i` is 0, 1, 2, so the last pass is 15 + 2 * 10 = 35 cm.',
+            split=0.4, lead_h=1.4),
+
+        # ---- A loop inside a loop
+        {'kind': 'code', 'title': 'Predict: a loop inside a loop',
+         'lead': 'The inside loop\'s lines are indented twice. `square` counts to 2 and `side` counts '
+                 'to 4. How many times will the robot drive forward?',
+         'lead_h': 1.15,
+         'code': 'for square in range(2):\n'
+                 '    for side in range(4):\n'
+                 '        drivetrain.straight(20)\n'
+                 '        drivetrain.turn(90)\n'
+                 '    drivetrain.turn(45)',
+         'code_size': 28,
+         'notes': 'A loop can repeat anything, even another loop. Students often expect 6, from 4 + 2. '
+                  'On the lesson page this is an animation: step through the first inside loop with '
+                  'One line, and have the class call out both counters. Stop when side runs out and '
+                  'square changes.'},
+
+        {'kind': 'bullets', 'title': 'Check your counts',
          'bullets': [
-             'Put an `f` right before the opening quote: `f"…"`, with no space between them',
-             'Curly braces `{ }` mark a **slot**. Python works out what\'s inside and puts the '
-             'answer in the text: `{i}`, `{i + 1}`, `{360 / 5}`',
-             'Everything outside the braces is printed **exactly** as you typed it. Python adds '
-             'nothing.',
-             'Use as many slots as you like: `f"Side {i + 1}: drive {length} cm, turn {angle} degrees"`',
+             'The robot drives forward 8 times: 4 sides in each of 2 squares',
+             'Every time `square` goes up by one, the inside loop starts again and `side` goes back '
+             'to 0',
          ],
-         'size': 24,
-         'callout': 'Forget the `f` and the braces stop working: Python prints them literally. '
-                    'Curly braces in your output? Look for a missing `f`.',
+         'split': 0.36,
+         'figure': './decks/m1/fig/s1-10-nested.svg',
+         'callout': '**Try it:** which number of squares makes a complete flower?',
+         'tone': 'orange',
+         'notes': 'If anyone still says 6, count the lines in the trail. On the lesson page, the '
+                  'squares slider changes the number.'},
+
+        {'kind': 'figure', 'title': 'Eight squares make the whole flower',
+         'figure': './decks/m1/fig/s1-10-nested-8.svg',
+         'caption': '8 turns of 45 degrees is 360'},
+
+        *code_check(
+            'How many times does this program print?',
+            'for row in range(3):\n'
+            '    for seat in range(5):\n'
+            '        print(row, seat)',
+            ['3', '5', '8', '15'], 3,
+            'The inside loop prints 5 times, and the outside loop runs it 3 times. 3 times 5 is 15.',
+            code_size=24),
+
+        # ---- Activity
+        {'kind': 'bullets', 'title': 'Activity · Draw a nest of squares', 'tag': 'Activity',
+         'bullets': [
+             'Draw four squares that all start from the same corner, each one bigger than the last: '
+             '**20, 25, 30 and 35 cm**',
+             'Use a marker on a whiteboard panel, or watch the robot on the floor',
+         ],
+         'callout': '**Step 1:** start with one square. Setup lines from Lesson 1-8, wait for the '
+                    'button, then a loop that draws one 20 cm square. Run it.',
          'tone': 'orange'},
 
-        {'kind': 'check',
-         'question': '`i` is 2. What does `print("Side {i + 1}")` show?',
-         'options': ['Side 3', 'Side 2', 'Side {i + 1}', 'An error'],
-         'answer': 2,
-         'explanation': 'There is no f before the quote, so it is ordinary text and the braces are '
-                        'just characters. Add the f, as in f"Side {i + 1}", and it shows Side 3.'},
+        {'kind': 'code', 'title': 'Activity · Plan the four', 'tag': 'Activity · Step 2',
+         'lead': 'Which part of your program has to run four times? What has to change each time? Fill '
+                 'in the blanks before you type:',
+         'lead_h': 1.15,
+         'code': 'board.wait_for_button()\n'
+                 '\n'
+                 'for square in range(____):\n'
+                 '    size = ____\n'
+                 '    # draw one square',
+         'code_size': 28,
+         'callout': '**Predict** the total distance the robot will drive',
+         'tone': 'orange',
+         'notes': 'Stuck on the size formula? Make a two-column table, square beside size: 0 and 20, '
+                  '1 and 25, 2 and 30. The pattern shows by the third row.'},
 
-        {'kind': 'code', 'title': 'Why f-strings? 1 · You can read it',
-         'lead': 'For a short message the two are interchangeable. As the message grows, an '
-                 'f-string looks like the line it will print; the comma version is chopped into '
-                 'pieces.',
-         'lead_h': 1.2,
-         'code': 'print("Side", i + 1, "- drive", length, "cm, turn", angle, "degrees")\n'
-                 'print(f"Side {i + 1} - drive {length} cm, turn {angle} degrees")',
-         'code_size': 22,
-         'callout': 'With commas, you have to assemble the message in your head',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'Why f-strings? 2 · You control the spacing',
-         'lead': 'Commas **always** put a space between items, whether you want one or not. Try '
-                 'printing a fraction like `1/5`:',
-         'lead_h': 1.2,
-         'code': 'print("Side", i + 1, "/", 5)     # Side 1 / 5\n'
-                 'print(f"Side {i + 1}/5")         # Side 1/5',
-         'code_size': 26,
-         'callout': 'No way to make the comma version print `1/5`. In an f-string, the only spaces '
-                    'are the ones you typed.',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'Why f-strings? 3 · It\'s a value, not just a printout',
-         'lead': 'Commas only mean "several things" inside `print()`. An f-string is a complete '
-                 'piece of text you can store in a variable and use later:',
-         'lead_h': 1.2,
-         'code': 'message = f"Drawing side {i + 1} of 5"\n'
-                 'print(message)',
-         'code_size': 26,
-         'callout': 'Later in the course: more f-string tricks, like rounding a long sensor reading '
-                    'to two decimal places as you print it',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'You want a loop to run 6 times to draw a hexagon. What goes in the range?',
-         'options': ['`range(5)`', '`range(6)`', '`range(7)`', '`range(60)`'],
-         'answer': 1,
-         'explanation': 'range(6) gives 0 to 5, which is six passes: one per side of the hexagon '
-                        '(turning 360 ÷ 6 = 60° each time).'},
-
-        {'kind': 'steps', 'title': 'Try these',
-         'steps': [
-             'Write a loop to draw a **triangle**: `range(3)`, turn 120',
-             'Write a loop to draw a **pentagon**: `range(5)`, turn 72',
-             'Add a `print()` inside each loop so you can watch the progress',
-         ],
-         'notes': 'More support: practice loops that only print numbers before touching the robot '
-                  '(for i in range(3): print(i)), and predict output before running. More '
-                  'challenge: a loop with an if that changes the side length on alternating '
-                  'passes, a preview of Lessons 1-11 and 1-12.'},
-
-        {'kind': 'bullets', 'title': 'A loop inside a loop',
-         'lead': 'New problem: draw **four squares, each bigger than the last**: 20 cm, then 25, '
-                 'then 30, then 35.',
-         'lead_h': 1.2,
+        {'kind': 'bullets', 'title': 'Activity · Build it and run it', 'tag': 'Activity · Step 3',
+         'lead': '**You\'ve succeeded when:**',
+         'lead_h': 0.8,
          'bullets': [
-             'You already know how to draw one square with a loop',
-             'You could write that loop four times, changing one number in each copy...',
-             'In Lesson 1-2, the answer to "the same thing, over and over" was a loop. It still is.',
+             'the robot draws four squares without stopping between them',
+             'all four share the same corner',
+             '`straight` appears only once in your program',
          ],
-         'callout': 'The difference this time: the thing being repeated **is itself a loop**',
-         'tone': 'teal'},
+         'callout': '**Challenge:** draw the biggest square first and shrink from there',
+         'tone': 'orange',
+         'notes': 'Four separate loops: it works, so ask how they\'d draw forty. One square four '
+                  'times: the size line is above the outside loop, so it only ran once. Corners that '
+                  'don\'t meet: small turn errors add up as the squares grow. The code is fine. '
+                  'Challenge: size = 35 - square * 5, or range(3, -1, -1) to count down.'},
 
-        {'kind': 'code', 'title': 'Four squares, one program',
-         'code': 'from XRPLib.defaults import *\n'
+        {'kind': 'code', 'title': 'Check your nest',
+         'lead': 'The setup lines stay at the top. Below them:',
+         'lead_h': 0.7,
+         'code': 'board.wait_for_button()\n'
                  '\n'
-                 'board.wait_for_button()\n'
-                 '\n'
-                 'for square in range(4):          # outer loop -- one pass per square\n'
-                 '    size = 20 + square * 5       # 20, 25, 30, 35\n'
-                 '    for side in range(4):        # inner loop -- one pass per side\n'
+                 'for square in range(4):\n'
+                 '    size = 20 + square * 5\n'
+                 '    for side in range(4):\n'
                  '        drivetrain.straight(size)\n'
                  '        drivetrain.turn(90)',
-         'code_size': 22,
-         'callout': 'Before you run it, predict: how many sides will the robot drive in total?',
-         'tone': 'orange',
-         'notes': 'size = 20 + square * 5 is straight out of Lesson 1-9\'s precedence section.'},
-
-        {'kind': 'bullets', 'title': 'Read it from the inside out',
-         'bullets': [
-             'The **inner** loop is the square you already wrote: four sides, four corners',
-             'The **outer** loop runs that entire square four times',
-             '`square` counts `0, 1, 2, 3`, so `20 + square * 5` gives a different size on every pass',
-             '`size` is indented **once**: outer loop, recalculated once per square',
-             'The `drivetrain` lines are indented **twice**: inner loop, four times per square, '
-             'sixteen sides in all',
-         ],
-         'size': 24,
-         'callout': 'A square finishes where it started, so each new square sets off from the same '
-                    'corner and the four nest inside each other',
-         'tone': 'teal'},
-
-        {'kind': 'figure', 'title': 'Pass 1 of the outer loop: `square = 0`',
-         'figure': '/img/lesson-10/nest-two-squares.svg',
-         'frame': 0.3, 'crop': (0.0, 0.085, 1.0, 1.0),
-         'caption': '`size` is 20, and `side` counts 0 to 3 as the inner loop draws the first square.',
-         'notes': 'On the lesson page this is an animation of the first two passes, with the '
-                  'running line highlighted and the counters shown. This slide and the next are '
-                  'two moments from it. Trace it out loud together: square = 0, size 20, four '
-                  'sides; square = 1, size 25, four sides.'},
-
-        {'kind': 'figure', 'title': 'Pass 2 of the outer loop: `square = 1`',
-         'figure': '/img/lesson-10/nest-two-squares.svg',
-         'frame': 0.95, 'crop': (0.0, 0.085, 1.0, 1.0),
-         'caption': 'Watch which counter changes when: `size` once per square, `side` four times '
-                    'inside every square.',
-         'notes': 'size was worked out again at the top of the pass: 25. The 25 cm square starts '
-                  'from the same corner, around the first. The animation stops after two squares; '
-                  'the program goes on to 30 and 35.'},
-
-        {'kind': 'check',
-         'question': 'In the nested program, how many times does `drivetrain.straight()` run in '
-                     'total?',
-         'options': ['Four times: once per square',
-                     'Sixteen times: four sides in each of four squares',
-                     'Eight times', 'Once, because it is inside two loops'],
-         'answer': 1,
-         'explanation': 'The inner loop runs four times per pass of the outer loop, and the outer '
-                        'loop runs four times: 4 × 4 = 16 sides.',
-         'notes': 'Answer: B. Have students predict the total before running; 16 surprises people '
-                  'who expect 8. The slippery idea is not the syntax, it is that the outer loop\'s '
-                  'body is a whole loop.'},
-
-        {'kind': 'check',
-         'question': 'What happens if you indent the `size` line twice, so it lines up with the '
-                     '`drivetrain` lines?',
-         'options': ['Nothing changes', 'The program will not run at all',
-                     'Every square comes out the same size', 'The robot draws only one square'],
-         'answer': 0,
-         'explanation': 'It still computes the same value, just four times per square instead of '
-                        'once: wasteful, but harmless. Indentation changes WHEN a line runs. (Move '
-                        'it ABOVE the outer loop, though, and every square would be the same size.)',
-         'notes': 'This is deliberately a near-miss. Say out loud that moving size deeper does not '
-                  'break anything, because students often believe any indentation change breaks a '
-                  'program. The change that does matter is moving it above the outer loop.'},
-
-        {'kind': 'steps', 'title': 'Activity · Draw a nest of squares',
-         'steps': [
-             'Type the nested-loop program and run it. **Before** you press the button, write down '
-             'two predictions: the **total distance** the robot will drive, and how many **turns** '
-             'it will make. Check them against what you see.',
-             'Change it to draw **six** squares. What did you have to change, and what stayed the '
-             'same?',
-             '**Challenge:** make the squares **shrink** instead of grow, so the largest is drawn '
-             'first. There are two ways: change the arithmetic, or count down.',
-         ],
-         'notes': 'Step 1 predictions, for the teacher: 4 × (20 + 25 + 30 + 35) = 440 cm and 16 '
-                  'turns. Less than 440 cm on the floor is wheel slip and corner error, and the '
-                  'biggest square rarely closes perfectly: that is the encoder and wheel-slip '
-                  'reality, not a bug. Step 2 is the real check: only the outer range changes; '
-                  'the inner loop and the size formula are untouched, which is the payoff of '
-                  'nesting. The two range(4)s mean different things: one counts squares, the '
-                  'other counts sides. Step 3 is for groups that finish early; both the '
-                  'arithmetic answer and counting down are right.'},
+         'code_size': 26,
+         'callout': 'The robot drives 4 sides of each size: 4 x (20 + 25 + 30 + 35) = 440 cm',
+         'tone': 'teal',
+         'notes': 'Show this only after students have their own version running.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
-             ('Web', 'Feeds & lists', 'A social feed loops over posts, drawing each one with the '
-                                      'same code.'),
-             ('Data', 'Processing records', 'Analyzing a million rows is one loop that runs a '
-                                            'million times, with no extra code.'),
-             ('Robotics', 'Sensor polling', 'Robots loop constantly: read sensors, decide, act, '
-                                            'repeat, thousands of times a second.'),
-         ],
-         'notes': 'Loops are how software handles "do this for every..." without endless '
-                  'copy-paste.'},
+             ('Farming', 'Planting a field', 'One loop for the rows, and one inside it for the seeds '
+                                             'in each row.'),
+             ('Screens', 'Drawing a picture', 'A loop over the rows of pixels, with a loop inside it '
+                                              'over the pixels in that row.'),
+             ('Printing', '3D printers', 'The printer repeats a path for every layer, and the layer '
+                                         'number sets the height.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What does `range(4)` produce, and how many times does the loop run?',
-             'What decides which lines are inside the loop?',
-             'In a nested loop, which loop runs more often: the inner one or the outer one?',
-             'How did the outer loop change the size of each square?',
+             'What numbers does `range(5)` count?',
+             'How does Python know which lines are inside the loop?',
+             'Name two things you can do with the loop\'s counter.',
+             'One loop is inside another. Which one finishes first?',
          ],
-         'next': 'Python functions with parameters, the text version of Lessons 1-3 to 1-5',
-         'notes': 'Answers: 0, 1, 2, 3, so four times. Indentation. The inner one, once per side, '
-                  'per square. Its counter was used in the arithmetic that set size. Formative: '
-                  'correct for syntax, the right range for a shape, correct reading of '
-                  'indentation, and whether a student can say which loop a line belongs to and '
-                  'why. Exit ticket: "Write a loop to draw a hexagon" (look for range(6) and a '
-                  '60 degree turn); stretch: three hexagons of different sizes. Next lesson, the '
-                  'nested squares program is crying out to become square(side_length) called '
-                  'from a loop.'},
+         'next': 'Lesson 1-11, Python functions',
+         'notes': '1. 0, 1, 2, 3, 4. It stops before 5. 2. They\'re indented, and they come after a '
+                  'line that ends in a colon. 3. Print it, or use it in arithmetic to change a move. '
+                  '4. The inside loop. It runs all the way through on every pass of the outside one. '
+                  'Exit ticket: write a loop that draws a hexagon with 20 cm sides. Look for range(6), '
+                  'the colon, both lines indented, and a turn of 60. Next: Lesson 1-11 puts loops '
+                  'like these inside Python functions.'},
     ],
 }
