@@ -1,3 +1,24 @@
+def check_code(question, code, options, answer, explanation, code_size=20, split=0.5):
+    """A knowledge check with a program beside it: the question, then the answer."""
+    letters = 'ABCD'
+    plain = [f'{letters[i]}.  {o}' for i, o in enumerate(options)]
+    shown = [f'**{o}**' if i == answer else o for i, o in enumerate(plain)]
+    base = {'kind': 'bullets', 'lead': question, 'lead_h': 1.35, 'code': code,
+            'code_size': code_size, 'split': split, 'size': 24}
+    return [
+        dict(base, title='Check your understanding', bullets=plain,
+             notes=f'Answer: {letters[answer]}. {explanation}'),
+        dict(base, title='Answer', bullets=shown, callout=explanation, tone='green'),
+    ]
+
+
+SPIRAL = '''side = 10
+while side < 25:
+    drivetrain.straight(side)
+    drivetrain.turn(90)
+    side = side + 5
+print("Done. side is", side)'''
+
 DECK = {
     'module': 2, 'lesson': 2,
     'doc': 'module-02-line-tracking/lesson-02-drive-to-the-edge',
@@ -5,219 +26,280 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Write a `while` loop that repeats until a condition changes, and say how it differs from `for`',
-             'Use comparison operators (`<`, `>`, `==`, `!=`, `<=`, `>=`)',
-             'Drive the robot with `set_effort()` while checking a sensor each pass',
-             'Write a drive-until-the-line test from a comment outline, in your `robot.py`',
-             'Explain why the sensor must be re-read **inside** the loop',
+             'Write a `while` loop that repeats until something changes',
+             'Compare two values and predict `True` or `False`',
+             'Drive the robot and check a sensor at the same time',
+             'Find out why a loop never ends, and fix it',
          ],
-         'notes': '50 to 60 minutes. The lesson has six objectives; the slide folds "how while '
-                  'differs from for" into the first line. Expect a third of the room to write the '
-                  'infinite loop on the first try: that is the lesson, and the infinite-loop '
-                  'section comes after the activity on purpose.'},
+         'notes': '50 to 60 minutes. Each group needs a taped circle on the floor or on a '
+                  'whiteboard panel, and its threshold from Lesson 2-1. Expect about a third of '
+                  'the class to write a loop that never ends. That\'s the lesson, so don\'t warn '
+                  'them.'},
 
-        {'kind': 'bullets', 'title': 'Drive and watch at the same time',
+        {'kind': 'bullets', 'title': 'Talk about it: how many times?',
          'bullets': [
-             'Last lesson the robot read the sensor but sat still',
-             'Today it rolls forward **until the sensor spots the line**, then stops',
-             'The tool that makes this possible: the `while` **loop**',
+             'You put the robot somewhere inside a taped circle, and it has to stop at the tape',
+             'You could drive 1 cm on every pass of a `for` loop',
+             'What number would you put in the blank?',
          ],
-         'callout': 'How do you repeat "drive and check" without knowing how many times?',
-         'tone': 'teal',
-         'notes': 'Take a couple of answers to the callout question before the next slide.'},
+         'split': 0.52,
+         'code': 'for i in range(____):',
+         'code_size': 24,
+         'notes': 'Let students suggest numbers, then ask what happens if the robot starts '
+                  'somewhere else in the circle.'},
 
-        {'kind': 'bullets', 'title': '`for` vs. `while`',
+        {'kind': 'bullets', 'title': 'Why is that hard?',
          'bullets': [
-             'In Module 1 `for` repeated a **fixed** number of times: `for i in range(4)` draws '
-             'four sides',
-             '"Drive until you hit the line" has **no fixed count**: you don\'t know how many '
-             'steps it will take',
-             '`while` repeats **as long as a condition stays true**',
+             'You don\'t know how far away the tape is, so you don\'t know how many passes it takes',
+             'A `for` loop needs a count before it starts',
          ],
-         'callout': 'A `while` loop repeats until a condition changes, however long that takes',
-         'tone': 'teal'},
+         'callout': 'This job needs a loop that keeps going **until something happens**.',
+         'tone': 'green'},
 
-        {'kind': 'code', 'title': 'A `while` loop',
-         'lead': 'It keeps going while the sensor is on white:',
-         'code': 'while left < THRESHOLD:\n'
-                 '    # this runs over and over while the sensor is on white\n'
-                 '    # the moment left >= THRESHOLD, the loop stops',
-         'code_size': 22,
-         'callout': 'The condition is checked before every pass. The first time it is `False`, the loop ends',
+        {'kind': 'code', 'title': 'A loop that checks before every pass',
+         'lead': 'That loop is called `while`. This one draws longer and longer sides.',
+         'lead_h': 0.7,
+         'code': SPIRAL, 'code_size': 24,
+         'callout': '**Predict:** how long is the last side? What number does the last line print?',
          'tone': 'teal',
-         'notes': 'Same shape as a for loop: a colon after the condition, an indented body. The body here is only comments; '
-                  'students write the real body in the activity.'},
+         'notes': 'Have students write down both numbers. On the lesson page this is an animation: '
+                  'press One line to go a line at a time, or change the limit and the amount it grows.'},
 
-        {'kind': 'code', 'title': 'Conditions: comparison operators',
-         'lead': 'A `while` loop needs a **condition**: a test that is either `True` or `False`.',
-         'code': '0.3 < 0.5    # True  (less than)\n'
-                 '0.8 > 0.5    # True  (greater than)\n'
-                 '0.5 == 0.5   # True  (equal to)\n'
-                 '0.9 != 0.5   # True  (not equal to)',
-         'code_size': 26,
-         'callout': 'Two more: `<=` (less than or equal to) and `>=` (greater than or equal to)',
-         'tone': 'teal',
-         'notes': 'Point out that == is a comparison, not the = that stores a value. The lesson '
-                  'lists <= and >= among the operators in its objectives.'},
+        {'kind': 'figure', 'title': 'The last side is 20 cm, and it prints 25',
+         'figure': './decks/m2/fig/s2-2-spiral.svg',
+         'caption': 'The sides are 10, 15 and 20. Then `side` is 25, and `25 < 25` is `False`.',
+         'notes': 'This is the end of the run in the animation on the lesson page. Go '
+                  'through it one line at a time with anyone who said 25 for the last side.'},
+
+        {'kind': 'table', 'title': 'Change a number, and predict again',
+         'headers': ['Line 2', 'Line 5', 'Last side', 'It prints'],
+         'widths': [3.6, 3.6, 2, 2],
+         'row_h': 0.85, 'size': 24,
+         'rows': [['`while side < 20:`', '`side = side + 5`', '____', '____'],
+                  ['`while side < 30:`', '`side = side + 5`', '____', '____'],
+                  ['`while side < 25:`', '`side = side + 10`', '____', '____']],
+         'callout': '`side` starts at 10 every time.', 'tone': 'teal',
+         'notes': 'Students can check each one in the animation on the lesson page by changing the '
+                  'limit or the amount it grows.'},
+
+        {'kind': 'table', 'title': 'When does it check?',
+         'headers': ['Line 2', 'Line 5', 'Last side', 'It prints'],
+         'widths': [3.6, 3.6, 2, 2],
+         'row_h': 0.75, 'size': 24,
+         'rows': [['`while side < 20:`', '`side = side + 5`', '15 cm', '20'],
+                  ['`while side < 30:`', '`side = side + 5`', '25 cm', '30'],
+                  ['`while side < 25:`', '`side = side + 10`', '20 cm', '30']],
+         'callout': 'Python checks **before every pass**. `True`: the whole loop body runs. '
+                    '`False`: the loop is over.',
+         'tone': 'green',
+         'notes': 'In the last row, side gets bigger than the limit during a pass, and the loop '
+                  'only finds out at the next check.'},
+
+        *check_code('How many times does this loop print?',
+                    '''n = 1
+while n < 10:
+    print(n)
+    n = n * 2''',
+                    ['3', '4', '9', '10'], 1,
+                    'It prints 1, 2, 4 and 8. Then `n` is 16, and `16 < 10` is `False`.',
+                    code_size=26),
+
+        {'kind': 'table', 'title': 'True or False?',
+         'lead': 'The part after `while` is a question with two possible answers. **Predict** each one.',
+         'headers': ['', '`left` is 0.2', '`left` is 0.5', '`left` is 0.8'],
+         'widths': [3, 2, 2, 2],
+         'row_h': 0.8, 'size': 24,
+         'rows': [[f'`left {op} 0.5`', '____', '____', '____'] for op in ('<', '>', '==', '!=')],
+         'notes': 'Students can guess what == and != mean from the animation on the lesson page, '
+                  'which prints the answer for any pair they pick.'},
+
+        {'kind': 'table', 'title': 'Check your answers',
+         'headers': ['', '`left` is 0.2', '`left` is 0.5', '`left` is 0.8'],
+         'widths': [3, 2, 2, 2],
+         'row_h': 0.8, 'size': 24,
+         'rows': [['`left < 0.5`', '**True**', 'False', 'False'],
+                  ['`left > 0.5`', 'False', 'False', '**True**'],
+                  ['`left == 0.5`', 'False', '**True**', 'False'],
+                  ['`left != 0.5`', '**True**', 'False', '**True**']],
+         'notes': 'The middle column is the one to talk about: 0.5 is not less than 0.5.'},
+
+        {'kind': 'table', 'title': 'Comparisons in Python',
+         'headers': ['Python', 'Means'],
+         'widths': [2, 6],
+         'row_h': 0.75, 'size': 24,
+         'rows': [['`<`  and  `>`', 'less than, greater than'],
+                  ['`<=`  and  `>=`', 'less than or equal, greater than or equal'],
+                  ['`==`', 'equal to'],
+                  ['`!=`', 'not equal to']],
+         'callout': 'One `=` stores a value. Two of them ask a question.',
+         'tone': 'orange'},
 
         {'kind': 'check',
-         'question': 'Which loop fits the task "drive until the robot detects a line"?',
-         'options': ['A `for` loop: you know it takes exactly 4 steps',
-                     'A `while` loop: you repeat until a condition changes, however long that takes',
-                     'Neither: you cannot loop with sensors',
-                     'Both work exactly the same here'],
+         'question': 'Your threshold is 0.5 and white floor reads about 0.2. Which comparison is '
+                     'True while the robot is still on the floor?',
+         'options': ['`left > 0.5`', '`left < 0.5`', '`left == 0.5`', '`left = 0.5`'],
          'answer': 1,
-         'explanation': 'You don\'t know the number of steps in advance, so you loop while the '
-                        'sensor says "no line": that\'s a while loop.'},
+         'explanation': '0.2 < 0.5 is True. On the tape the reading is about 0.8, and then it\'s '
+                        'False.'},
 
-        {'kind': 'bullets', 'title': 'Driving inside a loop: `set_effort()`',
+        {'kind': 'bullets', 'title': 'Driving while you look',
          'bullets': [
-             '`straight()` and `turn()` **block**: they finish their distance before the next '
-             'line runs, so you can\'t watch a sensor while they\'re going',
-             '`set_effort(left, right)` sets the motor power and **returns immediately**',
-             'The robot keeps rolling while your program goes on, so a loop can drive **and** '
-             'check a sensor on every pass',
-             'The motors stay on until something changes them: `drivetrain.stop()` turns them off',
+             '`straight(30)` doesn\'t give the program back until the robot has driven 30 cm, so '
+             'nothing can check a sensor on the way',
+             '`set_effort()` only **starts** the motors. The next line runs right away.',
+             'The motors stay on until you stop them',
          ],
-         'callout': '`drivetrain.set_effort(0.3, 0.3)`: both motors at 30%, and come straight back',
-         'tone': 'orange',
-         'notes': 'Worth stating outright: straight() blocks, set_effort() returns instantly, '
-                  'which is exactly what a sensor loop needs. Keep the speed low (0.3 or less): '
-                  'at higher speeds momentum carries the robot past the line before it can stop.'},
+         'split': 0.5,
+         'code': '''# left effort, right effort
+drivetrain.set_effort(0.3, 0.3)
 
-        {'kind': 'code', 'title': 'Add to robot.py: `THRESHOLD`',
-         'lead': 'The threshold you picked last lesson becomes a **setting** in the LINE SENSOR '
-                 'section: right under the section\'s comment, above `get_left()`.',
-         'lead_h': 1.25,
-         'code': 'THRESHOLD = 0.5          # use YOUR value from Lesson 2-1',
-         'code_size': 24,
-         'callout': 'Capitals mean **this is a setting**, not a value that changes while the '
-                    'program runs. Python doesn\'t enforce that; readers rely on it.',
+drivetrain.stop()''',
+         'code_size': 20,
+         'notes': 'Students used the block version of this command in Lesson 1-5.'},
+
+        *check_code('What does the robot do when it runs these two lines?',
+                    '''drivetrain.set_effort(0.3, 0.3)
+drivetrain.stop()''',
+                    ['Drives 30 cm and stops', 'Barely moves', 'Drives for 0.3 seconds',
+                     'Drives until it sees tape'], 1,
+                    '`set_effort` starts the motors and moves on at once, so `stop` runs a tiny '
+                    'moment later.'),
+
+        {'kind': 'code', 'title': 'Your threshold goes into `robot.py`', 'tag': 'Activity',
+         'lead': 'Put it just above `get_left()`:',
+         'lead_h': 0.8,
+         'code': 'THRESHOLD = 0.5          # use YOUR number',
+         'code_size': 26,
+         'callout': 'Capital letters tell the reader that it\'s a setting, and that the program '
+                    'won\'t change it.',
          'tone': 'teal'},
 
-        {'kind': 'code', 'title': 'Add to robot.py: `test_drive_to_line()`',
-         'lead': 'Paste it above `RUN`. This time the test **is** the exercise: the outline is '
-                 'inside it, and you write the body.',
-         'code': 'def test_drive_to_line():\n'
-                 '    # read the left sensor into a variable\n'
-                 '    # while that reading says "white":\n'
-                 '    #     drive forward\n'
-                 '    #     read the sensor again\n'
-                 '    # stop the motors\n'
-                 '    # print the reading that ended the loop\n'
-                 '    pass',
-         'code_size': 20,
-         'callout': 'You know everything it needs: `get_left()`, `THRESHOLD`, a `while` loop, and '
-                    'driving inside one',
-         'tone': 'teal',
-         'notes': 'This lesson used to hand students the whole program. Now the setup is the file '
-                  'they already have and the loop is theirs, because they have every piece by '
-                  'this point. Do not show a finished body; the lesson page has a reveal for '
-                  'checking after they run it.'},
-
-        {'kind': 'frames', 'title': 'What step 1 should look like',
-         'figure': '/img/lesson-m2-02/drive-to-line.svg',
-         'frames': [(0.05, 'On white: **True**, the loop goes round again'),
-                    (0.25, 'On the tape (`0.84`): **False**, the loop ends')],
-         'callout': 'The loop checks the reading before every pass, and the first reading on the '
-                    'tape ends it',
-         'tone': 'teal',
-         'notes': 'The figure on the lesson page is an animation; these are two moments of the '
-                  'first run. In the animation the robot is then put back in the middle pointing '
-                  'at a different part of the edge, and it stops at the line there too.'},
+        {'kind': 'code', 'title': 'Paste above `RUN`: drive until the line', 'tag': 'Activity',
+         'code': '''def test_drive_to_line():
+    # start inside the circle
+    # drive forward for as long as the left sensor sees floor
+    # stop the motors
+    # print the reading that ended the loop
+    pass''',
+         'code_size': 22,
+         'notes': 'The outline leaves out reading the sensor again on purpose. Don\'t point it out.'},
 
         {'kind': 'steps', 'title': 'Step 1 · Write it and run it',
          'steps': [
-             'Turn the comments into code and set the run line to `test_drive_to_line()`',
-             'Start the robot inside the taped circle, pointing at an edge, and press the button',
-             'Watch it stop at the line',
+             'Turn the comments into Python',
+             'Set the run line to `test_drive_to_line()`',
+             'Point the robot at the tape. **Keep a hand near it** the first time.',
          ],
-         'callout': 'Stops as soon as you press the button? The sensor already read "black": '
-                    'check your threshold. Never stops? Read on.',
-         'tone': 'orange',
-         'notes': 'More support: start with a non-robot counting loop (count = 0, while count < 5) '
-                  'so the loop mechanics are clear before sensors enter, and give the first line '
-                  'of the body. Use effort 0.2 so there is time to observe. More challenge: count '
-                  'the loop passes before the line is found, or flash the LED on detection.'},
-
-        {'kind': 'steps', 'title': 'Step 2 · Either sensor',
-         'steps': [
-             'Switch to `get_right()` and make sure it still works',
-             'Make the loop keep going only while **both** sensors are still on white, so the '
-             'robot stops when **either** one hits the line',
-             'You\'ll need `and` between two conditions, and a second sensor read inside the loop',
-         ],
-         'callout': 'More on `and` and `or` next lesson',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'Step 3 · Read the sensors in the condition',
-         'tag': 'Activity',
-         'lead': 'Once step 2 works, try reading the sensors **in the condition itself**:',
-         'code': 'while get_left() < THRESHOLD and get_right() < THRESHOLD:',
-         'code_size': 24,
-         'callout': 'No variable to remember to update: the sensors are read fresh every time the '
-                    'condition is checked. The body shrinks to one line, and the two reads before '
-                    'the loop go away.',
+         'callout': '**You\'ve succeeded when** the robot stops at the tape from three different '
+                    'distances.',
          'tone': 'green',
-         'notes': 'Most sensor loops in this course are written this way. The variable version '
-                  '(step 1) is the one that can fall into the trap, which is why students write '
-                  'it first; the condition-read version is where they end up.'},
+         'notes': 'More support: give them the first line, left = get_left(), and the while line.'},
 
-        {'kind': 'bullets', 'title': 'Avoiding infinite loops',
+        {'kind': 'bullets', 'title': 'If something goes wrong', 'tag': 'Activity',
          'bullets': [
-             'Did your robot drive forever in step 1? Your loop is missing its most important line',
-             'The sensor is read once **before** the loop and never again',
-             'So the variable in the condition never changes, the condition never becomes false, '
-             'and the robot drives until you catch it',
-             'The most common bug in every sensor program you\'ll ever write',
+             '**It stops right away:** what did the sensor read? Print it.',
+             '**It never stops:** good, now you have a real bug to find. Pick the robot up.',
          ],
-         'callout': '**The rule:** always update the variable your `while` loop is checking, inside '
-                    'the loop, or put the sensor call in the condition',
+         'callout': 'Which line of your program changes the value that `while` checks?',
          'tone': 'orange',
-         'notes': 'Read this section after it has happened in the room, not before. Students who '
-                  'hit it remember it.'},
+         'notes': 'Stops right away: the threshold is too low, or the robot started on the tape. '
+                  'Never stops: ask the question on the slide before students open the animation '
+                  'on the lesson page.'},
 
-        {'kind': 'check',
-         'question': 'A student\'s robot drives forward and never stops, even over the line. '
-                     'What did they most likely forget?',
-         'options': ['The `board.wait_for_button()` line',
-                     'To re-read the sensor inside the loop, so the condition never changes',
-                     'To import the drivetrain',
-                     'To charge the battery'],
-         'answer': 1,
-         'explanation': 'Without updating left inside the loop, the condition stays true forever: '
-                        'a classic infinite loop.'},
+        {'kind': 'code', 'title': 'Which program stops at the tape?',
+         'code': '''# Program A
+left = get_left()
+while left < THRESHOLD:
+    drivetrain.set_effort(0.3, 0.3)
+drivetrain.stop()
+print("Line!")
 
-        {'kind': 'check',
-         'question': '`THRESHOLD` is 0.5 and the sensor reads 0.3. Is `left < THRESHOLD` True or '
-                     'False?',
-         'options': ['True: 0.3 is less than 0.5', 'False: 0.3 is greater than 0.5',
-                     'True: they are equal', 'It causes an error'],
-         'answer': 0,
-         'explanation': '0.3 < 0.5 is True, so the loop keeps running: the robot is still on white '
-                        'and should keep driving.'},
+# Program B
+left = get_left()
+while left < THRESHOLD:
+    drivetrain.set_effort(0.3, 0.3)
+    left = get_left()
+drivetrain.stop()
+print("Line!")''',
+         'code_size': 19,
+         'notes': 'Show this after students have looked for the bug in their own program. Ask what '
+                  'left is after ten passes in each program. On the '
+                  'lesson page both are in one animation: choose where the sensor is read, and watch the variable left.'},
+
+        {'kind': 'figure', 'title': 'Program A never stops',
+         'figure': './decks/m2/fig/s2-2-edge-two.svg',
+         'caption': 'A reads the sensor only once, so `left` never changes, and the question never '
+                    'changes its answer.',
+         'notes': 'A loop that can\'t end is called an infinite loop. B reads the sensor again on '
+                  'every pass.'},
+
+        {'kind': 'code', 'title': 'Fixing an infinite loop',
+         'lead': 'A loop that can\'t end is called an **infinite loop**. Read the sensor again on '
+                 'every pass, or read it in the `while` line itself:',
+         'lead_h': 1.2,
+         'code': '''while get_left() < THRESHOLD:
+    drivetrain.set_effort(0.3, 0.3)
+drivetrain.stop()''',
+         'code_size': 24,
+         'callout': 'Now there\'s no variable to forget.',
+         'tone': 'green',
+         'notes': 'Both ways are fine. Most loops in this course read the sensor in the while line.'},
+
+        {'kind': 'steps', 'title': 'Step 2 · Whichever sensor gets there first',
+         'steps': [
+             'If the robot meets the tape at an angle, the right sensor may get there first. Make '
+             'the robot stop when **either** sensor finds the tape.',
+             'Say it in words first: "keep driving while ..."',
+             'Put `and` between two questions in one `while` line. Then both have to be `True` for '
+             'the loop to go on.',
+         ],
+         'callout': '**You\'ve succeeded when** it stops at the tape from both sides, at an angle.',
+         'tone': 'green',
+         'notes': 'Words that work: keep driving while the left sensor sees floor and the right '
+                  'sensor sees floor.'},
+
+        {'kind': 'code', 'title': 'Check your test',
+         'code': '''def test_drive_to_line():
+    while get_left() < THRESHOLD and get_right() < THRESHOLD:
+        drivetrain.set_effort(0.3, 0.3)
+    drivetrain.stop()
+    print("Line detected!", get_left(), get_right())''',
+         'code_size': 22,
+         'callout': 'Most loops in this course read the sensors in the `while` line.',
+         'tone': 'green',
+         'notes': 'Show this only after students have run theirs. A version with variables is just '
+                  'as good if it works. The teacher copy, with both versions, is in the page\'s '
+                  'teacher mode.'},
+
+        {'kind': 'bullets', 'title': 'Challenge · How fast can it go?', 'tag': 'Activity',
+         'bullets': [
+             'What\'s the highest effort that still stops on the tape?',
+             'What happens above it, and why?',
+         ],
+         'notes': 'The robot coasts, and the loop only checks once per pass. At high effort it can '
+                  'roll over the tape between two checks.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
-             ('Home', 'Thermostats', 'The furnace runs **while** the room is below the set '
-                                     'temperature, then stops: a while loop in hardware.'),
-             ('Software', 'Downloads', 'A download loops "grab the next chunk" while there\'s more '
-                                       'file left to fetch.'),
-             ('Games', 'Game loops', 'A game repeats "update and draw" while the game is still '
-                                     'running.'),
+             ('Home', 'Heating', 'The furnace runs while the room is colder than the setting.'),
+             ('Garage', 'Garage doors',
+              'The motor runs until a switch at the end of the track is pressed.'),
+             ('Games', 'Game loops',
+              'Draw, check the buttons, repeat, while the player is still in the game.'),
          ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'When do you reach for `while` instead of `for`?',
-             'What\'s the one line you must never forget in a sensor `while` loop?',
-             'What does `set_effort()` do that `straight()` can\'t?',
+             'When do you use `while` instead of `for`?',
+             'When does Python check the comparison?',
+             'Your robot never stops. What do you look for first?',
          ],
-         'next': 'add `if/else` so the robot turns around at the line: bounce driving',
-         'notes': 'Answers: when you repeat until a condition changes, not a fixed count. '
-                  'Re-reading the sensor inside the loop. It runs the motors without blocking, so '
-                  'the loop can keep checking. Formative: correct while syntax, and explaining the '
-                  'infinite-loop trap. Exit ticket: "What happens if you don\'t update the sensor '
-                  'inside the loop?" (an infinite loop).'},
+         'next': 'in Lesson 2-3 the robot turns around at the tape and keeps going',
+         'notes': 'Answers: 1. When you don\'t know how many passes it will take. 2. Before every '
+                  'pass. 3. Something in the loop has to change what the while line checks. Is the '
+                  'sensor read again?\n\n'
+                  'Exit ticket: write a loop that turns the robot on the spot until the right '
+                  'sensor sees tape. (while get_right() < THRESHOLD: around '
+                  'drivetrain.set_effort(-0.3, 0.3), then stop().)'},
     ],
 }
