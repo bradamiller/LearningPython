@@ -7,44 +7,49 @@ sidebar_position: 1
 <LessonHeader
   eyebrow="Module 4 · Manhattan Navigation"
   title="Lesson 4-1 · The Main Program"
-  meta={['50–60 min', 'Python code', 'Top-down: stubs first', 'Robot stays on the desk']}
+  meta={['45–55 min', 'Tuples and lists', 'Stubs', 'Robot stays on the desk']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Today you write the top of the tree from Lesson 4-0: the **main program** that sends the
-robot on its deliveries. The planner and the driver don't exist yet, so they start as
-**stubs**. The program runs today, and the robot never moves.
+Today you write the program that sends your robot on its deliveries. The planner and the driver
+don't exist yet, so stubs stand in for them. The program runs, and the robot never moves.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Write a position as a tuple, `(x, y)`
-- Use stubs so a program runs before the functions it calls are written
-- Return two values from a function, and unpack them where it is called
-- Keep several destinations in a list, and run the same code for each one with a `for` loop
+- Store a position on the grid as one value
+- Use stubs, so a program runs before its parts are written
+- Keep both of the values that a function hands back
+- Run the same code for each thing in a list
 
 </Objectives>
 
 <QuizLink id="module-04-manhattan/lesson-01-the-main-program" />
 
-## The main program in words
+## The plan, in words
 
-The robot starts at (0, 0) facing North. To make a delivery:
+The robot starts at (0, 0), facing North. For each delivery it will:
 
-1. **Plan** the path from where it is now.
-2. **Drive** the path, which leaves it somewhere new, facing a new way.
+1. **plan** the path from where it is now
+2. **drive** the path
 
-The next delivery is planned from *there*. So the program keeps track of the robot's
-**position** and its **heading**: 0 means North (the rest comes in Lesson 4-4).
+**Talk about it:** the first delivery goes to (2, 3), and the second to (1, 0). Where does the
+second path start? What does the program have to remember between the two?
 
-## This lesson's skeleton
+<TeacherNote title="What to listen for">
 
-Paste this into `robot.py` above `RUN`, after the Module 3 code. The two functions are
-stubs; Step 1 says what's in them.
+The second path starts at **(2, 3)**, where the first one ended. The program has to remember
+where the robot is, and which way it faces. Those are the two variables the main program keeps.
+
+</TeacherNote>
+
+## Activity · Build the main program
+
+Paste this into `robot.py`, above `RUN` and after your Module 3 code:
 
 ```python
 # ===== MANHATTAN PLANNER =====
@@ -83,29 +88,16 @@ def test_delivery():
     pass
 ```
 
-## Activity · Build the main program, one piece at a time
+Set the run line to `test_delivery()`. The program only prints, so **write down what you expect
+to see** before every run, and then compare.
 
-Each step prints something. Before every run, **write down what you expect to see**, then
-run it and compare. Set the run line to `test_delivery()`.
+### Step 1 · Plan one delivery
 
-### Step 1 · One position, one plan
+Python can keep both numbers of a position in **one** value. Write it the way you write it on
+the map: `(2, 3)`. That's called a **tuple**. x comes first, so `(2, 3)` and `(3, 2)` are two
+different intersections.
 
-<Figure
-  src="/img/lesson-m4-01/coordinate-axes.svg"
-  alt="A 4 by 4 grid of black tape. The bottom-left intersection is ringed and labeled origin (0, 0). A red arrow starts at the origin and points right along the bottom line, labeled increasing x. A green arrow starts at the origin and points up along the left line, labeled increasing y. x is numbered 0 to 3 along the bottom and y 0 to 3 up the left side. Labeled intersections: (3, 0) bottom-right, (0, 3) top-left, (2, 1), (1, 2) and (3, 3) top-right."
-  caption="x increases to the right and y increases up, both from (0, 0), the corner nearest you."
-/>
-
-Python stores a position as **one value**, written as on the map: `(0, 0)`. That is a
-**tuple**: parentheses, a comma, x first. `(2, 3)` and `(3, 2)` are different intersections.
-
-The planner in the skeleton is a **stub**: a stand-in function with the real one's name,
-parameters and kind of return value, and just enough inside to let the program run. It
-**prints what the real planner will print**, so the printout shows it was called, and with
-what. It returns a pretend path that jumps straight to the destination. A robot can't jump
-three blocks, but a path is all the main program needs today.
-
-Replace `pass` with outline steps 1 and 2:
+Replace `pass` with the first two parts of the outline:
 
 ```python
     robot_position = (0, 0)
@@ -114,7 +106,7 @@ Replace `pass` with outline steps 1 and 2:
     print(path)
 ```
 
-Before you run it: what two lines will print?
+Read the planner stub. Which two lines will this print?
 
 <Reveal title="Check your output" hint="predict first">
 
@@ -123,49 +115,32 @@ computing path from: (0, 0) to: (2, 3)
 [(2, 3)]
 ```
 
-The stub prints the first line; your `print(path)` prints the second. The square brackets
-hold the path's positions, here just one. Step 4 shows how to make a list like that yourself.
+The stub prints the first line, and `print(path)` prints the second. A real path has an entry
+for every intersection on the way. This pretend one jumps straight to the end, and that's all
+the main program needs today.
 
 </Reveal>
 
-<KnowledgeCheck
-  question="The robot is 3 across and 1 up from the corner nearest you. Which line stores that?"
-  options={[
-    {text: 'robot_position = (1, 3)'},
-    {text: 'robot_position = (3, 1)', correct: true},
-    {text: 'robot_position = 3, 1, 0'},
-    {text: 'robot_position = (0, 0) + (3, 1)'},
-  ]}
-  explanation="x comes first: 3 across, then y: 1 up. Both numbers count from 0, so the corner itself is (0, 0)."
-/>
+### Step 2 · Drive it
 
-### Step 2 · Drive and save the pose
-
-The driver stub ends with `return current_position, current_heading`. A comma between two
-values makes a tuple, so it hands back both at once: where the robot is and which way it
-faces, together called its **pose**. Where you call it, give each value its own variable:
-
-```python
-    robot_position, robot_heading = drive_path(
-        path, robot_position, robot_heading)
-```
-
-That's **unpacking**: the first variable gets the first value, the second gets the second.
-There must be one variable per value, or Python stops with a `ValueError`.
+The driver has two things to hand back: where the robot is now, and which way it faces.
+Together they're called the robot's **pose**.
 
 <Figure
   src="/img/lesson-m4t-01/pose-robot.svg"
   alt="A 4 by 4 grid with the robot at (1, 1) facing East. Beside it: the robot's pose, where it is and which way it faces, written ((1, 1), 1). The (1, 1) is labeled position; the final 1 is labeled heading, 1 = East. Below: robot_position, robot_heading = drive_path(...), drive_path hands back the pose."
-  caption="The pose ((1, 1), 1): at (1, 1), facing East."
+  caption="Position and heading together are the pose. The headings get their numbers in Lesson 4-4. Until then, 0 is North."
 />
 
-Add those lines under `print(path)`, then the last line of the outline:
+Two values come back, so give each one a variable, in the same order. Add these lines:
 
 ```python
+    robot_position, robot_heading = drive_path(
+        path, robot_position, robot_heading)
     print("new position:", robot_position, "heading:", robot_heading)
 ```
 
-Before you run it: what will the two new lines say?
+What will the two new lines print?
 
 <Reveal title="Check your output" hint="predict first">
 
@@ -176,16 +151,14 @@ moving: from (0, 0) to: (2, 3)
 new position: (2, 3) heading: 0
 ```
 
-One delivery, four lines. The heading is still 0: the driver stub never turns.
+The heading is still 0, because the driver stub never turns.
 
 </Reveal>
 
 ### Step 3 · A second delivery
 
-Now deliver to (1, 0) as well. Copy your four delivery lines (plan, print, drive, print),
-paste the copy under them, and change `(2, 3)` to `(1, 0)` in the copy.
-
-Before you run it: where will the second `computing path from:` line start? Why there?
+Copy the lines that plan, print, drive and print. Paste the copy under them, and change
+`(2, 3)` to `(1, 0)` in the copy. Where will the second path start?
 
 <Reveal title="Check your output" hint="predict first">
 
@@ -200,64 +173,58 @@ moving: from (2, 3) to: (1, 0)
 new position: (1, 0) heading: 0
 ```
 
-The second leg starts at (2, 3), where the first one ended, though the copy never says
-(2, 3). `robot_position` holds it, because the drive line assigned the pose that
-`drive_path()` handed back.
+The second path starts at (2, 3), where the first one ended.
 
 </Reveal>
 
-That's why the left side of the drive line matters. Inside `drive_path()`,
-`current_position = next_pos` changes only the function's own variable (as in Lesson 1-11),
-so the return value is the only way the new pose gets back to the main program.
+Your copy never says (2, 3). How did the program know? This smaller program does the same thing.
+Run it, then choose **just call it** and run it again. Watch `robot_position`.
+
+<CodeRunSim program="keep" />
+
+<Reveal title="Why the second drive starts in the wrong place" hint="run both first">
+
+The function has its own `position`, and it's gone when the function is finished. The only way
+the new position gets out is `return`, and the only way to keep it is to assign it to a variable.
+
+</Reveal>
 
 <KnowledgeCheck
-  question="A student calls drive_path(path, robot_position, robot_heading) on its own line, with nothing on the left, then plans the next leg. What goes wrong?"
+  question="A student writes drive_path(path, robot_position, robot_heading) on its own line, with nothing in front of it. What happens on the next delivery?"
   options={[
-    {text: 'Nothing: drive_path() updates robot_position for them'},
-    {text: 'robot_position and robot_heading never changed, so the next leg is planned from the old spot', correct: true},
-    {text: 'Python raises an error about an unused return value'},
-    {text: 'The robot drives the path twice'},
+    {text: 'Nothing is wrong. drive_path() changes robot_position itself'},
+    {text: 'The path is planned from the old position', correct: true},
+    {text: 'Python stops with an error'},
+    {text: 'The robot drives the first path again'},
   ]}
-  explanation="current_position inside drive_path() is the function's own variable. The main program only learns the new pose by assigning from the return: robot_position, robot_heading = drive_path(...)."
+  explanation="drive_path() handed back the new pose, but nobody kept it. robot_position still holds the old position, so the next path starts from there."
 />
 
-### Step 4 · Many deliveries with a list
+### Step 4 · Five deliveries
 
-The robot has three more stops: (3, 1), (2, 2), then home to (0, 0). Before you paste three
-more copies: how many lines would five deliveries take? Fifty? And from one copy to the
-next, what is different?
+There are three more stops: (3, 1), (2, 2) and home to (0, 0). Before you paste three more
+copies, **talk about it:** how much code would fifty deliveries need? What's different from one
+copy to the next?
 
-<Reveal title="Check your thinking" hint="answer first">
+Only the destination changes. So keep the destinations together in a **list**, and write the
+delivery once. Predict what this prints with two stops, and with none:
 
-Four lines per delivery: 20 lines for five, 200 for fifty. Every copy is the same except
-the destination. And each copy is one more place to forget a change.
+<CodeRunSim program="stops" />
 
-</Reveal>
-
-When only one value changes, keep the values together and write the code once. A **list**
-holds several values in one, in order: square brackets, commas between the items. Put this
-above `def test_delivery():` (capitals, because it's a setting for the whole file):
+A list has square brackets around it and commas between the things in it. A `for` loop takes
+them one at a time, in order. Put your own list above `def test_delivery():`
 
 ```python
 DELIVERY_STOPS = [(2, 3), (1, 0), (3, 1), (2, 2), (0, 0)]
 ```
 
-A `for` loop runs its body once per item in a list, first to last. Each time round, the
-loop variable holds that item:
+Now rewrite `test_delivery()` so there's only one copy of the delivery, inside a loop over
+`DELIVERY_STOPS`. Call the loop's variable `delivery_destination`.
 
-```python
-    for delivery_destination in DELIVERY_STOPS:
-```
+**You've succeeded when** it prints 20 lines, every path starts where the last one ended, and
+the last line is `new position: (0, 0) heading: 0`.
 
-It's the `for` loop from Lesson 1-10, with a list in place of `range()`.
-
-Rewrite `test_delivery()`: keep the two starting lines, add the `for` line, and indent one
-copy of the delivery under it, with `delivery_destination` in place of `(2, 3)`. Delete the
-second copy.
-
-Before you run it: how many lines will print, and what will the last one say?
-
-<Reveal title="Check your test_delivery() and its output" hint="predict first">
+<Reveal title="Check your test_delivery()" hint="get your 20 lines first">
 
 ```python
 def test_delivery():
@@ -271,84 +238,52 @@ def test_delivery():
         print("new position:", robot_position, "heading:", robot_heading)
 ```
 
-```text
-computing path from: (0, 0) to: (2, 3)
-[(2, 3)]
-moving: from (0, 0) to: (2, 3)
-new position: (2, 3) heading: 0
-computing path from: (2, 3) to: (1, 0)
-[(1, 0)]
-moving: from (2, 3) to: (1, 0)
-new position: (1, 0) heading: 0
-computing path from: (1, 0) to: (3, 1)
-[(3, 1)]
-moving: from (1, 0) to: (3, 1)
-new position: (3, 1) heading: 0
-computing path from: (3, 1) to: (2, 2)
-[(2, 2)]
-moving: from (3, 1) to: (2, 2)
-new position: (2, 2) heading: 0
-computing path from: (2, 2) to: (0, 0)
-[(0, 0)]
-moving: from (2, 2) to: (0, 0)
-new position: (0, 0) heading: 0
-```
-
-Five stops, four lines each, and each leg starts where the last one ended. Fifty stops
-would need a longer list and no more code.
+The two starting lines stay above the loop. Inside it, they would send the robot back to
+(0, 0) before every delivery.
 
 </Reveal>
 
+**Challenge:** add a stop of your own. How many lines of `test_delivery()` do you have to change?
+
 <KnowledgeCheck
-  question="You add a sixth stop, (3, 3), to the end of DELIVERY_STOPS. What else has to change in test_delivery()?"
+  question="A list called stops holds four tuples. How many times does the body of this loop run?"
+  code={'for stop in stops:\n    print(stop)'}
   options={[
-    {text: 'Nothing: the loop runs once more, for the new item', correct: true},
-    {text: 'Add a sixth copy of the delivery lines'},
-    {text: 'Change the for line to say 6'},
-    {text: 'Set robot_position to (3, 3) before the loop'},
+    {text: 'Once'},
+    {text: 'Four times', correct: true},
+    {text: 'Eight times'},
+    {text: 'Five times'},
   ]}
-  explanation="A for loop over a list runs once per item, however many there are. Adding a stop means adding to the list."
+  explanation="Once for each thing in the list. Each tuple is one thing, even though it has two numbers in it."
 />
 
-<TeacherNote title="Leading the class to the list and the loop">
+<TeacherNote title="Running the activity">
 
-Steps 3 and 4 are meant to make students *want* a list and a loop before they see one.
+**Tuples, returning two values, lists:** each gets a sentence or two where it's needed. Don't
+expand on them here. `append()` comes in 4-2, `==` in 4-3 and indexing in 4-4.
 
-- **After Step 3:** "Where did leg 2 start? Which line put it there?" (The drive line's left
-  side.) Seeing the pose carry over now matters: the loop hides it.
-- **Step 4, before the list:** "How many lines for fifty stops? What's different in each
-  copy?" (Only the destination.) "If only one value changes, what would you want instead
-  of copies?" (One copy of the code, and the destinations kept together.)
-- Then name the list, and the `for` loop as the 1-10 loop that walks a list instead of
-  counting. If someone suggests `range(5)`, that's a good instinct: it repeats, but it gives
-  numbers, not stops. The list holds the stops themselves.
+**Why the main program comes first:** the whole program runs in the first coding lesson. Every
+lesson after this one replaces one stub and runs the same test.
 
-Some students will paste all five copies before reading on. Let them run it: the printout
-matches the loop's, which is a fine way to check the loop.
+**Watch for the call with nothing in front of it.** It's the most common Module 4 bug. On the
+floor it shows up on the second delivery, when the robot drives a path that starts somewhere
+else.
 
-</TeacherNote>
+**In Step 4,** `range(5)` is a good suggestion. It repeats the code, but it gives numbers and not
+stops. Some students will paste all five copies anyway. Let them run it, and use the printout to
+check the loop.
 
-<TeacherNote title="Why the main program comes first">
+**A `ValueError` about unpacking** means there are more names on the left than values coming
+back, or fewer.
 
-An earlier version of this module spent three lessons on parts before anything
-connected, and students lost the thread. Here the whole program runs in the first coding
-lesson, and every later lesson swaps one stub for the real thing and runs the same test.
-
-Tuples and unpacking get a sentence or two each, inside the step that uses them. The list
-and the `for` loop arrive last, as the fix for copying. Don't expand them: `append()`
-arrives in 4-2, `==` in 4-3, indexing in 4-4.
-
-Watch for the dropped return value: a student who calls `drive_path()` with nothing on
-the left sees leg 2 start from `(0, 0)`. It is the most common Module 4 bug, and it
-normally surfaces on the floor, on leg 2, where the robot drives leg 1 right and then
-plans every later leg from home. If someone asks why the stub planner returns a wrong
-path, that's the right question: a stub only has to keep the program running.
+**The challenge:** none. Only the list changes.
 
 </TeacherNote>
 
 <TeacherNote title="Solution (teacher copy)">
 
-The new part of `robot.py` as this lesson leaves it, plus the run block.
+This lesson's addition to `robot.py`. The whole file at the end of the module is in the
+[Module 4 sample programs](/teacher-guide/sample-programs/module-4).
 
 ```python
 # ===== MANHATTAN PLANNER =====
@@ -394,13 +329,39 @@ test_delivery()
 
 </TeacherNote>
 
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Deliveries" title="A day's stops">
+    A delivery van's computer keeps the day's addresses in a list, and plans each trip from the
+    last one.
+  </InfoCard>
+  <InfoCard tag="Movies" title="Stand-ins">
+    A stand-in takes an actor's place while the crew sets up the lights. A stub does that for a
+    function.
+  </InfoCard>
+</CardGrid>
 
 ## Wrap-up
 
-- How does Python store a position? (A tuple, `(x, y)`: parentheses, a comma, x first.)
-- What is a stub for, and why does it print? (It lets the program run before the real function is written; the print shows it was called, and with what.)
-- Why must the main program write `robot_position, robot_heading = drive_path(...)`? (Assigning inside a function changes only its own variable; the return value is the only way the new pose gets back, so the next leg starts in the right place.)
-- Why a list and a `for` loop instead of copies? (Only the destination changes. The loop writes the delivery once, and a new stop is one more item in the list.)
+- How does Python store a position?
+- Why does a stub print something?
+- Why does the drive line start with `robot_position, robot_heading =`?
+- When is a list and a loop better than copies?
+
+<TeacherNote title="Answers and what's next">
+
+1. As a tuple, with x first.
+2. So you can see that it was called, and with what.
+3. The new pose only gets back to the main program if it's assigned to a variable. Otherwise the
+   next path starts in the wrong place.
+4. When the copies would be the same except for one value.
+
+**Exit ticket:** write a list of three stops, and the loop line that goes through it.
+
+**Next:** in Lesson 4-2 the planner stops pretending.
+
+</TeacherNote>
 
 ## Resources
 

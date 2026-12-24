@@ -91,6 +91,9 @@ const Btn = ({quiet, on, children, ...rest}) => (
           aria-pressed={on === undefined ? undefined : on} {...rest}>{children}</button>
 );
 
+// Keeps "(2, 1)" on one line in a sentence.
+const tight = (text) => text.replace(/\((\d), (\d)\)/g, '($1,\u00a0$2)');
+
 function Shell({board, children, buttons}) {
   return (
     <figure className="sim gridSim">
@@ -195,7 +198,7 @@ export function PlanSim() {
       <ol className="gridSim__plan-list">
         {s.plan.map((p, i) => <li key={i} className={i === s.at && s.phase === 'drive' ? 'is-on' : ''}>{fmtPos(p)}</li>)}
       </ol>
-      <p className="gridSim__say" aria-live="polite">{say}</p>
+      <p className="gridSim__say" aria-live="polite">{tight(say)}</p>
     </Shell>
   );
 }
@@ -285,7 +288,7 @@ export function PlannerSim({loops = 4}) {
         <span className="codeSim__var"><span>y</span><strong>{at[1]}</strong></span>
       </div>
       <pre className="codeSim__shell gridSim__path">{`path = ${fmtList(path)}`}</pre>
-      <p className="gridSim__say" aria-live="polite">{say}</p>
+      <p className="gridSim__say" aria-live="polite">{tight(say)}</p>
       {over && (
         <p className={'shapeSim__verdict' + (good ? ' is-ok' : '')}>
           {good ? (path.length ? `The list ends on D, ${fmtPos(s.dest)}.` : 'Already there, so the list is empty.')
@@ -338,7 +341,7 @@ export function HeadingSim() {
         <div><span className="codeSim__head">position</span><strong>{fmtPos(s.pos)}</strong></div>
         <div><span className="codeSim__head">next_pos</span><strong>{s.target ? fmtPos(s.target) : '?'}</strong></div>
       </div>
-      <p className="gridSim__say" aria-live="polite">{say}</p>
+      <p className="gridSim__say" aria-live="polite">{tight(say)}</p>
     </Shell>
   );
 }

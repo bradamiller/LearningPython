@@ -7,207 +7,161 @@ sidebar_position: 0
 <LessonHeader
   eyebrow="Module 4 · Manhattan Navigation"
   title="Planning and Driving a Route"
-  meta={['20–25 min', 'Problem decomposition', 'Class discussion', 'No coding yet']}
+  meta={['15–20 min', 'Problem decomposition', 'Class discussion', 'No coding yet']}
 />
 
 <TeacherBanner>
-Teacher mode is on — the gray boxes are yours only. Flip the switch (bottom-right)
-to preview the student view.
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-Here's the problem this module solves: **get the robot from where it starts to a
-destination on the grid, all by itself.**
+In Module 3 you planned the route and your robot drove it. In this module you only tell the
+robot **where to go**. It works out the route itself.
 
 <Figure
   src="/img/lesson-m4-00/manhattan-grid.svg"
   alt="A cartoon map of midtown Manhattan from above, not to scale. Between the Hudson River on the left and the East River on the right, long avenues run north and south (9th Ave to Madison) and shorter cross streets run east and west (53rd to 59th Street), with Central Park along the top. Every block is filled with buildings. A yellow taxi waits at A, the corner of 8th Avenue and 54th Street. A red dashed straight line from A to B, at 6th Avenue and 57th Street, is crossed out: no cutting through buildings. The taxi route in blue goes 2 blocks east along 54th Street, then 3 blocks north up 6th Avenue, numbered 1 to 5."
-  caption="A taxi can't cut through the buildings, so every trip is blocks across plus blocks up or down."
+  caption="A taxi can't cut through the buildings, and your robot can't leave the tape."
 />
 
-A taxi in Manhattan has the same problem. Buildings fill every block, so it can't drive
-straight from A to B; it drives along the streets, 2 blocks east, then 3 blocks north. The robot
-is the same: it can only drive along the tape. So the route comes from one rule:
+A taxi in Manhattan has the same problem, and one rule gets it anywhere:
 
-> **Go east or west until we are at the destination avenue, then north or south until we're at the destination street.**
+> **Go east or west until you're at the destination avenue, then north or south until you're at the destination street.**
 
-That's the whole algorithm. It's called the **Manhattan algorithm**.
-
-<Callout kind="note" title="The big assumption: every street is clear">
-
-The algorithm assumes nothing is in the way, so it never needs a detour. **Module 5**
-adds obstacles; **Module 6** (optional) adds slow streets.
-
-</Callout>
-
-<TeacherNote title="Manhattan, for the curious">
-
-The grid dates from 1811 and is turned about 29 degrees from true north; the same
-distance is called **taxicab distance** in math. The map is a hook, not a lesson.
-Lesson 4-2 assumes students have seen it.
-
-</TeacherNote>
+That rule is called the **Manhattan algorithm**.
 
 <Objectives>
 
 By the end of this overview you will be able to:
 
-- Describe the problem Module 4 solves: drive to a destination on its own, then to several in a row
-- Split a complex problem into simpler parts: plan the route first, test it without driving, then drive it
-- Name the **planner** (`compute_manhattan_path`), the **driver** (`drive_path`), and the list of (x, y) coordinates between them
-- Say what building a program **top-down** means: the main program first, with stand-ins for the parts below it
+- Say what the robot will do by the end of Module 4
+- Plan a route on the grid with one rule
+- Split a big problem into smaller ones
+- Say what it means to build a program from the top down
 
 </Objectives>
 
 <QuizLink id="module-04-manhattan/lesson-00-overview" />
 
-## Breaking down a complex problem
+## Be the planner
 
-Now you know how to find the route. Getting the robot to do it is the next problem.
+Every intersection has two numbers, written **(x, y)**. **x** counts across from the corner
+nearest you, and **y** counts away from you. Both start at 0.
 
-Street and avenue names are hard to use in a robot program, so we number each
-intersection instead: a column number, **x**, and a row number, **y**. The taxi's trip
-becomes (1, 1) to (3, 4).
+Write the robot's plan: click each intersection it will drive to, in order, from **S** to
+**D**. Then drive the plan. Can you plan all three trips with the rule?
 
-<Figure
-  src="/img/lesson-m4-00/manhattan-xy.svg"
-  alt="The same cartoon map of midtown Manhattan, with every intersection labeled by a pair of numbers (x, y). x is the column: the avenues are numbered from the west, 9th Ave is x = 0, 8th Ave x = 1, up to Madison, x = 5. y is the row: the streets are numbered from the south, 53rd St is y = 0, 54th St y = 1, up to 58th St, y = 5. The taxi starts at A, (1, 1), the corner of 8th Avenue and 54th Street, and follows the blue route to B, (3, 4), the corner of 6th Avenue and 57th Street."
-  caption="Each intersection gets a column number x and a row number y, written (x, y)."
-/>
+<PlanSim />
 
-"Drive over there" sounds like one job, but it's too much to get right in one go. One way to tackle a complex problem is to **break it into simpler
-sub-problems** and solve each one. That's called **problem decomposition** (or **top-down design**).
+<Reveal title="Check your three plans" hint="drive all three first">
+
+- **(0, 0) to (2, 3):** (1, 0), (2, 0), (2, 1), (2, 2), (2, 3)
+- **(3, 3) to (1, 0):** (2, 3), (1, 3), (1, 2), (1, 1), (1, 0)
+- **(0, 2) to (3, 0):** (1, 2), (2, 2), (3, 2), (3, 1), (3, 0)
+
+Every plan starts with the first place the robot drives **to**. It's already at S, so S isn't
+in the plan.
+
+</Reveal>
 
 ## Discuss · How would you split it?
 
-1. Before the robot moves, could you write down every intersection it will drive through?
-2. How could you check that list is right, before the robot moves?
-3. Once the list is right, what's left for the robot to do?
+"Drive over there" is too much to write in one go. A big problem gets easier when you break it
+into smaller ones. That's called **problem decomposition**. Think about what happened in the
+animation:
+
+1. What did you have to finish before the robot could move?
+2. How could you check your plan without driving it?
+3. What was left for the robot to do once it had the plan?
 
 <TeacherNote title="Leading the discussion (5–8 min)">
 
-Ask the questions in order and let the class answer; draw the grid on the board.
+Ask the questions in order and let the class answer.
 
-1. **Yes.** Expect "two right, then three up." Mark each intersection on the board grid in order. If someone says the robot should decide as it goes, ask: "Does it need to? Nothing on the grid changes."
-2. **Trace it on the grid by hand**, or have the computer print it and compare. Steer to: *no driving needed*, so the route can be checked on screen with the robot on the desk.
-3. **Just drive it:** at each intersection on the list, face the next one and follow the tape there. It doesn't have to decide anything.
+1. **The whole plan.** If someone says the robot should decide as it goes, ask: "Does it need
+   to? Nothing on the grid changes."
+2. **Read it and trace it with a finger.** On the computer, print it. Steer to: no driving is
+   needed, so the robot can stay on the desk.
+3. **Follow it.** At each intersection, face the next one and drive there. It doesn't have to
+   decide where to go.
 
-Then name the split: **plan** the route, **drive** the plan, with the list passed between
-them. Ideas about motors, sensors or turning belong to the driving half; park them there.
+Then name the split: **plan** the route, then **drive** the plan, with the list of coordinates
+passed between them. Ideas about motors, sensors and turning belong to the driving half.
 
 </TeacherNote>
 
-Here is that split, one level at a time:
+Your program will have the same two parts:
+
+- **The planner**, `compute_manhattan_path()`, works out the route. It never moves the robot.
+- **The driver**, `drive_path()`, takes the finished route and drives it.
+
+Click a box to see what's inside it.
 
 <TreeFigure
   src="/img/lesson-m4t-00/decomposition-topdown-v2.svg"
   alt="A tree with four levels. At the top, the main program, Lesson 4-1: for each destination, plan the route, then drive it. It splits into the planner, compute_manhattan_path(), Lessons 4-2 and 4-3, and the driver, drive_path(), Lesson 4-4. An arrow labeled list of (x, y) coordinates runs from planner to driver. The driver splits into two steps at each intersection: 1, turn to face the next intersection, Lessons 4-4 and 4-5; 2, drive to the next intersection, the LINE TRACKING functions built in Module 2, used on the robot in Lesson 4-6. Turning splits once more: which way to face, get_desired_heading(), Lesson 4-4, and turn until facing the next intersection, turn_to(), Lesson 4-5."
-  caption="The problem, broken into parts. Click a box to open it; each one names the lesson that builds it."
+  caption="The problem, broken into parts. Each box names the lesson that builds it."
 />
-
-## Plan first, then drive
-
-That's one way to split the problem, and the one this module uses: **plan** the whole
-route first, then **drive** it.
-
-<Figure
-  src="/img/lesson-m4-00/plan-then-drive-points.svg"
-  alt="Left: a 4 by 4 grid with (0, 0) at the bottom-left. The robot starts at (0, 0). A blue route goes right to (1, 0) and (2, 0), then up to (2, 1), (2, 2) and (2, 3), each intersection labeled with its coordinates. Right: step 1, Plan: work out the route, print it, check it, no driving needed. An arrow carries the points (1, 0), (2, 0), (2, 1), (2, 2), (2, 3), a list of (x, y) coordinates, down to step 2, Drive: take the list and drive it, one intersection at a time."
-  caption="The plan is a list of (x, y) coordinates. One function makes it; another drives it."
-/>
-
-The **planner**, `compute_manhattan_path`, works out the whole route and never moves the
-robot, so you can check its list of coordinates before the robot moves at all. The **driver**,
-`drive_path`, takes that list and drives it. One job each is called **separation of
-concerns**: a wrong route is a planner problem; a wrong turn is a driver problem.
 
 <KnowledgeCheck
-  question="Why plan the whole route first, as its own function, before writing the code that drives?"
+  question="Your robot drives to the wrong intersection. The plan it printed ends at the right one. Which part do you look at?"
   options={[
-    {text: 'Because the robot can only run one function at a time'},
-    {text: 'Because the plan can be checked without driving, and the driver then follows a route you trust', correct: true},
-    {text: 'Because planning makes the robot drive faster'},
-    {text: 'Because the driving function has to be written last in the file'},
+    {text: 'The planner'},
+    {text: 'The driver', correct: true},
+    {text: 'Both, because they were written together'},
+    {text: 'Neither. The grid must be wrong'},
   ]}
-  explanation="The planning function never moves the robot, so you can test it on screen and check its list of coordinates on paper. Once you trust the plan, a wrong move on the floor can only be a driving problem."
-/>
-
-<TeacherNote title="This is an advance organizer — keep it high-level">
-
-Shape, not detail. Deflect "how does it work?" with "that's Lesson 4-2." Tell
-students they're not meant to understand every line yet; by Lesson 4-6 they will.
-
-</TeacherNote>
-
-## From one destination to several
-
-Picture a delivery driver with packages for several houses, each with its own address.
-The driver plans a route to the first house and drives it, then plans from there to the
-next, until every package is delivered.
-
-The robot does the same. Once it can reach one destination, several is just a loop: plan
-from where it is, drive, repeat.
-
-<Figure
-  src="/img/lesson-m4-00/delivery-stops-xy.svg"
-  alt="A 4 by 4 grid. The robot starts at home, (0, 0), the bottom-left corner, facing north. Each leg goes across first, then up or down: leg 1 to (2, 3), leg 2 to (1, 0), leg 3 to (3, 1), leg 4 to (2, 2), and leg 5 back home to (0, 0)."
-  caption="Five deliveries, five legs, each planned from where the last one ended."
+  explanation="The printed plan was right, so the planner did its job. Something went wrong while following it, and that's the driver's job."
 />
 
 ## Build it from the top down
 
-You'll build this program **top-down**: the top of the tree first, then one level at a
-time. The main program comes first, in the very next lesson, and it runs the day you
-write it, because every part below it starts as a **stub**: a stand-in function that does
-just enough for the program to run, and prints what the real one would do.
+You'll write the top box first. It will run the same day, because each part below it starts as
+a **stub**: a stand-in that only prints what the real part will do. Then you replace the stubs
+one at a time, and run the program after each one.
 
-Then you swap the stubs for real functions, one per lesson, and run the program after
-every change. The printout tells you right away whether it still works. The robot only
-drives in Lesson 4-6, so you never have to wonder whether a bug is in your code or in
-the robot.
+The robot stays on the desk until Lesson 4-6. By then the whole program works on the screen,
+so a problem on the floor can only be a driving problem.
 
-**The Python arrives the same way:** each lesson teaches the Python the program needs,
-right where it needs it.
+| Lesson | What you build |
+|---|---|
+| **4-1 · The Main Program** | Plan, drive, repeat, with stubs for the parts |
+| **4-2 · A Path That Grows** | The planner, going east and north |
+| **4-3 · Every Direction** | The planner, going anywhere, with tests |
+| **4-4 · The Driver** | Which way to face, and following the path |
+| **4-5 · Turning** | Turning to face that way |
+| **4-6 · On the Robot** | Five deliveries on the real grid |
 
-## Lessons in this module
+<TeacherNote title="Where the Python is taught">
 
-- **4-1:** the main program, with stubs
-- **4-2:** the planner, part 1: a path that grows
-- **4-3:** the planner, part 2: every direction, and tests
-- **4-4:** the driver
-- **4-5:** turning
-- **4-6:** the stubs out, the robot on the grid
+Each piece of Python arrives when the program needs it, so tuples and lists don't have a lesson
+of their own.
 
-<TeacherNote title="Why there is no tuples-and-lists lesson up front">
-
-Tuples and lists don't get lessons of their own before the program exists. Students
-write the main program in Lesson 4-1 and meet each piece of Python at the moment the
-program needs it.
-
-| Python | First needed | Taught in |
+| Python | First needed for | Taught in |
 |---|---|---|
 | Tuple `(x, y)`, returning two values, unpacking | one delivery | 4-1 |
 | List `[...]`, `for item in list` | five deliveries, without copying | 4-1 |
-| `[]`, `append()`, `len()`, tuples can't change | building a path | 4-2 |
-| References: two names, one list | Module 5 (`BLOCKED`) | 4-2 |
+| `[]`, `append()`, `len()`, two names for one list | building a path | 4-2 |
 | `==` on tuples and lists | testing the planner | 4-3 |
 | Indexing, `names[2]`, `range(len(...))` | the driver | 4-4 |
 | `%` to wrap a heading | turning | 4-5 |
 
-If a student asks for more than a lesson gives ("can a tuple have three numbers?"),
-answer it and move on.
+**Module 5** puts obstacles in the way, and **Module 6** (optional) adds slow streets. Here
+every street is clear.
 
 </TeacherNote>
 
 ## Wrap-up
 
-- What problem does Module 4 solve? (Drive the robot from where it starts to a destination on its own, then to several destinations in a row.)
-- Why plan first? (The planner never moves the robot, so its list of coordinates can be printed and checked before the robot moves at all. Then the driver only has to follow a plan you already trust.)
-- What are the two halves and their jobs? (`compute_manhattan_path` plans; `drive_path` drives.)
-- What is a stub? (A stand-in function that lets the program run before the real function is written.)
+- What does your robot do in this module that you did for it in Module 3?
+- Why plan the whole route before the robot moves?
+- What is a stub?
 
-<TeacherNote title="Teaching note">
+<TeacherNote title="Answers">
 
-Open each lesson with "remember the big picture? Today we build this piece."
+1. It works out the route.
+2. The plan can be printed and checked with the robot on the desk. After that, the driver only
+   has to follow a plan you trust.
+3. A stand-in for a part that isn't written yet, so the program can run.
 
 </TeacherNote>
 
