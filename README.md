@@ -3,18 +3,17 @@
 A VEX STEM Labs-style web version of the XRP Python curriculum, built with
 [Docusaurus](https://docusaurus.io/). The source curriculum this was converted
 from — the teacher lesson plans, student worksheets, starter/solution code and
-slide decks — lives in a separate repo, `IntroToPython`. This repo is the website
-only. **All five modules are built — 46 lessons:**
-Module 1 · Learning to Drive (kickoff lesson 0 + 12), Module 2 · Line Tracking (overview + 10), Module 3 · Grid
-Driving (overview + 4), Module 4 · Manhattan Navigation (overview + 7), and Module 5 ·
-Dijkstra's Algorithm (overview + 9). See `CLAUDE.md` for the full project spec, conventions,
-and open items.
+slide decks — lives in a separate repo, `IntroToPython`. This repo has its own slides,
+teacher guide, templates and sample programs. **All six modules are built — 48 lesson pages:**
+Module 1 · Learning to Drive (kickoff lesson 0 + 12), Module 2 · Line Tracking (overview + 9),
+Module 3 · Grid Driving (overview + 3), Module 4 · Manhattan Navigation (overview + 6),
+Module 5 · Pathfinding Around Obstacles (overview + 7), and the optional Module 6 ·
+Dijkstra's Algorithm (overview + 5). Module 5a is a draft and isn't counted. See `CLAUDE.md`
+for the full project spec, conventions, and open items.
 
-**Review status.** Building the lessons and *reviewing* them are separate jobs, and
-only the first is finished. Module 1 has been through Brad's evaluation pass
-lesson by lesson; Modules 2–5 were converted and have had only mechanical sweeps
-(activity headings, trailing `stop()`), not a content read. Treat prose, code and
-claims in Modules 2–5 as unverified until they get that pass.
+**Review status.** All six modules were rewritten in December 2026: short text, animations
+that students control, and predict → try → check before the robot. The rewritten lessons
+haven't been tested on a robot from start to finish yet.
 
 ## What the site provides
 
@@ -23,6 +22,8 @@ claims in Modules 2–5 as unverified until they get that pass.
 - **Teacher-mode toggle** — the floating switch (bottom-right). Off = student
   view; on = reveals gray Teacher Notes and the teacher banner. The choice is
   remembered in the browser.
+- **Animations students control** — drag a robot, change a number, or step through a
+  program one line at a time (`src/components/*Sims.js`)
 - **Knowledge checks** — interactive multiple-choice / true-false questions with
   instant color-coded feedback and a "try again" reset
 - **Printable knowledge checks** — every lesson links to a one-page handout of its
@@ -32,13 +33,15 @@ claims in Modules 2–5 as unverified until they get that pass.
 - **Video and image placeholders** — labeled drop-in spots; add a `src` to embed
   the real media later
 - **Real XRP Blockly block images** — Module 1 sample programs are built from the
-  actual block graphics (from the XRP User Guide); Modules 2–5 are all Python
+  actual block graphics (from the XRP User Guide); Modules 2–6 are all Python
 - **Generated pacing guide** at `/pacing` — per-module tables of time, activities
   and checks, with period-length and per-week selectors, plus the required
   materials list. Built from the lesson files on every build, so it can't drift
 - **"How this course works"** (`docs/how-this-course-works.mdx`, first in the
-  sidebar) — the course philosophy, structure, big ideas, the three places the
+  sidebar) — the course philosophy, structure, big ideas, the places the
   course can be cut short, and the materials needed to deliver it
+- **Teacher guide** at `/teacher-guide` — setup, planning, Python skills, assessment,
+  differentiation, course design, and complete sample programs
 
 ## Style conventions (enforced across lessons)
 
@@ -46,10 +49,10 @@ claims in Modules 2–5 as unverified until they get that pass.
   sidebar labels and every cross-reference.
 - **The middle header chip names the topic** — "Blockly Foundation", "while loops",
   "Python data", "Capstone". In Module 1 that chip also marks the arc: Blockly
-  Foundation (1-1 to 1-5), Driving Challenges (1-6, 1-7), Transition to Python
+  Foundation (1-1 to 1-4), Driving Challenges (1-5 to 1-7), Transition to Python
   (1-8 to 1-12), with 1-0 a no-code kickoff discussion.
 - **Function names carry from Blockly to Python unchanged:** `square(side_length)`,
-  `triangle(side_length)`, `polygon(sides, side_length)`. The Blockly and Python
+  `polygon(sides, side_length)`. The Blockly and Python
   versions of a function have the same name and the same parameters, in the same
   order — the names match the real XRP Code screenshots in the lessons. Effort is
   not a parameter; it stays at `0.5` in the blocks (it appears only as an optional
@@ -67,14 +70,17 @@ claims in Modules 2–5 as unverified until they get that pass.
   them running. Lessons teach that distinction — and stop motion on a **sensor**
   (distance, line, encoder), not a timer. `Sleep` appears only as a pause or a
   clearly-flagged stand-in before sensors are introduced.
+- **Predict, try, check, then the robot:** ask a question first, let students try it in an
+  animation, put the answer in a closed box, then have them write the code. The text says
+  only what the animation can't show.
 - **One tool throughout:** XRP Code in the browser — Blockly first, then
-  MicroPython files in the same editor from Module 1 Lesson 8 on. No local
+  MicroPython files in the same editor from Lesson 1-8 on. No local
   install, Chrome or Edge only.
 - **Experience before explanation (the cornerstone):** when a lesson introduces a
   new construct (a loop, a function, a parameter, an angle rule…), students build
   up to *needing* it through a short guided sequence — try something → run it →
   see the limitation → discover or search for the construct — before it is named
-  or shown finished. Never open with the working solution. Lesson 2 is the model:
+  or shown finished. Never open with the working solution. Lesson 1-2 is the model:
   drive straight → add a turn → make a square with what you have (eight blocks) →
   notice the repetition → find the Repeat block. Teacher notes say what to hold
   back and when to reveal.
@@ -107,7 +113,7 @@ for deferred features — site search and PDF export — plus the decisions wait
 on Brad.
 
 Known problems are flagged in the lessons as `<Todo>` components, which render as
-coloured boxes. A **"Show TODOs"** switch sits above Teacher mode, with a count for
+colored boxes. A **"Show TODOs"** switch sits above Teacher mode, with a count for
 the current page. It appears only on pages that have one, defaults **on** under
 `npm start` and **off** on the built site, and remembers your choice — so the notes
 are there on the deployed site whenever you want them, and invisible to a reader

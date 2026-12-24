@@ -2,8 +2,7 @@
 
 /**
  * Curriculum sidebar. Mirrors the module/lesson folder structure.
- * Modules 1-5 are real pages. Module 6 (optional) has an overview page; its
- * lessons arrive as the source curriculum's Module 6 is written.
+ * Module 6 is optional. Module 5a is a draft.
  * Add a new lesson's doc id here under its module category.
  *
  * @type {import('@docusaurus/plugin-content-docs').SidebarsConfig}
