@@ -1,3 +1,24 @@
+"""Module 5, Lesson 5-6 · Remembering Obstacles Between Runs.
+
+One slide per discussion question, then one with the answer.
+Grids: scripts/figures/stills/m5c.js.
+"""
+
+FIG = './decks/m5/fig/'
+
+
+BOARD = (0, 0, 0.365, 1)      # only the grid of a wide still
+
+
+def qa(title, points, figure=None, notes=None, crop=None):
+    s = {'kind': 'bullets', 'title': title, 'tag': 'Discuss', 'bullets': points, 'size': 30, 'notes': notes}
+    if figure:
+        s.update(figure=FIG + figure, split=0.5)
+    if crop:
+        s['crop'] = crop
+    return s
+
+
 DECK = {
     'module': 5, 'lesson': 6,
     'doc': 'module-05-pathfinding/lesson-06-building-experience',
@@ -5,357 +26,338 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Write `navigate_with_detection()`: Lesson 5-5\'s step inside a `while` loop that runs until the robot **arrives**',
-             'Explain why remembering obstacles improves navigation',
-             'Start a run with obstacles **already known**, so the planner avoids them from the first path',
-             'Compare Run 1 and Run 2 with **metrics** (steps, reroutes)',
-             'Explain the GPS/Waze analogy for crowd-sourced obstacle data',
+             'Write a loop that plans again until the robot arrives',
+             'Start a run with the boxes that the last run found',
+             'Show with numbers that the second run is better, and say why',
          ],
-         'notes': '50 minutes. Better data, same algorithm: the robot learns. Spend the first '
-                  'fifteen minutes on the while loop. The rerouted flag is the only new Python '
-                  'idea in the lesson, which is why the outline spells the loop out: the shape '
-                  'is the lesson, the typing is theirs.'},
+         'notes': '50 to 60 minutes, with robots. The loop is the hard part.'},
 
-        {'kind': 'bullets', 'title': 'Two things are missing',
-         'lead': 'In Lesson 5-5 the robot re-planned once, then a `break` stopped the loop.',
-         'lead_h': 1.05,
+        {'kind': 'bullets', 'title': 'Today the robot keeps going',
          'bullets': [
-             'The robot should **keep going**: re-plan at each new wall until it arrives',
-             'Each run, it rediscovers every obstacle **from scratch**',
+             'In the last lesson the robot planned around **one** box, and then it stopped',
+             'Today it keeps going until it **arrives**, no matter how many boxes it meets',
+             'And the next run starts with everything this one found',
          ],
-         'callout': 'Today: re-plan until arrival; start Run 2 knowing what Run 1 found',
-         'tone': 'teal'},
+         'size': 30},
 
-        {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton',
-         'lead': 'At the end of OBSTACLES, under `test_detect_once()`: the function the '
-                 'capstone is built from.',
-         'lead_h': 0.95,
-         'code': '# --- Lesson 5-6: re-plan until you arrive ---\n'
-                 '# navigate_with_detection() is the 5-5 loop inside a while:\n'
-                 '# plan, follow, and if something got in the way, plan again\n'
-                 '# from here, until a whole path is driven with no reroute. It\n'
-                 '# hands back position and heading, as drive_path() does, plus\n'
-                 '# the step and reroute counts. Memory between runs is the\n'
-                 '# BLOCKED line at the top: you type in what the last run found.\n'
-                 '\n'
-                 'def navigate_with_detection(current_position, current_heading,\n'
-                 '                            destination, rangefinder, obstacle_cm):\n'
-                 '    """Drive from current_position (facing current_heading) to destination,\n'
-                 '    re-planning around every obstacle the rangefinder finds;\n'
-                 '    return (current_position, current_heading, step_count, reroute_count)."""',
-         'code_size': 17,
-         'notes': 'The function\'s outline, which is the rest of the skeleton, is on the next slide.'},
-
-        {'kind': 'code', 'title': 'The outline of navigate_with_detection()',
-         'code': '    # step_count = 0 ; reroute_count = 0\n'
-                 '    # arrived = False\n'
-                 '    # while not arrived:\n'
-                 '    #     plan from current_position; print the path\n'
-                 '    #     if the path is empty: say "No path"; return the four\n'
-                 '    #     rerouted = False\n'
-                 '    #     for each next_pos in path:          -- Lesson 5-5\n'
-                 '    #         face it\n'
-                 '    #         look ahead with rangefinder.distance()\n'
-                 '    #         if closer than obstacle_cm:\n'
-                 '    #             add_blocked(next_pos); count the reroute\n'
-                 '    #             rerouted = True ; break\n'
-                 '    #         else:\n'
-                 '    #             arrive; current_position = next_pos; count the step\n'
-                 '    #     if not rerouted: arrived = True\n'
-                 '    # return current_position, current_heading, step_count, reroute_count\n'
-                 '    pass',
-         'code_size': 17,
-         'notes': 'Under the docstring from the previous slide. Trace it on the board with a path '
-                  'that hits one wall, so students see the for break, rerouted go True, and the '
-                  'while plan again from the new position.'},
-
-        {'kind': 'bullets', 'title': 'Replanning until the robot arrives',
+        # --- Keep going until you arrive ---
+        {'kind': 'bullets', 'title': 'Three hidden boxes', 'tag': 'Try it',
          'bullets': [
-             'Wrap Lesson 5-5\'s `for` in a `while`',
-             'It ends when the `for` runs **all the way** with no reroute',
-             'Re-plan at the **top** of the `while`; `break` only leaves the `for`',
+             'The robot can\'t see this map',
+             'It wants to get to D',
+             '**Predict:** how often will it change its plan?',
          ],
-         'callout': '**Plan, follow, and if something got in the way, plan again from here**',
-         'tone': 'teal',
-         'notes': 'Read the shape, not the lines. The inner for is Lesson 5-5\'s, except that the '
-                  're-plan happens at the top of the while instead of inside the if.'},
+         'figure': FIG + 's5-6-start.svg', 'split': 0.5, 'size': 30,
+         'notes': '10 minutes for this and the four questions. On the lesson page this is an animation: '
+                  'press Run and count. Let students run it before you say anything about memory.'},
 
-        {'kind': 'figure', 'title': 'Plan, follow, plan again',
-         'figure': '/img/lesson-m5-08/until-arrive-v2.svg',
-         'caption': 'Plan, follow, and if something got in the way, plan again from here.',
-         'notes': 'Plan from here with compute_bfs_path(current_position, dest). Follow it, looking ahead '
-                  'before each step. Something ahead: add_blocked(next_pos), set rerouted, break out '
-                  'of the for, and the while plans again. Every step followed with nothing ahead: '
-                  'arrived, return current_position, current_heading and the counts.'},
+        {'kind': 'figure', 'title': 'Run 1: it changes its plan three times', 'tag': 'Try it',
+         'figure': FIG + 's5-6-run1.svg',
+         'caption': 'It meets (2, 0), then (3, 1), then (2, 2), and has to go back a step'},
 
-        {'kind': 'bullets', 'title': 'The rerouted flag, and what comes back',
+        qa('Question 1 of 4', ['When does the robot plan a **new** path?', 'When does it **stop** planning?'],
+           's5-6-run1.svg', crop=BOARD),
+        qa('Answer 1 of 4', ['Every time it finds a box, from the place where it\'s standing',
+                             'It stops when it has driven a **whole path** without finding one'],
+           's5-6-run1.svg', crop=BOARD),
+
+        {'kind': 'figure', 'title': 'Question 2 of 4: what was different in Run 2?', 'tag': 'Discuss',
+         'figure': FIG + 's5-6-run2.svg',
+         'caption': 'Run 2, started with the list from Run 1. What was different? What was the same?',
+         'notes': 'In the animation, press Run again with this list when Run 1 has arrived. Run 1 took 8 '
+                  'steps and 3 reroutes.'},
+        qa('Answer 2 of 4', ['**Different:** the list. It started with three intersections in it, so the '
+                             'first path already went around them',
+                             '**The same:** the program'], 's5-6-run2.svg', crop=BOARD),
+
+        qa('Question 3 of 4', ['Close the robot in with boxes', 'What will it do?'], 's5-6-closed-start.svg',
+           'In the animation, press Start over, empty list, and put boxes on (1, 0) and (0, 1).'),
+        {'kind': 'figure', 'title': 'Answer 3 of 4', 'tag': 'Discuss',
+         'figure': FIG + 's5-6-closed.svg',
+         'caption': 'It says "No path" and stops. The list goes around all the ways out.'},
+
+        qa('Question 4 of 4', ['Run it again with the list', 'But one box has **moved**, from (3,\u00a01) to '
+                               '(1,\u00a01)', 'What does the robot get wrong?'], 's5-6-moved-start.svg',
+           'The gray squares are on the robot\'s list. The brown box is really there, and it isn\'t on the '
+           'list. In the animation, press Run again with this list, and click the grid to move a box '
+           'before you press Run.'),
+        qa('Answer 4 of 4', ['It still goes around the **old** place, because that\'s on its list',
+                             'It doesn\'t know about the **new** place until it sees the box there'],
+           's5-6-moved.svg',
+           'This is worth a minute. The list is only as good as the last time somebody looked. Real '
+           'robots have to forget, too.'),
+
+        # --- Activity 1 ---
+        {'kind': 'code', 'title': 'Paste this at the end of the OBSTACLES section', 'tag': 'Activity',
+         'code': '''
+# --- Lesson 5-6: re-plan until you arrive ---
+# navigate_with_detection() is the 5-5 loop inside a while:
+# plan, follow, and if something got in the way, plan again
+# from here, until a whole path is driven with no reroute. It
+# hands back position and heading, as drive_path() does, plus
+# the step and reroute counts. Memory between runs is the
+# BLOCKED line at the top: you type in what the last run found.
+
+def navigate_with_detection(current_position, current_heading,
+                            destination, rangefinder, obstacle_cm):
+    """Drive from current_position (facing current_heading) to destination,
+    re-planning around every obstacle the rangefinder finds;
+    return (current_position, current_heading, step_count, reroute_count)."""
+''',
+         'code_size': 18,
+         'notes': 'Students copy it from the lesson page. The outline of the function is on the next '
+                  'slide.'},
+
+        {'kind': 'code', 'title': 'The outline of the function', 'tag': 'Activity',
+         'code': '''
+    # step_count = 0 ; reroute_count = 0
+    # arrived = False
+    # while not arrived:
+    #     plan from current_position; print the path
+    #     if the path is empty, and you are not at the
+    #         destination: say "No path"; return the four
+    #     rerouted = False
+    #     for each next_pos in path:          -- Lesson 5-5
+    #         face it
+    #         look ahead with rangefinder.distance()
+    #         if closer than obstacle_cm:
+    #             add_blocked(next_pos); count the reroute
+    #             rerouted = True ; break
+    #         else:
+    #             arrive; current_position = next_pos; count the step
+    #     if not rerouted: arrived = True
+    # return current_position, current_heading, step_count, reroute_count
+    pass
+''',
+         'code_size': 16,
+         'notes': 'Trace it once on the board with one box: the for loop breaks, rerouted is True, and '
+                  'the while loop plans again from the new place.'},
+
+        {'kind': 'bullets', 'title': 'Step 1 · Write the loop', 'tag': 'Activity',
          'bullets': [
-             '`rerouted` tells the `while` whether the `for` **finished** or **broke out**',
-             ['`False` before the `for`', '`True` in the obstacle branch',
-              'Still `False` after it: **arrived**'],
-             'Return the new pose (`current_position`, `current_heading`)',
-             ['The **next** trip is planned from there (Lesson 5-7)'],
+             'The inner `for` loop is yours from Lesson 5-5',
+             'Around it goes a `while` loop',
+             'Use the pretend sensor for now: `simulate_rangefinder(next_pos)`',
          ],
-         'size': 24,
-         'notes': 'Class track: if students built the Navigator class in Lesson 4-6, this function '
-                  'wants to be a method of it. current_position and current_heading become self.position and '
-                  'self.heading and drop out of the parameters and the return; the driving calls go '
-                  'through self.line_track. and self.get_desired_heading() / self.turn_to(); the planner '
-                  'calls are planner.add_blocked() and planner.compute_path(). It returns only the '
-                  'two counts, and the caller reads navigator.position afterwards, as in Lesson 4-6.'},
+         'callout': 'Plan, follow the path, and if something was in the way, **do it again from here**',
+         'tone': 'teal', 'size': 30},
 
-        {'kind': 'bullets', 'title': 'Two parameters that look odd',
+        {'kind': 'bullets', 'title': 'Step 1 · How did the for loop end?', 'tag': 'Activity',
          'bullets': [
-             '`rangefinder` and `obstacle_cm` are already in the file',
-             'Passing them in makes the `def` line **say** what the function needs',
-             'And a test can hand in a different cutoff',
+             '`rerouted` remembers it',
+             ['`False` before the loop',
+              'You set it to `True` when you find a box',
+              'Still `False` afterwards? The robot drove the whole path'],
+             'Why check for "No path"?',
+             ['A robot that\'s closed in would do nothing, and then believe that it had arrived'],
          ],
-         'callout': 'Dry run: swap the one look-ahead line, as in Lesson 5-5',
-         'tone': 'orange',
-         'notes': 'They are a global and a setting. The simulated sensor is a function of '
-                  'next_pos, not an object with a distance() method, so the dry run swaps the '
-                  'look-ahead line instead of passing it in.'},
+         'size': 28},
 
-        {'kind': 'bullets', 'title': 'Why check for an empty path?',
-         'bullets': [
-             '**Boxed in?** `compute_bfs_path()` returns `[]` (Lesson 5-3)',
-             'Without the check, the `for` runs **zero times**',
-             '`rerouted` stays `False`: "**arrived**" at the wrong intersection',
-         ],
-         'callout': 'Empty path? Say "No path" and return the four values',
-         'tone': 'teal'},
-
-        {'kind': 'check',
-         'question': 'In `navigate_with_detection()`, what makes the `while` loop finally stop?',
-         'options': ['A fixed number of iterations',
-                     'The `for` loop finishes without a reroute, so `rerouted` stays `False` and `arrived` becomes `True`',
-                     'The rangefinder returns 0',
-                     '`compute_bfs_path` returns the same path twice'],
-         'answer': 1,
-         'explanation': 'Each pass plans a path and tries to follow it. A wall breaks the `for` '
-                        'loop with `rerouted = True`, and the `while` plans again from the new '
-                        'position. Only a complete pass sets `arrived`.'},
-
-        {'kind': 'check',
-         'question': 'Why does the function return the pose (`current_position` and `current_heading`), not just the step counts?',
-         'options': ['Python requires functions to return at least two values',
-                     'So the next trip is planned from where the robot actually ended up, facing the way it faces',
-                     'To reset them to (0, 0) and 0',
-                     'For the print statement only'],
-         'answer': 1,
-         'explanation': 'The pose (`current_position` and `current_heading`) is local to the function. The caller '
-                        'learns the new pose only if the function hands it back, and Lesson 5-7 '
-                        'needs it to chain destinations.'},
-
-        {'kind': 'table', 'title': 'Why remembering obstacles helps Run 2',
-         'lead': 'Between runs, only the **input** changes:',
-         'headers': ['Run', 'Blocked list at the start', 'What happens', 'Result'],
-         'widths': [1.3, 3.2, 3.8, 2.4],
-         'rows': [
-             ['Run 1', 'empty', 'discover obstacles the hard way', 'many reroutes'],
-             ['Run 2', 'pre-loaded', 'plan around known obstacles', 'few or no reroutes'],
-         ],
-         'size': 22,
-         'callout': '**Better data, better performance:** the **same** algorithm on better '
-                    'information',
-         'tone': 'teal',
-         'notes': 'The planner and the driving functions stay the same. Frame memory with Waze: students get it instantly. "What if Waze forgot every '
-                  'traffic report when you closed the app?"'},
-
-        {'kind': 'figure', 'title': 'Run 1 and Run 2',
-         'figure': '/img/lesson-m5-08/run1-run2-xy-v3.svg',
-         'caption': 'One example with three obstacles. Your numbers will depend on your grid; the shape '
-                    'of the difference won\'t.',
-         'notes': 'S at (0, 0) to D at (3, 3), obstacles at (2, 0), (2, 2) and (3, 1). Run 1 starts '
-                  'empty and finds each obstacle only when it faces it: 8 steps, 3 reroutes, backing up '
-                  'once. Run 2 starts with the three typed in: 6 steps, 0 reroutes.'},
-
-        {'kind': 'check',
-         'question': 'Why does the robot navigate better on Run 2?',
-         'options': ['It learns a smarter algorithm',
-                     'Same algorithm, but the blocked list starts with Run 1\'s obstacles, so it plans around them',
-                     'Its motors get faster',
-                     'It skips destinations'],
-         'answer': 1,
-         'explanation': 'Same BFS, better data. With Run 1\'s discoveries pre-loaded, Run 2 plans '
-                        'around them at once instead of rediscovering them.'},
-
-        {'kind': 'steps', 'title': 'Activity · Step 1 · Dry run',
+        {'kind': 'steps', 'title': 'Step 2 · Write test_navigate()',
          'steps': [
-             'Write the body, with `simulate_rangefinder(next_pos)` for now',
-             '`test_navigate()`: from `(0, 0)`, heading `0`, to `(3, 3)`: plan, print, wait for the button',
-             'Call it, **assign all four return values**',
-             'Print where it arrived, the counts, then `"All known obstacles:"` and `BLOCKED`',
+             'Set the position to `(0, 0)`, the heading to `0` and the destination to `(3, 3)`',
+             'Print the planned path, and wait for the button',
+             'Call your function, and keep all **four** things it hands back',
+             'Print where the robot is and which way it faces, the steps and reroutes, and '
+             '`"All known obstacles:"` with `BLOCKED`',
          ],
-         'size': 20,
-         'notes': 'The dry run proves the loop with Lesson 5-5\'s simulate_rangefinder() before any '
-                  'obstacle goes on the grid.'},
+         'size': 23,
+         'notes': 'The call is on the next slide.'},
 
-        {'kind': 'code', 'title': 'Assign all four return values',
-         'lead': 'The call hands back **four** values. Catch every one:',
-         'lead_h': 0.8,
-         'code': '    position, heading, steps, reroutes = navigate_with_detection(\n'
-                 '        position, heading, destination, rangefinder, OBSTACLE_CM\n'
-                 '    )',
-         'code_size': 20,
-         'callout': 'Dry run: "sees" `(2, 0)`, **takes** the new path, arrives at `(3, 3)` with '
-                    'one reroute',
-         'tone': 'green',
-         'notes': 'With SIMULATED_OBSTACLES still [(2, 0), (2, 2)], the robot reaches (1, 0), sees '
-                  '(2, 0), prints a new path, takes it, and arrives. BLOCKED = [] at the top, robot at (0, 0) facing North on an empty grid, run line set to test_navigate(), '
-                  'both presses. Compare with Lesson 5-5, which stopped at the reroute.'},
+        {'kind': 'code', 'title': 'Step 2 · Keep all four', 'tag': 'Activity',
+         'lead': 'Position, heading, steps and reroutes. This is the call:',
+         'code': '''
+position, heading, steps, reroutes = navigate_with_detection(
+    position, heading, destination, rangefinder, OBSTACLE_CM
+)
+''',
+         'code_size': 24},
 
-        {'kind': 'steps', 'title': 'Step 2 · The real sensor',
+        {'kind': 'bullets', 'title': 'Step 2 · A dry run', 'tag': 'Activity',
+         'bullets': [
+             '`SIMULATED_OBSTACLES` is still `[(2, 0), (2, 2)]`',
+             '**Predict:** how many steps? How many reroutes?',
+             'Then run it on an **empty** grid',
+         ],
+         'figure': FIG + 's5-6-dry-start.svg', 'split': 0.5, 'size': 28,
+         'notes': 'Students set the same two boxes in the animation and predict before they press Run.'},
+
+        {'kind': 'figure', 'title': 'Step 2 · Check your dry run', 'tag': 'Activity',
+         'figure': FIG + 's5-6-dry-end.svg',
+         'caption': '**Success:** your robot does what the animation does',
+         'notes': 'Only one reroute: the new path never goes near (2, 2), so that box isn\'t on the '
+                  'list. The students\' printout also has the lines that their own driving functions '
+                  'print.'},
+
+        {'kind': 'bullets', 'title': 'Step 2 · If it goes wrong', 'tag': 'Activity',
+         'bullets': [
+             '**It stops at the first box**',
+             ['The `break` left the `for` loop, but the `while` loop ended too',
+              'Check where you set `arrived`'],
+             '**It plans the same path forever**',
+             ['The box isn\'t getting into `BLOCKED`'],
+         ],
+         'size': 28},
+
+        {'kind': 'steps', 'title': 'Step 3 · Real boxes',
          'steps': [
-             'Change the look-ahead line to `rangefinder.distance()`',
-             'Put two obstacles on the printed path; run again',
-             'It should reroute around each obstacle it meets, and arrive',
-             'Write down the last line: the **blocked list**',
+             'Change the look-ahead line back to `rangefinder.distance()`',
+             'Put two boxes on the printed path',
+             'Run it',
          ],
-         'notes': 'Set up the grid so Run 1 has 2 to 3 reroutes; the contrast with a zero-reroute '
-                  'Run 2 is the "aha." The lesson page has a closed reveal with a finished '
-                  'navigate_with_detection() to check against; it is not on the slides. If a '
-                  'student\'s version re-plans at the bottom of the for instead of the top of the '
-                  'while and still arrives, keep theirs, but check that a boxed-in robot prints '
-                  '"No path" rather than claiming to have arrived.'},
-
-        {'kind': 'bullets', 'title': 'Carry it into the next run',
-         'bullets': [
-             '`BLOCKED` lasts between function calls: that\'s why the `while` works',
-             'But variables are **gone** when the program ends',
-             'So how does Run 2 start out knowing what Run 1 found?',
-         ],
-         'callout': '**You tell it.**',
+         'size': 26,
+         'callout': '**Keep the last line it prints**',
          'tone': 'orange',
-         'tag': 'Activity'},
+         'notes': 'Set up the boxes so that Run 1 has two or three reroutes. Then Run 2 is clearly '
+                  'better.'},
 
-        {'kind': 'code', 'title': 'Type Run 1\'s list into the BLOCKED line',
-         'lead': 'Your test prints `All known obstacles: [(1, 2), (2, 2), (3, 0)]`. Type that '
-                 'list into the `BLOCKED` line at the top, the line you have set by hand since 5-2:',
-         'lead_h': 1.2,
-         'code': 'BLOCKED = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered',
-         'code_size': 20,
-         'callout': 'Run again: it plans around all three from the first path. A fourth goes on '
-                    'the list for Run 3.',
-         'tone': 'teal',
-         'notes': 'Class track: there is no BLOCKED line. Type the list in as planner.blocked = '
-                  '[...], right under planner = BFS(), and print planner.blocked at the end of '
-                  'the test.'},
+        {'kind': 'code', 'title': 'Check your function: plan, or say "No path"', 'tag': 'Activity',
+         'code': '''
+def navigate_with_detection(current_position, current_heading,
+                            destination, rangefinder, obstacle_cm):
+    """Drive from current_position (facing current_heading) to destination,
+    re-planning around every obstacle the rangefinder finds;
+    return (current_position, current_heading, step_count, reroute_count)."""
+    step_count = 0
+    reroute_count = 0
 
-        {'kind': 'bullets', 'title': 'You are the memory',
+    arrived = False
+    while not arrived:
+        path = compute_bfs_path(current_position, destination)
+        print("  Path from", current_position, ":", path)
+
+        if len(path) == 0 and current_position != destination:
+            print("No path to", destination, "!")
+            return current_position, current_heading, step_count, reroute_count
+''',
+         'code_size': 17,
+         'notes': 'Show this and the next two slides after their robots arrive. Class versions: with a '
+                  'Navigator, this function can be one of its methods. self.position and self.heading '
+                  'take the place of the first two parameters, and it returns only the two counts.'},
+
+        {'kind': 'code', 'title': 'Check your function: follow the path', 'tag': 'Activity',
+         'code': '''
+        rerouted = False
+        for next_pos in path:
+            desired_heading = get_desired_heading(current_position, next_pos)
+            current_heading = turn_to(current_heading, desired_heading)
+
+            ahead_cm = rangefinder.distance()          # look before driving
+            if ahead_cm < obstacle_cm:
+                add_blocked(next_pos)
+                print("  OBSTACLE at", next_pos, "! Rerouting...")
+                reroute_count = reroute_count + 1
+                rerouted = True
+                break
+            else:
+                track_to_intersection()
+                current_position = next_pos
+                step_count = step_count + 1
+''',
+         'code_size': 18},
+
+        {'kind': 'code', 'title': 'Check your function: arrived?', 'tag': 'Activity',
+         'lead': 'After the `for` loop, still inside the `while` loop. Then the `return`, after both loops:',
+         'code': '''
+        if not rerouted:
+            arrived = True
+
+    return current_position, current_heading, step_count, reroute_count
+''',
+         'code_size': 22},
+
+        {'kind': 'check',
+         'question': 'Why does the function hand back the position and the heading?',
+         'options': ['So the next trip can be planned from where the robot really is',
+                     'Python needs at least two return values',
+                     'To set them back to (0, 0) and 0',
+                     'Only so they can be printed'],
+         'answer': 0,
+         'explanation': 'They\'re the function\'s own variables. If nobody keeps them, the rest of the '
+                        'program still thinks the robot is at the start.'},
+
+        # --- Activity 2 ---
+        {'kind': 'bullets', 'title': 'Give the next run a memory', 'tag': 'Activity',
          'bullets': [
-             'The robot found the obstacles, **you** carried them, the algorithm never changed',
-             'The planner has heard about walls three ways:',
-             ['a test in 5-4', 'the rangefinder in 5-5', 'you, here'],
-             'Every one ended up in `BLOCKED`, the one list it reads',
+             'When a program ends, its variables are **gone**',
+             'So the robot can\'t remember, but **you** can',
+             'Your test printed what it found',
          ],
-         'callout': 'A real system saves the list itself. **What** it carries is the same.',
+         'size': 32,
+         'notes': 'Typing the list is on purpose. The student is the one who carries the information, so '
+                  'it\'s easy to see that nothing else changed.'},
+
+        {'kind': 'code', 'title': 'Type the list into the BLOCKED line', 'tag': 'Activity',
+         'lead': 'Run 1 printed `All known obstacles: [(1, 2), (2, 2), (3, 0)]`. So at the top of the program:',
+         'code': '''
+BLOCKED = [(1, 2), (2, 2), (3, 0)]      # what Run 1 discovered
+''',
+         'code_size': 24,
+         'callout': 'Leave the boxes where they are, and run it again',
          'tone': 'teal',
-         'notes': 'Carrying the list by hand is the point, not a shortcut: it makes "same algorithm, '
-                  'better data" something students do with their own fingers, and keeps the lesson '
-                  'about navigation instead of file formats. If someone asks why the robot can\'t '
-                  'save it itself: good question, that is what a real one does, and it changes '
-                  'nothing about what is carried.'},
+         'notes': 'Students type in their own list. Class versions: with a BFS object, type the list in '
+                  'as planner.blocked = [...] under planner = BFS(), and print planner.blocked at the '
+                  'end.'},
 
-        {'kind': 'check',
-         'question': 'Run 1 finishes and prints [(1,2), (2,2)]. What has to happen for Run 2 to start '
-                     'out knowing about those two obstacles?',
-         'options': ['Nothing: the robot remembers them automatically',
-                     'Type that list into the `BLOCKED` line before Run 2: a variable doesn\'t survive the program ending',
-                     'Run 2 has to drive the same route as Run 1',
-                     '`compute_bfs_path` has to be rewritten'],
-         'answer': 1,
-         'explanation': 'A list lives only while the program runs, and Run 2 knows only what it is '
-                        'handed. So you print the list at the end of one run and type it into '
-                        'the `BLOCKED` line before the next.'},
-
-        {'kind': 'table', 'title': 'Activity · Measure the improvement',
-         'lead': '"It seemed faster" isn\'t evidence: **measure**. Write down each run\'s numbers.',
-         'headers': ['Metric', 'Run 1', 'Run 2'],
-         'widths': [4, 3, 3],
+        {'kind': 'table', 'title': 'Fill this in', 'tag': 'Activity',
+         'headers': ['', 'Run 1', 'Run 2'],
+         'widths': [5, 2.5, 2.5], 'row_h': 0.75, 'size': 24,
          'rows': [
-             ['Starting obstacles', '0', '(from Run 1)'],
-             ['Reroutes', '____', '____'],
-             ['Total steps', '____', '____'],
+             ['Blocked intersections at the start', '0', ''],
+             ['Reroutes', '', ''],
+             ['Steps', '', ''],
          ],
-         'size': 24,
-         'callout': 'Your numbers depend on your grid and where the obstacles sit',
-         'tone': 'teal',
-         'notes': 'Insist on recorded numbers: the quantitative comparison convinces far more than '
-                  '"it felt faster."'},
+         'callout': '**Success:** Run 2 has fewer reroutes. Which line of the **program** made it better?',
+         'tone': 'orange',
+         'notes': 'Ask for the numbers. "It seemed faster" isn\'t enough.'},
+
+        {'kind': 'bullets', 'title': 'Which line made it better?', 'tag': 'Activity',
+         'bullets': [
+             '**None.** Only the list changed',
+             'It\'s the same program with better information',
+         ],
+         'size': 34},
 
         {'kind': 'check',
-         'question': 'Run 1 took 12 steps with 3 reroutes; Run 2 took 8 steps with 0 reroutes. Why '
-                     'the change?',
+         'question': 'Run 1 took 12 steps and 3 reroutes. Run 2 took 8 steps and none. Why?',
          'options': ['The battery was fuller',
-                     'Run 2 started knowing the obstacles, so it planned around them and never had to reroute',
-                     'The grid got smaller',
-                     'Random luck'],
+                     'Run 2 already knew where the boxes were, so its first path went around them',
+                     'The robot found a better way to search',
+                     'It was luck'],
          'answer': 1,
-         'explanation': 'With obstacles pre-loaded, Run 2\'s first path already avoids them: no '
-                        'surprises, so zero reroutes and fewer steps.'},
-
-        {'kind': 'bullets', 'title': 'Could Run 2 still find new obstacles?',
-         'bullets': [
-             '**Yes.** Run 2 avoids what it **already** knows',
-             'But its new route may pass intersections Run 1 never visited',
-             'Then Run 3 starts knowing even more',
-             'Eventually its paths are right from the start',
-         ],
-         'callout': 'That is **convergence**',
-         'tone': 'teal',
-         'notes': 'Be honest about limits: what if an obstacle moves? Real systems need to forget '
-                  'stale data, not just accumulate it. Good discussion for advanced students.'},
+         'explanation': 'The search is the same. It started with more information.'},
 
         {'kind': 'check',
-         'question': 'Can Run 2 discover an obstacle Run 1 never found?',
-         'options': ['No: Run 2 knows everything already',
-                     'Yes: Run 2 may take a different route and encounter obstacles Run 1 never drove past',
-                     'No: obstacles never change',
-                     'Only if the grid grows'],
+         'question': 'Run 1 prints [(1, 2), (2, 2)]. What has to happen before Run 2 knows about them?',
+         'options': ['Nothing. The robot remembers',
+                     'Someone types the list into the `BLOCKED` line',
+                     'Run 2 has to drive the same route',
+                     '`compute_bfs_path()` has to change'],
          'answer': 1,
-         'explanation': 'The robot only discovers obstacles it drives toward. A new route can reach '
-                        'intersections Run 1 skipped, so Run 2 can still find something new, and '
-                        'Run 3 gets even better data.'},
+         'explanation': 'Variables are gone when a program ends. A bigger robot would save the list '
+                        'itself, but it would be the same list.'},
 
-        {'kind': 'cards', 'title': 'Real-world connections',
+        {'kind': 'cards',
          'cards': [
-             ('Maps', 'Waze traffic', 'One driver hits traffic; the app warns everyone behind them. '
-                                      'Shared, remembered data.'),
-             ('AI', 'Learning from data', 'Machine-learning systems improve as they collect '
-                                          'examples: better data, better results.'),
-             ('Apps', 'Saved state', 'Games, editors and browsers save your progress before '
-                                     'closing: the automatic version of carrying your list by hand.'),
-         ],
-         'height': 3.9,
-         'notes': 'Connect lightly to machine learning: accumulate data, make better decisions.'},
+             ('Maps', 'Traffic reports',
+              'One driver gets stuck, and the app sends everyone behind them another way. It has the '
+              'same planner and better information.'),
+             ('Home', 'Robot vacuums',
+              'The first time around, a vacuum bumps into everything. After that it has a map of your '
+              'rooms.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What turns Lesson 5-5\'s single reroute into "drive until you arrive"?',
-             'What actually changes between Run 1 and Run 2?',
-             'How do you show Run 2 is better?',
-             'What has to happen between runs for the robot to keep what it learned?',
+             'What does the `rerouted` variable tell the `while` loop?',
+             'What changed between Run 1 and Run 2?',
+             'How do you know that Run 2 was better?',
          ],
-         'next': 'the capstone, one complete autonomous system',
-         'notes': 'Answers: a while not arrived loop around the for, with a rerouted flag. The data '
-                  '(the blocked list), not the algorithm. Measure steps and reroutes. The list has '
-                  'to be typed into the BLOCKED line: a variable doesn\'t survive the program '
-                  'ending. The wrap-up quiz question follows.'},
-
-        {'kind': 'check',
-         'question': 'What is "convergence" in this context?',
-         'options': ['The robot running out of battery',
-                     'After enough runs it knows all relevant obstacles, so its paths are right from the start',
-                     'Two robots meeting at an intersection',
-                     'The grid shrinking over time'],
-         'answer': 1,
-         'explanation': 'Each run can add knowledge until there\'s nothing new to learn. Then '
-                        'paths are right immediately: the robot\'s map has converged.',
-         'notes': 'The lesson\'s wrap-up quiz. Answer: B. Formative: trace the while loop through '
-                  'one reroute; pre-load a blocked list; articulate the Waze analogy. Exit ticket: '
-                  '"Run 1 took 12 steps and 3 reroutes; Run 2 took 8 steps and 0 reroutes. Explain '
-                  'why." Preview: the capstone chains navigate_with_detection() across several '
-                  'destinations, and demonstrates Run 1 vs. Run 2.'},
+         'next': 'the capstone, with four stops, hidden boxes and two runs',
+         'notes': 'Answers: 1. Whether the robot drove the whole path. If it did, the robot has arrived. '
+                  '2. Only the list at the top. 3. Count the steps and the reroutes. Exit ticket: "Run '
+                  '1 had 3 reroutes and Run 2 had none. Your friend says the robot got smarter. What do '
+                  'you say?" It has the same program. It started with better information. The finished '
+                  'section of robot.py is in the page\'s teacher mode.'},
     ],
 }
