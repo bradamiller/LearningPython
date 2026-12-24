@@ -2283,6 +2283,21 @@ the old lessons.
   5-3 now explains `elif`, and 6-3 no longer claims that students found the biggest number in a
   list in Module 1.
 
+**Nano-style rework of Module 4 (DRAFT, 2026-12-24, on a branch; live only on Brad's yes).** Same
+pattern and the same hold on supporting materials. The seven lessons keep their numbers and file
+names, the order stays top-down, and every function name and printed line is unchanged, so Modules
+5 and 6 need no edits.
+- **New grid animations** (`GridSims.js`, arithmetic in `gridCore.js`): `<PlanSim />` (4-0),
+  `<PlannerSim loops={2|4} />` (4-2, 4-3), `<HeadingSim />` (4-4), `<DeliverySim [stub] />` (4-4 to
+  4-6: the printed lines beside the robot, with **My own stops**). `<TurnToSim />` stays in 4-5.
+- **New `CodeRunSim` programs:** `keep`, `stops` (4-1), `append`, `samelist` (4-2), `check` (4-3),
+  `pick` (4-4), `wrap` (4-5).
+- **Gone:** the "break it on purpose" steps, the full printouts, `move()`/`extend()` in 4-2, and
+  most of the discussion drawings (the files stay, because the slides use some). 4-2's
+  `appends-to-loops.svg` is out because it shows the north loop that students write.
+- The five deliveries take 26 quarter turns always clockwise, 10 the shorter way, and 10 always
+  clockwise in the best order: (1, 0), (2, 2), (2, 3), (3, 1), (0, 0).
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:
