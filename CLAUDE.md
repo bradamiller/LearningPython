@@ -2283,7 +2283,8 @@ the old lessons.
   5-3 now explains `elif`, and 6-3 no longer claims that students found the biggest number in a
   list in Module 1.
 
-**Nano-style rework of Module 4 (DRAFT, 2026-12-24, on a branch; live only on Brad's yes).** Same
+**Nano-style rework of Module 4 (2026-12-24, live the same day on Brad's "make everything thru
+Module 4 live").** Same
 pattern and the same hold on supporting materials. The seven lessons keep their numbers and file
 names, the order stays top-down, and every function name and printed line is unchanged, so Modules
 5 and 6 need no edits.
