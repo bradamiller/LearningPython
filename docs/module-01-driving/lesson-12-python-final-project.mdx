@@ -14,19 +14,17 @@ sidebar_position: 12
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-This is it — the capstone of Module 1. You'll design and build your **own**
-complete Python program for the XRP, pulling together everything you've learned:
-loops, functions, parameters, motor control, and geometric thinking. It's both a
-real project and your proof of mastery.
+This is your project. You'll plan, build and test your **own** Python program for the XRP,
+with the loops, functions and parameters you know.
 
 <Objectives>
 
 By the end of this project you will be able to:
 
-- Design a complete program from a problem statement to a working robot
-- Combine loops, functions, and parameters in one purposeful program
-- Test and debug systematically, and document your code so others can read it
-- Present your work and reflect on what you learned
+- Plan a program before you write it
+- Build it from small functions, and test each one
+- Write notes in your code that help the next person
+- Show your work and say what you learned
 
 </Objectives>
 
@@ -34,31 +32,30 @@ By the end of this project you will be able to:
 
 ## Activity · Pick your project
 
-Choose one path (or pitch your own to your teacher):
+Choose one:
 
 <CardGrid>
   <InfoCard tag="Option A" title="Polygon artist">
-    Use a polygon function to compose a geometric art piece — nested shapes, a star, a repeating pattern. A great fit if you liked Lesson 1-5.
+    Draw a picture or a pattern with your shape library from Lesson 1-11.
   </InfoCard>
   <InfoCard tag="Option B" title="Precision navigation">
-    Build a delivery robot: functions for each course segment, hit waypoints accurately, and return home.
+    A delivery robot that makes at least three stops on a course you lay out, and then comes home.
   </InfoCard>
   <InfoCard tag="Option C" title="Sensor behavior">
-    (Stretch) Use the rangefinder or reflectance sensors so the robot reacts to its world — avoid an obstacle, follow a line.
+    (Harder) Use the rangefinder, so the robot tells you how far away things are at each stop.
   </InfoCard>
   <InfoCard tag="Option D" title="Your own idea">
-    Anything that shows off Module 1 skills — a race timer, a robot dance, a maze runner. Clear it with your teacher first.
+    A robot dance, a maze run, or something nobody has thought of. Check it with your teacher first.
   </InfoCard>
 </CardGrid>
 
 ## Activity · Plan before you code
 
-Professionals design before they build. On paper first:
+Do this on paper:
 
-1. **Problem statement** — one or two sentences: what will your robot do?
-2. **Function inventory** — list the functions you'll need, with their parameters
-   (e.g. `polygon(sides, side_length)`, `navigate_segment(distance, angle)`).
-3. **Pseudocode** — the flow in plain English, not Python:
+1. **The idea:** one or two sentences that say what your robot will do.
+2. **The functions:** a list of the ones you'll need, with their parameters.
+3. **The steps in English:** what the program does, in order. This is called **pseudocode**.
 
 ```text
 Program:
@@ -66,205 +63,143 @@ Program:
     for each shape in my design:
         draw the shape
         move to the next spot
-    announce "done"
+    say that it's done
 ```
 
 <KnowledgeCheck
-  question="You're about to build a 60-block-worth Python program. What's the smartest way to start?"
+  question="Your plan has five functions. What's the best way to start?"
   options={[
     {text: 'Write the whole thing, then run it once at the end'},
     {text: 'Write and test one small function at a time, then combine them', correct: true},
     {text: 'Copy a classmate’s program'},
     {text: 'Skip planning and improvise'},
   ]}
-  explanation="Build and test in small pieces (unit testing), then integrate. It's far easier to find a bug in one small function than in a giant program."
+  explanation="When something goes wrong, you know which function to look at."
 />
 
-## A clean program structure
+## How to lay out your program
 
-Good Python programs have a shape: a docstring at the top saying what this is,
-then the imports and setup, then your functions, and finally the handful of lines
-that actually run the show. Use this as your skeleton:
+Use this as your starting file. The functions here are empty, so put in yours.
 
 ```python
 """
 Module 1 Final Project: <your project name>
 Team: <names>
-Description: <two-sentence overview>
+What it does: <one or two sentences>
 """
 
 from XRPLib.differential_drive import DifferentialDrive
 from XRPLib.board import Board
-import time
 
 drivetrain = DifferentialDrive.get_default_differential_drive()
 board = Board.get_default_board()
 
-# ===== HELPER FUNCTIONS =====
-def calculate_angle(sides):
-    """Return the exterior angle of a regular polygon."""
-    return 360 / sides
-
-# ===== MAIN FUNCTIONS =====
+# ===== FUNCTIONS =====
 def polygon(sides, side_length):
-    """Draw one regular polygon."""
-    angle = calculate_angle(sides)
-    for i in range(sides):
-        drivetrain.straight(side_length)
-        drivetrain.turn(angle)
+    """Draw one shape with equal sides."""
+    # your lines from Lesson 1-11
+
+def next_spot(distance):
+    """Move to where the next shape starts."""
+    # your lines
 
 # ===== RUN =====
 board.wait_for_button()
 
 print("Starting...")
-polygon(4, 30)
-time.sleep(1)
-polygon(6, 25)
+polygon(4, 20)
+next_spot(30)
 print("Done!")
 ```
 
-Everything above the `# ===== RUN =====` line *defines* things; nothing happens
-until the lines beneath it. That split is the point of the layout — someone opening
-your file can read the last few lines to find out what the program does, then go
-looking for the function that does it.
+Functions go above, and the lines that run go at the bottom. Someone who opens your file can
+read the last few lines to see what the program does.
 
-Order still matters, the way it has since Lesson 1-11: a function has to be defined
-above the line that calls it, which is why the running code sits at the bottom
-rather than the top.
+### Two kinds of notes
 
-### The two kinds of note in that program
+- A **comment** starts with `#`. Use it to say *why* a line is the way it is.
+- A **docstring** goes in triple quotes, as the first thing in a function or a file. Use it
+  to say what the function is *for*, in one sentence. Everyone who uses your function looks
+  there first.
 
-Look again at the skeleton and you'll see notes written in two different ways.
-
-The `#` lines are **comments**, the kind you met in Lesson 1-8: Python ignores
-everything after the `#`. The banner lines are doing a job you'll appreciate on a
-long file — dividing it into labeled regions you can find at a glance:
+**Which comment would help you in six months?**
 
 ```python
-# ===== HELPER FUNCTIONS =====
+drivetrain.turn(93)     # turn 93 degrees
+drivetrain.turn(93)     # 90 comes up short on this floor
 ```
-
-The triple-quoted pieces are different. A string in quotes, written on its own as
-the **first thing inside** a function, a class or a file, is a **docstring** — short
-for *documentation string*. Triple quotes are ordinary Python quotes with one extra
-ability: the text can run across several lines, which is why the one at the top of
-the file can hold a title, a team and a description:
-
-```python
-def calculate_angle(sides):
-    """Return the exterior angle of a regular polygon."""
-    return 360 / sides
-```
-
-The practical difference is that a docstring doesn't vanish the way a comment does.
-Python keeps it, attached to the thing it describes, so tools can read it back —
-`help(calculate_angle)` prints that sentence, and your editor shows it when you
-hover over a call. A `#` comment above the `def` would look almost identical on
-screen and be gone the moment the file is loaded.
-
-So: **docstring for what a function is for, comment for why a line is the way it
-is.** One sentence, present tense, saying what the caller gets — "Return the
-exterior angle of a regular polygon", not "This function calculates…".
-
-<Callout kind="tip" title="Write them for the person who opens this in six months">
-
-That person is usually you. The comment worth writing is the one that records
-something the code can't say on its own — why the effort is `0.5` and not `0.8`,
-which surface you measured the turn on, what you already tried that didn't work.
-A comment that just renames the line beneath it (`# turn 90 degrees` above
-`drivetrain.turn(90)`) is noise, and worse, it's a lie waiting to happen: change
-the code and the comment quietly goes stale.
-
-</Callout>
 
 <KnowledgeCheck
-  question="What is the difference between these two ways of describing a function?"
-  code={'# Return the exterior angle\ndef calculate_angle(sides):\n    """Return the exterior angle."""'}
+  question="Which is the best docstring for calculate_angle(sides)?"
   options={[
-    {text: 'The docstring is kept by Python and can be read back by tools like help(); the comment is discarded', correct: true},
-    {text: 'There is no difference — both are ignored by Python'},
-    {text: 'The comment is kept and the docstring is discarded'},
-    {text: 'Docstrings are only allowed at the top of a file'},
+    {text: '"""This is a function."""'},
+    {text: '"""Divide 360 by sides."""'},
+    {text: '"""Return the turn for a shape with this many equal sides."""', correct: true},
+    {text: '"""Written on Tuesday."""'},
   ]}
-  explanation="Both are for humans, but only the docstring survives: Python attaches it to the function, so help() and your editor can show it. A comment is thrown away once the file is read."
+  explanation="It says what you get when you call it. The code already shows the division."
 />
 
-<TeacherNote title="The comment conversation worth having">
+<TeacherNote title="Comments and docstrings">
 
-Students arrive with one of two habits: comment nothing, or comment every line
-because a previous class graded on it. Neither survives contact with a real
-program. The line that lands is that a comment is **a message to a future
-reader**, and the test is whether it says something the code cannot.
+Students comment nothing, or every line. Give them one test: does it say something that the
+code can't?
 
-A demonstration that takes two minutes: put `# turn 90 degrees` above a
-`drivetrain.turn(90)`, then change the call to `turn(120)` and ask what the
-comment is now. Stale comments are worse than none, because people believe them.
+Try this in front of them: write `# turn 90 degrees` above `drivetrain.turn(90)`, then
+change the 90 to 120. What does the comment say now? A wrong comment is worse than none.
 
-Don't grade docstrings on wording. One clear sentence per function is the whole
-ask at this stage; `help()` in the shell is a nice payoff to demonstrate once, so
-they see the docstring come back out of a function they wrote themselves.
+One clear sentence for each function is enough. On a computer, `help(polygon)` prints the
+docstring. The robot's version of Python leaves docstrings out to save memory, so it won't.
 
 </TeacherNote>
 
 ## Activity · Build, test, and polish
 
-Work the same loop engineers use:
-
-1. **Build** one function; **test** it on its own with a few inputs.
-2. **Integrate** — call it from the run section alongside the others; test the flow.
-3. **Instrument** — sprinkle `print()` messages so you can see what's happening.
-4. **Polish** — add a one-line docstring to each function, add comments where a
-   line needs a *why*, remove leftover debug prints, and make your names clear.
+1. **Build** one function. **Test** it alone, with a few different values.
+2. **Add** it to the program and run everything so far.
+3. **Print** messages so you can see where the program is.
+4. **Clean up:** a docstring for each function, clear names, and no leftover test lines.
 
 <KnowledgeCheck
-  question="Your program runs but the robot behaves differently each time on the same code. Most likely cause?"
+  question="You run the same program three times, and the robot stops in three different places. What should you look at?"
   options={[
-    {text: 'A syntax error'},
-    {text: 'Physical factors — wheel slip, surface, or battery level', correct: true},
-    {text: 'The function names are wrong'},
-    {text: 'Python is broken'},
+    {text: 'The spelling of the function names'},
+    {text: 'The floor, the wheels and the batteries', correct: true},
+    {text: 'The order of the functions in the file'},
+    {text: 'The colons'},
   ]}
-  explanation="If the code is unchanged and the result varies, it's usually physics — grippier surface, fresher battery, or wheel slip — not a code bug."
+  explanation="The program is the same every time, so whatever changed isn't in the code. Did the wheels slip? Was the robot still when you reset it?"
 />
 
 <TeacherNote title="Running the capstone">
 
-Treat this as a multi-day arc: **plan → build → test → document → present.** Have
-teams turn in a short written plan (problem, function list, pseudocode) before
-they code, and enforce test-in-pieces. A simple rubric weights design/planning,
-implementation, testing evidence, documentation, and a short reflection roughly
-equally — reward process and debugging, not just a flawless demo. Teams of 2–3
-with rotating roles (programmer / tester / documenter) work well; a five-minute
-showcase at the end lets everyone see the range of solutions.
+Plan on several days. Have teams turn in the paper plan before they code. Teams of two or
+three work well if they trade jobs: one types, one tests, one writes the notes.
+
+Score planning, building, testing, notes and reflection about equally, 50 points in all.
+Reward good testing, not only a perfect run.
+
+**Option C** needs the rangefinder's setup lines, which students wrote on paper in Lesson
+1-8. Reacting to a sensor (stopping at a wall, following a line) waits for Module 2.
+
+**Turn numbers like 93** are fine in a project. Robots and floors differ.
 
 </TeacherNote>
 
 ## Activity · Show it and reflect
 
-Wrap up by demoing your robot and writing a short reflection:
+Show your robot to the class. Then write a few sentences on each of these:
 
-- What did you build, and what does it do?
-- Which Module 1 concepts did you use, and why?
-- What was the hardest bug, and how did you crack it?
-- If you had more time, what would you add?
+- What did you build?
+- Which of your functions are you happiest with, and why?
+- What was the hardest bug, and how did you find it?
+- What would you add if you had more time?
 
 ## Wrap-up
 
-Look how far you've come: you started Module 1 dragging a single Drive block, and
-you're finishing it designing complete Python programs. The loops, functions, and
-parameters you now know are exactly the tools real robotics engineers use every
-day — and they carry straight into the next module.
-
-<TeacherNote title="Assessment & what's next">
-
-The final project is the summative assessment for Module 1 (a 50-point rubric
-across design, implementation, testing, documentation, and reflection works well).
-**Coming in Module 2 · Line Tracking:** sensors and control loops — the robot
-starts reacting to the world instead of just following a script, and students meet
-their first `while` loops and their own sensor classes.
-
-</TeacherNote>
-
+You started this module by dragging one Straight block. Now you can plan, write and test a
+Python program of your own. In Module 2 your robot gets to see: it will read a sensor and
+decide what to do.
 
 ## Resources
 

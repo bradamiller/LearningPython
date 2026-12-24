@@ -7,389 +7,189 @@ sidebar_position: 8
 <LessonHeader
   eyebrow="Module 1 · Learning to Drive"
   title="Lesson 1-8 · Hello, Python"
-  meta={['50–60 min', 'Transition to Python', 'Blockly → text']}
+  meta={['50–60 min', 'Transition to Python', 'Blocks to text']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-You've mastered the ideas — loops, functions, parameters — by dragging blocks.
-Now you'll write those same ideas as **text**, in Python, the language
-professional programmers and roboticists actually use. Nothing here is a new
-concept. It's the same thinking, typed instead of dragged.
+Today you'll write the programs you already know how to build, but in **Python**. You type
+Python instead of dragging it. People use it for games, websites, science and AI, and a big
+program is much easier to read as text than as a tall stack of blocks.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Explain why we move from Blockly to Python, and translate a block into the equivalent Python code
-- Follow the first three of Python's five syntax rules: lowercase, parentheses, quotes
-- Use the three-step XRPLib pattern — import the class, make an instance, call its methods — to drive the robot from Python
-- Use `print()` to show messages and debug
+- Match a block to the Python that does the same thing
+- Read an error message and fix the line it names
+- Set up the robot at the top of a Python program
+- Write a program that drives the robot and prints messages
 
 </Objectives>
 
 <QuizLink id="module-01-driving/lesson-08-hello-python" />
 
-## Why switch to Python at all?
+## The same program, two ways
 
-Blockly wasn't training wheels. Every idea you've used so far — loops, functions,
-parameters — is a real programming idea, and you learned it without spending a
-single minute on typos. That was the point: get the thinking first.
+Each block has a line of Python that does the same job. Run the program, and press the
+robot's button when it waits.
 
-But Blockly can only offer you the blocks somebody built for it. Python is a
-**general-purpose programming language**, which means it isn't tied to robots, or
-to any one job. It's one of the most widely used languages in the world, and the
-same Python you're about to write also shows up in:
+<CodeRunSim program="pairs" />
 
-- **Web development** — the servers behind sites and apps
-- **Data science** — analyzing and charting real data sets
-- **Machine learning and artificial intelligence** — most of the field's everyday
-  tools are written in or driven by Python
-- **Automation** — the scripts that do a tedious job so a person doesn't have to
-- and plenty more, from scientific research to finance to visual effects
-
-The practical reason matters just as much. As programs get bigger, the thing that
-saves you isn't writing faster — it's **not having to write it at all**. Python
-gives you access to an enormous body of software **libraries and frameworks**:
-code other people have already written, tested, and handed over for anyone to use.
-Need to read a sensor, talk to a website, do statistics, or draw a graph? Somebody
-has almost certainly published good code for it, and using it is usually a single
-import line.
-
-You're about to meet exactly that in the next section — `XRPLib`, the library that
-makes your robot's motors and sensors a few words of Python instead of a semester
-of electronics. It's the same deal the professionals get, just aimed at a robot
-that fits on a desk.
+**Predict:** what will the robot do with a Turn of `-90`? What about a first Straight of
+`-30`? Change one at a time and check.
 
 <KnowledgeCheck
-  question="What's the main advantage of a general-purpose language like Python over Blockly?"
+  question="Which line drives the robot 45 cm backward?"
   options={[
-    {text: 'Python programs always run faster'},
-    {text: "It isn't limited to the blocks someone built, and it opens up libraries other people have already written and tested", correct: true},
-    {text: 'Python makes it impossible to write a program with mistakes in it'},
-    {text: 'Blockly cannot do loops or functions'},
+    {text: 'drivetrain.straight(45)'},
+    {text: 'drivetrain.straight(-45)', correct: true},
+    {text: 'drivetrain.turn(-45)'},
+    {text: 'drivetrain.back(45)'},
   ]}
-  explanation="Blockly gave you the ideas, and it can do loops and functions perfectly well. What it can't do is go beyond the blocks provided, or reach the huge collection of ready-made Python libraries you can build on as programs get more complex."
+  explanation="straight drives, and a minus sign means backward, just like in the block."
 />
 
-<TeacherNote title="Answering 'why did we waste time on blocks, then?'">
+A line like `drivetrain.turn(90)` has three parts:
 
-Somebody asks this every year, usually the student who's already programmed a
-little, and the honest answer lands better than a defensive one: they learned
-loops, functions and parameters without losing a single class period to missing
-colons, and those ideas transfer intact — which they're about to see for
-themselves when the same square program comes out the other side in text.
+- `drivetrain` is the part of the robot you're using.
+- `turn` is what you want it to do.
+- `90` is the argument, the value you're passing. It always goes in parentheses.
 
-If you want a concrete hook for the library argument, name something students
-recognize: Instagram's servers run on Django, a Python web framework; Spotify
-leans on Python for the data and recommendation pipelines behind its playlists;
-and the first image of a black hole was assembled with Python libraries. The point
-isn't the trivia, it's that none of those teams wrote their own math, plotting or
-networking code from scratch. Neither will your students, starting with XRPLib in
-the next section.
+Some commands need no value, like `board.wait_for_button()`. The parentheses still have to
+be there. They tell Python to **do** it.
+
+## When Python can't read your line
+
+Blocks only snap together when they fit. In Python you can type anything, so you'll make
+mistakes, and everyone does. When Python gets stuck it prints an **error message** that
+says what's wrong and on which line.
+
+`print()` shows a message in the **shell**, the box under your program.
+
+**Predict:** which of the other three versions of line 2 will Python accept? Try them all
+and read the messages.
+
+<CodeRunSim program="syntax" />
+
+<Reveal title="What went wrong in each one?" hint="run all four first">
+
+- `Print("Driving")`: capital letters matter. Python knows `print`, not `Print`.
+- `print(Driving)`: text needs quotes. Without them, Python looks for something *named*
+  Driving.
+- `print "Driving"`: there are no parentheses. Python checks that it can read the whole
+  file before it runs any of it, so even `Ready` didn't print.
+
+</Reveal>
+
+Python has five rules like these. You just found the first three:
+
+1. **Lowercase:** names have to match exactly, and most are lowercase.
+2. **Parentheses:** they go after the name of a command, even when they're empty.
+3. **Quotes:** they go around text.
+
+The last two are for programs with loops in them. You'll get those in Lesson 1-10.
+
+<KnowledgeCheck
+  question="Python says: NameError: name 'Drivetrain' isn't defined. What do you fix?"
+  code={'Drivetrain.straight(20)'}
+  options={[
+    {text: 'Add quotes around Drivetrain'},
+    {text: 'Change the capital D to a small d', correct: true},
+    {text: 'Take out the parentheses'},
+    {text: 'Change 20 to a smaller number'},
+  ]}
+  explanation="A NameError means Python doesn't know that name. Your program made a name that starts with a small d, so the capital one is a different name."
+/>
+
+<TeacherNote title="Let them read the messages">
+
+Reading an error is the skill here. Ask "which line, and what does it say?" before you look
+at anyone's code. Every mistake in this lesson is on one line, so it's a good place to
+practice.
+
+If someone asks where the other two rules are: colons and indentation, in Lesson 1-10, when
+a loop needs them.
 
 </TeacherNote>
 
-## The same program in Blockly and Python
+## Setting up the robot
 
-Here's the **Straight** block you've used all module, and the Python that does the
-exact same thing:
+One thing was missing from those programs. Python doesn't know what `drivetrain` is until
+you tell it.
 
-<BlockProgram
-  blocks={[{name: 'straight', note: 'the block you know'}]}
-/>
-
-```python
-from XRPLib.differential_drive import DifferentialDrive
-
-drivetrain = DifferentialDrive.get_default_differential_drive()
-drivetrain.straight(30)
-```
-
-Reading it line by line:
-
-```python
-from XRPLib.differential_drive import DifferentialDrive
-```
-
-Bring in the robot-control library.
-
-```python
-drivetrain = DifferentialDrive.get_default_differential_drive()
-```
-
-Get the robot's wheels as an object you can command.
-
-```python
-drivetrain.straight(30)
-```
-
-Drive straight 30 cm. Use a negative number to go backward, just like the block.
-
-### What's a library?
-
-`XRPLib` is a **library** — code somebody else already wrote, tested, and left on
-the robot for you to use. Making a motor turn a wheel at a steady speed means
-timing electrical pulses and counting encoder ticks; reading the reflectance
-sensor means measuring how much light bounces back and turning that into a number.
-That work is genuinely hard, it's already done, and it's sitting in the library.
-
-Picture a shelf of books, one book per piece of hardware — one for the drivetrain,
-one for the reflectance sensor, one for the rangefinder, one for the servo. You
-don't read the whole shelf. You take down the one book you need, when you need it.
+The commands for the robot live in **XRPLib**, a **library**: code that other people wrote
+and tested, ready for you to use.
 
 <Figure
   src="/img/lesson-08/library-shelf.svg"
   alt="A bookshelf labeled XRPLib with a book for each device — Reflectance, Rangefinder, Servo, IMU, Board, Encoder, Motor — and the DifferentialDrive book taken off the shelf, its pages listing straight(), turn() and set_effort()"
-  caption="XRPLib is the shelf; each class is a book. An import takes one book down — and what's written inside it are the commands you can use."
+  caption="Think of a shelf with one book for each part of the robot. Take down only the ones you need."
 />
 
-That's what `import` does. This line:
+It takes two steps to get a part of the robot ready, and then you use it:
 
 ```python
-from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.differential_drive import DifferentialDrive             # 1. take the book off the shelf
+drivetrain = DifferentialDrive.get_default_differential_drive()     # 2. give your robot's wheels a name
+
+drivetrain.straight(30)                                             # 3. use them
 ```
 
-takes the **DifferentialDrive** book off the shelf and opens it on your desk.
-What's written inside are the things a drivetrain can do: `straight()`, `turn()`,
-`set_effort()`. Leave the book on the shelf and Python has no idea those words
-mean anything.
+Steps 1 and 2 go at the top of the file, **once**. Step 3 is your program, and you use it as
+often as you like.
 
-You import each device as you need it, which is why the import lines at the top of
-a program are a decent table of contents for what the program touches.
+Anything after a `#` is a **comment**. Python ignores it. Comments are for people.
 
-### Three steps to use any hardware
+**Try it:** the rangefinder's book is in `XRPLib.rangefinder`, and it's called
+`Rangefinder`. Its command in step 2 is `get_default_rangefinder()`, and it measures with
+`distance()`. On paper, write all three steps for it.
 
-Those three lines aren't a driving recipe. They're how you use **any** piece of
-hardware in XRPLib, so once you have the shape you can read code for a device
-you've never touched:
-
-**1 · Import the class.**
+<Reveal title="Check your three steps" hint="write yours first">
 
 ```python
-from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.rangefinder import Rangefinder
+rangefinder = Rangefinder.get_default_rangefinder()
+
+rangefinder.distance()
 ```
 
-This tells Python where the code for that piece of hardware lives. Nothing
-happens to the robot yet.
+Every part of the robot works this way. Only the names change.
 
-**2 · Make an instance.**
-
-```python
-drivetrain = DifferentialDrive.get_default_differential_drive()
-```
-
-This hands you an object that stands for the real hardware bolted to your robot.
-The name on the left is yours to pick — `drivetrain` is just a good one.
-
-**3 · Use it.**
-
-```python
-drivetrain.straight(30)
-```
-
-Instance name, a dot, then what you want it to do. That `instance.method()` shape
-is most of the Python you'll write from here on.
-
-### Which steps run once and which repeat
-
-Numbering them 1, 2, 3 makes it look like three lines you write together. They
-aren't, and a real program makes the difference obvious:
-
-```python
-from XRPLib.differential_drive import DifferentialDrive    # 1 - once, at the top
-from XRPLib.board import Board                             # 1 - once, at the top
-
-drivetrain = DifferentialDrive.get_default_differential_drive()   # 2 - once
-board = Board.get_default_board()                                 # 2 - once
-
-board.wait_for_button()                 # 3 - use it
-print("Driving forward...")
-drivetrain.straight(30)                 # 3 - use it
-drivetrain.turn(90)                     # 3 - use it
-drivetrain.straight(30)                 # 3 - use it again, and again
-print("Done!")
-```
-
-**Steps 1 and 2 are setup.** They belong at the top of the file, they run once, and
-you never repeat them — importing the same class twice or making a second
-drivetrain gains you nothing. **Step 3 is the actual program.** It might come
-twenty lines later, it might come inside a function you write in Lesson 1-11, and
-it will happen as many times as your robot has things to do.
-
-So when you see the three steps stacked together below, read them as a *summary of
-the shape* rather than a block to copy. Every one of them says: set this up at the
-top, then use it wherever you need it.
-
-The device changes; the three steps don't. Here is the **reflectance sensor** you
-meet in the next module — read it against the drivetrain code above. The notes off
-to the right are **comments**: a `#` tells Python to ignore the rest of that line,
-so everything after it is there for the human reading the code, not for the robot.
-
-```python
-from XRPLib.reflectance import Reflectance            # 1 - import the class
-reflectance = Reflectance.get_default_reflectance()   # 2 - make an instance
-reflectance.get_left()                                # 3 - use it
-```
-
-A comment can also sit on a line of its own, and either way you can write whatever
-you like after the `#` — Python never looks at it. They cost nothing to run, so use
-them freely: a line explaining *why* you picked a number is worth far more later
-than one restating what the code plainly does.
-
-And the **rangefinder**, later on:
-
-```python
-from XRPLib.rangefinder import Rangefinder            # 1 - import the class
-rangefinder = Rangefinder.get_default_rangefinder()   # 2 - make an instance
-rangefinder.distance()                                # 3 - use it
-```
-
-Line them up beside the drivetrain and only the names differ. That's the whole
-trick: when a new device shows up, you already know two thirds of the code before
-anyone explains it.
-
-Both of those are squashed into three lines so you can compare them. In a real
-program the first two lines of each would be up at the top with all the other
-setup, and the third would be down wherever the robot actually needs to read that
-sensor — quite possibly inside a loop, running hundreds of times.
-
-<Callout kind="tip" title="Let the editor do the spelling">
-
-Those class names are long, and Python is fussy about capitals (`Rangefinder`, not
-`rangefinder`). You don't have to type them. Start typing the first few
-characters — `Diff` — and the editor offers `DifferentialDrive`; press Tab or
-Enter to accept it. The same works after a dot: type `drivetrain.` and it lists
-everything the drivetrain can do, which is also a quick way to discover methods
-nobody told you about.
-
-If the suggestion never appears, the name you're typing probably isn't imported
-yet — which is a useful hint in itself.
-
-</Callout>
+</Reveal>
 
 <KnowledgeCheck
-  question={'A program starts with "from XRPLib.rangefinder import Rangefinder" and then calls rangefinder.distance(). It fails with a NameError. What was skipped?'}
+  question="This program drives twice. How many times should the import line appear?"
+  code={'drivetrain.straight(30)\ndrivetrain.straight(-30)'}
   options={[
-    {text: 'Step 2 — no instance was made, so the name rangefinder means nothing yet', correct: true},
-    {text: 'Step 1 — the import line is wrong'},
-    {text: 'The program needs to import Rangefinder twice'},
-    {text: 'Nothing — distance() only works in Blockly'},
+    {text: 'Once, at the top', correct: true},
+    {text: 'Twice, before each straight'},
+    {text: 'Once, at the bottom'},
+    {text: 'Not at all'},
   ]}
-  explanation="Importing the class makes Rangefinder available; it does not create rangefinder. The middle step — rangefinder = Rangefinder.get_default_rangefinder() — is what gives that name an object to stand for the hardware."
+  explanation="Setting up happens once. After that you can use the drivetrain anywhere below it."
 />
 
-<KnowledgeCheck
-  question="Where do the three steps actually go in a real program?"
-  options={[
-    {text: 'Steps 1 and 2 go near the top and run once; step 3 goes wherever the program needs that device, as often as it likes', correct: true},
-    {text: 'All three must be written together, in that order, every time'},
-    {text: 'Step 2 has to be repeated before each use of the device'},
-    {text: 'They can go in any order as long as all three are present'},
-  ]}
-  explanation="Setup happens once: one import, one instance. Using the device is the actual program — it can be twenty lines later, inside a loop, or inside a function, and it happens as many times as you need. The three-line examples are squashed together only to show the shape."
-/>
+<TeacherNote title="These three steps come back all course">
 
-<TeacherNote title="The three steps are the spine of Modules 2–5">
-
-Worth slowing down on, because every later module reuses it: import the class,
-make an instance, call methods on the instance. Students who learn it as a
-*pattern* read the reflectance and rangefinder lessons as variations; students who
-memorise these particular three lines meet each new device as a fresh mystery.
-
-A good board exercise: write the three rows of the table with the device column
-filled in and the rest blank, and have students complete the reflectance row from
-the drivetrain one before they've seen any sensor code. Most can.
-
-**The numbering has one side effect to head off:** because the examples stack the
-three lines together, some students copy them as a unit and end up re-importing or
-re-creating the drivetrain further down the file, or inside a function. Nothing
-breaks loudly, which is why it survives. Say it plainly once — steps 1 and 2 are
-setup that happens once at the top, step 3 is the program — and point at the
-Activity below, where the two are twelve lines apart.
-
-Note the capital/lowercase convention while you're here — `Rangefinder` is the
-class, `rangefinder` is their variable — and point out that the editor's
-autocomplete gets the capitals right for them.
-
-</TeacherNote>
-
-<TeacherNote title="Frame it as 'the next level,' not 'harder'">
-
-The mindset that makes this lesson land: Python isn't harder than Blockly, it's
-the *same ideas written differently*. Put a Blockly program and its Python next to
-each other and let students match them up. The one genuinely new thing is
-**syntax** — the punctuation rules — so name that explicitly and normalize making
-mistakes with it.
-
-</TeacherNote>
-
-## The five syntax rules
-
-Blockly never let you make a spelling mistake. Python will, so five rules matter.
-Here are the three you need today:
-
-1. **Lowercase** — `print` is not `Print`. Names are case-sensitive.
-2. **Parentheses** — they're what tells Python "this name is a **function call** —
-   go run it." `print` on its own just names the function; `print()` runs it. Inside
-   the parentheses go the **arguments**: the values you're handing the function to
-   work with. Some functions need one (`print("hello")`), some need several
-   (`drivetrain.straight(30)`), and some need none at all — but the parentheses go
-   in either way, empty or not.
-3. **Quotes** — text goes in quotes: `print("hello")`.
-
-The other two are about writing code that spans *several* lines, and every program
-in this lesson is a straight list of one-line instructions. You'll meet them in
-Lesson 1-10, at the moment you need them.
-
-<KnowledgeCheck
-  question="Which line is written correctly?"
-  options={[
-    {text: 'Print("Driving...")'},
-    {text: 'print "Driving..."'},
-    {text: 'print("Driving...")', correct: true},
-    {text: 'print(Driving...)'},
-  ]}
-  explanation="Lowercase print, parentheses around the call, and quotes around the text. The others break one rule each."
-/>
-
-<KnowledgeCheck
-  question="What do the parentheses in board.wait_for_button() do?"
-  options={[
-    {text: 'They tell Python to call the function — and anything inside them is an argument passed to it', correct: true},
-    {text: 'They are decoration; Python ignores them'},
-    {text: 'They mean the function returns nothing'},
-    {text: 'They are only needed when there is something inside them'},
-  ]}
-  explanation="Parentheses are what turns a name into a call. wait_for_button needs no arguments, so they're empty — but leave them off and Python just names the function without running it."
-/>
-
-<TeacherNote title="Why three now and two later">
-
-The two held back — colons and indentation — only make sense once there is a
-*block* of code to belong to, and the first one arrives in Lesson 1-10's `for`
-loop. Introducing them here means five rules memorized and three practiced, with
-the other two half-forgotten by the time they matter.
-
-Don't let it read as something skipped. The lesson promises two more by name, and
-Lesson 1-10 opens by collecting on that promise — students should recognize it as
-a debt being paid, not a surprise.
+Import the class, make an instance, use it. Students who see the pattern read every new
+sensor lesson as "same thing, new name". Some will copy all three lines each time they want
+to drive. It works, so nobody notices. Say it once: steps 1 and 2 happen once, at the top.
 
 </TeacherNote>
 
 ## Activity · Write your first Python program
 
-Same tool, different file. Python lives in **XRP Code**, exactly where your
-blocks did — `File → New File`, then choose **MICROPYTHON** instead of Blockly.
-The window is the one you already know: your robot's files down the left, the
-editor in the middle, and the **shell** along the bottom, which is where
-`print()` output shows up.
+### Step 1 · Make a file
 
-Create a file called `lesson_1_8_first_drive.py` — the lesson number, then what
-the program does — and type this in. Typing, not pasting; it builds muscle memory.
-Then press **RUN**:
+In XRP Code, choose **File → New File → MICROPYTHON**. Name it
+`lesson_1_8_first_drive.py`.
+
+### Step 2 · Type this in and run it
+
+Type it instead of copying it. You'll remember it better.
 
 ```python
 from XRPLib.differential_drive import DifferentialDrive
@@ -402,111 +202,97 @@ board.wait_for_button()
 
 print("Driving forward...")
 drivetrain.straight(30)
-
-print("Driving backward...")
-drivetrain.straight(-30)
-
 print("Done!")
 ```
 
-`board.wait_for_button()` is the **Wait for button press** block you used all
-through Blockly, in text. It matters more here than it looks: pressing RUN starts
-the program immediately, so without that line the robot drives off the moment you
-upload it — usually off the desk. Put the robot on the floor, press RUN, *then*
-press the button on the robot.
+**Predict** what will show in the shell before you press the robot's button, and what will
+show after. Then put the robot on the floor and click **RUN**.
 
-Your program runs on the robot's own board, not on your computer. The shell at the
-bottom shows each `print()` message as the robot reaches it, so you can see exactly
-where it is in the program.
+<Callout kind="tip" title="Let the editor finish the word">
 
-<Figure
-  src="/img/lesson-08/first-drive.svg"
-  alt="An animation of the Lesson 1-8 program running. On the left an XRP sits on the floor on its start mark. On the right, the program, with the line that is running highlighted, and the shell below it. First the program waits at board.wait_for_button() until the button is pressed. Then the shell prints Driving forward..., the robot drives 30 cm forward, the shell prints Driving backward..., the robot drives 30 cm back to its start mark, and the shell prints Done!"
-  caption="What a correct run looks like: nothing happens until the button, then each print appears in the shell just before the move it announces."
-/>
+Type `Diff` and the editor offers `DifferentialDrive`. Press Tab to take it. Type
+`drivetrain.` and it lists everything the drivetrain can do.
 
-<KnowledgeCheck
-  question="Why does drivetrain.straight(-30) drive the robot backward?"
-  options={[
-    {text: 'Negative numbers reverse the direction — same as a negative cm in the Straight block', correct: true},
-    {text: 'It drives forward 30 cm, then stops'},
-    {text: 'It turns instead of driving'},
-    {text: 'It causes an error'},
-  ]}
-  explanation="A negative distance means backward, exactly like typing a negative cm value into the block."
-/>
+</Callout>
 
-<TeacherNote title="print() is a debugging superpower">
+### Step 3 · Drive an L
 
-Encourage *liberal* use of `print()` — a message before and after each action
-turns an invisible program into a visible one. This is the habit that makes the
-Python lessons debuggable. Let students hit real syntax errors and practice reading
-the messages; that's the skill, and the errors here are the easy kind — one line,
-one mistake. (Indentation is the #1 stumble overall, but it can't happen yet:
-nothing in this lesson is indented. It arrives with the `for` loop in Lesson 1-10,
-where a whitespace-visible editor and auto-indent earn their keep.)
+Change your program so that the robot drives an **L** and tells you what it's doing. A
+correct run prints this, with each message *before* its move:
+
+```text
+First side
+Turning
+Second side
+Done!
+```
+
+**You've succeeded when** the robot drives an L with a square corner, and each message
+appears just before the move it's about.
+
+<Reveal title="Check your L" hint="after yours runs">
+
+Everything above `board.wait_for_button()` stays the same. Below it:
+
+```python
+print("First side")
+drivetrain.straight(30)
+print("Turning")
+drivetrain.turn(90)
+print("Second side")
+drivetrain.straight(30)
+print("Done!")
+```
+
+</Reveal>
+
+**Challenge:** break your program on purpose, one mistake at a time. Trade with a partner
+and see who finds it from the error message alone.
+
+<TeacherNote title="Running the activity">
+
+Nothing shows in the shell before the button, because every `print()` comes after
+`wait_for_button()`. Without that line the robot drives off as soon as they click RUN,
+usually off the desk.
+
+Encourage a `print()` before every move. It's how students find out where a program is when
+something goes wrong.
 
 </TeacherNote>
 
-## Activity · Find and fix the bugs
-
-Spotting mistakes is half of programming. What's wrong here?
-
-```python
-drivetrain.straight(30)
-Print("Backing up")
-drivetrain.straight(-30)
-```
-
-<KnowledgeCheck
-  question="Find the bug in the code above."
-  options={[
-    {text: 'straight should be capitalized'},
-    {text: 'Print should be lowercase: print', correct: true},
-    {text: 'The distances should be positive'},
-    {text: 'There is no bug'},
-  ]}
-  explanation="Python is case-sensitive. Print with a capital P isn't the same as the built-in print."
-/>
-
-**Try it:** rewrite your forward/backward program to drive an L-shape —
-`straight`, `turn(90)`, `straight` — with a `print()` before each step.
-
 ## Real-world connections
 
-Python is one of the most-used languages in the world, well beyond robots:
-
 <CardGrid>
-  <InfoCard tag="AI" title="Machine learning">
-    Most AI research and tools — including large language models — are built in Python.
+  <InfoCard tag="AI" title="Chatbots">
+    Most AI systems are built and trained with Python.
   </InfoCard>
-  <InfoCard tag="Science" title="Data & discovery">
-    Scientists analyze experiments, genomes, and telescopes' data with Python every day.
+  <InfoCard tag="Science" title="Black holes">
+    The first picture of a black hole was put together with Python libraries.
   </InfoCard>
-  <InfoCard tag="Robotics" title="Real robots">
-    From classroom bots to industrial arms, Python is a standard language for robot control.
+  <InfoCard tag="Web" title="Instagram">
+    Its servers run on Python.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- Why learn Python if Blockly works? (It's general-purpose rather than limited to the blocks provided, it's used everywhere from web development to data science to AI, and it lets you build on libraries other people have already written and tested.)
-- Name a job Python does outside robotics. (Web development, data science, machine learning, automation — any of these.)
-- Name the three syntax rules from this lesson. (Lowercase, parentheses, quotes — colons and indentation are still to come.)
-- What do the parentheses in `print()` tell Python? (That the name is a function call — run it; anything inside them is an argument.)
-- What is `print()` good for? (Showing messages and debugging.)
+- What do the parentheses tell Python?
+- What's the first thing you do when you see an error message?
+- Which lines go at the top of every robot program, and why only once?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** can students translate a block to Python and spot a syntax error?
-**Summative:** the forward/backward program runs, the robot moves as intended, and
-the print messages appear. **Preview:** next lesson we slow down on the one line
-students have already typed without explanation — `drivetrain = …` — and cover
-**variables and expressions**: what the `=` actually does, how to name things, and
-how Python works out the value on the right. Loops follow in Lesson 1-10.
+1. To run the command. Any values it needs go inside.
+2. Read it: which line, and what does it say?
+3. The imports and the lines that name the drivetrain and the board. They set the robot up,
+   and that only has to happen once.
+
+**Exit ticket:** write the line that turns the robot 45 degrees to the right.
+(`drivetrain.turn(-45)`)
+
+**Next:** Lesson 1-9 is about the `=` in `drivetrain = ...`.
 
 </TeacherNote>
-
 
 ## Resources
 

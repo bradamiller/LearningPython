@@ -2226,6 +2226,36 @@ useState/useRef by call order; `--order` prints it) and inlines the site's `sim`
 `lesson-01/gyro-heading-sim-still.svg`, `lesson-04/square-sim-still.svg`,
 `lesson-06/encoder-sim-still.svg`, `lesson-06/straight-sim-still.svg`.
 
+**Nano-style rework of Module 1 (drafted 2026-12-23, live 2026-12-24 on Brad's "Publish the
+draft module 1").** Brad likes the Nano
+course better because student-controlled animations replace long text. On his "go ahead and
+draft the rest of Module 1", every lesson from 1-1 to 1-12 follows predict, try it, read only
+what the animation can't show, then the robot. Checkable answers sit in Reveals; wrap-up
+answers sit in a teacher note. **Lesson pages only:** he put slides, teacher guide, sample
+programs, templates and solutions on hold until the lessons settle, so those still describe
+the old lessons.
+- **Renumbered:** old 1-4 and 1-5 are now 1-4 (`lesson-04-parameters-and-polygons`). Old 1-6 is
+  now 1-5 (`lesson-05-motors-and-effort`) and 1-6 (`lesson-06-curves-and-circles`). 1-7 to
+  1-12 keep their numbers. `src/data/slides.json` still has the three old ids, so 1-4, 1-5 and
+  1-6 show no slides link. Entries elsewhere in this file use the old numbers.
+- **`<CodeRunSim program="..." />`** (`CodeRunSims.js` + `codeRunCore.js`) runs a short program
+  line by line. Programs: `first` (1-1), `callblock` (1-3), `pairs`, `syntax` (1-8), `store`,
+  `count`, `order` (1-9), `loop`, `indent`, `counter`, `grow`, `nested` (1-10), `call`, `answer`,
+  `local`, `default` (1-11). Some show blocks, some show memory boxes. Add a program there
+  instead of writing a new component. Every version was run in real MicroPython (the npm
+  package `@micropython/micropython-webassembly-pyscript`) with a stand-in robot, and the
+  moves, variables, printed text and error messages match.
+- `<DriveSim arcade? />` and `<CircleSim />` (`DriveSims.js`, `driveCore.js`) are in 1-5 and 1-6.
+- **Giveaways removed:** the angle rule in 1-2's objectives (students find it in a table),
+  finished functions in 1-3, 1-4 and 1-11 (now in Reveals), the halfway formula in 1-9 (only in
+  a teacher note, and 2-1 teaches it), and the finished `polygon()` in 1-12's starting file.
+- **MicroPython doesn't keep docstrings,** so `help(polygon)` on the robot doesn't print them.
+  The old 1-12 said it did.
+- 1-10 no longer uses `from XRPLib.defaults import *`; it uses 1-8's setup lines.
+- **Modules 2 and 3 are drafted the same way but not live:** branch
+  `claude/nano-style-modules-1-3-n1hwj1`. `codeRunCore.js` already holds their programs; no live
+  page uses them yet.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

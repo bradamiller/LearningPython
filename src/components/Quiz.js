@@ -111,7 +111,7 @@ export function QuizLink({id}) {
         <Link to={sheet}>
           <strong>Printable knowledge checks</strong>
         </Link>{' '}
-        — the {count} questions from this lesson on one page, with room to write.
+        — the {count === 1 ? 'question' : `${count} questions`} from this lesson on one page, with room to write.
         <span className="teacherNote teacherNote--inline">
           {' '}
           Teachers: <Link to={key}>answer key</Link>.

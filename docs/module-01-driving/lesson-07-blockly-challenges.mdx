@@ -14,19 +14,16 @@ sidebar_position: 7
 Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
 </TeacherBanner>
 
-This is your Blockly capstone. There's nothing new to learn — instead you'll put
-*everything* together (loops, functions, parameters, motor control) to solve two
-open-ended challenges. Like real engineering problems, these have many right
-answers.
+There's nothing new to learn today. You'll use everything so far, loops, functions,
+parameters and motor control, on two challenges that have many right answers.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Combine loops, functions, parameters, and motor control in one program
-- Plan a program's structure *before* you start dragging blocks
-- Debug with a repeatable process: predict → test → observe → adjust
-- Judge trade-offs (precision vs. speed, simple vs. flexible)
+- Plan a program before you start dragging blocks
+- Build a longer program from small functions
+- Find and fix problems by testing one part at a time
 
 </Objectives>
 
@@ -34,24 +31,27 @@ By the end of this lesson you will be able to:
 
 ## Challenge 1 · Precision navigation
 
-Your robot is a delivery vehicle. It has to follow a marked course and stop on a
-target within **±30 cm**, then signal that it arrived.
+Your robot delivers packages. It has to follow this course, stop within **30 cm** of the
+target, and then signal that it arrived.
 
 <Figure
   src="/img/lesson-07/course-map.svg"
   alt="A to-scale map, seen from above, of a route taped on the floor. From the start mark, where an XRP sits facing up the page, the tape runs 150 cm straight ahead, turns right 90 degrees, runs 100 cm, turns left 45 degrees, and runs 50 cm to a red target. A dashed red circle 30 cm around the target marks the stop zone. Each turn is drawn as a red arc from a dashed line that continues the way the robot was facing. Beside the map, a key explains the tape, the start, how turns are measured, and the stop zone."
-  caption="The delivery course. Measure it, then translate it into blocks."
+  caption="The delivery course."
 />
 
-Measure the course, plan the moves on paper, then build it. Everything you need
-you already have: Straight, Turn, a function to wrap the route, and the debugging
-loop of predict → run → watch → adjust.
+1. **Plan:** on paper, list the moves in order, with a distance or an angle for each.
+   Which way does Turn `90` go? You'll need both directions here.
+2. **Build and test one part at a time.** Get the first drive and turn right before you add
+   the next one.
+3. **Fix the first thing that's wrong.** Everything after it is off because of it.
+
+**You've succeeded when** the robot stops in the circle three times in a row.
 
 <Reveal title="Stuck on how to organize it?" hint="plan on paper first">
 
-One clean structure is a single function that sequences the whole route, called
-from a short main program — so the main program reads as one instruction and the
-route lives in one place you can tune:
+Put the whole route in one function. Then the main program is short, and the numbers you'll
+tune are all in one place.
 
 <BlockProgram
   blocks={[
@@ -63,56 +63,49 @@ route lives in one place you can tune:
       {name: 'straight', note: 'final leg'},
     ]},
   ]}
-  caption="The shape of a solution — the distances and angles are yours to measure."
+  caption="The distances and angles are up to you."
 />
 
 </Reveal>
 
-**Test it in pieces.** Get the first straight-and-turn landing correctly before you
-add the next. That's far easier than running all five moves and guessing which one
-is off.
-
 <KnowledgeCheck
-  question="Your robot overshoots the target by about 15 cm every run. What's the most sensible fix?"
+  question="Your robot stops about 15 cm past the target every time. What's the best fix?"
   options={[
     {text: 'Give up and start over'},
     {text: 'Shorten the final Straight distance by roughly 15 cm and re-test', correct: true},
     {text: 'Increase the effort to 1.0'},
     {text: 'Add more turns'},
   ]}
-  explanation="Consistent overshoot is a measurement to adjust, not a mystery. Trim the distance a bit and re-test — predict, test, observe, adjust."
+  explanation="It misses by the same amount every time, so take that amount off the last drive. If it missed by a different amount each time, you'd look at the floor and the wheels instead."
 />
 
 <TeacherNote title="Running Challenge 1">
 
-Have teams **measure the course and plan on paper first** — sketch the segments
-and label distances/angles before any coding. Push the test-in-pieces habit hard;
-students who build all five moves at once and then debug struggle the most. A
-consistent over/undershoot is a distance to trim, while erratic results point to
-wheel slip or surface, not code. Target: finish within ±30 cm (±15 cm for a stretch
-goal).
+Look at each team's paper plan before they build. Teams that build all five moves at once
+struggle the most. Check the turns on paper: a positive Turn goes left, so the first corner is
+`-90` and the second is `45`. For a harder goal, use 15 cm instead of 30.
 
 </TeacherNote>
 
 ## Challenge 2 · Creative design
 
-Now design your own robotic performance. Pick one (or invent your own) and bring
-the whole toolkit:
+Pick one, or invent your own.
 
 <CardGrid>
   <InfoCard tag="Option A" title="Multi-shape artist">
-    Use your polygon function to lay out a design — pentagon, hexagon, octagon arranged into a pattern.
+    Use your polygon function to draw a pattern with at least three different shapes.
   </InfoCard>
   <InfoCard tag="Option B" title="Precision parking">
-    Drive in, then use Set effort for a slow, careful final nudge to park centered in a marked box.
+    Mark a parking space on the floor. Drive in, turn, and stop in the middle of it.
   </InfoCard>
   <InfoCard tag="Option C" title="Robot choreography">
-    Combine curves, spins, and the LED into a 30-second performance that tells a little story.
+    A 30-second dance with curves, spins and the LED that tells a story.
   </InfoCard>
 </CardGrid>
 
-The workflow is the same one professionals use: **brainstorm → break it into
-functions → pseudocode → build core functions → test each → assemble → refine.**
+1. Write one sentence that says what your robot will do.
+2. List the functions you'll need. Say each one in words, like you did in Lesson 1-3.
+3. Build and test one function at a time. Then put them together.
 
 <KnowledgeCheck
   question="Your creative program is one giant stack of 40 blocks and it's hard to debug. What's the best move?"
@@ -122,22 +115,18 @@ functions → pseudocode → build core functions → test each → assemble →
     {text: 'Add more blocks until it works'},
     {text: 'Run it faster'},
   ]}
-  explanation="Splitting a big program into small, testable functions is exactly what functions are for — it makes bugs easy to isolate."
+  explanation="When you test one small function, you know where the problem is."
 />
 
 <TeacherNote title="Running Challenge 2 & showcase">
 
-Give a hard "stop coding" time five minutes early so there's room for a showcase.
-Have two or three teams present — *what was your goal, which functions did you use,
-what was hardest?* — and run quick peer feedback. Value the process (planning,
-iterating, documenting) over a flawless result. Encourage descriptive function
-names and a one-line "story" describing what the robot does.
+Stop the building early enough for two or three teams to show their robots. Ask: *what was
+your goal, which functions did you make, and what was hardest?* Value the planning and the
+testing over a perfect run.
 
 </TeacherNote>
 
 ## Real-world connections
-
-Planning a route, running it, and trimming it until it lands is how real machines get where they're going:
 
 <CardGrid>
   <InfoCard tag="Space" title="Driving a Mars rover">
@@ -151,39 +140,23 @@ Planning a route, running it, and trimming it until it lands is how real machine
   </InfoCard>
 </CardGrid>
 
-## Looking ahead: why Python next?
-
-You may have hit Blockly's limits today — big programs get unwieldy, and some
-ideas are just faster to *type* than to drag. That's exactly why the next phase
-moves to **Python**. The good news: it's the same concepts you already know —
-loops, functions, parameters — just written as text.
-
-<KnowledgeCheck
-  question="Moving from Blockly to Python next lesson mostly means…"
-  options={[
-    {text: 'Learning brand-new concepts from scratch'},
-    {text: 'Writing the same ideas (loops, functions, parameters) as typed text', correct: true},
-    {text: 'Giving up on the robot'},
-    {text: 'Only drawing shapes'},
-  ]}
-  explanation="The logic carries straight over. Python is a new way to write the ideas you already understand — not a new set of ideas."
-/>
-
 ## Wrap-up
 
-- What's the debugging loop? (Predict → test → observe → adjust.)
-- Why break a big program into functions? (Easier to build, test, and fix.)
-- Which Module 1 concept will you lean on most in Python? (Your call — loops, functions, and parameters all carry over.)
+- Why test one part at a time?
+- Which of your functions could you use again in another program?
+- What was annoying about building a big program out of blocks?
 
-<TeacherNote title="Assessment">
+<TeacherNote title="Assessment and what's next">
 
-Two-part: Challenge 1 completed within ±30 cm, and a working, creative Challenge 2
-with a short written reflection — *what did you build, which concepts did you use
-and why, what was the hardest part, what would you improve?* A simple rubric:
-planning, implementation, debugging evidence, and reflection.
+**Assess** both challenges: Challenge 1 stops within 30 cm, and Challenge 2 works and comes
+with a few sentences on what they built, which functions they made, and what was hardest. Score
+planning, building, testing and reflection equally.
+
+The last question leads into Python. Big block programs are hard to read and slow to change.
+
+**Next:** Lesson 1-8 types the same ideas as text.
 
 </TeacherNote>
-
 
 ## Resources
 

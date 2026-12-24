@@ -2,7 +2,7 @@ import React from 'react';
 import {useVisible, useFrame, XrpTop} from './LineFollowSims';
 
 /**
- * The encoder animations for Lesson 1-6 (how Straight knows when to stop),
+ * The encoder animations for Lesson 1-5 (how Straight knows when to stop),
  * ported from the XRP Nano course on 2026-12-20 and sized for the XRP.
  *
  *   <EncoderSim />    a slotted disk, a light sensor, pulses down a wire, a count

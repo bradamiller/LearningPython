@@ -7,239 +7,195 @@ sidebar_position: 3
 <LessonHeader
   eyebrow="Module 1 · Learning to Drive"
   title="Lesson 1-3 · Introduction to Functions"
-  meta={['50–60 min', 'Blockly Foundation', 'Reuse & abstraction']}
+  meta={['50–60 min', 'Blockly Foundation', 'Your own blocks']}
 />
 
 <TeacherBanner>
 Teacher mode is on. Toggle it off (bottom-right) to see exactly what students see.
 </TeacherBanner>
 
-Your square program works — but what if you want to draw *three* squares? Copying
-the whole loop three times gets long and messy fast. In this lesson you'll learn
-to write the square code **once**, give it a name, and reuse it as many times as
-you like. That's a **function**.
+Your robot can draw one square. Today it draws three of them in a row, and you'll make a
+new block to do it.
 
 <Objectives>
 
 By the end of this lesson you will be able to:
 
-- Explain what a function is — a named, reusable block of code
-- Define a function in Blockly using the **"to do something"** block — and say why
-  the version with a **return** value isn't the one you want here
-- Call your function from the main program
-- Recognize when a function will make your code shorter and easier to change
+- Say what a function is and why you'd make one
+- Make your own block in Blockly and use it in a program
+- Tell the difference between defining a function and calling it
 
 </Objectives>
 
 <QuizLink id="module-01-driving/lesson-03-introduction-to-functions" />
 
-## Why copying code is a problem
+## Three squares in a row
 
-Here's how you'd draw three squares *without* a function — the same loop, pasted
-three times:
+Here's the job: draw a square, drive forward 30 cm, draw another, drive forward 30 cm, and
+draw a third.
 
-<BlockProgram
-  blocks={[
-    {name: 'repeat', note: 'square #1', children: [
-      {name: 'straight', note: 'cm: 30'},
-      {name: 'turn', note: 'Deg: 90'},
-    ]},
-    {name: 'repeat', note: 'square #2 — same thing again', children: [
-      {name: 'straight', note: 'cm: 30'},
-      {name: 'turn', note: 'Deg: 90'},
-    ]},
-  ]}
-  caption="Repetition like this is a signal you want a function."
-/>
+With a partner:
 
-If you later want bigger squares, you have to change the number in *three* places
-and hope you don't miss one. A function fixes that.
+1. How many blocks would that take with the blocks you know?
+2. Now the squares should be 15 cm wide instead of 20. How many numbers do you have to
+   change? What happens if you miss one?
+
+<Reveal title="Compare your answers" hint="count first">
+
+Each square is a Repeat, a Straight and a Turn. Three of those plus two moves between them
+and a Wait for button press make 12 blocks. Changing the size means changing three numbers.
 
 <Figure src="/img/lesson-03/copy-paste-vs-function.svg"
   alt="An animation comparing two programs that each draw three 30 cm squares. Left, copy-paste: three identical Repeat loops, each with Straight 30 and Turn 90. Right, a function: one definition, to square, holding the loop, and three square call blocks with arrows to it. The plan changes to 40 cm squares. On the left the 30 is changed in the first loop, then the second, and the third is missed and circled in red. On the right it is changed once, in the definition, and all three calls light up. Below, what each robot now draws: the copy-paste program two 40 cm squares and one 30 cm square, the function program three 40 cm squares."
-  caption="One change of plan, two programs. In the copy-paste version every copy has to be found and fixed; in the function version there is only one place to look." />
+  caption="Copies on the left. On the right, a new block that does the whole square." />
 
-<TeacherNote title="Hook">
+</Reveal>
 
-Put the copy-pasted version on the board and ask "what's annoying about this?"
-Students will land on *it's long* and *hard to change* on their own — that felt
-need is the reason functions exist. Use the recipe-card analogy: write the recipe
-once, cook from it as many times as you want.
+<TeacherNote title="Hook (10 min)">
+
+Let them count and complain. *It's long* and *it's easy to miss one* are the two reasons
+functions exist, and students get there without help. Open the figure after that.
 
 </TeacherNote>
 
-## Defining and calling a function
+## One block that draws a square
 
-A function has two parts, and keeping them straight is the whole lesson:
+This program has a block called **square**. Nobody at XRP Code made it. It's a
+**function**: a set of blocks with a name.
 
-- **Define** — where you *write* what the function does. In Blockly this is the
-  **"to do something"** block; rename it to `square` and drop your Repeat
-  loop inside it.
-- **Call** — where you *use* it. A new **square** block appears in the
-  Functions palette; drag it into your main program wherever you want a square.
+**Predict:** what do you think is inside it? Run the program, then choose **Show it**.
 
-<BlockProgram
-  blocks={[
-    {name: 'function_def', note: 'rename to "square"', children: [
-      {name: 'repeat', note: 'repeat 4 times', children: [
-        {name: 'straight', note: 'cm: 30'},
-        {name: 'turn', note: 'Deg: 90'},
-      ]},
-    ]},
+<CodeRunSim program="callblock" />
+
+With the function showing, watch which blocks light up. Then change the size. How many
+places did you have to change?
+
+<Reveal title="What did you see?" hint="run it with the function showing">
+
+When the program gets to a **square** block, it goes to the function, runs everything
+inside it, and comes back to the next block. You changed the size in one place, and all
+three squares changed.
+
+</Reveal>
+
+There are two parts, and they have names:
+
+- **Defining** the function is building it: the **to square** block and everything inside.
+- **Calling** the function is using it: each **square** block in the main program.
+
+<KnowledgeCheck
+  question="You build the to square block with a loop inside, and nothing else except Wait for button press. What happens when you press the button?"
+  options={[
+    {text: 'The robot draws one square'},
+    {text: 'The robot draws squares until you stop it'},
+    {text: 'Nothing: the function is defined but never called', correct: true},
+    {text: 'XRP Code shows an error'},
   ]}
-  caption="The definition: the square loop now lives inside a function named square."
+  explanation="Defining a function only says what it does. The robot moves when the program calls it."
 />
 
-<Callout title="Two function blocks in the palette — take the first one">
+<KnowledgeCheck
+  question="A function called zigzag has 2 Straight blocks in it. The program calls it 3 times, then drives Straight once more. How many times does the robot drive straight?"
+  options={[
+    {text: '3'},
+    {text: '4'},
+    {text: '6'},
+    {text: '7', correct: true},
+  ]}
+  explanation="Each call drives straight twice, and 3 x 2 = 6. One more makes 7."
+/>
 
-Open the **Functions** category and you'll find *two* definition blocks that look
-almost the same. The one you want says **to do something** and nothing else. The
-other one has a **return** socket on its bottom row — leave that one alone for
-this whole module.
+## Activity · Make your own blocks
 
-The difference isn't cosmetic. A plain function is a stack block: it snaps into
-your program like any other command. A function with a return value is a
-*rounded* block instead, because it stands for a **value**, not an action — so
-when you go to call it, it won't snap into your program at all. It only fits in
-a slot where a number or a word belongs, like the *cm* box on a Straight block.
+### Step 1 · Say it in words
 
-If your `square` call block looks rounded and refuses to click into place, that's
-the symptom: you picked the return version. Delete it and build the definition
-again with the plain block.
+Write one or two sentences on paper that say what your `square` function does. If you can't
+say it in words, you aren't ready to build it.
+
+### Step 2 · Define square
+
+Open the **Functions** category and drag out the block that says **to do something**. Click
+its name and change it to `square`. Then move your square loop from Lesson 1-2 inside it.
+
+<Callout title="Two blocks look almost the same">
+
+Take the one with no **return** socket at the bottom. The other one hands back a value. Its
+call block is rounded, so it won't snap into your program.
 
 </Callout>
 
-You'll use `return` eventually — in Lesson 1-11, when you write Python functions
-that *work something out* and hand back the answer, like the turn angle for a
-polygon. But `square` doesn't compute an answer; it drives the robot. There's
-nothing to hand back, so there's no return.
+### Step 3 · Call it
 
-Your main program then becomes short and readable — wait for the button, then
-call `square` as many times as you want:
+Open **Functions** again. There's a new block named **square**. Use it to draw three squares
+in a row, with a 30 cm drive between them.
 
-<BlockProgram
-  blocks={[
-    {name: 'wait_for_button_press'},
-    {name: 'call_square', alt: 'square call block', note: 'the call block is just the function’s name'},
-    {name: 'call_square', alt: 'square call block'},
-    {name: 'call_square', alt: 'square call block'},
-  ]}
-  caption="Three squares, three blocks. Everything about how a square gets drawn lives in the definition — the main program only says when."
-/>
+**You've succeeded when** the robot draws all three and your program has only one Repeat
+block in it.
 
-Notice the call block carries no extra wording: it's labeled **square**, because
-that's the name you gave the function. Your own functions turn into blocks that
-sit in the palette alongside the built-in ones.
+### Step 4 · Make a second function
 
-<KnowledgeCheck
-  question="What's the difference between defining a function and calling it?"
-  options={[
-    {text: 'Defining runs the code; calling just names it'},
-    {text: 'Defining writes what it does; calling runs it in your program', correct: true},
-    {text: 'They are two words for the same thing'},
-    {text: 'You can only call a function once'},
-  ]}
-  explanation="Defining is setup — it doesn't move the robot. The function only runs when you call it."
-/>
+Make a function called `triangle`. Write its sentence first, and work out the turn. Then
+draw a pattern that uses both of your new blocks.
 
-<KnowledgeCheck
-  question="Your program calls square (a 4-sided loop) four times. How many sides does the robot drive in total?"
-  options={[
-    {text: '4'},
-    {text: '8'},
-    {text: '16', correct: true},
-    {text: '1'},
-  ]}
-  explanation="Each call draws 4 sides, and you called it 4 times: 4 × 4 = 16."
-/>
+<TeacherNote title="Where students get stuck">
 
-<KnowledgeCheck
-  question="You built your square function, but the call block that appeared is rounded and won't snap into your main program. What went wrong?"
-  options={[
-    {text: 'You used the definition block with a return value instead of the plain one', correct: true},
-    {text: 'The function is empty, so there is nothing to call'},
-    {text: 'You have to press Run before the block will connect'},
-    {text: 'Function calls always go inside a Repeat block'},
-  ]}
-  explanation="A function with a return value stands for a value, so its call block is rounded and only fits in a slot where a number belongs — it can't join the program stack. Rebuild the definition with the plain 'to do something' block."
-/>
+**Defining again instead of calling.** They drag out a second **to do something** block.
+Point them to the ready-made **square** block in the Functions category.
 
-## Activity · Build reusable shapes
+**A rounded call block that won't snap in.** They took the block with the return socket.
+Delete the definition and start again with the plain one. The blocks inside can be dragged
+out and used again. Lesson 1-11 uses functions that return a value.
 
-**Say it in English first.** Before you build anything, write one or two plain
-sentences on paper describing what your function should do — for example:
-*"square: repeat 4 times — drive 30 cm, then turn 90°."* If you can't
-describe it in words, you're not ready to build it in blocks. Do the same for
-`triangle` before step 3.
+**Triangle:** Repeat 3, turn 120.
 
-1. Take your square loop from Lesson 1-2 and move it inside a new function named
-   `square`.
-2. In the main program, call `square` a few times and watch the robot retrace the
-   same square each time.
-3. Now make a second function, `triangle` — Repeat 3, and work the turn angle out
-   with the rule from Lesson 1-2 rather than looking it up. Call both in a sequence.
-
-<KnowledgeCheck
-  question="You want bigger squares everywhere in your program. With a square function, how many places do you change the size?"
-  options={[
-    {text: 'One — just inside the function', correct: true},
-    {text: 'One for every time you called it'},
-    {text: 'You have to rewrite the function'},
-    {text: 'Two'},
-  ]}
-  explanation="That's the payoff of a function: fix or change it in one place, and every call updates automatically."
-/>
-
-<TeacherNote title="Differentiation & common slip">
-
-**More support:** give a program with the function already made and ask students
-just to add `call` blocks. **More challenge:** have them build a pattern —
-square, triangle, square, triangle — from four calls. **Watch for:** students who
-*re-define* the function instead of *calling* it. Point them to the ready-made
-`square` block in the Functions palette.
-
-**The return-block slip.** The two definition blocks sit next to each other in the
-palette and read almost identically, so a handful of students will grab the one
-with the return socket every year. They usually don't notice at the definition
-stage — everything looks fine until the call block comes out rounded and won't
-connect, and then they assume they've broken something. Name the two blocks when
-you demo, and when a hand goes up over a call block that won't snap, that's the
-first thing to check. The fix is to delete the definition and rebuild it with the
-plain block; the blocks inside can be dragged out and reused rather than rebuilt.
+**More support:** give them a program with `square` already defined, and have them add the
+calls. **More challenge:** a third function that calls the other two, like a house.
 
 </TeacherNote>
 
+<KnowledgeCheck
+  question="Your square call block came out rounded and won't snap into the program. What happened?"
+  options={[
+    {text: 'You used the definition block with a return socket', correct: true},
+    {text: 'The function is empty'},
+    {text: 'You have to press RUN first'},
+    {text: 'Calls only fit inside a Repeat'},
+  ]}
+  explanation="A function that returns a value makes a rounded block, which only fits where a number goes. Build it again with the plain block."
+/>
+
 ## Real-world connections
 
-"Write it once, use it everywhere" is how all real software is built:
-
 <CardGrid>
-  <InfoCard tag="Apps" title="Buttons & menus">
-    An app defines a "button" once, then reuses it thousands of times across every screen.
+  <InfoCard tag="Apps" title="Buttons">
+    An app defines a button once and uses it on every screen.
   </InfoCard>
-  <InfoCard tag="Games" title="Spawning enemies">
-    One "make an enemy" function, called over and over, fills a whole level.
+  <InfoCard tag="Games" title="Making enemies">
+    One "make an enemy" function, called again and again, fills a level.
   </InfoCard>
-  <InfoCard tag="Robotics" title="Skill libraries">
-    Big robots are built from reusable skills — "pick up", "drive to" — called in different orders.
+  <InfoCard tag="Robotics" title="Skills">
+    Big robots have functions like "pick up" and "drive to", called in different orders.
   </InfoCard>
 </CardGrid>
 
 ## Wrap-up
 
-- Why put repeated code in a function? (Write once, reuse, and change it in one place.)
-- What are the two parts of using a function? (Define it, then call it.)
-- Does defining a function make the robot move? (No — only calling it does.)
+- Give two reasons to put a set of blocks in a function.
+- What's the difference between defining a function and calling it?
+- Which of the two makes the robot move?
 
-<TeacherNote title="Assessment & next lesson">
+<TeacherNote title="Answers and what's next">
 
-**Formative:** can students point at which code belongs in the function vs. the
-main program, and explain define vs. call? **Exit ticket:** "If `square`
-draws 4 sides and you call it 3 times, how many sides total?" (12). **Preview:**
-next lesson we make one function draw *any size* square by giving it a **parameter**.
+1. The program is shorter, and you can change it in one place.
+2. Defining says what it does. Calling runs it.
+3. Calling.
+
+**Exit ticket:** `square` drives 4 sides and you call it 3 times. How many sides does the
+robot drive? (12.)
+
+**Next:** all three squares are the same size. Lesson 1-4 lets each call choose its own.
 
 </TeacherNote>
-
 
 ## Resources
 

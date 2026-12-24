@@ -1,0 +1,288 @@
+---
+title: "Lesson 1-5 · Motors and Effort"
+sidebar_label: "1-5 · Motors"
+sidebar_position: 5
+---
+
+<LessonHeader
+  eyebrow="Module 1 · Learning to Drive"
+  title="Lesson 1-5 · Motors and Effort"
+  meta={['50–60 min', 'Driving Challenges', 'Under the hood']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+The XRP has no steering wheel. It has two motors, one for each drive wheel, and
+every move it makes comes from those two.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Predict how the robot moves from what each wheel is doing
+- Drive each motor yourself with **Set effort**
+- Explain the difference between **effort** and **speed**
+- Say which blocks finish on their own, and what stops the motors after the others
+
+</Objectives>
+
+<QuizLink id="module-01-driving/lesson-05-motors-and-effort" />
+
+## Two wheels, every move
+
+You're looking down at the robot. The arrows show which way each side drives, and a
+longer arrow means faster. For each one, say where the robot will go. Then press
+**Drive it**.
+
+<PlayFigure
+  src="/img/lesson-06/motors-straight-drive.svg"
+  alt="An XRP seen from above, front at the top; both side arrows point forward and are the same length. Pressing Drive it plays an animation: Both sides forward at the same speed: the robot drives straight ahead and its path is a straight line. It never turns, so it has no turning center."
+  caption="1. Both sides forward, same speed."
+/>
+
+<PlayFigure
+  src="/img/lesson-06/motors-curve-drive.svg"
+  alt="An XRP seen from above, front at the top; both side arrows point forward, but the left one is much longer than the right. Pressing Drive it plays an animation: Left side fast, right side slow: the robot curves to the right, circling a turning center that is off the robot, beyond its slower right side. A dotted circle shows the path around that point."
+  caption="2. Both sides forward, the left side faster."
+/>
+
+<PlayFigure
+  src="/img/lesson-06/motors-pivot-drive.svg"
+  alt="An XRP seen from above, front at the top; the right side has a forward arrow and the left side is marked stopped. Pressing Drive it plays an animation: Left side stopped, right side forward: the robot swings around its stopped left wheel, which is the turning center."
+  caption="3. Left side stopped, right side forward."
+/>
+
+<PlayFigure
+  src="/img/lesson-06/motors-spin-drive.svg"
+  alt="An XRP seen from above, front at the top; the left side arrow points backward and the right side arrow points forward. Pressing Drive it plays an animation: Left side backward, right side forward: the robot spins on the spot, turning around the pen hole in the chassis, midway between the wheels."
+  caption="4. Left side backward, right side forward."
+/>
+
+Steering by driving two wheels differently is called **differential drive**.
+
+<KnowledgeCheck
+  question="You want the robot to curve to the left. What should the wheels do?"
+  options={[
+    {text: 'Both go the same speed'},
+    {text: 'The left wheel goes faster than the right'},
+    {text: 'The right wheel goes faster than the left', correct: true},
+    {text: 'Both go backward'},
+  ]}
+  explanation="The robot curves toward its slower wheel. Clip 2 curved right because the right wheel was slower."
+/>
+
+## Driving each wheel: Set effort
+
+The <Block name="set_effort" /> block takes one number for the left wheel and one for
+the right. **Effort** is how hard the motor pushes.
+
+<Figure
+  src="/img/lesson-06/effort-scale.svg"
+  alt="A number line for effort, from minus 1, full backward, through 0, stopped, to 1, full forward. Minus 0.5 is half backward and 0.5 is half forward."
+  caption="A minus sign means backward. A bigger number means the motor pushes harder."
+/>
+
+Set the two efforts yourself and find all six moves.
+
+<DriveSim />
+
+<KnowledgeCheck
+  question="Set effort is left 0.4 and right -0.4. What does the robot do?"
+  options={[
+    {text: 'Drives slowly forward'},
+    {text: 'Drives backward'},
+    {text: 'Curves gently to the right'},
+    {text: 'Spins in place to the right', correct: true},
+  ]}
+  explanation="The left wheel pushes forward and the right wheel pushes backward just as hard, so the robot turns on the spot toward its right."
+/>
+
+<TeacherNote title="Letting them find the six moves">
+
+Give them two or three minutes with the sliders before anyone explains anything.
+**Swing around one wheel** is the one students miss: one slider has to be exactly 0.
+Ask who found two different ways to do it. There are four.
+
+The robot in the animations is a model. Real motors never match perfectly, so equal
+efforts will drift a little on the floor.
+
+</TeacherNote>
+
+## Effort is not speed
+
+The same effort can give different speeds. Send the robot over the hill twice, once
+with each button, and watch the two gauges.
+
+<PlayFigure
+  src="/img/lesson-06/effort-vs-speed-on-a-hill.svg"
+  alt="An animation of an XRP, seen from the side, driving over a hill: flat ground, an uphill slope, a flat top and a downhill slope, with an effort gauge and a speed gauge beside it. Effort control: the effort gauge stays at the same level the whole way, and the robot crawls up the slope, speeds up on the flat top and goes fastest down the other side; red dots dropped at equal time steps bunch together uphill and spread out downhill. Speed control: the speed gauge stays the same the whole way while the effort gauge climbs high going uphill, drops to medium on the top and falls low going downhill; blue dots are evenly spaced."
+  caption="The top gauge is effort and the bottom one is speed. Before you press: which will move each time?"
+/>
+
+Effort is how hard the motor pushes. Speed is what comes out of it. Set effort holds the
+push steady and lets the speed change.
+
+## Which blocks finish?
+
+`Straight` and `Turn` do a job, stop the motors, and then let the next block run.
+`Set effort` only starts the motors. The program goes straight on to the next block
+with the motors still running.
+
+They keep running until one of these happens:
+
+- a **Stop motors** block <Block name="stop_motors" /> runs
+- another block sets a new effort
+- the program ends
+
+<BlockProgram
+  blocks={[
+    {name: 'wait_for_button_press'},
+    {name: 'set_effort'},
+    {name: 'sleep', note: 'motors keep running'},
+  ]}
+  caption="Direct motor control: Set effort starts both wheels, and they stay on while the program sleeps."
+/>
+
+<KnowledgeCheck
+  question="A program has two blocks: Wait for button press, then Set effort 0.5, 0.5. What happens when you press the button?"
+  options={[
+    {text: 'The robot drives forward until it hits something'},
+    {text: 'The robot barely moves', correct: true},
+    {text: 'The robot drives 50 cm'},
+    {text: 'The robot drives for half a second'},
+  ]}
+  explanation="Set effort starts the motors and the program moves on. There are no more blocks, so the program ends, and that stops the motors."
+/>
+
+## Activity · Which one stops in the same place?
+
+You need the robot to drive 50 cm and stop. Here are two ways to do it.
+
+- **Timed:** Set effort `0.5` on both sides, then Sleep.
+- **Straight:** one Straight block, 50 cm.
+
+### Step 1 · Get the timed one close
+
+Build the timed program. Start it with Wait for button press. Mark a start line and change
+the number of seconds until the robot drives about 50 cm.
+
+### Step 2 · Move to another floor
+
+**Predict:** will it still drive 50 cm on carpet, a mat or a different floor? Run each
+program three times on both floors, and write down how far it went.
+
+| Program | First floor | Second floor |
+|---|---|---|
+| Timed | ____ ____ ____ | ____ ____ ____ |
+| Straight | ____ ____ ____ | ____ ____ ____ |
+
+### Step 3 · Compare
+
+Which program is closer to 50 cm on both floors? What do you think it knows that the other
+one doesn't?
+
+**You've succeeded when** you have all twelve numbers and can say which program you'd trust
+to stop at the edge of a table.
+
+<TeacherNote title="Running the test">
+
+No second floor? Put a towel down, or run once with fresh batteries and once with tired
+ones. The timed program misses by a different amount each time. Straight stays close.
+
+**Sleep is only a stand-in.** The robot has nothing to sense with yet, so time is all it
+has. This test is the reason Module 2 stops the robot with a sensor.
+
+Nobody needs **Stop motors** as the last block. The motors stop when the program ends.
+
+</TeacherNote>
+
+<KnowledgeCheck
+  question="You drive with Set effort at 0.5 on a smooth floor, then on thick carpet. What changes?"
+  options={[
+    {text: 'Nothing: 0.5 is 0.5'},
+    {text: 'The robot is slower on the carpet', correct: true},
+    {text: 'The robot raises its effort on the carpet'},
+    {text: 'The robot is faster on the carpet'},
+  ]}
+  explanation="The motors push just as hard on both, but the carpet pushes back more, so the robot moves more slowly."
+/>
+
+## How Straight knows when it's done
+
+Each motor has an **encoder**, a sensor that counts as the wheel turns. Turn the wheel
+and watch the count.
+
+<EncoderSim />
+
+One turn of the wheel rolls the robot forward by the distance around the tire. How far
+is that?
+
+<WheelRollSim />
+
+So `Straight` can turn a distance into a count. Pick a distance and an effort, and
+watch the count. Does a harder push change where the robot stops?
+
+<StraightSim />
+
+<KnowledgeCheck
+  question="A robot has wheels that roll 20 cm for every turn. How does Straight know when it has gone 50 cm?"
+  options={[
+    {text: 'It waits a set number of seconds'},
+    {text: 'It counts until each wheel has turned two and a half times', correct: true},
+    {text: 'It measures the floor with the rangefinder'},
+    {text: 'It counts one turn for each centimeter'},
+  ]}
+  explanation="50 ÷ 20 = 2.5 turns. The encoder counts them, so it doesn't matter how long they take."
+/>
+
+<KnowledgeCheck
+  question="The wheels slip on a dusty floor. What happens to a Straight block?"
+  options={[
+    {text: 'The robot stops short, because the wheels turned without moving it as far', correct: true},
+    {text: 'The robot drives too far'},
+    {text: 'Nothing: the encoder sees the slip'},
+    {text: 'Straight never finishes'},
+  ]}
+  explanation="An encoder counts wheel turns, not distance on the floor. A slipping wheel still counts."
+/>
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Mobility" title="Power wheelchairs">
+    Two driven wheels, each with its own motor. They turn in a doorway by spinning in place.
+  </InfoCard>
+  <InfoCard tag="Construction" title="Skid-steer loaders">
+    The wheels never swivel. The driver turns by running the left and right sides differently.
+  </InfoCard>
+  <InfoCard tag="Space" title="Mars rovers">
+    Perseverance counts wheel turns to estimate how far it has driven, and checks with its cameras in case the wheels slipped.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- How does a robot with no steering wheel turn?
+- What is the difference between effort and speed?
+- What happens to the motors when a `Straight` block finishes? What about `Set effort`?
+
+<TeacherNote title="Answers and what's next">
+
+1. It runs its two wheels differently and curves toward the slower one.
+2. Effort is how hard the motor pushes. Speed is how fast the robot goes as a result, and it depends on the floor, slope, battery and load.
+3. `Straight` stops the motors when its count is reached. `Set effort` leaves them running until something stops them.
+
+**Exit ticket:** write two efforts that spin the robot in place to the left. (Left
+minus, right plus, same size: -0.5 and 0.5.)
+
+**Next:** Lesson 1-6 drives curves and circles with an easier block, and flies a mission
+around the Moon.
+
+</TeacherNote>
+
+## Resources
+
+- [XRP Code IDE](https://xrpcode.wpi.edu)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

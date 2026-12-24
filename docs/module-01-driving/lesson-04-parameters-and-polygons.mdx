@@ -1,0 +1,290 @@
+---
+title: "Lesson 1-4 · Parameters and Polygons"
+sidebar_label: "1-4 · Parameters"
+sidebar_position: 4
+---
+
+<LessonHeader
+  eyebrow="Module 1 · Learning to Drive"
+  title="Lesson 1-4 · Parameters and Polygons"
+  meta={['75–90 min', 'Blockly Foundation', 'One function, many shapes']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view. This lesson
+runs longer than one period. A good place to stop is after the first activity.
+</TeacherBanner>
+
+Your `square` function always draws the same size. By the end of today you'll have one
+function that draws any size of any shape with equal sides.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Add a parameter to a function and use its value inside
+- Call one function with different values
+- Have a function work out a number for itself
+- Test a function with several values and predict each result
+
+</Objectives>
+
+<QuizLink id="module-01-driving/lesson-04-parameters-and-polygons" />
+
+## One function, three sizes
+
+You need a 20 cm square, a 35 cm square and a 60 cm square. How would you do it with what
+you know so far? What don't you like about that?
+
+This `square` block has a slot for a number. Press each call and watch. What changes, and
+what stays the same?
+
+<ShapeSim variant="square" hideProgram />
+
+The slot is called a **parameter**. The value you put in it is an **argument**. The
+parameter here is named `side_length`, and the argument in the first call is 20.
+
+**Think about it:** your `square` function has a Straight block and a Turn block inside.
+Which number in there has to come from the slot?
+
+<KnowledgeCheck
+  question="A program calls wave (times: 5). Which part is the argument?"
+  options={[
+    {text: 'wave'},
+    {text: 'times'},
+    {text: '5', correct: true},
+    {text: 'The whole block'},
+  ]}
+  explanation="times is the parameter, the name of the slot. 5 is the argument, the value in it for this call."
+/>
+
+<TeacherNote title="Hook (5–10 min)">
+
+Students will offer three functions: `square_small`, `square_medium`, `square_big`. Ask how
+many they'd need for every size from 10 to 60.
+
+</TeacherNote>
+
+## Activity · Give square a side length
+
+There are two parts: **add** the parameter, then **use** it. They happen in different
+places, so it's easy to do one and forget the other.
+
+### Step 1 · Add the parameter
+
+1. Click the small blue **gear** on your `to square` block. A bubble opens.
+2. Drag **input name: x** into the **inputs** block. Your function grows a row that says
+   **with: x**.
+3. Click the `x`, type `side_length`, and press Enter.
+4. Click the gear again to close the bubble.
+
+<Figure
+  src="/img/lesson-04/mutator-bubble.jpg"
+  alt="The mutator bubble open below the square definition block: an input name block held inside the inputs block, and the definition above now reading 'to square with: x'"
+  caption="Snap the input inside the inputs block, not beside it."
+/>
+
+### Step 2 · Use it inside the function
+
+Open the **Variables** category. There's a new rounded block named **side_length**. Drag it
+to the place in your function where the number should come from the slot.
+
+<Figure
+  src="/img/lesson-04/variables-palette.jpg"
+  alt="The Variables category open in the XRP Code palette, listing several variable blocks including side_length, with the cursor on it"
+  caption="XRP Code made this block when you added the parameter."
+/>
+
+### Step 3 · Call it with three sizes
+
+Your **square** call block has a socket now. Draw a 20 cm square, a 35 cm square and one
+more size that you choose.
+
+**You've succeeded when** one function draws three squares of three different sizes.
+
+If all three come out the same, look at the Straight block in your function. What's in its
+**cm** slot?
+
+<Reveal title="Check your function" hint="after yours runs">
+
+<BlockShot
+  src="/img/blocks/programs/square-function.png"
+  alt="A square function that takes a side-length parameter; the Straight block's cm uses the parameter, and a call passes 35"
+  caption="The cm slot holds side_length instead of a number. This call passes 35."
+/>
+
+</Reveal>
+
+<Reveal title="Stuck on the clicks? Watch the whole build" hint="try the steps first">
+
+<Video
+  src="/videos/l4-square-parameter.mp4"
+  mp4
+  caption="Building square with side_length, start to finish. A minute and a half, no sound."
+/>
+
+</Reveal>
+
+<TeacherNote title="Show the gear once, slowly">
+
+Nobody finds the gear alone. Students expect a menu, and instead they have to **drag a
+block inside another block** in a small bubble. If the function has no **with:** row, the
+input is beside the inputs block instead of inside it.
+
+**Every square is the same size:** they added the parameter and never used it.
+
+**A side_length block in the main program:** it only means something inside the function.
+
+</TeacherNote>
+
+## Which numbers change from shape to shape?
+
+You already have loops for a square, a triangle and a hexagon. Look at the three side by
+side. Which numbers are different?
+
+Now try a function that draws all of them. Its call has two slots.
+
+<ShapeSim variant="polygon" hideProgram sidesMax={20} />
+
+**Think about it:** nobody tells this function how far to turn. How could it know?
+
+<Reveal title="How does it know?" hint="talk it over first">
+
+The turn depends on the number of sides, and you found the rule in Lesson 1-2: 360 divided
+by the number of sides. The function already has `sides`, so it can do that division itself.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="A function is defined as rectangle (length, width). Do rectangle (50, 30) and rectangle (30, 50) do the same thing?"
+  options={[
+    {text: 'Yes, the numbers are the same'},
+    {text: 'No, the first number always goes to length', correct: true},
+    {text: 'Yes, the bigger number always goes to length'},
+    {text: 'No, one of them is an error'},
+  ]}
+  explanation="Arguments fill the slots in order. One call drives 50 first, and the other drives 30 first."
+/>
+
+## Activity · Build the polygon function
+
+A **polygon** is a closed shape with straight sides.
+
+### Step 1 · Plan it
+
+Finish this sentence on paper: *"polygon, with sides and side_length: repeat ____ times:
+drive ____, then turn ____."*
+
+### Step 2 · Build it
+
+Start a new function named `polygon` with two parameters, `sides` and `side_length`. To do
+the division, use this block from the **Math** category:
+<Block name="arithmetic_op" alt="Math block with an operator between two numbers" />
+
+### Step 3 · Test it
+
+Call `polygon (4, 20)` first, because you know what a square should look like. Then write
+down what you expect from each of these **before** you run it:
+
+<BlockProgram
+  blocks={[
+    {name: 'call_polygon_3_30', alt: 'polygon call block with sides 3 and side_length 30'},
+    {name: 'call_polygon_6_20', alt: 'polygon call block with sides 6 and side_length 20'},
+    {name: 'call_polygon_8_15', alt: 'polygon call block with sides 8 and side_length 15'},
+  ]}
+/>
+
+**You've succeeded when** all three shapes close, and you never typed a turn angle.
+
+<Reveal title="Check your function" hint="after yours runs">
+
+<BlockShot
+  src="/img/blocks/programs/polygon-function.png"
+  alt="A polygon function with parameters sides and side_length: a Repeat sides times containing Straight cm side_length and Turn Deg 360 ÷ sides"
+  maxWidth={520}
+  caption="sides is used twice: for the number of repeats and to work out the turn."
+/>
+
+The three calls draw a triangle, a hexagon and an octagon.
+
+</Reveal>
+
+### Step 4 · Go further
+
+1. Try 10, 12 and 20 sides in the animation above. What does the shape get closer to?
+2. **Challenge:** draw a pentagon, turn 72 degrees, and draw it again. Keep going. How many
+   pentagons until the robot is back where it started?
+
+<KnowledgeCheck
+  question="Which call draws the bigger shape?"
+  options={[
+    {text: 'polygon (8, 15)', correct: true},
+    {text: 'polygon (3, 30)'},
+    {text: 'They have the same distance around'},
+    {text: 'You can’t tell without the turn angle'},
+  ]}
+  explanation="The first drives 8 x 15 = 120 cm around, and the second drives 3 x 30 = 90 cm."
+/>
+
+<KnowledgeCheck
+  question="A student's polygon function uses 90 in the Turn block instead of 360 ÷ sides. Which test would NOT show the mistake?"
+  options={[
+    {text: 'polygon (3, 20)'},
+    {text: 'polygon (4, 20)', correct: true},
+    {text: 'polygon (6, 20)'},
+    {text: 'polygon (8, 15)'},
+  ]}
+  explanation="90 happens to be right for a square, so that test passes. That's why you test a function with more than one shape."
+/>
+
+<TeacherNote title="Running the polygon function (35–40 min)">
+
+**The division** is the only new move: drag the Math block into the Turn's **Deg** slot, set
+it to ÷, put 360 on the left and the `sides` variable on the right.
+
+**A shape that doesn't close:** check the math first, then wheel slip.
+
+**More sides** gets closer to a circle. **Challenge:** five pentagons, because 5 x 72 is 360.
+
+**More support:** give them the Repeat with `sides` already in it. **More challenge:** a
+`star` function, or a third parameter for effort.
+
+</TeacherNote>
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Printing" title="The print window">
+    Copies, paper size and color are arguments. One print function handles them all.
+  </InfoCard>
+  <InfoCard tag="Games" title="Difficulty">
+    Easy and hard are different values for the same game code.
+  </InfoCard>
+  <InfoCard tag="Design" title="Parts in every size">
+    Engineers draw a bolt once, with parameters, and make every size from it.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- What does a parameter let one function do?
+- `polygon` uses `sides` in two places. What are they?
+- Why test a function with more than one set of values?
+
+<TeacherNote title="Answers and what's next">
+
+1. Do the same job with a different value each time it's called.
+2. The number of repeats, and the turn angle.
+3. One test can pass by luck, like a 90-degree turn in a square.
+
+**Exit ticket:** what turn does `polygon (9, 10)` use, and how far does it drive in all?
+(40 degrees and 90 cm.)
+
+**Next:** Lesson 1-5 looks underneath Straight and Turn, at the two motors.
+
+</TeacherNote>
+
+## Resources
+
+- [XRP Code IDE](https://xrpcode.wpi.edu)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

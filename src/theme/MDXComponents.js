@@ -13,6 +13,8 @@ import TurnToSim from '@site/src/components/TurnSims';
 import ShapeSim from '@site/src/components/ShapeSims';
 import {EncoderSim, WheelRollSim, StraightSim} from '@site/src/components/EncoderSims';
 import {GyroHeadingSim} from '@site/src/components/GyroSims';
+import {DriveSim, CircleSim} from '@site/src/components/DriveSims';
+import {CodeRunSim} from '@site/src/components/CodeRunSims';
 import OptionalExtension, {SideBySide} from '@site/src/components/OptionalExtension';
 import {
   LessonHeader,
@@ -55,6 +57,9 @@ export default {
   WheelRollSim,
   StraightSim,
   GyroHeadingSim,
+  DriveSim,
+  CircleSim,
+  CodeRunSim,
   OptionalExtension,
   SideBySide,
   LessonHeader,
