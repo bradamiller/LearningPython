@@ -1755,5 +1755,36 @@ html[data-todos='on'] .navbar__item--todos { display: inline-block; }
 .codeSim__caption { padding: 0 1rem 0.9rem; font-size: 0.95rem; }
 @media (max-width: 480px) { .codeSim__code { font-size: 0.78rem; } .codeSim__left { padding-left: 0.4rem; padding-right: 0.4rem; } .codeSim .sim__btn, .driveSim .sim__btn { padding: 0.55rem 0.95rem; } }
 
+/* GridSims (Module 4): a board beside a dark panel */
+.gridSim__stage { flex: 1 1 300px; min-width: 0; background: #ffffff; display: flex; align-items: center; justify-content: center; }
+.gridSim__svg { max-width: 400px; }
+.gridSim__side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; color: #e8edf2; }
+.gridSim__side p { margin: 0; }
+.gridSim__say { font-size: 0.95rem; line-height: 1.45; min-height: 2.9em; }
+.gridSim__panel { flex-direction: column; gap: 0.7rem; }
+.gridSim__ax { font: 700 14px var(--ifm-font-family-base); fill: #5c656d; }
+.gridSim__plan { fill: none; stroke: #2e7d32; stroke-width: 5; stroke-dasharray: 8 6; stroke-linejoin: round; }
+.gridSim__next { fill: none; stroke: #2e7d32; stroke-width: 4; }
+.gridSim__mark { fill: #ffffff; stroke: #22527b; stroke-width: 3; }
+.gridSim__mark.is-start { fill: #22527b; }
+.gridSim__mark.is-dest { fill: #d1182c; stroke: #d1182c; }
+.gridSim__markText { font: 800 15px var(--ifm-font-family-base); fill: #22527b; }
+.gridSim__markText.is-start, .gridSim__markText.is-dest { fill: #ffffff; }
+.gridSim__plan-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; min-height: 2rem; list-style: none; counter-reset: step; font: 600 0.95rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gridSim__plan-list li { counter-increment: step; margin: 0; padding: 0 0.5rem; border-radius: 6px; background: #1e3a5f; color: #ffffff; }
+.gridSim__plan-list li::before { content: counter(step) ". "; color: #93b4ff; }
+.gridSim__plan-list li.is-on { background: #fde68a; color: #3b2a00; }
+.gridSim__plan-list li.is-on::before { color: #6b5310; }
+.gridSim__rules { margin: 0; padding: 0; list-style: none; font-weight: 600; font-size: 0.95rem; }
+.gridSim__rules li { display: flex; justify-content: space-between; gap: 0.6rem; margin: 0; padding: 0.2rem 0.45rem; border-radius: 5px; }
+.gridSim__rules li.is-on { background: #fde68a; color: #3b2a00; }
+.gridSim__path { min-height: 4.1rem; margin: 0; white-space: pre-wrap; }
+.gridSim__from { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+.gridSim__from > div { display: flex; flex-direction: column; }
+.gridSim__from strong { font: 700 1.5rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gridSim__log { height: 15.5rem; margin: 0; overflow: auto; font-size: 0.78rem; }
+.gridSim__log span { display: block; width: max-content; min-width: 100%; padding: 0 0.25rem; border-radius: 3px; }
+.gridSim__log span.is-on { background: #fde68a; color: #3b2a00; }
+
 /* Notes beside a composed block program wrap on a phone instead of running off the edge. */
 @media (max-width: 600px) { .blockProgram__note { white-space: normal; } }

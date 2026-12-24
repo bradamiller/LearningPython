@@ -10,6 +10,7 @@ import Todo from '@site/src/components/Todo';
 import {LineErrorSim, LineFollowSim, LineReadingSim} from '@site/src/components/LineFollowSims';
 import {RandomBounceSim, RangefinderSim} from '@site/src/components/SensorSims';
 import TurnToSim from '@site/src/components/TurnSims';
+import {PlanSim, PlannerSim, HeadingSim, DeliverySim} from '@site/src/components/GridSims';
 import ShapeSim from '@site/src/components/ShapeSims';
 import {EncoderSim, WheelRollSim, StraightSim} from '@site/src/components/EncoderSims';
 import {GyroHeadingSim} from '@site/src/components/GyroSims';
@@ -52,6 +53,10 @@ export default {
   RangefinderSim,
   LineFollowSim,
   TurnToSim,
+  PlanSim,
+  PlannerSim,
+  HeadingSim,
+  DeliverySim,
   ShapeSim,
   EncoderSim,
   WheelRollSim,

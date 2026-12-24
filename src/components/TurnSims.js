@@ -29,27 +29,27 @@ const LETTERS = ['N', 'E', 'S', 'W'];
 const NAMES = ['North', 'East', 'South', 'West'];
 const T = {aim: 1.6, check: 0.55, turn: 0.7, update: 0.75, ret: 0.8, drive: 0.9, hand: 0.6};
 
-const XRP_INNER = `<rect x="-59" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <rect x="51" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <rect x="-59" y="-46" width="118" height="75" rx="8" fill="#D3D7DB" fill-opacity="0.92" stroke="#5F666D" stroke-width="1.5"/> <rect x="-50" y="-38" width="100" height="58" rx="4" fill="#E9ECEF" fill-opacity="0.85" stroke="#9AA1A8" stroke-width="0.8"/> <circle cx="-49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <circle cx="49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <circle cx="-49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"/> <circle cx="49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"/> <rect x="-56" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"/> <rect x="45" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"/> <line x1="-50.5" y1="-17" x2="-50.5" y2="17" stroke="#6C757D" stroke-width="1"/> <line x1="50.5" y1="-17" x2="50.5" y2="17" stroke="#6C757D" stroke-width="1"/> <rect x="-40" y="-30" width="6" height="12" rx="2" fill="#F05A28"/> <rect x="34" y="-30" width="6" height="12" rx="2" fill="#F05A28"/> <rect x="-24" y="-42" width="48" height="37" rx="2" fill="#D1182C"/> <rect x="-6" y="-41" width="12" height="35" rx="1" fill="#2B2B2B"/> <rect x="-26" y="22" width="15" height="13" rx="1.5" fill="#2B2B2B"/> <rect x="-34" y="24" width="8" height="26" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"/> <rect x="-16" y="-58" width="32" height="13" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"/> <rect x="-18" y="-65" width="36" height="8" rx="1.5" fill="#B5172A"/> <circle cx="-8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"/> <circle cx="8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"/> <circle cx="-6.5" cy="-60" r="4" fill="#FFD43B" stroke="#142D50" stroke-width="1.4"/> <circle cx="6.5" cy="-60" r="4" fill="#FFD43B" stroke="#142D50" stroke-width="1.4"/> <circle cx="0" cy="0" r="5" fill="#FFFFFF" stroke="#142D50" stroke-width="1.8"/> <circle cx="0" cy="0" r="1.8" fill="#142D50"/>`;
+export const XRP_INNER = `<rect x="-59" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <rect x="51" y="-80" width="8" height="40" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <rect x="-59" y="-46" width="118" height="75" rx="8" fill="#D3D7DB" fill-opacity="0.92" stroke="#5F666D" stroke-width="1.5"/> <rect x="-50" y="-38" width="100" height="58" rx="4" fill="#E9ECEF" fill-opacity="0.85" stroke="#9AA1A8" stroke-width="0.8"/> <circle cx="-49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <circle cx="49" cy="-79" r="10" fill="#C3C8CD" stroke="#5F666D" stroke-width="1.3"/> <circle cx="-49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"/> <circle cx="49" cy="-79" r="4.5" fill="#F1EBDD" stroke="#8A7E62" stroke-width="0.8"/> <rect x="-56" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"/> <rect x="45" y="-21" width="11" height="42" rx="3.5" fill="#2B2B2B"/> <line x1="-50.5" y1="-17" x2="-50.5" y2="17" stroke="#6C757D" stroke-width="1"/> <line x1="50.5" y1="-17" x2="50.5" y2="17" stroke="#6C757D" stroke-width="1"/> <rect x="-40" y="-30" width="6" height="12" rx="2" fill="#F05A28"/> <rect x="34" y="-30" width="6" height="12" rx="2" fill="#F05A28"/> <rect x="-24" y="-42" width="48" height="37" rx="2" fill="#D1182C"/> <rect x="-6" y="-41" width="12" height="35" rx="1" fill="#2B2B2B"/> <rect x="-26" y="22" width="15" height="13" rx="1.5" fill="#2B2B2B"/> <rect x="-34" y="24" width="8" height="26" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"/> <rect x="-16" y="-58" width="32" height="13" rx="2" fill="#AEB4BA" stroke="#5F666D" stroke-width="1"/> <rect x="-18" y="-65" width="36" height="8" rx="1.5" fill="#B5172A"/> <circle cx="-8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"/> <circle cx="8" cy="-68" r="5.5" fill="#E4E7EA" stroke="#868E96" stroke-width="1"/> <circle cx="-6.5" cy="-60" r="4" fill="#FFD43B" stroke="#142D50" stroke-width="1.4"/> <circle cx="6.5" cy="-60" r="4" fill="#FFD43B" stroke="#142D50" stroke-width="1.4"/> <circle cx="0" cy="0" r="5" fill="#FFFFFF" stroke="#142D50" stroke-width="1.8"/> <circle cx="0" cy="0" r="1.8" fill="#142D50"/>`;
 
 const px = ([x, y]) => [X0 + x * SP, Y0 + (N - 1 - y) * SP];
-const fmtPos = ([x, y]) => `(${x}, ${y})`;
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+export const fmtPos = ([x, y]) => `(${x}, ${y})`;
+export const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 // get_desired_heading(), four plain comparisons as in Lesson 4-4
-function desiredHeading([x, y], [nx, ny]) {
+export function desiredHeading([x, y], [nx, ny]) {
   if (ny > y) return 0;
   if (nx > x) return 1;
   if (ny < y) return 2;
   return 3;
 }
-function why([x, y], [nx, ny]) {
+export function why([x, y], [nx, ny]) {
   if (ny > y) return 'y goes up';
   if (nx > x) return 'x goes up';
   if (ny < y) return 'y goes down';
   return 'x goes down';
 }
 
-function useFrame(fn) {
+export function useFrame(fn) {
   const fnRef = React.useRef(fn);
   fnRef.current = fn;
   React.useEffect(() => {
