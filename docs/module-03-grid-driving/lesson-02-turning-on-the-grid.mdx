@@ -1,0 +1,268 @@
+---
+title: "Lesson 3-2 · Turning on the Grid"
+sidebar_label: "3-2 · Turning on the Grid"
+sidebar_position: 2
+---
+
+<LessonHeader
+  eyebrow="Module 3 · Grid Driving"
+  title="Lesson 3-2 · Turning on the Grid"
+  meta={['45–55 min', 'Drives and turns', 'Plan, then code']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+Your robot can drive along a line as far as you want. With your two turns it can go anywhere on
+the grid. You'll plan the route, and the robot will drive it.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Describe a route as drives and turns
+- Predict where a list of calls takes the robot
+- Plan a route on paper, and turn the plan into code
+- Find the line that's wrong when the robot ends up in the wrong place
+
+</Objectives>
+
+<QuizLink id="module-03-grid-driving/lesson-02-turning-on-the-grid" />
+
+## Can you get to A, B and C?
+
+This route has three lines: a drive, a turn and another drive. Choose the numbers and the turn
+to reach **A**. **Say your plan out loud** before you press Run. Then do the same for **B** and
+**C**. Each letter is just above and to the right of its intersection.
+
+<CodeRunSim program="route" />
+
+<Reveal title="Check your three routes" hint="try all three first">
+
+- **A:** drive 2, turn clockwise, drive 2.
+- **B:** drive 3, turn counterclockwise, drive 1.
+- **C:** you can't get there with these three lines. The robot would have to turn **before** it
+  drives.
+
+</Reveal>
+
+**Talk about it:** the robot has turned to its left. "Clockwise" is still the same turn, but is
+it still toward the right side of the grid?
+
+<KnowledgeCheck
+  question="The robot is on an intersection, facing away from you. Where does this route take it?"
+  code={'drive_intersections(3)\nturn_clockwise()\ndrive_intersections(2)'}
+  options={[
+    {text: 'Back to where it started'},
+    {text: '3 intersections away from you, then 2 to the right', correct: true},
+    {text: '2 intersections away from you, then 3 to the right'},
+    {text: '3 intersections away from you, then 2 to the left'},
+  ]}
+  explanation="The first drive takes it 3 intersections away from you. Clockwise turns it to its right, and the last drive takes it 2 that way."
+/>
+
+<TeacherNote title="Left and right">
+
+Clockwise and counterclockwise are always from the robot's point of view. Students who mix them
+up can stand on the grid, face the way the robot faces, and turn themselves.
+
+**The question about clockwise:** no. A robot facing left turns clockwise to face away from
+you. Lesson 4-4 gives the four directions numbers for this reason.
+
+</TeacherNote>
+
+## Turning around
+
+On your circle, one `turn_clockwise()` brought the robot back the way it came. **Predict** how
+many it takes here, and then find out.
+
+<CodeRunSim program="around" />
+
+<Reveal title="How many turns?" hint="run all four first">
+
+- **1 turn:** a quarter turn, to the right.
+- **2 turns:** back the way it came.
+- **3 turns:** to the left. One `turn_counterclockwise()` does the same.
+- **4 turns:** all the way around, so the robot carries on the way it was going.
+
+A turn always ends at the next line. On the circle that was the line behind the robot. On the
+grid there's a line every 90 degrees.
+
+</Reveal>
+
+## Activity · Drive an L, and then your own route
+
+Paste this in at the end of the GRID DRIVING section. There's no new function to write, because
+a route is a list of calls to the ones you have.
+
+```python
+# --- Routes ---
+# A route is drives and turns, one line for each. Each one
+# ends on an intersection, where the next one can start.
+
+def test_l_shape():
+    # drive 2 intersections, turn right, drive 2 more, and
+    # say that it's done
+    pass
+
+def test_my_path():
+    # the route you planned on paper, one line for each part
+    pass
+```
+
+### Step 1 · Drive an L
+
+Write `test_l_shape()`. Start the robot with two intersections ahead of it and two more to the
+right. Put a coin or a piece of paper where you think it will stop, and run it.
+
+**You've succeeded when** the robot stops on your marker.
+
+### Step 2 · Plan your own route
+
+Choose a start and a finish on the grid, with at least **two** turns between them. Draw the
+route on paper, and write it down like directions:
+
+| Part | What the robot does |
+|---|---|
+| start | which intersection, and which way it faces |
+| 1 | drive ____ |
+| 2 | turn ____ |
+| 3 | drive ____ |
+| ... | |
+
+Swap plans with a partner. Walk their plan with your finger or your feet. Do you end where they
+say you will?
+
+### Step 3 · Drive it
+
+Turn the plan into `test_my_path()`, one line of Python for each row, and run it.
+
+**You've succeeded when** the robot stops where your drawing says. If it doesn't, follow your
+code and your plan together, line by line:
+
+- **The code and the plan disagree.** Fix the line of code.
+- **They agree, but the robot does something else on one line.** Test that function by itself.
+- **They agree, and the robot does what they say.** The plan is wrong. Fix it on paper first.
+
+<Reveal title="Check your L" hint="run test_l_shape() first">
+
+```python
+def test_l_shape():
+    drive_intersections(2)
+    turn_clockwise()
+    drive_intersections(2)
+    print("L done!")
+```
+
+</Reveal>
+
+**Challenge:** plan a second route from the same start to the same finish. Can you find one with
+fewer turns? Can you find one that passes fewer intersections?
+
+<KnowledgeCheck
+  question="Your route is drive 2, turn right, drive 1. The robot drives 2, turns left and drives 1. What is wrong?"
+  options={[
+    {text: 'The number in the first drive'},
+    {text: 'The code calls turn_counterclockwise() where the plan says to turn right', correct: true},
+    {text: 'track_to_intersection() doesn’t stop'},
+    {text: 'The robot started on the wrong intersection'},
+  ]}
+  explanation="Both drives are right, so look at the line between them. Turning right is clockwise."
+/>
+
+<KnowledgeCheck
+  question="Why can drive_intersections() start right after a turn?"
+  options={[
+    {text: 'The turn ends with a sensor on the new line', correct: true},
+    {text: 'The robot drives forward a little after every turn'},
+    {text: 'The motors remember the old line'},
+    {text: 'It can’t. You need a pause first'},
+  ]}
+  explanation="The turn stops because a sensor found the new line. The robot's center is still on the intersection, so the next drive has a line to follow."
+/>
+
+<TeacherNote title="Running the activity">
+
+**Plans on paper** save a lot of robot time. Don't let a team start Step 3 until a partner has
+walked their plan.
+
+**More support:** give them a drawn route, and have them write the table for it.
+
+**Challenge:** routes that only ever move toward the finish all pass the same number of
+intersections, whatever order the drives come in. The number of turns can differ. That's the
+idea behind the planner in Module 4, so let them find it.
+
+</TeacherNote>
+
+<TeacherNote title="Solution (teacher copy)">
+
+This lesson's addition to the GRID DRIVING section of `robot.py`. The whole file at the end of
+the module is in the [Module 3 sample programs](/teacher-guide/sample-programs/module-3).
+`test_my_path()` is one example; every team's is different. Class-track students write
+`tracker.` in front of the turns.
+
+```python
+# --- Routes ---
+# A route is drives and turns, one line for each. Each one
+# ends on an intersection, where the next one can start.
+
+def test_l_shape():
+    drive_intersections(2)
+    turn_clockwise()
+    drive_intersections(2)
+    print("L done!")
+
+def test_my_path():
+    drive_intersections(2)
+    turn_clockwise()
+    drive_intersections(1)
+    turn_counterclockwise()
+    drive_intersections(1)
+    print("Route done!")
+
+# ===== RUN =====
+board.wait_for_button()
+test_my_path()
+```
+
+</TeacherNote>
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Maps" title="Directions">
+    "Go 3 blocks, turn right, go 2 blocks" is the kind of list you just wrote.
+  </InfoCard>
+  <InfoCard tag="Warehouses" title="Picking an order">
+    A warehouse robot gets a list of drives and turns between the shelves.
+  </InfoCard>
+  <InfoCard tag="Factories" title="Cutting a shape">
+    A cutting machine follows a list of moves and changes of direction.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- What are the parts of a route on the grid?
+- How many turns make the robot face back the way it came? Why is that different from your
+  circle?
+- The robot ends up in the wrong place. How do you find out which line to fix?
+
+<TeacherNote title="Answers and what's next">
+
+1. Drives, counted in intersections, and turns.
+2. Two. A turn ends at the next line, and on the grid there's one every quarter turn.
+3. Follow the plan and the code together, one line at a time, until the robot does something
+   that one of them doesn't say.
+
+**Exit ticket:** write the calls for "drive 2, turn left, drive 1".
+
+**Next:** Lesson 3-3 is the module's project, a square that ends where it started.
+
+</TeacherNote>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

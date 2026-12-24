@@ -55,10 +55,9 @@ const sidebars = {
       collapsed: true,
       items: [
         'module-03-grid-driving/lesson-00-overview',
-        'module-03-grid-driving/lesson-01-introduction-to-the-grid',
-        'module-03-grid-driving/lesson-02-driving-multiple-intersections',
-        'module-03-grid-driving/lesson-03-turning-on-the-grid',
-        'module-03-grid-driving/lesson-04-final-project',
+        'module-03-grid-driving/lesson-01-driving-on-the-grid',
+        'module-03-grid-driving/lesson-02-turning-on-the-grid',
+        'module-03-grid-driving/lesson-03-final-project',
       ],
     },
     {

@@ -28,6 +28,11 @@
  *   ask       [function, answer]: a sensor question this line asks, for the tests
  *   stuck     true on the last step of a program that would never end
  *
+ * For the programs that call the student's own driving functions (Module 3):
+ *   more      true when the next step belongs to the same line, so "One line"
+ *             doesn't stop in the middle of a function call
+ *   inside    true for a move made inside a function, for the tests
+ *
  * A program can also have
  *   blocks(o)  the same program in Blockly: one row for each line, or null
  *   view       'pairs' (blocks beside Python), 'blocks' (blocks only), 'memory'
@@ -39,8 +44,15 @@
  *   pace       how long a line takes, compared with the others (1)
  *   counted    what "One line" is called when the rows aren't Python lines
  *   keepNote   true to leave the last line and its note showing at the end
+ *   start(o)   where the robot starts, {x, y, h}, with y counting up the screen
+ *   hidden(o)  Python the program needs that isn't shown on screen, because
+ *              students write it themselves. The tests run it.
+ *   prints     true when that hidden Python prints
+ *   plain      true to leave out the sensor readings and "no variables yet"
+ *   marks      places on the floor: {name, x, y}
+ *   high       the height of the drawing, when 270 isn't enough
  *
- * The robot starts at (0, 0) facing right; degrees are counterclockwise, as in
+ * The robot starts at (0, 0) facing right unless start() says otherwise; degrees are counterclockwise, as in
  * drivetrain.turn(). To add a program, add an entry here; the component and the
  * tests need no change.
  */
@@ -50,6 +62,14 @@ import {LS, lineValue} from './lineFollowCore.js';
 const rad = (d) => (d * Math.PI) / 180;
 const EDGE_X = 26; // cm: where the tape is in the drive-to-the-line program
 const CROSS_X = 28; // cm: where the cross is in the tracking program
+const BLOCK = 30; // cm between intersections on the Module 3 grid
+const GRID = {
+  tape: () => [0, 1, 2, 3].flatMap((n) => [[-6, n * BLOCK, 96, n * BLOCK], [n * BLOCK, -6, n * BLOCK, 96]]),
+  box: [-14, 104, -106, 20],
+  high: 350,
+  plain: true,
+  keepNote: true,
+};
 
 const straight = (line, cm) => ({line, move: {cm}, note: cm === 0 ? 'drives 0 cm, so nothing moves' : `drives ${cm} cm`});
 const turn = (line, deg) => ({line, move: {deg}, note: `turns ${deg} degrees`});
@@ -81,6 +101,43 @@ function* call(line, name, vars, body, back) {
 const drawSquare = (at, cm, name = 'side') => forRange(at, name, 4, function* () { yield straight(at + 1, cm); yield turn(at + 2, 90); }, 'local');
 
 // Arithmetic, worked out one operator at a time as Python does it.
+// The student's grid functions, on the drawn grid. `at` is where the robot is: x and
+// y in cm, and h, one of the four directions, in degrees.
+function* follow(line, at, more = false) {
+  const [dx, dy] = [Math.round(Math.cos(rad(at.h))), Math.round(Math.sin(rad(at.h)))];
+  const go = (cm) => { at.x += dx * cm; at.y += dy * cm; };
+  const along = dx ? at.x * dx : at.y * dy;
+  const act = {act: ['track_to_intersection'], inside: true};
+  // the first crossing at or ahead of the sensors
+  const cross = [0, 1, 2, 3].map((n) => (dx + dy) * n * BLOCK).filter((p) => p >= along + LS.aheadOfAxle).sort((a, b) => a - b)[0];
+  if (cross === undefined) {
+    go(16);
+    at.lost = true;
+    yield {line, ...act, move: {cm: 16}, stuck: true, note: 'off the end of the tape: no more crossings to find, so it never stops'};
+    return;
+  }
+  const cm = cross - along - LS.aheadOfAxle;
+  go(cm);
+  yield {line, ...act, ask: [['track_to_intersection', true]], move: {cm}, more: true, note: cm ? 'follows the line until both sensors see tape' : 'both sensors already see tape'};
+  go(LS.aheadOfAxle);
+  yield {line, inside: true, move: {cm: LS.aheadOfAxle}, more, note: 'then drives 8.75 cm, to put its center there'};
+}
+function* corner(line, at, dir, more = false) { // dir: -1 is clockwise
+  at.h = (at.h + dir * 90 + 360) % 360;
+  yield {line, act: [dir < 0 ? 'turn_clockwise' : 'turn_counterclockwise'], inside: true, move: {deg: dir * 90}, more, note: `turns ${dir < 0 ? 'clockwise' : 'counterclockwise'} until a sensor finds the next line`};
+}
+function* intersections(line, at, count, more = false) {
+  for (let i = 1; i <= count && !at.lost; i += 1) {
+    yield {line, print: `  Intersection ${i} of ${count}`, more: true, note: `setting off for intersection ${i} of ${count}`};
+    yield* follow(line, at, more || i < count);
+  }
+}
+const DRIVE_INTERSECTIONS = `def drive_intersections(count):
+    for i in range(count):
+        print("  Intersection", i + 1, "of", count)
+        track_to_intersection()
+`;
+
 const EXPRESSIONS = {
   '20 + 2 * 5': ['20 + 10', '30'],
   '(20 + 2) * 5': ['22 * 5', '110'],
@@ -470,7 +527,7 @@ export const PROGRAMS = {
     box: [-12, 46, -17, 17],
     tape: () => [[-12, 0, 46, 0], [CROSS_X, -5, CROSS_X, 5]],
     pace: 0.6,
-    startY: (o) => -o.from, // the screen's y grows downward
+    start: (o) => ({x: 0, y: o.from, h: 0}),
     options: {
       from: {label: 'Start', choices: [0, 0.8, -0.8], names: ['on the line', 'left of the line', 'right of the line'], start: -0.8},
     },
@@ -549,6 +606,102 @@ export const PROGRAMS = {
         yield {line: 3, roll: {deg: -4}, note: 'still spinning'};
       }
       yield {line: 4, act: ['stop'], note: `stopped after about ${Math.round(a / 10) * 10} degrees`};
+    },
+  },
+
+  /* ---------- Driving on the grid (Module 3) ---------- */
+
+  arrive: {
+    ...GRID,
+    options: {
+      from: {label: 'Start', choices: ['between', 'center', 'sensors'], names: ['between two', 'its center on one', 'its sensors on one'], start: 'between'},
+    },
+    start: (o) => ({x: BLOCK, y: {between: 12, center: 0, sensors: -LS.aheadOfAxle}[o.from], h: 90}),
+    lines: () => ['track_to_intersection()', 'print("First intersection")', 'track_to_intersection()', 'print("Second intersection")'],
+    *run(o) {
+      const at = this.start(o);
+      yield* follow(0, at);
+      yield say(1, 'First intersection');
+      yield* follow(2, at);
+      yield say(3, 'Second intersection');
+    },
+  },
+
+  // drive_intersections() before the student has written it: what it should do.
+  several: {
+    ...GRID,
+    prints: true,
+    options: {n: {label: 'count', choices: [1, 2, 3, 4], start: 3}},
+    start: () => ({x: BLOCK, y: 0, h: 90}),
+    hidden: () => DRIVE_INTERSECTIONS,
+    lines: (o) => [`drive_intersections(${o.n})`, 'print("Parked")'],
+    *run(o) {
+      const at = this.start(o);
+      yield* intersections(0, at, o.n);
+      if (!at.lost) yield say(1, 'Parked');
+    },
+  },
+
+  route: {
+    ...GRID,
+    prints: true,
+    marks: [{name: 'A', x: 90, y: 60}, {name: 'B', x: 0, y: 90}, {name: 'C', x: 60, y: 0}],
+    options: {
+      a: {label: 'Leg 1', choices: [1, 2, 3], start: 1},
+      turn: {label: 'Corner', choices: [-1, 1], names: ['clockwise', 'counterclockwise'], start: -1},
+      b: {label: 'Leg 2', choices: [1, 2, 3], start: 1},
+    },
+    start: () => ({x: BLOCK, y: 0, h: 90}),
+    hidden: () => DRIVE_INTERSECTIONS,
+    lines: (o) => [`drive_intersections(${o.a})`, o.turn < 0 ? 'turn_clockwise()' : 'turn_counterclockwise()', `drive_intersections(${o.b})`],
+    *run(o) {
+      const at = this.start(o);
+      yield* intersections(0, at, o.a);
+      yield* corner(1, at, o.turn);
+      yield* intersections(2, at, o.b);
+      const here = !at.lost && this.marks.find((m) => m.x === at.x && m.y === at.y);
+      if (!at.lost) yield {line: 2, note: here ? `parked at ${here.name}` : 'parked, with no letter here'};
+    },
+  },
+
+  around: {
+    ...GRID,
+    prints: true,
+    options: {n: {label: 'Turns', choices: [1, 2, 3, 4], start: 1}},
+    start: () => ({x: BLOCK, y: 0, h: 90}),
+    hidden: () => DRIVE_INTERSECTIONS,
+    lines: (o) => ['drive_intersections(1)', ...Array(o.n).fill('turn_clockwise()'), 'drive_intersections(1)'],
+    *run(o) {
+      const at = this.start(o);
+      yield* intersections(0, at, 1);
+      for (let i = 1; i <= o.n; i += 1) yield* corner(i, at, -1);
+      yield* intersections(o.n + 1, at, 1);
+    },
+  },
+
+  // The project's square. How it's done stays off the screen.
+  square: {
+    ...GRID,
+    prints: true,
+    options: {side: {label: 'SIDE', choices: [1, 2, 3], start: 2}},
+    start: () => ({x: 0, y: 0, h: 90}),
+    hidden: () => `${DRIVE_INTERSECTIONS}def test_square():
+    for side in range(4):
+        print("Side", side + 1, "of 4")
+        drive_intersections(SIDE)
+        turn_clockwise()
+    print("Square complete!")
+`,
+    lines: (o) => [`SIDE = ${o.side}`, 'test_square()'],
+    *run(o) {
+      const at = this.start(o);
+      yield {line: 0, vars: {SIDE: o.side}, note: `SIDE is now ${o.side}`};
+      for (let i = 1; i <= 4; i += 1) {
+        yield {line: 1, print: `Side ${i} of 4`, more: true, note: `side ${i} of 4`};
+        yield* intersections(1, at, o.side, true);
+        yield* corner(1, at, -1, true);
+      }
+      yield say(1, 'Square complete!');
     },
   },
 
@@ -674,8 +827,8 @@ export const PACE = {line: 0.55, calc: 0.9, cmPerS: 32, degPerS: 150, fast: 5};
 
 export const freshRun = (name, o) => ({
   gen: PROGRAMS[name].run(o), step: null, left: 0, wait: 0,
-  ...((at) => ({x: 0, y: at, h: 0, trail: [[0, at]]}))(PROGRAMS[name].startY ? PROGRAMS[name].startY(o) : 0), vars: {}, printed: [], line: -1, note: '', done: false,
-  frames: [], waiting: [], calc: null, error: '', hold: false, stored: '', sense: null, stuck: false,
+  ...(({x, y, h}) => ({x, y: -y, h, trail: [[x, -y]]}))(PROGRAMS[name].start ? PROGRAMS[name].start(o) : {x: 0, y: 0, h: 0}), vars: {}, printed: [], line: -1, note: '', done: false,
+  frames: [], waiting: [], calc: null, error: '', hold: false, stored: '', sense: null, stuck: false, more: false,
   pace: PROGRAMS[name].pace || 1, keepNote: !!PROGRAMS[name].keepNote,
 });
 
@@ -714,6 +867,7 @@ export function nextLine(w) {
   w.wait = PACE.line * w.pace;
   if (s.sense) w.sense = s.sense;
   if (s.stuck) w.stuck = true;
+  w.more = !!s.more;
   if (s.roll) w.rolling = {cm: (s.roll.cm || 0) / w.wait, deg: (s.roll.deg || 0) / w.wait, time: w.wait};
   w.waiting = s.waiting || [];
   w.hold = !!s.hold;

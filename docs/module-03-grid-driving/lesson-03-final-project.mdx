@@ -1,0 +1,255 @@
+---
+title: "Lesson 3-3 · Final Project"
+sidebar_label: "3-3 · Final Project"
+sidebar_position: 3
+---
+
+<LessonHeader
+  eyebrow="Module 3 · Grid Driving"
+  title="Lesson 3-3 · Final Project"
+  meta={['50–60 min', 'Capstone', 'Drive a square']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+Your robot will drive a square on the grid, and finish where it started, facing the way it
+started.
+
+<Objectives>
+
+By the end of this project you will be able to:
+
+- Find the part of a route that repeats, and put it in a loop
+- Build a program one tested step at a time
+- Tune a robot until its route ends where it began
+
+</Objectives>
+
+<QuizLink id="module-03-grid-driving/lesson-03-final-project" />
+
+## The mission
+
+Each side of the square is two intersections long, with a right turn at every corner. Your
+program has to:
+
+1. drive the square with a loop, not four copies of the same lines
+2. print which side it's on
+3. finish on the intersection where it started, facing the same way
+
+**Predict** where the robot is, and which way it faces, when the shell says `Side 3 of 4`. Then
+run it and check. The program's lines are hidden, because writing them is your job.
+
+<CodeRunSim program="square" />
+
+Change `SIDE` and run it again. What changes in the shell, and what doesn't?
+
+<KnowledgeCheck
+  question="The robot turns right four times on its way around. How far has it turned in all?"
+  options={[
+    {text: '90 degrees'},
+    {text: '180 degrees'},
+    {text: '270 degrees'},
+    {text: '360 degrees', correct: true},
+  ]}
+  explanation="Four quarter turns are one full turn. That's why it finishes facing the way it started."
+/>
+
+## Activity · Plan before you build
+
+Paste this in at the end of the GRID DRIVING section:
+
+```python
+# --- Final project ---
+# A square: four sides of SIDE intersections, with a right
+# turn at every corner, back to the start.
+SIDE = 2                 # intersections on each side
+
+def test_one_side():
+    # one side of the square and its corner
+    pass
+
+def test_square():
+    # the project
+    pass
+```
+
+Write the whole square on paper first, one line for each drive and each turn, the way you did
+in Lesson 3-2. Then answer these:
+
+- Which lines are the same every time? Draw a box around one set of them.
+- How many times does the box repeat?
+- Which part of the message `Side 3 of 4` changes?
+
+<TeacherNote title="What to look for in a plan">
+
+A box with two lines in it, a drive and a right turn, that repeats four times. Teams that leave
+out the last turn, because the robot is already back, have noticed something real. Ask which
+way it faces at the end, and what the loop would look like without it.
+
+</TeacherNote>
+
+## Activity · Build it in steps
+
+### Step 1 · One side
+
+Write `test_one_side()`, using `SIDE` for the number. Start the robot on a corner of the
+square, facing along the first side.
+
+**You've succeeded when** it stops on the next corner, facing along the second side.
+
+### Step 2 · Two sides
+
+Write `test_square()` with a loop, but make it repeat only twice. Mark the floor where you
+think the robot will stop.
+
+**You've succeeded when** it stops on the opposite corner of the square, and the shell printed
+two sides.
+
+### Step 3 · The whole square
+
+Now make it repeat four times.
+
+**You've succeeded when** the robot finishes where it started, facing the way it started. If it
+gets lost on the way, find the first drive or turn that went wrong, and test that function by
+itself.
+
+### Step 4 · Every time
+
+Run it three times in a row without touching the code. Fix whatever goes wrong most often, and
+write down what you changed.
+
+<KnowledgeCheck
+  question="A team’s robot drives three sides and stops. The shell says Side 1, Side 2 and Side 3. What should they check first?"
+  options={[
+    {text: 'Whether turn_clockwise() turns too far'},
+    {text: 'The number in range()', correct: true},
+    {text: 'The number in SIDE'},
+    {text: 'Whether the battery is low'},
+  ]}
+  explanation="The robot did everything the program told it to, three times. The loop has to run four times."
+/>
+
+<TeacherNote title="Running the project">
+
+Hold teams to the steps. Most trouble with a whole square is one bad turn, and it's much easier
+to see in Step 1.
+
+**What usually needs tuning**
+
+- **The turn goes past the line:** the first part of the turn is too long, or `TURN_EFFORT` is
+  too high.
+- **The robot turns beside the intersection:** the 8.75 cm in `track_to_intersection()` doesn't
+  match this robot.
+- **It loses the line on a long side:** `BASE_EFFORT` is too high.
+
+**More support:** give them the plan from the paper step, with the box already drawn.
+
+</TeacherNote>
+
+<TeacherNote title="Solution (teacher copy)">
+
+The loop is the graded work, so there's no answer for students to open. This is the last
+addition to the GRID DRIVING section of `robot.py`. The whole file is in the
+[Module 3 sample programs](/teacher-guide/sample-programs/module-3). Class-track students write
+`tracker.turn_clockwise()`.
+
+```python
+# --- Final project ---
+# A square: four sides of SIDE intersections, with a right
+# turn at every corner, back to the start.
+SIDE = 2                 # intersections on each side
+
+def test_one_side():
+    drive_intersections(SIDE)
+    turn_clockwise()
+
+def test_square():
+    for side in range(4):
+        print("Side", side + 1, "of 4")
+        drive_intersections(SIDE)
+        turn_clockwise()
+    print("Square complete!")
+
+# ===== RUN =====
+board.wait_for_button()
+test_square()
+```
+
+</TeacherNote>
+
+## Activity · Make it your own
+
+Choose one, and plan it on paper first:
+
+<CardGrid>
+  <InfoCard tag="Option A" title="The other way around">
+    Drive the same square with left turns. Where does it have to start?
+  </InfoCard>
+  <InfoCard tag="Option B" title="A rectangle">
+    Two sides are longer than the other two. What repeats now, and how many times?
+  </InfoCard>
+  <InfoCard tag="Option C" title="There and back">
+    Drive the square one way, turn around, and drive it again the other way.
+  </InfoCard>
+</CardGrid>
+
+<TeacherNote title="Answers to the three options">
+
+**Option A** changes the turn, and starts on the bottom-right corner, so there's grid to the
+left.
+
+**Option B** repeats twice, with two sides in each pass:
+
+```python
+def test_rectangle():
+    for half in range(2):
+        drive_intersections(2)
+        turn_clockwise()
+        drive_intersections(3)
+        turn_clockwise()
+```
+
+**Option C** ends the first square back at the start, facing the way it started. The second one
+has to begin along the side the robot just came back on, which is a single `turn_clockwise()`
+away. After that every turn is to the left. Turning all the way around first would
+point the robot off the grid, and it's worth letting them find that out on paper.
+
+</TeacherNote>
+
+## Activity · Show it and reflect
+
+Show your robot, and answer these:
+
+- What went wrong most often, and how did you fix it?
+- In Module 1 you drove a square with `straight()` and `turn()`. Which square ends closer to
+  where it started? Why?
+- Someone tapes a grid with much bigger squares. What do you have to change in your program?
+
+## Wrap-up
+
+You wrote one new driving function in this module, and it drives any route on the grid. But
+you had to plan every route yourself. In Module 4 you'll name an intersection, and the robot
+will work out the way there.
+
+<TeacherNote title="Assessment and what's next">
+
+**Reflection:** the grid square ends closer, because every line and intersection puts the robot
+back on track, while small errors add up with distances and angles. On a bigger grid, nothing
+has to change.
+
+**Grading:** a 50-point rubric works well, with ten points each for using the earlier functions
+unchanged, using a loop, driving all four sides, finishing at the start, and printing the side.
+Reward the tuning. On real tape, finishing on the right intersection is success, even if the
+robot is a little crooked.
+
+**Next:** Module 4. Students write "go to (2, 3)", and the program plans the drives and turns.
+
+</TeacherNote>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Code IDE](https://xrpcode.wpi.edu)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

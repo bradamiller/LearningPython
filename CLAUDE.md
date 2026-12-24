@@ -2267,6 +2267,22 @@ the old lessons.
 - 2-7's cross strip is 10 cm, so a 90 degree turn can't put the sensors (8.75 cm out) on it.
   Students check that turn by hand over a ruler instead.
 
+**Nano-style rework of Module 3 (2026-12-24, same draft branch, not live; Brad: "Draft Module
+3").** Same pattern and the same hold on supporting materials.
+- **Renumbered:** old 3-1 and 3-2 are now 3-1 (`lesson-01-driving-on-the-grid`), old 3-3 is 3-2
+  (`lesson-02-turning-on-the-grid`) and old 3-4 is 3-3 (`lesson-03-final-project`). Image folders
+  keep their old names. `slides.json`, `build_templates.py`, the templates, sample programs,
+  teacher guide and `pacing.mdx` ("four lessons") still describe the old module.
+- **New `CodeRunSim` programs on a drawn grid:** `arrive`, `several` (3-1), `route`, `around`
+  (3-2), `square` (3-3, with the function's code hidden because students write it).
+- **The square's loop appears only in teacher notes.** 3-0 uses `square-path.svg`, a copy of
+  `square-run.svg` without the panel that prints the loop. No lists before Module 4, so the
+  rectangle option is a loop that repeats twice.
+- "Segment" (the tape between two intersections) is defined in 3-1. Module 6 relies on it.
+- **Not taught anywhere in the drafts of Modules 1 to 3:** `global` (now 5-3), `set_threshold()`,
+  and `elif` (used in 5-3's `print_grid()`, never explained). 6-3 says students found the
+  biggest number in a list in Module 1. They never did, in the live course either.
+
 **HEIF/HEIC from Brad's Mac won't render in a browser** — convert to JPG first.
 On his machine ImageMagick handles it (`magick in.heif -background white -flatten
 out.jpg`); in this sandbox install the decoder first:

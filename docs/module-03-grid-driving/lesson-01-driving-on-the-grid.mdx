@@ -1,0 +1,349 @@
+---
+title: "Lesson 3-1 · Driving on the Grid"
+sidebar_label: "3-1 · Driving on the Grid"
+sidebar_position: 1
+---
+
+<LessonHeader
+  eyebrow="Module 3 · Grid Driving"
+  title="Lesson 3-1 · Driving on the Grid"
+  meta={['60–70 min', 'Reusing your functions', 'Counting intersections']}
+/>
+
+<TeacherBanner>
+Teacher mode is on. Toggle it off (bottom-right) to preview the student view.
+</TeacherBanner>
+
+There's a grid of tape on the floor, and your robot already knows how to drive on it. Today
+you'll find out why, and then write one function that drives as far along a line as you want.
+
+<Objectives>
+
+By the end of this lesson you will be able to:
+
+- Explain why your Module 2 functions work on a grid
+- Predict where the robot stops from where it starts
+- Write tests from a description of what they should do
+- Write a function that drives a chosen number of intersections
+
+</Objectives>
+
+<QuizLink id="module-03-grid-driving/lesson-01-driving-on-the-grid" />
+
+## What will the sensors see?
+
+Look at the grid on your floor. A place where two lines cross is an **intersection**. The tape
+between two intersections is a **segment**.
+
+**Talk about it:** the robot follows one of the lines to an intersection. What do its two
+sensors see there? Which function of yours drives it to the next intersection?
+
+<Reveal title="What you already have" hint="decide first">
+
+Both sensors see tape at once, just like on the cross you taped in Module 2. So
+`track_to_intersection()` stops there, and your two turns work there too.
+
+<Figure
+  src="/img/lesson-m3-01/grid.svg"
+  alt="A grid of three vertical and three horizontal taped lines. The nine places where they cross are circled: intersections. The XRP sits on the middle row between the first and second intersections, facing the next one."
+  caption="Each time you call track_to_intersection(), the robot drives to the next intersection."
+/>
+
+</Reveal>
+
+## Where does it stop?
+
+This program drives to an intersection and says so, twice. It can start in three places.
+**Predict** where the robot is when it prints each message, and then run it.
+
+<CodeRunSim program="arrive" />
+
+<Reveal title="What did you see?" hint="run all three starts first">
+
+- **Between two intersections:** it stops on the next two.
+- **With its center on an intersection:** the same. The sensors are already past that one, so
+  it doesn't count.
+- **With its sensors on an intersection:** that one counts as the first, so the robot ends up
+  one intersection short.
+
+The robot finishes every call with its center on an intersection and its sensors past it. That's
+why you can call the function again and again.
+
+</Reveal>
+
+<KnowledgeCheck
+  question="On the grid, a robot always stops one intersection too early. What should you check first?"
+  options={[
+    {text: 'Whether it started with its sensors on an intersection', correct: true},
+    {text: 'Whether the battery is low'},
+    {text: 'Whether the grid is big enough'},
+    {text: 'Whether KP is too high'},
+  ]}
+  explanation="The intersection under the sensors counts as the first one. Start with the robot's center on an intersection, or on a segment."
+/>
+
+<Callout kind="note" title="If you built the LineTrack class">
+
+Keep using it in this module. Where a lesson says `track_to_intersection()`, write
+`tracker.track_to_intersection()`. The tracker brings its own sensor and settings with it.
+
+</Callout>
+
+<TeacherNote title="Nothing new to tune">
+
+Same tape, same floor, same functions. Let students notice it: most of them expect a new kind
+of floor to need a new program.
+
+If the grid is on a different surface from the circle, measure the threshold again first
+(Lesson 2-1).
+
+</TeacherNote>
+
+## Activity · Drive to an intersection and turn
+
+The grid gets its own section of `robot.py`. Paste this in above `RUN`:
+
+```python
+# ===== GRID DRIVING =====
+# Drives the taped grid one intersection at a time. It uses
+# only the LINE TRACKING functions, so nothing here reads a
+# sensor. Every drive ends with the robot's center on an
+# intersection, ready to turn or to go on.
+
+def test_first_intersection():
+    # say what it's about to do, drive to the next
+    # intersection, and say that it's there
+    pass
+
+def test_arrive_and_turn():
+    # drive to the next intersection, then turn right
+    pass
+```
+
+From here on, a test comes with a description, and you write it.
+
+### Step 1 · Drive to the next intersection
+
+Write `test_first_intersection()`. Put the robot on a segment, facing an intersection, and run
+it. Then try it from two other places.
+
+**You've succeeded when** the robot stops with its center on the intersection, wherever it
+starts.
+
+### Step 2 · Turn there
+
+Write `test_arrive_and_turn()`. Before you run it, point to where the robot will face at the
+end.
+
+**You've succeeded when** the robot turns on the intersection and stops facing along the line
+to its right. If it does something else:
+
+- **It turns past that line and stops on a later one.** The first part of the turn is too long,
+  or `TURN_EFFORT` is too high.
+- **It stops as soon as it starts to turn.** The first part of the turn is too short, so a
+  sensor is still on the old line.
+
+<Reveal title="Check your two tests" hint="write and run both first">
+
+```python
+def test_first_intersection():
+    print("Driving to the next intersection...")
+    track_to_intersection()
+    print("I'm there!")
+
+def test_arrive_and_turn():
+    track_to_intersection()
+    turn_clockwise()
+```
+
+Your messages can say anything.
+
+</Reveal>
+
+## Any number of intersections
+
+To drive three intersections, you could write `track_to_intersection()` three times. What
+about ten? What if the number changes?
+
+Here's what you want instead: one function that takes the number. **Predict** what the shell
+will say for a count of 3, and then run it. Then try every count.
+
+<CodeRunSim program="several" />
+
+<Reveal title="What happened with a count of 4?" hint="run it first">
+
+There are only three intersections ahead. After the third one the tape ends, and the robot
+never sees another crossing, so the fourth call never finishes. The function trusts you to
+give it a number that fits.
+
+</Reveal>
+
+## Activity · Write drive_intersections()
+
+Paste this in at the end of the GRID DRIVING section:
+
+```python
+# --- A run of intersections ---
+# drive_intersections(count) is track_to_intersection() in a
+# loop. With the two turns, it makes every route on the grid.
+
+def drive_intersections(count):
+    """Drive count intersections in a row, and print which
+    one is next each time. Ends on the last one."""
+    pass
+
+def test_drive_run():
+    # drive three intersections, then say so
+    pass
+```
+
+This function comes with a **docstring** (Lesson 1-12) instead of steps. It says what the
+function does. How to do it is up to you. Work these out before you type:
+
+- Which part happens again and again? What kind of loop does something a set number of times?
+- The first message says `Intersection 1 of 3`. What does a loop variable start at?
+
+Then write `test_drive_run()`, and start the robot with three intersections ahead of it.
+
+**You've succeeded when** the robot stops on the third intersection, and the shell counted all
+three. Change the 3 to a 2 in your test, and check that both change.
+
+<Reveal title="Check your drive_intersections()" hint="write and test it first">
+
+```python
+def drive_intersections(count):
+    """Drive count intersections in a row, and print which
+    one is next each time. Ends on the last one."""
+    for i in range(count):
+        print("  Intersection", i + 1, "of", count)
+        track_to_intersection()
+```
+
+If yours has an `if` for the last intersection, try it without. Every drive ends in the same
+place, so the last one isn't special.
+
+</Reveal>
+
+**Challenge:** the robot drives `drive_intersections(2)` and then `drive_intersections(1)`. Is
+that the same as `drive_intersections(3)`? Say how you know, and then test it.
+
+<KnowledgeCheck
+  question="The robot starts with its center on an intersection and runs this. Where does it stop?"
+  code={'drive_intersections(2)'}
+  options={[
+    {text: 'On the next intersection'},
+    {text: 'On the second intersection ahead', correct: true},
+    {text: 'Halfway to the third one'},
+    {text: 'Just before the second one'},
+  ]}
+  explanation="The intersection it starts on doesn't count, because the sensors are already past it. Two drives end on the second one ahead."
+/>
+
+<KnowledgeCheck
+  question="Why does drive_intersections() work on a grid with bigger squares, with no changes?"
+  options={[
+    {text: 'It counts intersections, not centimeters', correct: true},
+    {text: 'The robot measures the grid when it starts'},
+    {text: 'KP changes with the size of the grid'},
+    {text: 'It doesn’t. You have to change the distance'},
+  ]}
+  explanation="No distance between intersections appears anywhere in your code. The robot drives until its sensors find the next one."
+/>
+
+<TeacherNote title="Running the activities">
+
+**The robot leaves the end of the grid** when the count is too big. It won't stop by itself, so
+have someone ready to pick it up.
+
+**More support:** have students write `track_to_intersection()` three times, run that, and then
+mark what repeats.
+
+**Challenge:** it is the same, because every drive starts and ends in the same position on an
+intersection. Only the printed messages differ.
+
+**A place to stop** if you teach this over two periods: after `test_arrive_and_turn()`.
+
+</TeacherNote>
+
+<TeacherNote title="Solution (teacher copy)">
+
+The GRID DRIVING section of `robot.py` as this lesson leaves it. Everything above it is as
+Lesson 2-9 left it. The whole file at the end of the module is in the
+[Module 3 sample programs](/teacher-guide/sample-programs/module-3). Class-track students write
+`tracker.` in front of the driving calls; `drive_intersections()` itself stays a function.
+
+```python
+# ===== GRID DRIVING =====
+# Drives the taped grid one intersection at a time. It uses
+# only the LINE TRACKING functions, so nothing here reads a
+# sensor. Every drive ends with the robot's center on an
+# intersection, ready to turn or to go on.
+
+def test_first_intersection():
+    print("Driving to the next intersection...")
+    track_to_intersection()
+    print("I'm there!")
+
+def test_arrive_and_turn():
+    track_to_intersection()
+    turn_clockwise()
+
+# --- A run of intersections ---
+# drive_intersections(count) is track_to_intersection() in a
+# loop. With the two turns, it makes every route on the grid.
+
+def drive_intersections(count):
+    """Drive count intersections in a row, and print which
+    one is next each time. Ends on the last one."""
+    for i in range(count):
+        print("  Intersection", i + 1, "of", count)
+        track_to_intersection()
+
+def test_drive_run():
+    drive_intersections(3)
+    print("Done!")
+
+# ===== RUN =====
+board.wait_for_button()
+test_drive_run()
+```
+
+</TeacherNote>
+
+## Real-world connections
+
+<CardGrid>
+  <InfoCard tag="Warehouses" title="Robots on a grid">
+    Warehouse robots cross a floor of marked squares, and count them to find a shelf.
+  </InfoCard>
+  <InfoCard tag="Elevators" title="Counting floors">
+    An elevator counts the floors as it passes them, and stops at yours.
+  </InfoCard>
+  <InfoCard tag="Cities" title="Counting blocks">
+    "Go three blocks" works in any city, however long its blocks are.
+  </InfoCard>
+</CardGrid>
+
+## Wrap-up
+
+- Why did your Module 2 functions work on the grid with no changes?
+- Where is the robot after every call to `track_to_intersection()`?
+- What does `drive_intersections()` count, and why is that better than a distance?
+
+<TeacherNote title="Answers and what's next">
+
+1. A grid intersection looks the same to the two sensors as the cross did.
+2. Its center is on an intersection, and its sensors are just past it.
+3. It counts intersections. The same number works on a grid of any size.
+
+**Exit ticket:** the robot is on an intersection with two more ahead. What happens if you call
+`drive_intersections(3)`? (It reaches both, and then drives off the end of the tape.)
+
+**Next:** in Lesson 3-2 students add turns, and plan a route before they write it.
+
+</TeacherNote>
+
+## Resources
+
+- [XRPLib Documentation](https://open-stem.github.io/XRP_MicroPython/)
+- [XRP Robot User Guide](https://xrpusersguide.readthedocs.io/)

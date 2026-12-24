@@ -87,3 +87,15 @@ out=svg('The square, from above',
 out=out.replace('<rect width="680"',style_extra+'\n  <rect width="680"',1)
 open(OUTDIR+'square-run.svg','w').write(out)
 print(round(T,2))
+
+# square-path.svg (Lesson 3-0): the same animation without the panel, which prints the loop that
+# students write in Lesson 3-3.
+def path_only(s):
+    import re
+    s = re.sub(r'\n\s*<text class="(?:h|n|sm)" x="4[23]\d"[^\n]*', '', s)
+    s = re.sub(r'<g opacity="0">(?:(?!</g>).)*?<rect x="420".*?</g>', '', s)
+    s = re.sub(r'<rect x="420".*?</text><text.*?</text>', '', s)
+    s = re.sub(r'<title id="fT">.*?</title>', '<title id="fT">The square, from above, path only</title>', s)
+    s = re.sub(r' A panel beside it names each stage:.*?(?=</desc>)', '', s)
+    return s.replace('viewBox="0 0 680 440" width="680" height="440"', 'viewBox="16 20 392 400" width="392" height="400"', 1)
+open(OUTDIR+'square-path.svg','w').write(path_only(out))

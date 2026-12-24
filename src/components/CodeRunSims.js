@@ -13,8 +13,8 @@ import {PROGRAMS, startOptions, wholeRun, freshRun, nextLine, advance, pressButt
  * pairs and syntax (1-8), store, count and order (1-9), loop, indent, counter,
  * grow and nested (1-10), call, answer, local and default (1-11), spiral,
  * compare and edge (2-2), branch, either and bounce (2-3), every (2-5), track
- * (2-7) and spin (2-8). Some show
- * Blockly blocks, some show memory boxes in place of the robot, and a program
+ * (2-7), spin (2-8), arrive and several (3-1), route and around (3-2) and square
+ * (3-3). Some show Blockly blocks, some show memory boxes in place of the robot, and a program
  * that waits for the robot's button gets a button to press. `caption` is the
  * line under the figure.
  *
@@ -149,7 +149,7 @@ export function CodeRunSim({program = 'loop', caption}) {
       const d = Math.min(left, 0.02);
       left -= d;
       if (!m.step && !nextLine(m)) { stop(); break; }
-      if (advance(m, d) && mode === 'one') { stop(); break; }
+      if (advance(m, d) && mode === 'one' && !m.more) { stop(); break; }
     }
     force();
   });
@@ -158,21 +158,22 @@ export function CodeRunSim({program = 'loop', caption}) {
 
   const lines = P.lines(opts);
   const rows = P.blocks && P.blocks(opts);
+  const high = P.high || H;
   const {k, cx, cy} = React.useMemo(() => {
     if (!P.box) return layout(wholeRun(program, opts).points);
     const [x0, x1, y0, y1] = P.box;
-    return {k: Math.min(W / (x1 - x0), H / (y1 - y0)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2};
+    return {k: Math.min(W / (x1 - x0), high / (y1 - y0)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2};
   }, [program, opts]);
   const tape = P.tape ? P.tape(opts) : [];
   const X = (x) => W / 2 + (x - cx) * k;
-  const Y = (y) => H / 2 + (y - cy) * k;
+  const Y = (y) => high / 2 + (y - cy) * k;
   const grid = 10 * k;
   const marks = (mid, len) => {
     const n = Math.ceil(len / grid) + 1;
     return Array.from({length: 2 * n + 1}, (_, i) => mid + (i - n) * grid).filter((v) => v >= 0 && v <= len);
   };
   const noVars = Object.keys(w.vars).length === 0 && w.frames.length === 0;
-  const prints = lines.some((l) => l.includes('print('));
+  const prints = P.prints || lines.some((l) => l.includes('print('));
   const shell = (
     <pre className="codeSim__shell" aria-label="The shell">
       {w.printed.length || w.error ? w.printed.join('\n') + (w.printed.length && w.error ? '\n' : '') : ' '}
@@ -192,14 +193,14 @@ export function CodeRunSim({program = 'loop', caption}) {
           <div className="codeSim__state">
             {!rows && P.view !== 'memory' && (P.view !== 'shell' || P.showVars) && (
               <div className="codeSim__vars">
-                {noVars && <span className="codeSim__none">no variables yet</span>}
+                {noVars && !P.plain && <span className="codeSim__none">no variables yet</span>}
                 <Vars vars={w.vars} />
                 {w.frames.map((f, n) => (
                   <span key={n} className="codeSim__frame"><em>inside {f.name}</em><Vars vars={f.vars} /></span>
                 ))}
               </div>
             )}
-            {P.tape && (
+            {P.tape && !P.plain && (
               <div className="codeSim__sense">
                 {['left', 'right'].filter((n) => (w.sense ? n in w.sense : n === 'left')).map((n) => (
                   <span key={n} className="codeSim__var is-sensor"><span>{n} sensor</span><strong>{w.sense ? w.sense[n].toFixed(2) : '\u2013'}</strong></span>
@@ -214,15 +215,21 @@ export function CodeRunSim({program = 'loop', caption}) {
         {P.view === 'memory' && <div className="codeSim__right"><Memory w={w} /></div>}
         {P.view !== 'shell' && P.view !== 'memory' && (
         <div className="sim__stage codeSim__stage">
-          <svg viewBox={`0 0 ${W} ${H}`} className="sim__svg" role="img"
+          <svg viewBox={`0 0 ${W} ${high}`} className="sim__svg" role="img"
                aria-label="The XRP seen from above on a grid floor, drawing a line as it drives. It moves only while a line of the program that drives it is running.">
-            <rect x="0" y="0" width={W} height={H} className="shapeSim__floor" />
+            <rect x="0" y="0" width={W} height={high} className="shapeSim__floor" />
             <g className="shapeSim__grid">
-              {marks(X(0), W).map((x) => <line key={`x${x.toFixed(1)}`} x1={x} x2={x} y1="0" y2={H} />)}
-              {marks(Y(0), H).map((y) => <line key={`y${y.toFixed(1)}`} y1={y} y2={y} x1="0" x2={W} />)}
+              {marks(X(0), W).map((x) => <line key={`x${x.toFixed(1)}`} x1={x} x2={x} y1="0" y2={high} />)}
+              {marks(Y(0), high).map((y) => <line key={`y${y.toFixed(1)}`} y1={y} y2={y} x1="0" x2={W} />)}
             </g>
             {tape.map(([x0, y0, x1, y1]) => (
               <line key={`${x0},${y0}`} x1={X(x0)} y1={Y(-y0)} x2={X(x1)} y2={Y(-y1)} stroke="#151515" strokeWidth={1.9 * k} />
+            ))}
+            {(P.marks || []).map((m) => (
+              <g key={m.name}>
+                <circle cx={X(m.x + 9)} cy={Y(-m.y - 9)} r="12" fill="#1f5f9e" />
+                <text x={X(m.x + 9)} y={Y(-m.y - 9) + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff">{m.name}</text>
+              </g>
             ))}
             {w.trail.length > 1 && (
               <polyline className="shapeSim__path" points={w.trail.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')} />
