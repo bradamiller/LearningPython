@@ -17,6 +17,8 @@ changes the file and for both tracks:
       lesson L but wrote NOTHING yet would have it (no answers);
   static/templates/<track>/robot-end-of-module-<N>.py
       a byte-identical copy of the module's last lesson file;
+      (any other .py left in those folders, from a lesson number
+      that no longer exists, is deleted)
   docs/templates.mdx
       the download page, with one table per module;
   docs/teacher-guide/sample-programs/_module-<N>-files.mdx
@@ -59,13 +61,13 @@ and class ops read the lesson's <OptionalExtension> fences
   Setting(name, lesson, ext=False, after=/before=)
       the `NAME = value` line from the lesson's skeleton fence.
   SetValue(name, lesson, value, evidence)
-      an in-place edit the lesson states in prose (2-9 raises
+      an in-place edit the lesson states in prose (2-8 raises
       BASE_EFFORT). `evidence` is a regex that must match the
       lesson text, so a changed lesson fails loudly.
   EditOutline(name, lesson, old, new, evidence)
       an in-place edit to one line of a function's outline that
-      the lesson states in prose (2-6 takes the minus sign out of
-      test_follow()'s steer). Same `evidence` rule as SetValue.
+      the lesson states in prose (2-6 has get_error() use both
+      sensors). Same `evidence` rule as SetValue.
   Func(name, lesson, full=False, pick=0, replace=False, ext=None,
        after=/before=)
       a function. OUTLINE = the student-visible skeleton fence in
@@ -75,7 +77,7 @@ and class ops read the lesson's <OptionalExtension> fences
       up to the file's lesson that defines it with a real body.
       full=True marks a function the lesson gives in full (see
       GIVEN_IN_FULL). replace=True rewrites an existing function
-      in place (2-6 get_error).
+      in place (4-2's planner, over the 4-1 stub).
   Rename(old, new, lesson)
       in-place rename: the new def line and docstring come from
       the lesson's fence defining `new`; the outline comments stay.
@@ -92,7 +94,7 @@ and class ops read the lesson's <OptionalExtension> fences
       given, the listed methods as outlines; bodies from the
       extension's Reveal.
   AddMethods(cls, lesson, names, kind, full=True)
-      methods added to an existing class (5-3's no-ops).
+      methods added to an existing class (5-3's Manhattan __init__).
   AddMethodText(cls, name, outline, body)
       a method the lesson describes only in prose (5-6).
   Object(name, lesson, after=)
@@ -929,10 +931,9 @@ def test_delivery():
         print("new position:", navigator.position,
               "heading:", HEADING_NAMES[navigator.heading])
 '''),
-    # 5-3 extension: "one more test -- test_two_planners() -- that
-    # runs the wall case against both objects: create a Manhattan()
-    # and a BFS(), set each one's blocked to [(1, 0), (1, 1)],
-    # and print each one's compute_path((0, 0), (3, 0))."
+    # 5-3 extension: "write test_two_planners(). Make a Manhattan()
+    # and a BFS(), set blocked on each to [(1, 0), (1, 1)], and
+    # print each one's compute_path((0, 0), (3, 0))."
     "test_two_planners": dict(frm="5-3", outline=None, body='''
 def test_two_planners():
     manhattan = Manhattan()
@@ -943,10 +944,9 @@ def test_two_planners():
     print("BFS:      ", bfs.compute_path((0, 0), (3, 0)))         # around
 '''),
     # 5-4 extension: "test_harness() hands in Manhattan() and BFS()";
-    # "test_swap() gets the same treatment: navigate() calls
-    # planner.compute_path(...), and the test sets blocked on
-    # Manhattan() and on your planner before handing each one to
-    # navigate()."
+    # "navigate() calls planner.compute_path(...) too. In
+    # test_swap(), set blocked on a Manhattan() and on your planner
+    # before you hand each one over."
     "test_harness": dict(frm="5-4", outline=None, body='''
 def test_harness():
     run_all_tests("Manhattan", Manhattan())
@@ -964,9 +964,10 @@ def test_swap():
     position = navigate(planner, (0, 0), (3, 3))        # around it
     position = navigate(planner, position, (0, 0))
 '''),
-    # 5-5: "the driving calls in the outline are tracker. or
-    # navigator.line_track. calls, as in Lesson 4-6, and the planner
-    # calls are planner.add_blocked() and planner.compute_path()."
+    # 5-5: "the driving calls are tracker. or navigator.line_track.
+    # calls, as in Lesson 4-6"; 5-3: "Where a later lesson says
+    # compute_bfs_path(position, destination), write
+    # planner.compute_path(position, destination)"
     "test_detect_once": dict(frm="5-5", outline='''
 def test_detect_once():
     # the navigator at (0, 0) facing North; destination (3, 3)
@@ -1016,9 +1017,9 @@ def test_detect_once():
             print("Drove to", navigator.position)
     print("All known obstacles:", planner.blocked)
 '''),
-    # 5-6: the function "wants to be a method of [Navigator] ... It
-    # returns only the two counts; the caller reads
-    # navigator.position afterwards, as in Lesson 4-6."
+    # 5-6: "With a Navigator, this function can be one of its
+    # methods ... it returns only the two counts ... print
+    # planner.blocked at the end."
     "test_navigate": dict(frm="5-6", outline=None, body='''
 def test_navigate():
     destination = (3, 3)
@@ -1029,13 +1030,13 @@ def test_navigate():
     steps, reroutes = navigator.navigate_with_detection(
         destination, rangefinder, OBSTACLE_CM
     )
-    print("Arrived at:", navigator.position, "facing", HEADING_NAMES[navigator.heading])
+    print("Now at:", navigator.position, "facing", HEADING_NAMES[navigator.heading])
     print("Steps:", steps, " Reroutes:", reroutes)
     print("All known obstacles:", planner.blocked)
 '''),
-    # 5-7 teacher copy: "the loop body is steps, reroutes =
+    # 5-7 teacher copy: "the call is steps, reroutes =
     # navigator.navigate_with_detection(dest, rangefinder,
-    # OBSTACLE_CM) and the final line prints planner.blocked".
+    # OBSTACLE_CM), and the last line prints planner.blocked".
     "test_capstone": dict(frm="5-7", outline='''
 def test_capstone():
     # planner.blocked at the top: empty on Run 1, last
@@ -1069,22 +1070,20 @@ def test_capstone():
 
         total_steps = total_steps + steps
         total_reroutes = total_reroutes + reroutes
-        print("  Arrived at", dest)
+        print("  Now at", navigator.position)
 
     print("=== FINAL REPORT ===")
     print("Total steps:", total_steps)
     print("Total reroutes:", total_reroutes)
     print("Obstacles discovered:", planner.blocked)
 '''),
-    # 6-4: "drive_path() is navigator.drive_path(path) ... the plans
-    # are made from navigator.position"; 6-5: "PLANNER_NAME chooses
-    # an object -- planner = Dijkstra() or planner = BFS() -- which
-    # is told the slow segment with planner.slow_edges = SLOW_EDGES
-    # and asked for
-    # the path with planner.compute_path()"; its teacher copy: "the
-    # three driving lines are navigator = Navigator(position,
-    # heading) before the button and navigator.drive_path(path)
-    # between the two times".
+    # 6-4: "the drive is navigator.drive_path(path) ... After
+    # Lesson 6-5, PLANNER_NAME chooses between BFS() and
+    # Dijkstra()"; 6-5: "choose an object ... Give it the slow
+    # roads, and plan with planner.compute_path()"; its teacher
+    # copy: "use navigator = Navigator(position, heading) before
+    # the button, and navigator.drive_path(path) between the two
+    # times".
     "test_drive_slow_grid": dict(frm="6-4", outline='''
 def test_drive_slow_grid():
     # 1. SLOW_EDGES = a list holding just SLOW_SEGMENT
@@ -1123,15 +1122,11 @@ def test_drive_slow_grid():
 '''),
 }
 
-# 5-6: "If you built the Navigator class in Lesson 4-6, this
-# function wants to be a method of it: position and heading become
-# self.position and self.heading and drop out of the parameter list
-# and the return, the driving calls go through self.line_track.
-# and self.get_desired_heading() / self.turn_to(), and the planner calls
-# are planner.add_blocked() and planner.compute_path(). It returns
-# only the two counts".
-# 5-5: "Give your BFS class an add_blocked(self, intersection)
-# method: your function, with self.blocked for BLOCKED"
+# 5-5: "BFS gets a method add_blocked(self, intersection), with
+# self.blocked for BLOCKED"
+# 5-6: "With a Navigator, this function can be one of its methods.
+# self.position and self.heading take the place of the first two
+# parameters, and it returns only the two counts."
 BFS_ADD_BLOCKED_OUTLINE = '''
 def add_blocked(self, intersection):
     # your function, with self.blocked for BLOCKED
@@ -1156,7 +1151,8 @@ def navigate_with_detection(self, destination, rangefinder, obstacle_cm):
     # arrived = False
     # while not arrived:
     #     plan from self.position; print the path
-    #     if the path is empty: say "No path"; return both
+    #     if the path is empty, and you are not at the
+    #         destination: say "No path"; return both
     #     rerouted = False
     #     for each next_pos in path:      -- Lesson 5-5
     #         face it
@@ -1183,7 +1179,7 @@ def navigate_with_detection(self, destination, rangefinder, obstacle_cm):
         path = planner.compute_path(self.position, destination)
         print("  Path from", self.position, ":", path)
 
-        if len(path) == 0:
+        if len(path) == 0 and self.position != destination:
             print("No path to", destination, "!")
             return step_count, reroute_count
 
@@ -1224,37 +1220,37 @@ CLASS_RULES = [
     # once THRESHOLD is gone -- the object's attribute is the only
     # faithful reading.
     ("2-7", None, NOT_ATTR + r"THRESHOLD\b", "sensor.threshold"),
-    # 2-9: "each call in them gets tracker. in front"; "the settings
+    # 2-8: "each call in them gets tracker. in front"; "the settings
     # moved from file-level capitals into self. attributes"
-    ("2-9", None, NOT_ATTR + r"(track_to_intersection|"
+    ("2-8", None, NOT_ATTR + r"(track_to_intersection|"
      r"turn_clockwise|turn_counterclockwise)\(", r"tracker.\1("),
-    ("2-9", None, NOT_ATTR + r"KP\b", "tracker.kp"),
-    ("2-9", None, NOT_ATTR + r"BASE_EFFORT\b", "tracker.base_effort"),
-    ("2-9", None, NOT_ATTR + r"TURN_EFFORT\b", "tracker.turn_effort"),
+    ("2-8", None, NOT_ATTR + r"KP\b", "tracker.kp"),
+    ("2-8", None, NOT_ATTR + r"BASE_EFFORT\b", "tracker.base_effort"),
+    ("2-8", None, NOT_ATTR + r"TURN_EFFORT\b", "tracker.turn_effort"),
     # 4-3: "Each compute_manhattan_path( in your file becomes
     # planner.compute_path(, in run_test() and in test_delivery()"
     ("4-3", None, NOT_ATTR + r"compute_manhattan_path\(", "planner.compute_path("),
-    # 5-3: "in Lesson 4-4's run_test() change planner.compute_path(...)
-    # to Manhattan().compute_path(...)"
+    # 5-3: "In run_test() from Lesson 4-3, change
+    # planner.compute_path(...) to Manhattan().compute_path(...)"
     ("5-3", {"run_test"}, r"planner\.compute_path\(", "Manhattan().compute_path("),
-    # 5-4 extension: the four edits. run_all_tests() "says
-    # global HARNESS_BLOCKED, and where it set BLOCKED it sets
-    # HARNESS_BLOCKED and then planner.blocked = HARNESS_BLOCKED"
+    # 5-4 extension: the four changes. run_all_tests() "says
+    # global HARNESS_BLOCKED. Wherever it set BLOCKED, it now sets
+    # HARNESS_BLOCKED, and then planner.blocked = HARNESS_BLOCKED"
     ("5-4", {"run_all_tests"}, r"(?m)^(\s*)global BLOCKED$", r"\1global HARNESS_BLOCKED"),
     ("5-4", {"run_all_tests"}, r"(?m)^(\s*)BLOCKED = (.*)$",
      r"\1HARNESS_BLOCKED = \2\n\1planner.blocked = HARNESS_BLOCKED"),
     ("5-4", {"check_path"}, NOT_ATTR + r"BLOCKED\b", "HARNESS_BLOCKED"),
     ("5-4", {"run_path_test", "run_no_path_test", "navigate", "run_all_tests"},
      NOT_ATTR + r"planner\(", "planner.compute_path("),
-    # 5-3: "compute_bfs_path( becomes planner.compute_path(, and
-    # BLOCKED becomes planner.blocked, whether a test sets it or
-    # reads it. planner.blocked = [...] needs no global"
+    # 5-3: "put planner. in front of the function names, use
+    # compute_path for compute_bfs_path, and use planner.blocked for
+    # BLOCKED. You don't need global for that one"
     ("5-3", None, NOT_ATTR + r"compute_bfs_path\b", "planner.compute_path"),
     ("5-3", None, NOT_ATTR + r"bfs_distances\(", "planner.bfs_distances("),
     ("5-3", None, NOT_ATTR + r"get_neighbors\(", "planner.get_neighbors("),
     ("5-3", None, r"(?m)^\s*global BLOCKED\n", ""),
     ("5-3", None, NOT_ATTR + r"BLOCKED\b", "planner.blocked"),
-    # 5-5: "calls are planner.add_blocked()"
+    # 5-5: add_blocked() is a BFS method on this track
     ("5-5", None, NOT_ATTR + r"add_blocked\(", "planner.add_blocked("),
 ]
 
@@ -1276,13 +1272,9 @@ def apply_rules(name, lines, lesson):
 # ---------------------------------------------------------------
 GIVEN_IN_FULL = {
     "test_sensors": ("2-1: the first test, given in full (Module 2 gives tests in full)", None),
-    "test_sweep": ("2-5: the no-motor % demo, given in full in required text", None),
-    "test_cross_moving": ("2-8: Module 2 test, given in full in the skeleton", None),
-    "test_track": ("2-8: Module 2 test, given in full in the skeleton", None),
-    "test_reverse": ("2-8: Module 2 test, given in full in the skeleton", None),
-    "test_turn": ("2-9: Module 2 test, given in full in the skeleton", None),
-    "test_course": ("2-9: Module 2 test, given in full in the skeleton", None),
-    "set_threshold": ("2-7: the global-keyword demo; its body is the lesson text", None),
+    "test_track": ("2-7: Module 2 test, given in full in the skeleton", None),
+    "test_turn": ("2-8: Module 2 test, given in full in the skeleton", None),
+    "test_course": ("2-8: Module 2 test, given in full in the skeleton", None),
     "compute_manhattan_path": ("4-1: a printing stub; 4-2: the skeleton gives the east loop", None),
     "drive_path": ("4-1: a printing stub; 4-4 gives the loop's last two lines with the steps as comments", None),
     "turn_to": ("4-4: a printing stub, given in full until 4-5 outlines the loop", ("4-4", "4-4")),
@@ -1291,10 +1283,10 @@ GIVEN_IN_FULL = {
     "test_planner": ("4-2: given in full; 4-3: given with blanks for the answer key", None),
     "run_test": ("4-3: given in full in the skeleton", None),
     "test_headings": ("4-4: given in full in the skeleton", None),
-    "print_grid": ("5-3: 'print_grid() is given -- it's formatting, not pathfinding'", None),
-    "run_all_tests": ("5-4: the suite is given ('the same program'); 6-3/6-5 edit it", None),
-    "navigate": ("5-4: given with run_all_tests as the swap demo", None),
-    "compare": ("6-3: 'compare() is given -- it's a print, not a planner'", None),
+    "print_grid": ("5-3: 'print_grid() is finished. You only have to use it.'", None),
+    "run_all_tests": ("5-4: 'run_all_tests() and navigate() are finished'; 6-3/6-5 edit it", None),
+    "navigate": ("5-4: 'run_all_tests() and navigate() are finished'", None),
+    "compare": ("6-3: 'compare() is finished'", None),
 }
 
 # ---------------------------------------------------------------
@@ -1318,37 +1310,44 @@ RECIPE = [
     ]),
     ("2-4", [
         AddImport("2-4", "import random"),
-        Func("test_random_bounce", "2-4"),
+        # "copy test_bounce() and name the copy
+        # test_random_bounce()": no skeleton, so it is the student's
+        Invent("test_random_bounce", "2-4"),
     ]),
     ("2-5", [
+        # "The setting goes under THRESHOLD, and the function goes
+        # under is_either_on_line()"
         Setting("SETPOINT", "2-5", after="THRESHOLD"),
-        # "Add both under THRESHOLD": SETPOINT goes with the
-        # settings; get_error() sits after get_right(), where every
-        # later teacher copy shows it.
-        Func("get_error", "2-5", after="get_right"),
+        Func("get_error", "2-5", after="is_either_on_line"),
         Banner("LINE TRACKING", "2-5", "===== LINE TRACKING ====="),
         Setting("BASE_EFFORT", "2-5"),
         Setting("KP", "2-5"),
         Func("test_follow", "2-5"),
-        Func("test_sweep", "2-5", full=True),
     ]),
     ("2-6", [
-        Func("get_error", "2-6", replace=True),
+        # no new skeleton: the body changes, and SETPOINT goes. The
+        # outline never says what happens to the minus sign, because
+        # that is the lesson's question.
+        EditOutline("get_error", "2-6", "# return how far the left sensor is from SETPOINT",
+                    "# return how far off the line the robot is (both sensors)",
+                    r"change the body of `get_error\(\)` so that it uses both sensors"),
         Delete("SETPOINT"),
-        # "the minus sign in front of the correction comes out"
-        EditOutline("test_follow", "2-6", "and minus the correction", "and the correction",
-                    r"minus sign\*\* in front of the correction comes out"),
     ]),
     ("2-7", [
         Func("is_at_cross", "2-7", after="is_either_on_line"),
-        Func("set_threshold", "2-7", full=True, pick=1, after="is_at_cross"),
+        Func("test_cross_moving", "2-7"),
+        Banner("FOLLOW TO A CROSS", "2-7", "--- Follow to a cross ---"),
+        Func("track_to_intersection", "2-7"),
+        Func("test_track", "2-7", full=True),
+        Invent("test_reverse", "2-7"),
+        Invent("test_count", "2-7"),
         # class track: "Paste it in place of the LINE SENSOR
         # functions (keep THRESHOLD out -- it's self.threshold now)"
         Delete("banner:LINE SENSOR", tracks=C),
         Delete("THRESHOLD", tracks=C),
         Delete("get_left", tracks=C), Delete("get_right", tracks=C),
         Delete("get_error", tracks=C), Delete("is_either_on_line", tracks=C),
-        Delete("is_at_cross", tracks=C), Delete("set_threshold", tracks=C),
+        Delete("is_at_cross", tracks=C),
         Banner("LINE SENSOR", "2-7", "LINE SENSOR (Lesson 2-7, class version)",
                before="test_sensors", tracks=C),
         Class("LineSensor", "2-7", ["get_left", "get_right", "get_error",
@@ -1357,63 +1356,53 @@ RECIPE = [
         Object("sensor", "2-7", after="LineSensor", tracks=C),
     ]),
     ("2-8", [
-        Banner("L2-8", "2-8", "--- Lesson 2-8:"),
-        Func("track_to_intersection", "2-8"),
-        Func("test_cross_moving", "2-8", full=True),
-        Func("test_track", "2-8", full=True),
-        Func("test_reverse", "2-8", full=True),
-        Invent("test_count", "2-8"),
-    ]),
-    ("2-9", [
-        Banner("L2-9", "2-9", "--- Lesson 2-9:"),
-        Setting("TURN_EFFORT", "2-9"),
-        Func("turn_clockwise", "2-9"),
-        Func("turn_counterclockwise", "2-9"),
-        Invent("turn_around", "2-9"),
-        Func("test_turn", "2-9", full=True),
-        Func("test_course", "2-9", full=True),
-        Invent("test_turn_around", "2-9"),
-        SetValue("BASE_EFFORT", "2-9", "0.4", r"raise `BASE_EFFORT` to \*\*0\.4\*\*"),
+        Banner("TURN TO THE NEXT LINE", "2-8", "--- Turn to the next line ---"),
+        Setting("TURN_EFFORT", "2-8"),
+        Func("turn_clockwise", "2-8"),
+        Func("turn_counterclockwise", "2-8"),
+        Invent("turn_around", "2-8"),
+        Func("test_turn", "2-8", full=True),
+        Func("test_course", "2-8", full=True),
+        Invent("test_turn_around", "2-8"),
+        SetValue("BASE_EFFORT", "2-8", "0.4", r"`BASE_EFFORT` is 0\.4 from here on"),
         # class track: "Paste it in place of the section's settings
-        # and four functions (keep the test functions)"
+        # and three functions (keep the test functions)"
         Delete("banner:LINE TRACKING", tracks=C),
         Delete("BASE_EFFORT", tracks=C), Delete("KP", tracks=C),
-        Delete("banner:L2-8", tracks=C), Delete("track_to_intersection", tracks=C),
-        Delete("banner:L2-9", tracks=C), Delete("TURN_EFFORT", tracks=C),
+        Delete("banner:FOLLOW TO A CROSS", tracks=C),
+        Delete("track_to_intersection", tracks=C),
+        Delete("banner:TURN TO THE NEXT LINE", tracks=C), Delete("TURN_EFFORT", tracks=C),
         Delete("turn_clockwise", tracks=C), Delete("turn_counterclockwise", tracks=C),
-        Banner("LINE TRACKING", "2-9", "LINE TRACKING (class version)",
+        Banner("LINE TRACKING", "2-8", "LINE TRACKING (class version)",
                before="test_follow", tracks=C),
-        Class("LineTrack", "2-9", ["track_to_intersection",
+        Class("LineTrack", "2-8", ["track_to_intersection",
                                    "turn_clockwise", "turn_counterclockwise"],
               after="banner:LINE TRACKING", tracks=C),
-        Object("tracker", "2-9", after="LineTrack", tracks=C),
+        Object("tracker", "2-8", after="LineTrack", tracks=C),
     ]),
-    ("2-10", [
-        Banner("L2-10", "2-10", "--- Lesson 2-10:"),
-        Func("test_reversal", "2-10"),
-        Func("test_final_project", "2-10"),
+    ("2-9", [
+        Banner("FINAL PROJECT 2", "2-9", "--- Final project ---"),
+        Func("test_reversal", "2-9"),
+        Func("test_final_project", "2-9"),
     ]),
     ("3-1", [
         Banner("GRID DRIVING", "3-1", "===== GRID DRIVING ====="),
         Func("test_first_intersection", "3-1"),
         Func("test_arrive_and_turn", "3-1"),
+        Banner("A RUN", "3-1", "--- A run of intersections ---"),
+        Func("drive_intersections", "3-1"),
+        Func("test_drive_run", "3-1"),
     ]),
     ("3-2", [
-        Banner("L3-2", "3-2", "--- Lesson 3-2:"),
-        Func("drive_intersections", "3-2"),
-        Func("test_two_by_hand", "3-2"),
-        Func("test_drive_run", "3-2"),
+        Banner("ROUTES", "3-2", "--- Routes ---"),
+        Func("test_l_shape", "3-2"),
+        Func("test_my_path", "3-2"),
     ]),
     ("3-3", [
-        Banner("L3-3", "3-3", "--- Lesson 3-3:"),
-        Func("test_l_shape", "3-3"),
-        Func("test_my_path", "3-3"),
-    ]),
-    ("3-4", [
-        Banner("L3-4", "3-4", "--- Lesson 3-4:"),
-        Setting("SIDE", "3-4"),
-        Func("test_one_side", "3-4"),
-        Func("test_square", "3-4"),
+        Banner("FINAL PROJECT 3", "3-3", "--- Final project ---"),
+        Setting("SIDE", "3-3"),
+        Func("test_one_side", "3-3"),
+        Func("test_square", "3-3"),
     ]),
     ("4-1", [
         # the main program first, over two stubs given in full
@@ -1425,7 +1414,7 @@ RECIPE = [
         Banner("MAIN", "4-1", "--- The main program"),
         Setting("DELIVERY_STOPS", "4-1"),
         Func("test_delivery", "4-1"),
-        # Step 4: "Rewrite test_delivery()" with the for loop
+        # Step 4: "rewrite test_delivery()" with the for loop
         # (Brad, 2026-11-19: one delivery, two, then the loop)
         EditOutline("test_delivery", "4-1",
                     "    # 2. plan the path from robot_position to (2, 3),\n"
@@ -1438,7 +1427,7 @@ RECIPE = [
                     "    #      drive it, and assign the pose it hands back\n"
                     "    #      print \"new position:\", robot_position,\n"
                     "    #            \"heading:\", robot_heading",
-                    r"Rewrite `test_delivery\(\)`: keep the two starting lines"),
+                    r"Now rewrite `test_delivery\(\)` so there's only one copy of the delivery, inside a loop"),
     ]),
     ("4-2", [
         # the planner: east given, north to write
@@ -1506,10 +1495,10 @@ RECIPE = [
         Setting("COLS", "5-2"),
         Func("get_neighbors", "5-2"),
         Invent("test_neighbors", "5-2"),
-        # The blocked toolkit, Step 2: "add `and (...) not in
-        # BLOCKED` to each if"
+        # "Now each of your four if lines has to ask a second
+        # question": the Reveal's docstring says "and not blocked"
         EditOutline("get_neighbors", "5-2", "the grid, in the order", "the grid and not blocked, in the order",
-                    evidence=r"not in BLOCKED"),
+                    evidence=r"the grid and not blocked, in the order"),
         # "Add one line under COLS": BLOCKED = [], an empty list
         Setting("BLOCKED", "5-2", after="COLS", pick=0),
         Invent("test_blocked_neighbors", "5-2"),
@@ -1522,11 +1511,24 @@ RECIPE = [
         Invent("test_distances", "5-3"),
         Invent("test_bfs_open", "5-3"),
         Invent("test_bfs_walls", "5-3"),
-        # class track: "Paste [it] in place of the BFS PLANNER banner,
-        # bfs_distances() and compute_bfs_path(). Delete
-        # get_neighbors() and BLOCKED from GRID GRAPH"; "Delete the
-        # Manhattan line -- one object called planner"; Manhattan's
-        # never-read blocked list; test_two_planners().
+        # "Stop the wave at the start": "Give bfs_distances() one
+        # more parameter ... Change the call in compute_bfs_path()";
+        # "Right after current comes off the list, add" the break
+        EditOutline("bfs_distances", "5-3", "def bfs_distances(destination):",
+                    "def bfs_distances(start, destination):",
+                    r"one more parameter: `def bfs_distances\(start, destination\):`"),
+        EditOutline("bfs_distances", "5-3", "    #      front. It is the current intersection.\n",
+                    "    #      front. It is the current intersection.\n"
+                    "    #      If it is start, stop the loop.\n",
+                    r"Right after `current` comes off the list, add:"),
+        EditOutline("compute_bfs_path", "5-3", "call bfs_distances(destination).",
+                    "bfs_distances(start, destination).",
+                    r"Change the call\s+in `compute_bfs_path\(\)` to match"),
+        # class track: "Paste this in place of the BFS PLANNER banner,
+        # bfs_distances() and compute_bfs_path() ... Delete
+        # get_neighbors() and BLOCKED from GRID GRAPH"; "Delete
+        # planner = Manhattan()"; Manhattan's never-read blocked
+        # list; test_two_planners().
         Delete("BLOCKED", tracks=C),
         Delete("banner:BFS PLANNER", tracks=C), Delete("bfs_distances", tracks=C),
         Delete("compute_bfs_path", tracks=C), Delete("get_neighbors", tracks=C),
@@ -1539,7 +1541,7 @@ RECIPE = [
         Invent("test_two_planners", "5-3", after="test_bfs_walls", tracks=C),
     ]),
     ("5-4", [
-        Banner("L5-6", "5-4", "--- Lesson 5-4:"),
+        Banner("HARNESS", "5-4", "--- Lesson 5-4:"),
         Func("manhattan_distance", "5-4"),
         Func("is_neighbor", "5-4"),
         Func("check_path", "5-4"),
@@ -1549,9 +1551,8 @@ RECIPE = [
         Func("navigate", "5-4", full=True),
         Invent("test_harness", "5-4"),
         Invent("test_swap", "5-4"),
-        # class track: "paste it at the top of the Lesson 5-4 part
-        # of the file, above manhattan_distance()"
-        Setting("HARNESS_BLOCKED", "5-4", after="banner:L5-6", tracks=C),
+        # class track: "Paste this above manhattan_distance()"
+        Setting("HARNESS_BLOCKED", "5-4", after="banner:HARNESS", tracks=C),
     ]),
     ("5-5", [
         AddImport("5-5", "from XRPLib.rangefinder", after_prefix="from XRPLib"),
@@ -1563,21 +1564,21 @@ RECIPE = [
         Func("simulate_rangefinder", "5-5"),
         Invent("test_add_blocked", "5-5"),
         Invent("test_rangefinder", "5-5"),
-        # class track: "Give your BFS class an add_blocked(self,
-        # intersection) method: your function, with self.blocked"
+        # class track: "BFS gets a method add_blocked(self,
+        # intersection), with self.blocked for BLOCKED"
         AddMethodText("BFS", "add_blocked", BFS_ADD_BLOCKED_OUTLINE,
                       BFS_ADD_BLOCKED_BODY, after_method="get_neighbors", tracks=C),
         Func("test_detect_once", "5-5"),
     ]),
     ("5-6", [
-        Banner("L5-8", "5-6", "--- Lesson 5-6:"),
+        Banner("RE-PLAN", "5-6", "--- Lesson 5-6:"),
         Func("navigate_with_detection", "5-6", tracks=("function",)),
         AddMethodText("Navigator", "navigate_with_detection",
                       NAVIGATE_METHOD_OUTLINE, NAVIGATE_METHOD_BODY, tracks=C),
         Invent("test_navigate", "5-6"),
     ]),
     ("5-7", [
-        Banner("L5-9", "5-7", "--- Lesson 5-7:"),
+        Banner("CAPSTONE", "5-7", "--- Lesson 5-7:"),
         Setting("CAPSTONE_DESTINATIONS", "5-7"),
         Func("test_capstone_paper", "5-7"),
         Func("test_capstone", "5-7"),
@@ -1592,8 +1593,9 @@ RECIPE = [
         Invent("test_cost_check", "6-2"),
     ]),
     ("6-3", [
-        # "Three edits to run_all_tests() ... seven now": the edited
-        # suite is given code, pulled from the teacher copy.
+        # "Make four changes to your run_all_tests()": the lesson
+        # prints all four, so the edited suite is given code, pulled
+        # from the teacher copy.
         Refresh("run_all_tests", "6-3", kind="teacher"),
         Banner("DIJKSTRA PLANNER", "6-3", "===== DIJKSTRA PLANNER ====="),
         Func("closest", "6-3"),
@@ -1604,17 +1606,18 @@ RECIPE = [
         Invent("test_cost_grid", "6-3"),
     ]),
     ("6-4", [
-        Banner("L6-4", "6-4", "--- Lesson 6-4:"),
+        Banner("DRIVE IT", "6-4", "--- Lesson 6-4:"),
         Setting("SLOW_SEGMENT", "6-4"),
         Setting("PLANNER_NAME", "6-4"),
         Func("test_drive_slow_grid", "6-4"),
     ]),
     ("6-5", [
-        # class track only: "Paste it in place of the section's
-        # banner and compute_dijkstra_path() -- closest() sits under
-        # the new banner"; "Delete planner = BFS()"; Manhattan and
-        # BFS get a self.slow_edges they never read; the harness
-        # edits.
+        # class track only: "Paste this in place of the DIJKSTRA
+        # PLANNER banner, dijkstra_distances() and
+        # compute_dijkstra_path(). Keep closest(), compare(), the
+        # Lesson 6-4 part and your tests"; "Delete planner = BFS()";
+        # Manhattan and BFS get a self.slow_edges they never read;
+        # the test's three changes.
         Delete("banner:DIJKSTRA PLANNER", tracks=C),
         Delete("compute_dijkstra_path", tracks=C), Delete("dijkstra_distances", tracks=C),
         Delete("planner", tracks=C),
@@ -1774,6 +1777,12 @@ def build_all(samples_dir=None):
                 path = os.path.join(samples_dir, track, "robot-end-of-module-%d.py" % module)
                 write_file(path, rendered[(track, last, True)])
                 written.append(path)
+    # a lesson that was merged or renumbered leaves its old file
+    keep = {os.path.abspath(p) for p in written}
+    for path in sorted(glob.glob(os.path.join(OUT, "*", "*.py"))):
+        if os.path.abspath(path) not in keep:
+            os.remove(path)
+            print("removed stale " + os.path.relpath(path, ROOT))
     write_file(PAGE, render_page(rendered))
     written.append(PAGE)
     for module in sorted(MODULE_DIRS):
@@ -1828,7 +1837,7 @@ file is the same as the module's last lesson.
 Two tracks, because the course has two. The **function track** is the course
 everyone does: each section is plain functions and settings. The **class track**
 is for students who take every *optional extension* — `LineSensor` (2-7),
-`LineTrack` (2-9), `Manhattan` (4-3), `Navigator` (4-6), `BFS` (5-3), the class
+`LineTrack` (2-8), `Manhattan` (4-3), `Navigator` (4-6), `BFS` (5-3), the class
 harness (5-4) and `Dijkstra` (6-5). On that track a class skeleton replaces the
 function section, the object is created right under its class, and the tests
 call the object (`tracker.track_to_intersection()`,
@@ -2094,12 +2103,12 @@ SMOKE = {
     2: ["test_drive_to_line", "test_cross_moving", "test_track", "test_reverse",
         "test_count", "test_turn", "test_course", "test_turn_around",
         "test_reversal", "test_final_project"],
-    3: ["test_first_intersection", "test_arrive_and_turn", "test_two_by_hand",
-        "test_drive_run", "test_l_shape", "test_my_path", "test_one_side", "test_square"],
+    3: ["test_first_intersection", "test_arrive_and_turn", "test_drive_run",
+        "test_l_shape", "test_my_path", "test_one_side", "test_square"],
     4: ["test_planner", "test_headings", "test_delivery"],
     5: ["test_neighbors", "test_blocked_neighbors", "test_bfs_open", "test_bfs_walls",
-        "test_distances", "test_harness", "test_swap", "test_detect_once", "test_navigate",
-        "test_capstone_paper", "test_capstone"],
+        "test_distances", "test_harness", "test_swap", "test_add_blocked", "test_detect_once",
+        "test_navigate", "test_capstone_paper", "test_capstone"],
     6: ["test_weights", "test_cost_check", "test_three_planners", "test_cost_grid",
         "test_drive_slow_grid"],
 }

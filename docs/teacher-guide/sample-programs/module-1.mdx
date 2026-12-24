@@ -20,26 +20,21 @@ Turn teacher mode on to see them.
 
 <TeacherNote title="What's here, and what isn't">
 
-Lessons 1-0 to 1-7 have no Python. The Blockly answers (the square, the triangle
-and its angle table, the polygon predictions, the circles) are in each lesson's own
-reveals and teacher notes, as block pictures, and the Lesson 1-7 challenges are
-open-ended. Lesson 1-8's first program is given in full in the lesson, so the file
-below is its **Try it**.
+Lessons 1-1 to 1-7 use blocks. Their answers are in each lesson's own reveals and
+teacher notes, and the Lesson 1-7 challenges are open-ended.
 
-File names follow the pattern Lesson 1-8 teaches (`lesson_1_8_first_drive.py`):
-the lesson number, then what the program does. Every name matches its lesson:
-`polygon(sides, side_length)`, `calculate_angle(sides)`,
-`calculate_perimeter(sides, side_length)`. Lesson 1-10's programs use
-`from XRPLib.defaults import *`, as that lesson's code does; the rest import the
-two classes they need, as Lessons 1-8 and 1-12 do.
+File names follow Lesson 1-8's pattern (`lesson_1_8_first_drive.py`): the lesson
+number, then what the program does. Every robot program opens with the same setup
+lines from Lesson 1-8, and function names match the lessons: `polygon(sides,
+side_length)`, `calculate_angle(sides)`, `calculate_perimeter(sides, side_length)`.
 
 </TeacherNote>
 
 ## Lesson 1-8 · Hello, Python
 
-<TeacherNote title="1-8 Try it: the L-shape, with a print before each step">
+<TeacherNote title="1-8 Step 3: drive an L">
 
-```python title="lesson_1_8_l_shape.py"
+```python title="lesson_1_8_first_drive.py"
 from XRPLib.differential_drive import DifferentialDrive
 from XRPLib.board import Board
 
@@ -48,19 +43,16 @@ board = Board.get_default_board()
 
 board.wait_for_button()
 
-print("Driving forward...")
+print("First side")
 drivetrain.straight(30)
-
-print("Turning...")
+print("Turning")
 drivetrain.turn(90)
-
-print("Driving forward again...")
+print("Second side")
 drivetrain.straight(30)
-
 print("Done!")
 ```
 
-The bug in **Read it, then fix it** is `Print`, which should be `print`.
+`turn(-90)` is just as right: the L points the other way.
 
 </TeacherNote>
 
@@ -68,11 +60,11 @@ The bug in **Read it, then fix it** is `Print`, which should be `print`.
 
 <TeacherNote title="1-9 Predict, then print: every answer">
 
-No robot. Steps 1 and 3 are also in the student reveal; steps 4 and 5 are only
-here.
+No robot, so there are no setup lines. The first group is also in the student
+reveal; the rest is only here and in the lesson's teacher note.
 
 ```python title="lesson_1_9_predict_print.py"
-# Step 1: predict all six, then run
+# Step 1: six expressions
 print(3 + 4 * 2)          # 11
 print((3 + 4) * 2)        # 14
 print(10 / 4)             # 2.5
@@ -80,38 +72,66 @@ print(10 - 2 - 3)         # 5
 print(2 * 3 + 4 * 5)      # 26
 print(100 / 10 / 2)       # 5.0
 
-# Step 3: the accumulator pattern
+# Step 2: follow one box
 count = 0
-count = count + 3
-count = count * 2
+count = count + 3         # 3
+count = count * 2         # 6
 print(count)              # 6
 
-# Step 4: the turn angle for an eight-sided shape
+# Step 3, part 1: the turn for a shape with this many sides
 sides = 8
-print(360 / sides)        # 45.0
+turn = 360 / sides
+print(turn)               # 45.0
 
-# Step 5 (challenge): the midpoint of two readings
+# Step 3, part 2: the distance around a square
+side_length = 25
+perimeter = side_length * 4
+print(perimeter)          # 100
+
+# Challenge: halfway between two readings
 white = 0.25
 black = 0.75
-print((white + black) / 2)    # 0.5
+middle = (white + black) / 2
+print(middle)             # 0.5
 ```
 
 </TeacherNote>
 
 ## Lesson 1-10 · Python Loops
 
-<TeacherNote title="1-10 step 2: six squares">
+<TeacherNote title="1-10 Step 1: one 20 cm square">
 
-Step 1's predictions are in the student reveal (440 cm, 16 turns). For step 2 the
-only change is the outer `range(4)`; six squares drive 780 cm and make 24 turns.
+```python title="lesson_1_10_one_square.py"
+from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.board import Board
 
-```python title="lesson_1_10_six_squares.py"
-from XRPLib.defaults import *
+drivetrain = DifferentialDrive.get_default_differential_drive()
+board = Board.get_default_board()
 
 board.wait_for_button()
 
-for square in range(6):          # was range(4): the only change
-    size = 20 + square * 5       # 20, 25, 30, 35, 40, 45
+for side in range(4):
+    drivetrain.straight(20)
+    drivetrain.turn(90)
+```
+
+</TeacherNote>
+
+<TeacherNote title="1-10 Steps 2 and 3: the nest of four squares">
+
+The robot drives 440 cm in all and makes 16 turns.
+
+```python title="lesson_1_10_nest_of_squares.py"
+from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.board import Board
+
+drivetrain = DifferentialDrive.get_default_differential_drive()
+board = Board.get_default_board()
+
+board.wait_for_button()
+
+for square in range(4):
+    size = 20 + square * 5       # 20, 25, 30, 35
     for side in range(4):
         drivetrain.straight(size)
         drivetrain.turn(90)
@@ -119,12 +139,16 @@ for square in range(6):          # was range(4): the only change
 
 </TeacherNote>
 
-<TeacherNote title="1-10 step 3 (challenge): shrinking squares, both ways">
+<TeacherNote title="1-10 Challenge: biggest square first, both ways">
 
 Change the arithmetic:
 
 ```python title="lesson_1_10_shrinking_arithmetic.py"
-from XRPLib.defaults import *
+from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.board import Board
+
+drivetrain = DifferentialDrive.get_default_differential_drive()
+board = Board.get_default_board()
 
 board.wait_for_button()
 
@@ -135,10 +159,15 @@ for square in range(4):
         drivetrain.turn(90)
 ```
 
-Or count down, the version the lesson's teacher note calls the showier one:
+Or count down. The lesson doesn't teach this form of `range`, so expect it only from
+students who went looking:
 
 ```python title="lesson_1_10_shrinking_count_down.py"
-from XRPLib.defaults import *
+from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.board import Board
+
+drivetrain = DifferentialDrive.get_default_differential_drive()
+board = Board.get_default_board()
 
 board.wait_for_button()
 
@@ -153,12 +182,9 @@ for square in range(3, -1, -1):  # 3, 2, 1, 0
 
 ## Lesson 1-11 · Python Functions
 
-<TeacherNote title="1-11 Build a shape library: all three steps">
+<TeacherNote title="1-11 Build a shape library: Steps 1 to 3">
 
-`polygon()` is written once, in its step 3 form: with the default, `polygon(6)`
-draws 30 cm sides and `polygon(6, 50)` still draws 50 cm sides. A student who
-stopped at step 2 has the same function without `=30`. The perimeters print 90,
-100 and 100.
+The shell shows 90.0, then 80, 90 and 90. The three shapes are examples; students choose their own.
 
 ```python title="lesson_1_11_shape_library.py"
 from XRPLib.differential_drive import DifferentialDrive
@@ -168,33 +194,57 @@ drivetrain = DifferentialDrive.get_default_differential_drive()
 board = Board.get_default_board()
 
 def calculate_angle(sides):
-    """Return the exterior angle of a regular polygon."""
     return 360 / sides
 
+def polygon(sides, side_length):
+    angle = calculate_angle(sides)
+    for side in range(sides):
+        drivetrain.straight(side_length)
+        drivetrain.turn(angle)
+
 def calculate_perimeter(sides, side_length):
-    """Return the distance around a regular polygon."""
     return sides * side_length
 
-def polygon(sides, side_length=30):
-    """Draw a regular polygon."""
+# Step 1: test the angle before the robot moves
+print(calculate_angle(4))            # 90.0
+
+board.wait_for_button()
+
+# Steps 2 and 3: three shapes, each followed by its perimeter
+polygon(4, 20)
+print(calculate_perimeter(4, 20))    # 80
+polygon(3, 30)
+print(calculate_perimeter(3, 30))    # 90
+polygon(6, 15)
+print(calculate_perimeter(6, 15))    # 90
+```
+
+</TeacherNote>
+
+<TeacherNote title="1-11 Challenge: a default side_length">
+
+Only the `def` line of `polygon` changes.
+
+```python title="lesson_1_11_default_side.py"
+from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.board import Board
+
+drivetrain = DifferentialDrive.get_default_differential_drive()
+board = Board.get_default_board()
+
+def calculate_angle(sides):
+    return 360 / sides
+
+def polygon(sides, side_length=20):
     angle = calculate_angle(sides)
-    for i in range(sides):
+    for side in range(sides):
         drivetrain.straight(side_length)
         drivetrain.turn(angle)
 
 board.wait_for_button()
 
-# Steps 1 and 2: three shapes, each followed by its perimeter
-polygon(3, 30)
-print("Triangle perimeter:", calculate_perimeter(3, 30))     # 90
-polygon(4, 25)
-print("Square perimeter:", calculate_perimeter(4, 25))       # 100
-polygon(5, 20)
-print("Pentagon perimeter:", calculate_perimeter(5, 20))     # 100
-
-# Step 3 (challenge): the default side_length
-polygon(6)          # hexagon, 30 cm sides
-polygon(6, 50)      # the argument still wins: 50 cm sides
+polygon(6)          # hexagon, 20 cm sides
+polygon(6, 10)      # the value in the call wins: 10 cm sides
 ```
 
 </TeacherNote>
@@ -203,71 +253,68 @@ polygon(6, 50)      # the argument still wins: 50 cm sides
 
 <TeacherNote title="About the final project samples">
 
-Every team's project is different, so these are examples of a finished project,
-not answers. Each follows the layout Lesson 1-12 teaches: a docstring at the top,
-imports and setup, `HELPER FUNCTIONS`, `MAIN FUNCTIONS`, then `RUN`. There are
-samples for Option A and Option B. Option C (sensors) and Option D (your own idea)
-are too open to have one right program; judge those against the team's own plan.
+Every team's project is different, so these are examples of a finished project, not
+answers. Each one is Lesson 1-12's starting file, filled in: a docstring at the top,
+the setup lines, `FUNCTIONS`, then `RUN`. They use only what Module 1 teaches.
+
+The starting file runs before students add anything. It prints `Starting...` and
+`Done!`, and the robot stays still.
+
+Option D is a team's own idea, so judge it against the team's plan.
 
 </TeacherNote>
 
 <TeacherNote title="1-12 Option A sample: Polygon artist">
 
-A triangle through an octagon in a row, then a star. The star turns 144 degrees
-at each point, so it goes round twice (5 × 144 = 720): a good question to ask a
-team that tries 72 and gets a pentagon.
+A triangle through an octagon in a row, then a star. The star turns 144 degrees at
+each point, so it goes around twice (5 x 144 = 720). That's a good question for a team
+that tries 72 and gets a pentagon.
 
 ```python title="lesson_1_12_polygon_artist.py"
 """
 Module 1 Final Project: Polygon Artist (sample)
 Team: teacher sample
-Description: Draws a row of shapes that grow from a triangle to an
-octagon, then a five-pointed star, using one polygon function.
+What it does: Draws a row of shapes that grow from a triangle to
+an octagon, then a five-pointed star.
 """
 
 from XRPLib.differential_drive import DifferentialDrive
 from XRPLib.board import Board
-import time
 
 drivetrain = DifferentialDrive.get_default_differential_drive()
 board = Board.get_default_board()
 
-# ===== HELPER FUNCTIONS =====
+# ===== FUNCTIONS =====
 def calculate_angle(sides):
-    """Return the exterior angle of a regular polygon."""
+    """Return the turn for a shape with this many equal sides."""
     return 360 / sides
 
-def move_over(distance):
-    """Drive to the start of the next shape without drawing it."""
-    drivetrain.straight(distance)
-    time.sleep(0.5)
-
-# ===== MAIN FUNCTIONS =====
 def polygon(sides, side_length):
-    """Draw one regular polygon."""
+    """Draw one shape with equal sides."""
     angle = calculate_angle(sides)
-    for i in range(sides):
+    for side in range(sides):
         drivetrain.straight(side_length)
         drivetrain.turn(angle)
 
 def star(side_length):
-    """Draw a five-pointed star: five sides, turning 144 degrees."""
-    for i in range(5):
+    """Draw a five-pointed star."""
+    for side in range(5):
         drivetrain.straight(side_length)
-        drivetrain.turn(144)       # 720 / 5: a star goes round twice
+        drivetrain.turn(144)       # 720 / 5: a star goes around twice
 
-def gallery(side_length):
-    """Draw a triangle through an octagon, moving over between them."""
-    for sides in range(3, 9):
-        print("Drawing a", sides, "sided shape")
-        polygon(sides, side_length)
-        move_over(3 * side_length)     # an octagon is about 2.4 sides wide
+def next_spot(distance):
+    """Move to where the next shape starts."""
+    drivetrain.straight(distance)
 
 # ===== RUN =====
 board.wait_for_button()
 
 print("Starting...")
-gallery(15)
+for i in range(6):
+    sides = 3 + i                  # 3, 4, 5, 6, 7, 8
+    print(f"Drawing {sides} sides")
+    polygon(sides, 15)
+    next_spot(45)                  # an octagon is about 36 cm wide
 print("And a star")
 star(30)
 print("Done!")
@@ -277,60 +324,95 @@ print("Done!")
 
 <TeacherNote title="1-12 Option B sample: Precision navigation">
 
-A rectangular delivery route with three stops, built on
-`navigate_segment(distance, angle)` from the lesson's function inventory. The leg
-lengths are settings at the top, because they're the numbers a team measures and
-changes.
+A rectangular route with three stops. The robot waits at each stop until someone presses
+its button. The two distances are at the top because they're the numbers a team
+measures and changes.
 
 ```python title="lesson_1_12_precision_navigation.py"
 """
 Module 1 Final Project: Precision Navigation (sample)
 Team: teacher sample
-Description: A delivery robot that drives a rectangular route, stops at
-three drop-off points, and returns to where it started.
+What it does: Drives a rectangular delivery route, stops at three
+places, and comes home.
 """
 
 from XRPLib.differential_drive import DifferentialDrive
 from XRPLib.board import Board
-import time
 
 drivetrain = DifferentialDrive.get_default_differential_drive()
 board = Board.get_default_board()
 
-# Measured on our floor: change these to fit your course.
-LONG_LEG = 60
-SHORT_LEG = 40
+# Measured on our floor. Change these to fit your course.
+long_side = 60
+short_side = 40
 
-# ===== HELPER FUNCTIONS =====
-def navigate_segment(distance, angle):
-    """Drive one leg of the route, then turn to face the next leg."""
-    print("Leg:", distance, "cm, then turn", angle)
+# ===== FUNCTIONS =====
+def drive_leg(distance, angle):
+    """Drive one side of the route, then turn to face the next one."""
+    print(f"Driving {distance} cm")
     drivetrain.straight(distance)
     drivetrain.turn(angle)
 
 def deliver(stop_name):
-    """Pause at a drop-off point so everyone can see it arrive."""
-    print("Delivered to", stop_name)
-    time.sleep(2)
-
-# ===== MAIN FUNCTIONS =====
-def delivery_route():
-    """Visit the three stops in order and return to the start."""
-    navigate_segment(LONG_LEG, 90)
-    deliver("Stop A")
-    navigate_segment(SHORT_LEG, 90)
-    deliver("Stop B")
-    navigate_segment(LONG_LEG, 90)
-    deliver("Stop C")
-    navigate_segment(SHORT_LEG, 90)     # home, facing the way it began
-    print("Home")
+    """Wait at a stop until someone takes the package."""
+    print("Delivery for", stop_name)
+    board.wait_for_button()
 
 # ===== RUN =====
 board.wait_for_button()
 
-print("Starting delivery run...")
-delivery_route()
+print("Starting...")
+drive_leg(long_side, 90)
+deliver("Stop A")
+drive_leg(short_side, 90)
+deliver("Stop B")
+drive_leg(long_side, 90)
+deliver("Stop C")
+drive_leg(short_side, 90)          # home, facing the way it began
 print("Done!")
 ```
+
+</TeacherNote>
+
+<TeacherNote title="1-12 Option C sample: Sensor behavior">
+
+The same kind of route, with a rangefinder reading at each stop. The rangefinder's setup lines are
+the ones students wrote on paper in Lesson 1-8. It only reports. Reacting to a reading
+waits for Module 2.
+
+```python title="lesson_1_12_distance_reporter.py"
+"""
+Module 1 Final Project: Distance Reporter (sample)
+Team: teacher sample
+What it does: Drives a square and says how far away the nearest
+thing is at each corner.
+"""
+
+from XRPLib.differential_drive import DifferentialDrive
+from XRPLib.board import Board
+from XRPLib.rangefinder import Rangefinder
+
+drivetrain = DifferentialDrive.get_default_differential_drive()
+board = Board.get_default_board()
+rangefinder = Rangefinder.get_default_rangefinder()
+
+# ===== FUNCTIONS =====
+def report(stop):
+    """Print how far away the thing in front of the robot is."""
+    distance = rangefinder.distance()
+    print(f"Stop {stop}: {distance} cm")
+
+# ===== RUN =====
+board.wait_for_button()
+
+print("Starting...")
+for i in range(4):
+    drivetrain.straight(40)
+    report(i + 1)                  # people count stops from 1
+    drivetrain.turn(90)
+print("Done!")
+```
+
+A reading of 65535 means the rangefinder saw nothing in range.
 
 </TeacherNote>

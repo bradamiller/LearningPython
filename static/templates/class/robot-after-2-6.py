@@ -19,7 +19,7 @@ board = Board.get_default_board()
 # "am I on a line? on a cross?" Nothing in here drives.
 # Everything that drives asks these functions instead of the
 # hardware.
-THRESHOLD = 0.5          # use YOUR value from Lesson 2-1
+THRESHOLD = 0.5          # use YOUR number
 
 def get_left():
     # return the left reflectance reading
@@ -29,12 +29,12 @@ def get_right():
     # return the right reflectance reading
     pass  # placeholder: delete when you write the body
 
-def get_error():
-    # return the left reading minus the right reading
+def is_either_on_line():
+    # return True when AT LEAST ONE sensor is on tape
     pass
 
-def is_either_on_line():
-    # return True when AT LEAST ONE reading is above THRESHOLD
+def get_error():
+    # return how far off the line the robot is (both sensors)
     pass
 
 def test_sensors():
@@ -44,28 +44,16 @@ def test_sensors():
         time.sleep(0.1)
 
 def test_drive_to_line():
-    # read the left sensor into a variable
-    # while that reading says "white":
-    #     drive forward
-    #     read the sensor again
+    # start inside the circle
+    # drive forward for as long as the left sensor sees floor
     # stop the motors
     # print the reading that ended the loop
     pass
 
 def test_bounce():
-    # loop forever:
-    #     if the left sensor sees the line:
-    #         stop, print a message, turn around
-    #     else:
-    #         drive forward
-    pass
-
-def test_random_bounce():
-    # a copy of test_bounce(), with the if branch becoming:
-    #     stop
-    #     pick a random whole number of degrees, 90 to 270
-    #     print it, so you can see each choice
-    #     turn by that many degrees
+    # loop until someone stops the robot:
+    #     decide: is the left sensor on tape?
+    #     do one thing if it is, and another if it isn't
     pass
 
 
@@ -76,27 +64,15 @@ def test_random_bounce():
 # the module into following to a cross, parking on it, and
 # turning to the next line.
 BASE_EFFORT = 0.3        # forward speed while following
-KP = 0.5                 # proportional gain -- tune this!
+KP = 0.5                 # gain -- you will tune this
 
 def test_follow():
-    # loop forever:
-    #     error = get_error()
-    #     correction = error times KP
-    #     steer: arcade() with BASE_EFFORT and the correction
-    #     time.sleep(0.01), so the loop doesn't flood the
-    # processor
+    # loop until someone stops the robot:
+    #     find the error
+    #     work out the correction
+    #     steer
+    #     time.sleep(0.01)
     pass
-
-def test_sweep():
-    # no motors: sweep the robot across the line BY HAND while
-    # this runs, and watch error and correction change sign at
-    # the edge
-    for i in range(500):
-        error = get_error()
-        correction = error * KP
-        if i % 50 == 0:
-            print(f"i={i}  error={error:.2f}  correction={correction:.2f}")
-        time.sleep(0.02)
 
 # ===== RUN =====
 board.wait_for_button()
