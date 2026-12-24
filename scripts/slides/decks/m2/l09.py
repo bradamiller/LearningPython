@@ -5,181 +5,137 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Combine both sections of `robot.py` into one complete, working program',
-             'Write a short, readable project function that is mostly **calls to your own functions**',
-             'Test and debug a real robot behavior **systematically**',
-             'Explain and demonstrate your design',
+             'Plan a program as a short list of your own functions',
+             'Build it one tested step at a time',
+             'Find out why a robot does the wrong thing, and fix it',
+             'Show your robot and explain how it works',
          ],
-         'notes': 'Multi-day capstone. Treat it as an arc: plan, build, test, present. The final '
-                  'project is the summative assessment for Module 2.'},
+         'notes': 'Plan on several days: plan, build, test, show. Students have written and tested '
+                  'every part of this already. Now they put the parts together and make them work '
+                  'every time.'},
 
-        {'kind': 'bullets', 'title': 'Put it all together',
-         'bullets': [
-             '`robot.py` has two finished sections',
-             ['**LINE SENSOR** reads the tape', '**LINE TRACKING** drives on it'],
-             'This project is the first program built **entirely** out of them',
-             'Follow the taped circle, detect the cross, reverse direction, repeat four times, then stop',
+        {'kind': 'steps', 'title': 'The mission', 'tag': 'Project',
+         'lead': 'Your robot has to:', 'lead_h': 0.6, 'size': 24,
+         'steps': [
+             'follow the taped circle to the cross',
+             'turn around there',
+             'do that **four times** in all',
+             'stop, and print that it\'s done',
          ],
-         'callout': 'The capstone of Module 2: sensors, control loops, decisions, and functions built '
-                    'on functions',
-         'tone': 'teal'},
+         'notes': 'Two turns without help already show that they\'ve got it. Four is the goal.'},
 
-        {'kind': 'bullets', 'title': 'The project',
-         'lead': 'Your robot must:',
-         'lead_h': 0.6,
-         'bullets': [
-             'Follow the taped circle with `track_to_intersection()`',
-             'Detect the cross intersection',
-             'Reverse direction',
-             'Keep following, and repeat for **4 total reversals**',
-             'Stop and print a completion message',
-         ],
-         'size': 24,
-         'split': 0.56,
-         'figure': '/img/lesson-m2-10/final-project-reverse.svg',
-         'frame': 0.0,
-         'crop': (0.0, 0.08, 0.6, 1.0),
-         'callout': 'Built the classes? Use `tracker.track_to_intersection()` wherever the list says '
-                    '`track_to_intersection()`',
-         'tone': 'teal'},
-
-        {'kind': 'frames', 'title': 'What the finished project looks like',
+        {'kind': 'figure', 'title': 'A finished mission',
          'figure': '/img/lesson-m2-10/final-project-reverse.svg',
          'crop': (0.0, 0.08, 0.6, 1.0),
-         'frames': [(0.09, '**At the cross:** park, one clockwise turn'),
-                    (0.18, '**Next leg:** following the other way'),
-                    (0.91, '**Done:** four reversals, it stops')],
-         'callout': 'The cross is too short to stop a turn, so one clockwise turn reverses the robot, '
-                    'and it meets the cross once a lap',
-         'tone': 'teal',
-         'notes': 'On the lesson page this is an animation of the whole run, with a panel naming '
-                  'each stage. The cross is one short strip, about half as long as the robot is '
-                  'wide: long enough for both sensors to see it, too short to stop the turn.'},
+         'caption': 'The robot meets the cross once on every lap',
+         'notes': 'The picture plays as a loop. On the lesson page the same animation has a panel '
+                  'that names each stage.'},
 
-        {'kind': 'cards', 'title': 'Pick your option',
+        {'kind': 'cards', 'title': 'When that works, choose one to add',
          'cards': [
-             ('Option A', 'Standard', 'The mission, using your two sections unchanged. Focus on a '
-                                      'clean project function and solid debugging.'),
-             ('Option B', 'Enhanced', 'Use a `turn_around()` function (the Lesson 2-9 challenge; '
-                                      'write it now if not), count each leg, and flash the LED or '
-                                      'beep at every reversal.'),
-             ('Option C', 'Advanced', 'Add line-loss recovery, or speed up on later laps. Invent your '
-                                      'own twist (teacher-approved).'),
-         ],
-         'height': 3.9},
+             ('Option A', 'Every time', 'Make it reliable. It has to finish the mission five times '
+                                        'in a row.'),
+             ('Option B', 'Show off', 'Count the laps, and use the LED at every turn.'),
+             ('Option C', 'Lost and found', 'If the robot loses the line, it finds it again by '
+                                            'itself.'),
+         ]},
 
-        {'kind': 'code', 'title': 'Add to robot.py: this lesson\'s skeleton',
-         'lead': 'Paste it above `RUN`, at the end of LINE TRACKING. Two tests, and the second one **is** the project.',
-         'lead_h': 0.75,
-         'code': 'def test_reversal():\n'
-                 '    # follow to the cross, turn around (one clockwise turn\n'
-                 '    # does it here), then follow back to the cross\n'
+        {'kind': 'code', 'title': 'Plan before you build', 'tag': 'Activity',
+         'lead': 'Paste this in at the end of the LINE TRACKING section:',
+         'lead_h': 0.7,
+         'code': '# --- Final project ---\n'
+                 '# Lap the circle, turning around at the cross, four times.\n'
+                 '# It is a list of calls to the driving functions above.\n'
+                 '\n'
+                 'def test_reversal():\n'
+                 '    # one lap and one turn: the part that repeats\n'
                  '    pass\n'
                  '\n'
                  'def test_final_project():\n'
-                 '    # the mission: follow to the cross, reverse,\n'
-                 '    # four times in all; then stop and print "Done!"\n'
-                 '    # write your plan here as comments first, then the code\n'
+                 '    # your plan goes here\n'
                  '    pass',
-         'code_size': 17,
-         'callout': 'Both bodies are yours. The outline is short on purpose: the plan is the first '
-                    'part of the project.',
-         'tone': 'orange',
-         'notes': 'There are no new driving functions in this lesson. The skeleton on the lesson page opens with a section comment: the module project '
-                  'laps the circle, reversing at the cross, four times, then stops; nothing new is '
-                  'defined for it; it is a list of calls to the three driving functions, because the '
-                  'sections did the work and the project assembles them. The slide leaves that '
-                  'comment out to fit.'},
+         'code_size': 20},
 
-        {'kind': 'steps', 'title': 'Activity · Plan before you build',
+        {'kind': 'steps', 'title': 'Write your plan first',
          'steps': [
-             'Pseudocode `test_final_project()` first, in **plain English**, before you type any Python',
-             'Write your plan as `#` comments inside the function, **one step per line**',
-             'It will be shorter than you expect: the two sections do the heavy lifting, so each line of the plan is close to one line of code',
+             'Write your plan inside `test_final_project()` as comments, one step on each line',
+             'Do it **before** you write any Python',
+             'Which steps already have a function?',
          ],
-         'callout': 'When you\'re done, each comment will have its line of code under it',
-         'tone': 'teal',
-         'notes': 'The lesson page has a closed reveal with one possible plan; students write theirs '
-                  'first. If a plan has many more steps, ask: what work are you doing by hand that a '
-                  'function in LINE TRACKING already does? The button wait is not part of the plan: '
-                  'the RUN block does that before every test.'},
+         'notes': 'If a plan is long, ask which of its steps one of their functions already does.'},
+
+        {'kind': 'code', 'title': 'One possible plan', 'tag': 'After you\'ve written yours',
+         'code': 'four times:\n'
+                 '    follow the line to the cross\n'
+                 '    print which lap this is\n'
+                 '    turn around\n'
+                 '\n'
+                 'print that the mission is done',
+         'code_size': 26,
+         'callout': 'If yours is much longer, look for something that one of your functions already '
+                    'does',
+         'tone': 'teal'},
 
         {'kind': 'check',
-         'question': 'For the final project, do you need to rewrite the sensor and driving logic from scratch?',
-         'options': ['Yes: copy it all into the project function',
-                     'No: reuse the tested LINE SENSOR and LINE TRACKING sections of `robot.py`',
-                     'Yes: functions cannot be reused in a new program',
-                     'Only the sensor part'],
+         'question': 'A student\'s plan has the step: check both sensors to see if there is a cross. '
+                     'What would you tell them?',
+         'options': ['Good, the project needs that', '`track_to_intersection()` already does it',
+                     'Only one sensor is needed', 'Use a timer instead'],
          'answer': 1,
-         'explanation': 'That\'s the whole point of building the file one tested function at a time: '
-                        'the project is a handful of calls to functions you already trust.'},
+         'explanation': 'The project says what to do. How the robot finds the cross is inside a '
+                        'function that you\'ve tested.'},
 
-        {'kind': 'steps', 'title': 'Build it in pieces',
-         'lead': 'You have every part already. Build in this order, and don\'t go on until each step works:',
+        {'kind': 'steps', 'title': 'Build it in steps',
          'steps': [
-             '**Stop on the cross.** Run `test_track()` from Lesson 2-8 once more. Does the robot stop with its center on the cross?',
-             '**One turn.** Run `test_turn()`. Does the turn find the line again?',
-             '**One full reversal.** Write the body of `test_reversal()` and run it: track, one clockwise turn, follow back to the same cross',
-             '**The loop.** Write `test_final_project()` under your plan comments and set the run line to it',
+             '**Stop on the cross.** Run `test_track()`',
+             '**Turn there.** Run `test_turn()`',
+             '**One lap, one turn.** Write `test_reversal()` and run it',
+             '**The mission.** Write `test_final_project()` under your plan',
          ],
-         'size': 20,
-         'tag': 'Activity',
-         'notes': 'Insist on incremental testing: test_track(), then test_turn(), then '
-                  'test_reversal(), then the four-rep loop. If a student did the Lesson 2-9 challenge, '
-                  'test_turn_around() is test_reversal() already. The teacher copy of the solution '
-                  'is for unsticking a team, not a handout: the assembly and tuning is the graded '
-                  'work, and there is no student reveal for it.'},
+         'callout': 'Don\'t go on until the step you\'re on works three times in a row',
+         'notes': 'Hold teams to the order of the four steps. If they built the LineTrack class, '
+                  'they should use it here, with tracker. in front of every driving call. The '
+                  'solution is in the page\'s teacher mode, to get a team unstuck. Putting it '
+                  'together is the graded work, so there\'s no student version.'},
 
-        {'kind': 'steps', 'title': 'Activity · Test, tune, present',
-         'lead': 'Work up in stages, and keep a note of what you tuned:',
-         'steps': [
-             'Does `test_track()` follow and stop with the robot\'s center on the cross?',
-             'Does one turn in `test_turn()` find the line again?',
-             'Does `test_reversal()` work end to end?',
-             'Do all four reversals in `test_final_project()` run and stop?',
-         ],
-         'size': 20,
-         'notes': 'The common fixes are all tuning: THRESHOLD (cross not detected), the blind part '
-                  'of the turn or TURN_EFFORT (the loop ends on the old line, or spins past the new '
-                  'one), and BASE_EFFORT (overshoots the cross). Frame that tuning as the real '
-                  'engineering, not failure. Two successful reversals already show mastery; four is '
-                  'the goal.'},
+        {'kind': 'table', 'title': 'Keep a list of what you changed', 'tag': 'Activity',
+         'headers': ['What the robot did', 'What I changed', 'Did it help?'],
+         'widths': [4, 4, 2.4], 'row_h': 0.95, 'size': 24,
+         'rows': [['____', '____', '____'], ['____', '____', '____'], ['____', '____', '____']],
+         'notes': 'Almost every fix is a number: THRESHOLD if it misses the cross, the 60 degrees if '
+                  'a turn stops at once, and BASE_EFFORT or KP if it weaves or overshoots. Tell '
+                  'students that this is the engineering.'},
 
         {'kind': 'check',
-         'question': 'Your robot follows the line but blows past the cross without stopping. '
-                     'What\'s the best first thing to try?',
-         'options': ['Rewrite both toolkits',
-                     'Lower `BASE_EFFORT` (and/or check `THRESHOLD`) so it detects the cross in time',
-                     'Delete the turn methods',
-                     'Increase Kp to 5'],
+         'question': 'Your robot drives across the cross without stopping, about one time in four. '
+                     'What should you look at first?',
+         'options': ['Rewrite `track_to_intersection()`',
+                     'The speed, and what the sensors read on the cross', 'The number of laps',
+                     '`TURN_EFFORT`'],
          'answer': 1,
-         'explanation': 'Overshooting is usually too much speed or a threshold that\'s too high. Slow '
-                        'down and re-check calibration before touching anything else.'},
+         'explanation': 'It works most of the time, so the code is probably fine. The robot may be '
+                        'too fast to notice the strip, or the threshold may be too high for that '
+                        'piece of tape.'},
 
-        {'kind': 'bullets', 'title': 'Wrap-up',
+        {'kind': 'bullets', 'title': 'Show it and reflect', 'tag': 'Activity',
+         'lead': 'Show your robot to the class. Then write a few sentences on each of these:',
          'bullets': [
-             'You started Module 2 reading **a single sensor value**',
-             'You finish it with two cooperating sections of one file that follow a line, detect intersections, and navigate a course',
-             'Sensing and driving cleanly separated, each built on the layer below, each function tested the lesson it was written',
+             'What was the hardest problem, and how did you find out what caused it?',
+             'Which number did you change the most?',
+             '`test_final_project()` is only a few lines long. Where is the rest of the work?',
          ],
-         'callout': 'That is exactly how professional robot code is structured, and the next module '
-                    'adds a section on top of it',
-         'tone': 'green',
-         'notes': 'Students who did the class extensions have the same thing as LineSensor and '
-                  'LineTrack objects, and that is the version they should have used for the project.'},
+         'notes': 'Score planning, testing, how it runs, and the explanation about equally, 50 points '
+                  'in all. Reward a good list of changes as much as a perfect run.'},
 
-        {'kind': 'wrapup', 'title': 'Demo and reflect',
-         'questions': [
-             'What was hardest?',
-             'How did building the file one tested function at a time make the project easier?',
-             'What would you add with more time?',
+        {'kind': 'bullets', 'title': 'Wrap-up', 'size': 30,
+         'bullets': [
+             'You started this module by reading **one number** from a sensor',
+             'Now your robot follows a line, finds a crossing and turns on it',
+             'Every move ends because it **saw** something',
          ],
-         'next': 'Module 3 · Grid Driving',
-         'notes': 'The final project is the summative assessment: a 50-point rubric across code '
-                  'organization, functionality, testing and debugging, and presentation works well. '
-                  'Reward process and tuning, not just a flawless demo. Module 3 adds a GRID DRIVING '
-                  'section to robot.py: track_to_intersection() becomes the way the robot drives from '
-                  'one intersection to the next, the foundation for the navigation and pathfinding in '
-                  'Modules 4 and 5.'},
+         'callout': 'Next: in Module 3 it drives across a whole grid of lines with the same functions',
+         'tone': 'teal',
+         'notes': 'Module 3 uses track_to_intersection() to drive from one intersection of a grid to '
+                  'the next.'},
     ],
 }
