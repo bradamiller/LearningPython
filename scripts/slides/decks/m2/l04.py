@@ -1,3 +1,17 @@
+def check_code(question, code, options, answer, explanation, code_size=20, split=0.5):
+    """A knowledge check with a program beside it: the question, then the answer."""
+    letters = 'ABCD'
+    plain = [f'{letters[i]}.  {o}' for i, o in enumerate(options)]
+    shown = [f'**{o}**' if i == answer else o for i, o in enumerate(plain)]
+    base = {'kind': 'bullets', 'lead': question, 'lead_h': 1.35, 'code': code,
+            'code_size': code_size, 'split': split, 'size': 24}
+    return [
+        dict(base, title='Check your understanding', bullets=plain,
+             notes=f'Answer: {letters[answer]}. {explanation}'),
+        dict(base, title='Answer', bullets=shown, callout=explanation, tone='green'),
+    ]
+
+
 DECK = {
     'module': 2, 'lesson': 4,
     'doc': 'module-02-line-tracking/lesson-04-random-turns',
@@ -5,186 +19,176 @@ DECK = {
     'slides': [
         {'kind': 'title',
          'objectives': [
-             'Explain what a **module** is and use `import` to bring one in',
-             'Generate random integers with `random.randint(a, b)`',
-             'Say why always turning 180° traps the robot in a pattern',
-             'Write a random-angle version of your bounce test, from an outline',
+             'Get a random whole number in Python',
+             'Test several versions of a program and choose the best one',
+             'Change one part of a program that already works',
          ],
-         'notes': '50 to 60 minutes. A short lesson with one new tool, randint, and one '
-                  'one-line change to last lesson\'s test. Most of the time goes to the '
-                  'experiment in step 2.'},
+         'notes': '40 to 50 minutes. The bouncing robot goes back and forth along one line. Today it '
+                  'explores the whole circle.'},
 
-        {'kind': 'bullets', 'title': 'Your bounce robot has a flaw',
+        {'kind': 'bullets', 'title': 'Talk about it: a different turn',
          'bullets': [
-             'It turns **exactly 180°** every time',
-             'So it retraces the same path back and forth',
-             'It never explores the rest of the circle',
+             'The robot turns 180 degrees at the tape',
+             'Would always turning 100 degrees be better?',
+             'What would the path look like after a few minutes?',
          ],
-         'callout': 'The fix is **randomness**: turn a different amount each bounce',
-         'tone': 'teal',
-         'notes': 'Ask who noticed this at the end of Lesson 2-3. To get random numbers we '
-                  'import one of Python\'s built-in toolboxes.'},
+         'notes': 'Let students draw the path on the board, one bounce at a time.'},
 
-        {'kind': 'code', 'title': 'Modules and `import`',
-         'lead': 'Python ships with thousands of ready-made tools grouped into **modules**. '
-                 'Think of each as a **toolbox**. To use one, you `import` it at the top of '
-                 'your file. You have done this already for the robot:',
-         'lead_h': 1.2,
-         'code': 'from XRPLib.reflectance import Reflectance',
-         'code_size': 26,
-         'callout': 'For random numbers you import Python\'s built-in `random`',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': '`random.randint(a, b)`',
-         'code': 'import random\n'
-                 '\n'
-                 'for i in range(5):\n'
-                 '    number = random.randint(1, 10)\n'
-                 '    print("Random number:", number)',
-         'code_size': 24, 'width': 9,
-         'callout': '`random.randint(1, 10)` hands back **one** random whole number from 1 to 10, '
-                    '**including** both ends. Run it again and you will (usually) get a '
-                    'different number.',
-         'tone': 'teal',
-         'notes': 'More support: have students run just this, with no robot, so randint is '
-                  'concrete before it drives anything. Computer randomness is really '
-                  '"pseudo-random": deterministic underneath, but plenty random for us.'},
-
-        {'kind': 'check',
-         'question': 'What can `random.randint(1, 6)` return?',
-         'options': ['Any decimal between 1 and 6',
-                     'Any whole number from 1 to 6, including 1 and 6',
-                     'The numbers 1 through 5 only', 'Exactly six random numbers at once'],
-         'answer': 1,
-         'explanation': 'randint gives one integer, and the range is inclusive: 1, 2, 3, 4, 5, '
-                        'or 6 (like rolling a die).'},
-
-        {'kind': 'check',
-         'question': 'Where do import statements belong?',
-         'options': ['At the very top of the file', 'Inside the while loop, so they run every pass',
-                     'Right before the robot moves', 'Anywhere: it makes no difference'],
-         'answer': 0,
-         'explanation': 'By convention imports go at the top. You import once; the tools are '
-                        'then available everywhere below.'},
-
-        {'kind': 'bullets', 'title': 'Random bounce driving',
+        {'kind': 'bullets', 'title': 'Any fixed turn makes a pattern',
          'bullets': [
-             'The only change from Lesson 2-3 is in the `if` branch',
-             'Instead of a fixed `turn(180)`, pick a **random angle** first',
-             'Then turn by **that**',
-             'Nothing else in the program moves',
+             'The robot keeps visiting the same places',
          ],
-         'callout': 'Same loop, same `is_either_on_line()`: only the turn changes',
-         'tone': 'teal'},
-
-        {'kind': 'code', 'title': 'Add to robot.py: `test_random_bounce()`',
-         'lead': '`import random` goes at the top, with the other imports. Paste the test above `RUN`.',
-         'code': 'import random          # at the top of robot.py, with the other imports\n'
-                 '\n'
-                 'def test_random_bounce():\n'
-                 '    # a copy of test_bounce(), with the if branch becoming:\n'
-                 '    #     stop\n'
-                 '    #     pick a random whole number of degrees, 90 to 270\n'
-                 '    #     print it, so you can see each choice\n'
-                 '    #     turn by that many degrees\n'
-                 '    pass',
-         'code_size': 18,
-         'callout': 'Keep `test_bounce()` as it is: by the end of the module your file is a '
-                    'record of everything the robot has learned to do',
-         'tone': 'teal',
-         'notes': 'Students should copy test_bounce(), not edit it. The fixed-angle bounce is '
-                  'part of the record the file keeps.'},
-
-        {'kind': 'check',
-         'question': 'Why does always turning exactly 180° cause a problem?',
-         'options': ['It drains the battery faster',
-                     'The robot retraces the same path back and forth and never explores the rest',
-                     '180° turns are inaccurate on hardware', 'It makes the robot leave the circle'],
-         'answer': 1,
-         'explanation': 'A 180° turn sends the robot straight back the way it came, so it '
-                        'bounces between the same two points forever. Random angles break that.'},
-
-        {'kind': 'figure', 'title': 'What step 1 should look like',
+         'split': 0.5,
          'figure': '/img/lesson-m2-04/random-bounce-step1-still.svg',
-         'caption': 'One minute of driving. `turn(180)` paces one line; `randint(90, 270)` '
-                    'wanders the circle. Your angles will differ every run.',
-         'notes': 'Both runs come from the bounce animation on the lesson page, which runs the '
-                  'lesson\'s own program and counts how much of the floor the robot has '
-                  'covered. If you can, show the live version: students can switch between '
-                  'turn(180) and the random ranges and fast-forward.'},
+         'crop': (0.0, 0.0, 0.4925, 0.83),
+         'callout': 'To break the pattern, let Python choose the number.',
+         'tone': 'green',
+         'notes': 'The picture is one minute of always turning 180 degrees. Always turning 100 '
+                  'draws another pattern, and then repeats it.'},
 
-        {'kind': 'steps', 'title': 'Step 1 · The random turn',
-         'steps': [
-             'Add `import random` at the top of `robot.py`',
-             'Copy the body of `test_bounce()` into `test_random_bounce()`, and change the '
-             '`if` branch as outlined',
-             'Set the run line to `test_random_bounce()` and run it',
+        {'kind': 'code', 'title': 'A different number every time',
+         'lead': 'Type this into a **new file**, and run it a few times. The robot can stay on the '
+                 'desk.',
+         'lead_h': 0.8,
+         'code': '''import random
+
+for i in range(5):
+    print(random.randint(1, 6))''',
+         'code_size': 26,
+         'callout': 'What\'s the smallest number you ever see? The largest? What does `randint` do '
+                    'with its two values?',
+         'tone': 'teal',
+         'notes': 'Have everyone run it at least four times before you talk about it. Collect the '
+                  'smallest and largest numbers from the whole class.'},
+
+        {'kind': 'bullets', 'title': 'What does `randint` do?',
+         'bullets': [
+             '`random.randint(1, 6)` gives you one whole number from 1 to 6',
+             '**Both ends count**, so it\'s like rolling a die',
+             '`random` is a **module**, a set of functions that comes with Python',
+             '`import` makes it ready to use, and it goes at the top of the file',
+         ]},
+
+        {'kind': 'check',
+         'question': 'Which line can give 10, 11 or 12, and nothing else?',
+         'options': ['`random.randint(10, 13)`', '`random.randint(10, 12)`', '`random.randint(3)`',
+                     '`random.randint(9, 12)`'],
+         'answer': 1,
+         'explanation': 'Both ends count, so the first and last numbers you give are the smallest '
+                        'and largest you can get.'},
+
+        {'kind': 'table', 'title': 'Which turns explore best?',
+         'lead': '**Predict:** which covers the most floor? Which could lose the robot? Then run each '
+                 'for at least ten bounces.',
+         'headers': ['Turn', 'Floor covered', 'Did it leave the circle?'],
+         'widths': [3.2, 2.4, 3],
+         'row_h': 0.72, 'size': 24,
+         'rows': [['`turn(180)`', '____', '____'],
+                  ['`randint(170, 190)`', '____', '____'],
+                  ['`randint(90, 270)`', '____', '____'],
+                  ['`randint(45, 315)`', '____', '____']],
+         'callout': 'Compare with another group. Why aren\'t your numbers the same?',
+         'tone': 'teal',
+         'notes': 'On the lesson page this is an animation: press a turn to start it, and use Fast '
+                  'forward. Give each group one row to run three times, and collect the '
+                  'numbers on the board. The groups won\'t agree, and that\'s worth talking about: '
+                  'one run of a random program doesn\'t tell you much.'},
+
+        {'kind': 'figure', 'title': 'One run of each random turn',
+         'figure': '/img/lesson-m2-04/random-bounce-ranges-still.svg',
+         'caption': 'Your numbers will be different. Every run is.',
+         'notes': 'Show this only after the table is filled in. These are 90-second runs of the '
+                  'animation on the lesson page. turn(180) isn\'t shown: it goes back and forth '
+                  'along one line.'},
+
+        {'kind': 'bullets', 'title': 'Why do they come out that way?',
+         'bullets': [
+             '**Close to 180:** the robot goes almost straight back, so it covers the same strip again',
+             '**Very small or very large turns:** they barely change its direction, so it can drive '
+             'across the tape and out',
+             '`randint(90, 270)`**:** it changes direction a lot every time, so the paths spread out',
          ],
-         'callout': 'The printed angle should differ on (almost) every bounce, and the robot '
-                    'should wander the whole circle instead of pacing one line',
+         'callout': 'It isn\'t perfect. At a low angle to the tape, a turn near 90 can still point '
+                    'the robot outward.',
+         'tone': 'orange',
+         'notes': 'A real robot does that too. In our model, randint(90, 270) leaves the circle in '
+                  'about half of the two-minute runs. If a group wants to fix that, let them try a '
+                  'narrower range on the robot.'},
+
+        {'kind': 'steps', 'title': 'Step 1 · Copy the test',
+         'steps': [
+             'Put `import random` at the top of `robot.py`, with the other imports',
+             'Copy `test_bounce()`, and name the copy `test_random_bounce()`',
+         ],
+         'callout': 'Keep the old one. Your file is a record of everything your robot has learned '
+                    'to do.',
          'tone': 'teal'},
 
-        {'kind': 'table', 'title': 'Step 2 · Try three ranges', 'tag': 'Activity',
-         'lead': 'Run each one in the animation first: how much of the floor, and does it leave?',
-         'headers': ['Range', 'Floor covered', 'Leaves the circle?'],
-         'widths': [1.2, 1.2, 1.2],
-         'rows': [
-             ['`randint(170, 190)`', '', ''],
-             ['`randint(90, 270)`', '', ''],
-             ['`randint(45, 315)`', '', ''],
-         ],
-         'size': 24,
-         'callout': 'Which one explores best, and **why**?',
-         'notes': 'Let students see for themselves why a mid-range band explores best: 170 to '
-                  '190 is nearly the old 180 pattern, and a wide range lets in small turns. '
-                  'The lesson worksheet has the same range table. After the animation, '
-                  'students try the best range on the robot.'},
-
-        {'kind': 'figure', 'title': 'Why the middle band wins',
-         'figure': '/img/lesson-m2-04/random-bounce-ranges-still.svg',
-         'caption': 'Near 180 it paces one line. Near 0 or 360 it barely turns and leaves. '
-                    '`randint(90, 270)` turns a lot without reversing, so it fans out.',
-         'notes': 'Show this only after the table is filled in. It isn\'t perfect: when the '
-                  'robot meets the tape at a shallow angle, a turn near 90 can still point it '
-                  'outward, and it leaves. A real robot does the same, so a robot that escapes '
-                  'now and then is the program, not the robot. These are three runs from the '
-                  'animation on the lesson page.'},
-
-        {'kind': 'steps', 'title': 'Step 3 · Challenge: random speed too',
+        {'kind': 'steps', 'title': 'Step 2 · Change the turn',
          'steps': [
-             '`randint()` only gives **whole numbers**, and `set_effort()` wants a value '
-             'between 0 and 1',
-             'Pick a whole number in a range you choose, and **divide** it to get an effort '
-             'between 0.2 and 0.5',
-             'Drive at that speed until the next bounce',
+             'In the copy, pick a random turn from the range you think is best, and store it in a '
+             'variable called `angle`',
+             'Print it, and then turn by that much',
+             'Run it',
          ],
-         'notes': 'Step 3 is hand-in work. The division is the part students have to find: '
-                  'most try randint with decimals first and get an error. More challenge: a '
-                  '"dance mode" victory spin every 10th bounce, or random.choice() from a few '
-                  'set angles, a nice preview of lists.'},
+         'callout': '**You\'ve succeeded when** almost every bounce prints a different number, and '
+                    'the robot visits new parts of the circle.',
+         'tone': 'green',
+         'notes': 'Students change only the if part. The rest of the test stays the same.'},
+
+        {'kind': 'code', 'title': 'Check your test',
+         'code': '''def test_random_bounce():
+    while True:
+        if is_either_on_line():
+            drivetrain.stop()
+            angle = random.randint(90, 270)
+            print("Turning", angle)
+            drivetrain.turn(angle)
+        else:
+            drivetrain.set_effort(0.3, 0.3)''',
+         'code_size': 24,
+         'notes': 'Show this only after students have run theirs on the robot. Another range is '
+                  'fine.'},
+
+        *check_code('A student wrote this inside the `if`. The shell says Turning 140, but the '
+                    'robot turns a different amount. Why?',
+                    '''print("Turning", random.randint(90, 270))
+drivetrain.turn(random.randint(90, 270))''',
+                    ['The robot turns badly', 'Each randint picks its own number',
+                     'print changes the number', '140 is not in the range'], 1,
+                    'Two calls give two numbers. Store one in a variable, and use the variable twice.',
+                    split=0.46),
+
+        {'kind': 'bullets', 'title': 'Challenge · A random speed too', 'tag': 'Activity',
+         'bullets': [
+             'Pick a random speed after each bounce',
+             '`randint` only gives whole numbers, and an effort of 1 is full speed',
+             'How can you get something between 0.2 and 0.5?',
+         ],
+         'notes': 'Dividing by 100 is the part to find. Most students try randint(0.2, 0.5) first '
+                  'and get an error. The solution is in the teacher copy, in the page\'s teacher '
+                  'mode.'},
 
         {'kind': 'cards', 'title': 'Real-world connections',
          'cards': [
-             ('Games', 'Procedural worlds', 'Games generate endless different levels, loot, and '
-                                            'maps from random numbers.'),
-             ('Cleaning', 'Robot vacuums', 'Simpler vacuums use semi-random turns to eventually '
-                                           'cover a whole room, just like your bounce bot.'),
-             ('Science', 'Simulations', 'Weather, traffic, and epidemic models run millions of '
-                                        'random trials to predict outcomes.'),
-         ],
-         'notes': 'Randomness is a real engineering tool, not just chaos.'},
+             ('Cleaning', 'Robot vacuums',
+              'Simple ones bounce around a room at random, just like yours.'),
+             ('Games', 'New worlds', 'Random numbers build a different map every time you play.'),
+             ('Weather', 'Forecasts',
+              'Computers run many slightly different versions to see how sure they can be.'),
+         ]},
 
         {'kind': 'wrapup',
          'questions': [
-             'What does `import` do?',
-             'What does `random.randint(1, 6)` return?',
-             'Why is a random turn better than a fixed 180° here?',
+             'What can `random.randint(5, 8)` give you?',
+             'Why is a random turn better than a fixed one here?',
+             'Why should you run a random program more than once before you judge it?',
          ],
-         'next': 'stop bouncing off the line and start following it',
-         'notes': 'Answers: brings in a module\'s tools so you can use them. One whole number, '
-                  '1 to 6 inclusive. It stops the robot retracing the same path. Formative: '
-                  'correct use of import random and the inclusive range of randint. Exit '
-                  'ticket: "What values could random.randint(90, 270) give?" (any integer from '
-                  '90 to 270). Next lesson is the big one: proportional control.'},
+         'next': 'in Lesson 2-5 the robot stops bouncing off the line and starts to follow it',
+         'notes': 'Answers: 1. 5, 6, 7 or 8. 2. A fixed turn makes a pattern, so the robot keeps '
+                  'visiting the same places. 3. Every run is different, so one run can be lucky or '
+                  'unlucky.\n\n'
+                  'Exit ticket: write a line that turns the robot a random amount between 30 and 60 '
+                  'degrees to the right. (drivetrain.turn(-random.randint(30, 60)))'},
     ],
 }
