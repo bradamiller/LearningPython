@@ -389,6 +389,11 @@ it shows correct values and exact nesting. Save the PNG under
   caption="The square(side_length) function and a call." />
 ```
 
+A zoomed-in screenshot (cut from a screencast, say) shows its blocks bigger than every
+other block picture. Pass `width={…}` so they match (Brad, 2026-12-25): compare a block's
+height with the same kind of block in `static/img/blocks/`. Lesson 1-4's gear bubble is
+drawn at 380 and its Variables menu at 405.
+
 XRP Code screenshots have a dark (#222) workspace background; whiten it before
 use with an edge flood-fill (preserves the dark digits inside input fields):
 

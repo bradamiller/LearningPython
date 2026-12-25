@@ -52,13 +52,17 @@ export function Block({name, alt, height = 26}) {
  *   <BlockShot src="/img/blocks/programs/square-function.png"
  *     alt="square(side_length) function and a call with side_length 35"
  *     caption="The square function, and calling it with side_length 35." />
+ *
+ * A zoomed-in screenshot needs width: the pixels wide it has to be drawn for its
+ * blocks to be the size of the block pictures in static/img/blocks (Lesson 1-4).
  */
-export function BlockShot({src, alt = 'XRP Code block program', caption, maxWidth = 480}) {
+export function BlockShot({src, alt = 'XRP Code block program', caption, maxWidth = 480, width}) {
   const url = useBaseUrl(src);
   return (
     <figure className="blockProgram">
-      <div className="blockShot">
-        <img src={url} alt={alt} style={{maxWidth: `min(${maxWidth}px, 100%)`}} />
+      {/* 1.6rem + 2px is the card's own padding and border. */}
+      <div className="blockShot" style={width ? {width: `calc(${width}px + 1.6rem + 2px)`} : undefined}>
+        <img src={url} alt={alt} style={{maxWidth: width ? '100%' : `min(${maxWidth}px, 100%)`}} />
       </div>
       {caption && <figcaption className="mediaCaption">{caption}</figcaption>}
     </figure>
