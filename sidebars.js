@@ -2,7 +2,7 @@
 
 /**
  * Curriculum sidebar. Mirrors the module/lesson folder structure.
- * Module 6 is optional. Module 5a is a draft.
+ * Module 6 is optional. Module 5a is a draft, out of the sidebar for launch.
  * Add a new lesson's doc id here under its module category.
  *
  * @type {import('@docusaurus/plugin-content-docs').SidebarsConfig}
@@ -88,14 +88,10 @@ const sidebars = {
         'module-05-pathfinding/lesson-07-capstone-project',
       ],
     },
-    {
-      type: 'category',
-      label: 'Module 5a · Draft',
-      collapsed: true,
-      items: [
-        'module-05a-bfs/lesson-00-overview',
-      ],
-    },
+    // Module 5a (draft, docs/module-05a-bfs) is kept out of the sidebar for the
+    // Jan 1, 2027 launch; its page still builds. Put this category back to show it:
+    // {type: 'category', label: 'Module 5a · Draft', collapsed: true,
+    //  items: ['module-05a-bfs/lesson-00-overview']},
     {
       type: 'category',
       label: "Module 6 · Dijkstra's Algorithm (optional)",
