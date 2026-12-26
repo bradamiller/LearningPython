@@ -274,8 +274,9 @@ It's a speed bump Brad accepted: teacher content is still in the static pages.
 To change the password, regenerate the hash with node's crypto (salt + password).
 **Getting the password (Brad, 2026-12-08):** teachers send Brad a private message on
 the XRP support forum (xrp.discourse.group). The password dialog in Root.js and the
-Teacher mode section of `docs/teacher-guide/index.mdx` both say so; his forum username
-goes where they say FORUM_USERNAME.
+Teacher mode section of `docs/teacher-guide/index.mdx` both say so, naming him (Brad
+Miller) rather than a forum username, since none was given (2026-12-26 draft). The
+Teacher Guide also names his course post on the forum so teachers can find him.
 
 ## 6. Blockly blocks (real block images)
 
